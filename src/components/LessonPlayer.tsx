@@ -817,7 +817,7 @@ export function LessonPlayer({
                   <DataMechanismBox text={currentStep.card.dataMechanism} />
                 )}
                 <CodeBlock code={currentStep.card.exampleFromNotebook} compact />
-                {currentStep.card.exampleOutput && (
+                {(currentStep.card.exampleOutput || currentStep.card.exampleImage) && (
                   revealExampleOutput ? (
                     <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
                       <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3 py-1">
@@ -832,9 +832,21 @@ export function LessonPlayer({
                           Ẩn Output
                         </button>
                       </div>
-                      <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-                        {currentStep.card.exampleOutput}
-                      </pre>
+                      {currentStep.card.exampleOutput && (
+                        <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                          {currentStep.card.exampleOutput}
+                        </pre>
+                      )}
+                      {currentStep.card.exampleImage && (
+                        <div className="border-t border-slate-800/80 bg-white p-2">
+                          <img
+                            src={currentStep.card.exampleImage}
+                            alt={`Biểu đồ minh họa: ${currentStep.card.term}`}
+                            className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <button
@@ -868,7 +880,7 @@ export function LessonPlayer({
                 return (
                   <div className="border-l-4 border-emerald-400 bg-emerald-50/60 px-3.5 py-2.5 rounded-r-xl">
                     <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                      5. Liên hệ thực tế &amp; Mở khóa Notebook
+                      5. Liên hệ thực tế &amp; Chuyển giao Notebook
                     </span>
                     <p className="text-sm leading-[1.7] text-emerald-950">
                       {renderInlinePrompt(cleanText)}

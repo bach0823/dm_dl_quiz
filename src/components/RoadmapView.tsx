@@ -16,9 +16,9 @@ const SCOPE_OPTIONS: Array<{
   label: string;
   desc: string;
 }> = [
-  { value: 'all', label: 'Đầy đủ', desc: 'Tất cả 9 chặng (Intermediate + 2 NB)' },
-  { value: 'income_prediction', label: 'NB 1 only (Income Prediction)', desc: 'Chỉ hiện bài dùng cho NB 1' },
-  { value: 'urbansound8k', label: 'NB 2 only (UrbanSound8K CNN)', desc: 'Chỉ hiện bài dùng cho NB 2' },
+  { value: 'all', label: 'Đầy đủ', desc: 'Tất cả 9 chặng (Python Nền tảng → Intermediate & Ứng dụng DS/ML/DL)' },
+  { value: 'income_prediction', label: 'Chuyển giao NB 1 (Income Prediction)', desc: 'Lọc các bài liên quan bài chuyển giao NB 1' },
+  { value: 'urbansound8k', label: 'Chuyển giao NB 2 (UrbanSound8K CNN)', desc: 'Lọc các bài liên quan bài chuyển giao NB 2' },
 ];
 
 interface RoadmapViewProps {
@@ -149,10 +149,10 @@ export function RoadmapView({
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
             {roadmapScope === 'all'
-              ? `Lộ trình ${stages.length} chặng (Từ nền tảng Python & OOP → Deep Learning & Data Mining)`
+              ? `Lộ trình ${stages.length} chặng (Python Nền tảng → Intermediate & Ứng dụng DS/ML/DL; notebook là bài chuyển giao)`
               : roadmapScope === 'income_prediction'
-                ? `Lộ trình NB 1 only · ${stages.length} chặng (${totalLessons} bài cho Income Prediction)`
-                : `Lộ trình NB 2 only · ${stages.length} chặng (${totalLessons} bài cho UrbanSound8K CNN)`}
+                ? `Lộ trình lọc theo bài chuyển giao NB 1 · ${stages.length} chặng (${totalLessons} bài)`
+                : `Lộ trình lọc theo bài chuyển giao NB 2 · ${stages.length} chặng (${totalLessons} bài)`}
           </h3>
           <span className="text-xs font-semibold text-slate-500">
             Hoàn thành {completedCount}/{totalLessons} bài học

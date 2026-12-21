@@ -219,14 +219,26 @@ export function FlashcardView({
                     <DataMechanismBox text={activeCard.dataMechanism} />
                   )}
                   <CodeBlock code={activeCard.exampleFromNotebook} compact />
-                  {activeCard.exampleOutput && (
+                  {(activeCard.exampleOutput || activeCard.exampleImage) && (
                     <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
                       <div className="border-b border-slate-800 bg-slate-900/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                         Output
                       </div>
-                      <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-                        {activeCard.exampleOutput}
-                      </pre>
+                      {activeCard.exampleOutput && (
+                        <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                          {activeCard.exampleOutput}
+                        </pre>
+                      )}
+                      {activeCard.exampleImage && (
+                        <div className="border-t border-slate-800/80 bg-white p-2">
+                          <img
+                            src={activeCard.exampleImage}
+                            alt={`Biểu đồ minh họa: ${activeCard.term}`}
+                            className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

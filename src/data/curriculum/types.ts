@@ -115,6 +115,7 @@ export interface FlashcardItem {
   signature: string;
   exampleFromNotebook: string;
   exampleOutput?: string;
+  exampleImage?: string;
   meaning: string;
   why?: string;
   dataMechanism?: string;

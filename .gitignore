@@ -9,7 +9,6 @@ android/
 capacitor.config.ts
 
 # Local workspace / agent metadata
-.agents/
 notes.txt
 .env
 .env.*

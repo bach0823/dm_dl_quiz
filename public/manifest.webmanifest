@@ -1,7 +1,7 @@
 {
-  "name": "Code Lab Studio — DL & DM Quiz",
-  "short_name": "DL/DM Quiz",
-  "description": "Ứng dụng học cú pháp và tư duy đọc hiểu PyTorch CNN, Librosa, Pandas, Scikit-learn từ Notebook thực tế.",
+  "name": "Python & Data Lab — Học Python Nền tảng đến Intermediate",
+  "short_name": "Python & Data Lab",
+  "description": "Ứng dụng học Python từ nền tảng đến Intermediate cùng hệ sinh thái DS/ML/DL; hai notebook mẫu là bài chuyển giao kiểm chứng.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

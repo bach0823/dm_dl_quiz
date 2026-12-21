@@ -438,10 +438,10 @@ export function App() {
                 </div>
                 <div>
                   <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
-                    Code Lab Studio
+                    Python & Data Lab
                   </h1>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Đọc hiểu Notebook DL &amp; Data Mining theo lộ trình từng bước
+                    Học Python nền tảng đến Intermediate; notebook là bài chuyển giao
                   </p>
                 </div>
               </div>
@@ -538,7 +538,7 @@ export function App() {
                 >
                   <span className="inline-flex items-center gap-2">
                     <BookOpen className="h-4 w-4 shrink-0" />
-                    <span>Thực chiến Notebook (60 Cell &amp; .ipynb)</span>
+                    <span>Notebook Transfer Lab (2 notebook mẫu .ipynb)</span>
                   </span>
                 </button>
 
