@@ -1407,6 +1407,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-1-3", "u-4-2-2d"],
+                  assesses: ["u-4-1-3"],
                   prompt: "Truy xuất các dòng theo mảng vị trí số nguyên `train_rows` trên Series `PERNP` để tính trung bình:",
                   codeTemplate:
                         'avg_income = data["PERNP"].___BLANK___[train_rows].mean()',

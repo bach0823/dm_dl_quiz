@@ -41,6 +41,8 @@ export interface CellWalkthrough {
   difficulty: DifficultyLevel;
   topic: TopicCategory;
   prerequisites?: string[];
+  /** Optional direct card IDs assessed by this walkthrough (distinct from prerequisites). */
+  assesses?: string[];
   summary: string;
   lines: WalkthroughLine[];
 }
@@ -54,6 +56,8 @@ export interface McqQuestion {
   topic: TopicCategory;
   questionType?: QuestionType;
   prerequisites?: string[];
+  /** Optional direct card IDs assessed by this question (distinct from prerequisites). */
+  assesses?: string[];
   prompt: string;
   codeSnippet?: string;
   options: string[];
@@ -70,6 +74,8 @@ export interface ReorderQuestion {
   topic: TopicCategory;
   questionType?: QuestionType;
   prerequisites?: string[];
+  /** Optional direct card IDs assessed by this reorder task (distinct from prerequisites). */
+  assesses?: string[];
   prompt: string;
   /** Correct top-to-bottom order of code lines */
   correctLines: string[];
@@ -94,6 +100,8 @@ export interface FillBlankQuestion {
   topic: TopicCategory;
   questionType?: QuestionType;
   prerequisites?: string[];
+  /** Optional direct card IDs assessed by this fill-blank task (distinct from prerequisites). */
+  assesses?: string[];
   prompt: string;
   codeTemplate: string; // Use ___BLANK___ for blank placeholder (1 or more)
   answer: string;

@@ -935,7 +935,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: 'Xếp hạng Xác suất (ROC-AUC) & Xử lý Lệch lớp (class_weight="balanced")',
                   signature:
                         'roc_auc_score(y_true, y_prob) | LogisticRegression(class_weight="balanced")',
-                  meaning: '**`ROC-AUC`** không phụ thuộc một ngưỡng cắt cố định (như `0.5`): nó quét mọi ngưỡng trên xác suất dự đoán lớp dương (`y_prob`) để vẽ đường cong giữa tỷ lệ bắt đúng ca dương **$\text{TPR} = \frac{TP}{TP + FN}$** (chính là `Recall`) và tỷ lệ báo nhầm trên ca âm **$\text{FPR} = \frac{FP}{FP + TN}$**. Diện tích dưới đường cong (`AUC`) đo khả năng mô hình **xếp xác suất của một ca Dương cao hơn một ca Âm** (`0.5` tương đương đoán ngẫu nhiên, `1.0` là xếp hạng tách biệt hoàn toàn). Còn khi huấn luyện trên dữ liệu lệch lớp, đặt **`class_weight="balanced"`** tự động tăng trọng số phạt khi đoán sai lớp hiếm theo tỉ lệ nghịch tần suất lớp.',
+                  meaning: '**`ROC-AUC`** (tính bằng **`roc_auc_score(y_true, y_prob)`**) không phụ thuộc một ngưỡng cắt cố định (như `0.5`): nó quét mọi ngưỡng trên xác suất dự đoán lớp dương (`y_prob`) để vẽ đường cong giữa tỷ lệ bắt đúng ca dương **$\text{TPR} = \frac{TP}{TP + FN}$** (chính là `Recall`) và tỷ lệ báo nhầm trên ca âm **$\text{FPR} = \frac{FP}{FP + TN}$**. Diện tích dưới đường cong (`AUC`) đo khả năng mô hình **xếp xác suất của một ca Dương cao hơn một ca Âm** (`0.5` tương đương đoán ngẫu nhiên, `1.0` là xếp hạng tách biệt hoàn toàn). Còn khi huấn luyện trên dữ liệu lệch lớp, đặt **`class_weight="balanced"`** tự động tăng trọng số phạt khi đoán sai lớp hiếm theo tỉ lệ nghịch tần suất lớp.',
                   why: "Đánh giá chất lượng xếp hạng xác suất tổng thể qua `ROC-AUC` và giúp mô hình không bỏ mặc lớp thiểu số khi `.fit()`.",
                   dataMechanism:
                         "Trên tập lệch `5:1`, mô hình mặc định `LogisticRegression()` thiên về lớp `0` nên tại `x=6` chỉ dự đoán xác suất lớp `1` là `0.32` (nhãn `[0]`). Khi bật `class_weight=\"balanced\"`, hình phạt lớp `1` tăng gấp 5 lần nên kéo xác suất lớp `1` tại `x=6` lên `0.53` (đổi dự đoán sang `[1]`).",
@@ -1165,6 +1165,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-1-3", "u-6-1-3b"],
+                  assesses: ["u-6-1-3b"],
                   prompt: "Trong đoạn code chuẩn hóa dưới đây, thao tác nào gây lỗi **Data Leakage** nghiêm trọng?",
                   codeSnippet:
                         "scaler = StandardScaler()\nX_train_s = scaler.fit_transform(X_train)\nX_test_s = scaler.fit_transform(X_test)",
@@ -1790,6 +1791,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-3", "u-6-1-3b"],
+                  assesses: ["u-6-1-3", "u-6-1-3b"],
                   prompt: "Chia chỉ số dòng thành tập train và test sao cho giữ đúng tỷ lệ nhãn `y`, sau đó áp dụng chuẩn hóa lên tập test bằng `scaler` đã fit:",
                   codeTemplate:
                         "# Đã có sẵn bộ chỉ số idx, tập test X_te và scaler đã fit trên train\ntr, te = train_test_split(idx, test_size=0.3, ___BLANK___=y, random_state=42)\nX_te_s = scaler.___BLANK___(X_te)",
@@ -2352,6 +2354,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-3", "u-6-1-3b"],
+                  assesses: ["u-6-1-3", "u-6-1-3b"],
                   prompt: "Sắp xếp 4 bước sau theo đúng thứ tự chống Data Leakage khi chuẩn hóa và đánh giá mô hình:",
                   correctLines: [
                         "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)",

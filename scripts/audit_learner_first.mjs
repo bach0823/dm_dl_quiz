@@ -609,30 +609,75 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
   const matrixPath = path.resolve(ROOT, 'docs/curriculum_coverage_matrix.md');
   const errors = [];
   const rowsWithoutExercises = [];
+  const untestedTokensByRow = [];
   const allCards = stageBundles.flatMap((b) =>
     b.cards.map((c) => ({ ...c, stageOrder: b.stageOrder }))
   );
   const cardById = new Map(allCards.map((c) => [c.id, c]));
 
-  const allExerciseIds = new Set();
-  const referencedCardIds = new Set();
+  const exerciseById = new Map();
+  const assessedCardIds = new Set();
+
+  const extractExText = (item, kind) => {
+    if (kind === 'mcq') {
+      return [item.prompt, item.codeSnippet, ...(item.options ?? []), item.explanation].filter(Boolean).join('\n');
+    }
+    if (kind === 'fb') {
+      return [
+        item.prompt,
+        item.codeTemplate,
+        item.answer,
+        ...(item.acceptedAnswers ?? []),
+        ...(item.choices ?? []),
+        ...(item.blanks ?? []).flatMap((bl) => [bl.answer, ...(bl.acceptedAnswers ?? [])]),
+        item.explanation,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+    if (kind === 'reorder') {
+      return [item.prompt, ...(item.correctLines ?? []), item.explanation].filter(Boolean).join('\n');
+    }
+    return [
+      item.title,
+      item.summary,
+      ...(item.lines ?? []).flatMap((l) => [l.code, l.meaning, l.syntaxBreakdown]),
+    ]
+      .filter(Boolean)
+      .join('\n');
+  };
+
   for (const b of stageBundles) {
-    for (const q of [...b.mcqs, ...b.fillBlanks, ...(b.reorders ?? [])]) {
-      allExerciseIds.add(q.id);
-      for (const cid of [
-        ...(q.cardIds ?? []),
-        ...(q.prerequisites ?? []),
-      ]) {
-        referencedCardIds.add(cid);
+    for (const [kind, list] of [
+      ['mcq', b.mcqs],
+      ['fb', b.fillBlanks],
+      ['reorder', b.reorders ?? []],
+    ]) {
+      for (const q of list) {
+        const directIds = q.assesses ?? q.prerequisites ?? [];
+        for (const aid of q.assesses ?? []) {
+          if (!cardById.has(aid)) {
+            errors.push({ kind: 'broken_assesses_id', id: q.id, detail: `assesses trỏ tới thẻ không tồn tại: ${aid}` });
+          }
+        }
+        exerciseById.set(q.id, { assessedCardIds: directIds, text: extractExText(q, kind) });
+        for (const cid of directIds) assessedCardIds.add(cid);
       }
     }
   }
   for (const wt of walkthroughs) {
-    allExerciseIds.add(wt.id);
-    for (const p of wt.prerequisites ?? []) referencedCardIds.add(p);
+    const directIds = wt.assesses ?? wt.prerequisites ?? [];
+    for (const aid of wt.assesses ?? []) {
+      if (!cardById.has(aid)) {
+        errors.push({ kind: 'broken_assesses_id', id: wt.id, detail: `assesses trỏ tới thẻ không tồn tại: ${aid}` });
+      }
+    }
+    exerciseById.set(wt.id, { assessedCardIds: directIds, text: extractExText(wt, 'wt') });
+    for (const cid of directIds) assessedCardIds.add(cid);
   }
+
   const cardsWithoutExercises = allCards
-    .filter((c) => !referencedCardIds.has(c.id))
+    .filter((c) => !assessedCardIds.has(c.id))
     .map((c) => c.id);
 
   if (!fs.existsSync(matrixPath)) {
@@ -643,28 +688,46 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
     });
     return {
       rowCount: 0,
+      coreRowCount: 0,
+      extensionRowCount: 0,
       coveredCardCount: 0,
       totalCards: allCards.length,
       cardsWithoutExercises,
       rowsWithoutExercises,
+      untestedTokensByRow,
+      untestedExampleTokensCount: 0,
       errors,
     };
   }
 
   const lines = fs.readFileSync(matrixPath, 'utf8').split(/\r?\n/);
-  const rowLines = lines.filter((l) => /^\|\s*M-S\d+-\d+\s*\|/.test(l));
+  const rowLines = lines.filter((l) => /^\|\s*M-S\d+-\d+[a-z]?\s*\|/.test(l));
   const coveredStages = new Set();
   const mappedCardIds = new Set();
+  let coreRowCount = 0;
+  let extensionRowCount = 0;
 
   for (const line of rowLines) {
     const cols = line.split('|').slice(1, -1).map((c) => c.trim());
-    if (cols.length < 8) {
-      errors.push({ kind: 'malformed_matrix_row', id: line.slice(0, 24), detail: `Dòng bảng thiếu cột (${cols.length}/8)` });
+    if (cols.length < 10) {
+      errors.push({ kind: 'malformed_matrix_row', id: line.slice(0, 24), detail: `Dòng bảng thiếu cột (${cols.length}/10)` });
       continue;
     }
-    const [rowId, stageStr, , , tokenCell, , cardCell, exerciseCell] = cols;
+    const [rowId, stageStr, levelCell, , , meaningTokenCell, exampleTokenCell, sourceCell, cardCell, exerciseCell] = cols;
     const stageOrder = Number(stageStr);
     coveredStages.add(stageOrder);
+
+    if (levelCell !== 'Core' && levelCell !== 'Extension') {
+      errors.push({ kind: 'matrix_invalid_level', id: rowId, detail: `Cấp độ "${levelCell}" phải là Core hoặc Extension` });
+    } else if (levelCell === 'Core') {
+      coreRowCount++;
+    } else {
+      extensionRowCount++;
+    }
+
+    if (!sourceCell || sourceCell === '-') {
+      errors.push({ kind: 'matrix_missing_source', id: rowId, detail: 'Thiếu nguồn đối chiếu cụ thể' });
+    }
 
     const cardIds = cardCell
       .replace(/`/g, '')
@@ -685,41 +748,103 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
           detail: `Thẻ ${cid} thuộc Stage ${card.stageOrder}, không phải Stage ${stageOrder}`,
         });
       }
+      const isExtCard = card.term.includes('[Mở rộng]') || card.lessonGroup === '1.5';
+      if (levelCell === 'Core' && isExtCard) {
+        errors.push({
+          kind: 'matrix_level_mismatch',
+          id: rowId,
+          detail: `Thẻ mở rộng ${cid} đang nằm trong nhóm Core`,
+        });
+      }
+      if (levelCell === 'Extension' && !isExtCard) {
+        errors.push({
+          kind: 'matrix_level_mismatch',
+          id: rowId,
+          detail: `Thẻ cốt lõi ${cid} đang nằm trong nhóm Extension`,
+        });
+      }
+      if (mappedCardIds.has(cid)) {
+        errors.push({ kind: 'matrix_duplicate_card', id: rowId, detail: `Thẻ ${cid} bị ánh xạ lặp trong ma trận` });
+      }
       mappedCardIds.add(cid);
       rowCards.push(card);
     }
 
-    const combinedText = rowCards
-      .map((c) => [c.term, c.signature, c.meaning, c.exampleFromNotebook, c.exampleOutput, c.why, c.beginnerGotcha].filter(Boolean).join('\n'))
-      .join('\n');
-    const tokens = tokenCell
+    // Check 1: Theory explanation in meaning ONLY
+    const meaningText = rowCards.map((c) => c.meaning ?? '').join('\n');
+    const meaningTokens = meaningTokenCell
       .replace(/`/g, '')
       .split(';')
       .map((t) => t.trim())
       .filter(Boolean);
-    for (const tok of tokens) {
-      if (!combinedText.includes(tok)) {
+    for (const tok of meaningTokens) {
+      if (!meaningText.includes(tok)) {
         errors.push({
-          kind: 'matrix_missing_token',
+          kind: 'matrix_missing_in_meaning',
           id: rowId,
-          detail: `Token bắt buộc "${tok}" chưa xuất hiện trong nội dung/ví dụ các thẻ [${cardIds.join(', ')}]`,
+          detail: `Token lý thuyết "${tok}" chưa được giải thích trực tiếp trong meaning của [${cardIds.join(', ')}]`,
         });
       }
     }
 
+    // Check 2: Runnable demonstration in exampleFromNotebook ONLY
+    const exampleText = rowCards.map((c) => c.exampleFromNotebook ?? '').join('\n');
+    const exampleTokens = exampleTokenCell
+      .replace(/`/g, '')
+      .split(';')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    for (const tok of exampleTokens) {
+      if (!exampleText.includes(tok)) {
+        errors.push({
+          kind: 'matrix_missing_in_example',
+          id: rowId,
+          detail: `Token thực hành "${tok}" chưa xuất hiện trong exampleFromNotebook của [${cardIds.join(', ')}]`,
+        });
+      }
+    }
+
+    // Check 3: Direct exercise assessment & exercise token coverage
+    const rowCardSet = new Set(cardIds);
     const exIds = exerciseCell
       .replace(/`/g, '')
       .split(',')
       .map((s) => s.trim())
       .filter((s) => s && s !== '-');
+
+    const validExTexts = [];
     if (exIds.length === 0) {
       rowsWithoutExercises.push(rowId);
     } else {
       for (const eid of exIds) {
-        if (!allExerciseIds.has(eid)) {
+        const ex = exerciseById.get(eid);
+        if (!ex) {
           errors.push({ kind: 'matrix_unknown_exercise', id: rowId, detail: `Bài tập ${eid} không tồn tại` });
+          continue;
         }
+        const assessesRow = ex.assessedCardIds.some((cid) => rowCardSet.has(cid));
+        if (!assessesRow) {
+          errors.push({
+            kind: 'matrix_unrelated_exercise',
+            id: rowId,
+            detail: `Bài tập ${eid} không đánh giá trực tiếp thẻ nào trong [${cardIds.join(', ')}] (assesses/prereqs=${JSON.stringify(ex.assessedCardIds)})`,
+          });
+        }
+        validExTexts.push(ex.text);
       }
+    }
+
+    const joinedExText = validExTexts.join('\n');
+    const untestedTokens = exampleTokens.filter((tok) => !joinedExText.includes(tok));
+    if (untestedTokens.length > 0) {
+      untestedTokensByRow.push({
+        rowId,
+        stageOrder,
+        level: levelCell,
+        testedCount: exampleTokens.length - untestedTokens.length,
+        totalTokens: exampleTokens.length,
+        untestedTokens,
+      });
     }
   }
 
@@ -734,12 +859,18 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
     }
   }
 
+  const untestedExampleTokensCount = untestedTokensByRow.reduce((sum, r) => sum + r.untestedTokens.length, 0);
+
   return {
     rowCount: rowLines.length,
+    coreRowCount,
+    extensionRowCount,
     coveredCardCount: mappedCardIds.size,
     totalCards: allCards.length,
     cardsWithoutExercises,
     rowsWithoutExercises,
+    untestedTokensByRow,
+    untestedExampleTokensCount,
     errors,
   };
 }
@@ -769,9 +900,10 @@ async function main() {
         totalCards: quality.cardCount,
         stage0Cards: ALL_STAGE_BUNDLES[0].cards.length,
         stage1Cards: ALL_STAGE_BUNDLES[1].cards.length,
-        coverageMatrixRows: matrix.rowCount,
+        coverageMatrixRows: `${matrix.rowCount} (Core=${matrix.coreRowCount}, Extension=${matrix.extensionRowCount})`,
         coverageMappedCards: `${matrix.coveredCardCount}/${matrix.totalCards}`,
         coverageMatrixErrors: matrix.errors.length,
+        untestedExampleTokensInExercises: matrix.untestedExampleTokensCount,
         cardsWithoutExercises: matrix.cardsWithoutExercises.length,
         titleToContentReviewStage0_1: titleReviewStage0_1.length,
         titleToContentReviewStage2_8: titleReviewStage2_8.length,
@@ -837,6 +969,12 @@ async function main() {
         console.log('\n--- [F] Coverage Matrix Errors ---');
         for (const m of matrix.errors) {
           console.log(`  [${m.kind}][${m.id}] ${m.detail}`);
+        }
+      }
+      if (matrix.untestedTokensByRow.length > 0) {
+        console.log('\n--- [G] Untested Example Tokens in Direct Exercises ---');
+        for (const u of matrix.untestedTokensByRow) {
+          console.log(`  [${u.rowId}][S${u.stageOrder}][${u.level}] tested=${u.testedCount}/${u.totalTokens} | untested=${JSON.stringify(u.untestedTokens)}`);
         }
       }
     }
