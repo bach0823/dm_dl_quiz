@@ -1,0 +1,324 @@
+interface ConceptVisualProps {
+  cardId: string;
+}
+
+/**
+ * Simple, beginner-first mental-model visuals for foundational cards.
+ * Uses concrete numbers and labeled boxes rather than abstract notation.
+ */
+export function ConceptVisual({ cardId }: ConceptVisualProps) {
+  if (cardId === 'u-0-1-1' || cardId === 'fc-z00-var-print') {
+    const boxes = [
+      { name: 'file_name', val: '"audio.wav"', note: 'chữ (str)' },
+      { name: 'count', val: '5', note: 'số nguyên (int)' },
+      { name: 'lr', val: '0.001', note: 'số lẻ (float)' },
+    ];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Biến = chiếc hộp có dán tên
+        </span>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {boxes.map((b) => (
+            <div key={b.name} className="rounded-xl border border-indigo-200 bg-white p-2.5 text-center">
+              <div className="font-mono text-xs font-bold text-indigo-700">{b.name}</div>
+              <div className="my-1 rounded-lg bg-slate-900 px-2 py-1 font-mono text-xs font-semibold text-emerald-300">
+                {b.val}
+              </div>
+              <div className="text-[11px] text-slate-500">{b.note}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-0-4-1' || cardId === 'fc-z00-def-return') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Hàm nhận đầu vào → trả kết quả qua return
+        </span>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <span className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-slate-800">
+            Đầu vào: x = 5
+          </span>
+          <span className="text-indigo-500">→</span>
+          <span className="rounded-lg border border-blue-300 bg-blue-600 px-3 py-1.5 font-bold text-white">
+            add_one(x)
+          </span>
+          <span className="text-indigo-500">→</span>
+          <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 font-bold text-emerald-900">
+            return 6 → gán vào result
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (
+    cardId === 'u-0-3-1' ||
+    cardId === 'u-0-1-4' ||
+    cardId === 'fc-z00-list-index' ||
+    cardId === 'fc-z0-slice1d'
+  ) {
+    const isSlice = cardId === 'u-0-1-4' || cardId === 'fc-z0-slice1d';
+    const items = ['10', '20', '30', '40', '50'];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          {isSlice
+            ? 'Hình dung: items[1:4] lấy từ vị trí 1 và DỪNG TRƯỚC vị trí 4'
+            : 'Hình dung: Vị trí (index) đếm từ 0 ở đầu, hoặc -1 từ cuối'}
+        </span>
+        <div className="overflow-x-auto pb-1">
+          <div className="inline-grid grid-cols-5 gap-1.5 text-center font-mono text-xs">
+            {items.map((val, idx) => {
+              const highlighted = isSlice ? idx >= 1 && idx < 4 : idx === 0 || idx === 4;
+              return (
+                <div key={idx} className="flex flex-col items-center">
+                  <span className="text-[10px] font-bold text-blue-700">[{idx}]</span>
+                  <div
+                    className={`my-0.5 flex h-9 w-12 items-center justify-center rounded-lg border font-bold ${
+                      highlighted
+                        ? 'border-blue-500 bg-blue-600 text-white'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    {val}
+                  </div>
+                  <span className="text-[10px] text-slate-500">[{idx - items.length}]</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mt-1.5 text-xs text-slate-600">
+          {isSlice
+            ? 'Ô xanh là items[1:4] = [20, 30, 40] (lấy ô 1, 2, 3 — không lấy ô 4).'
+            : 'items[0] = 10 (đầu tiên) · items[-1] = 50 (cuối cùng).'}
+        </p>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-2-1-1' || cardId === 'fc-beg-shape') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: .shape cho biết cấu trúc hàng × cột × xấp
+        </span>
+        <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="mb-1.5 font-mono font-bold text-indigo-800">1D: (3,)</div>
+            <div className="flex gap-1 font-mono">
+              {['5', '8', '2'].map((n, i) => (
+                <span key={i} className="rounded border border-slate-300 bg-slate-50 px-2 py-1">
+                  {n}
+                </span>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-slate-500">1 dãy gồm 3 số</p>
+          </div>
+
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="mb-1.5 font-mono font-bold text-indigo-800">2D: (2, 3)</div>
+            <div className="inline-grid grid-cols-3 gap-1 font-mono">
+              {['1', '2', '3', '4', '5', '6'].map((n, i) => (
+                <span key={i} className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5">
+                  {n}
+                </span>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-slate-500">Bảng 2 hàng × 3 cột</p>
+          </div>
+
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="mb-1.5 font-mono font-bold text-indigo-800">4D: (B, C, H, W)</div>
+            <div className="font-mono text-[11px] leading-relaxed text-slate-700">
+              B = số ảnh trong 1 lượt
+              <br />C = số kênh màu (1 hoặc 3)
+              <br />H, W = cao × rộng
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-2-4-1' || cardId === 'fc-beg-axis-dim') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: axis=0 gộp dọc (từng cột) · axis=1 gộp ngang (từng hàng)
+        </span>
+        <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5 font-mono">
+            <div className="mb-1 font-bold text-blue-700">↓ axis=0 (tính trung bình từng cột)</div>
+            <div className="text-slate-700">
+              [ 8,  9 ]<br />
+              [ 6,  7 ]<br />
+              ───────<br />
+              <span className="font-bold text-emerald-700">[7.0, 8.0]</span>
+            </div>
+          </div>
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5 font-mono">
+            <div className="mb-1 font-bold text-purple-700">→ axis=1 (tính trung bình từng hàng)</div>
+            <div className="text-slate-700">
+              [ 8,  9 ] → <span className="font-bold text-emerald-700">8.5</span><br />
+              [ 6,  7 ] → <span className="font-bold text-emerald-700">6.5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-0-3-4' || cardId === 'fc-pyi-dict-methods') {
+    const pairs = [
+      { k: '"dog"', v: '0' },
+      { k: '"cat"', v: '1' },
+      { k: '"bird"', v: '2' },
+    ];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: dict tra theo tên khóa (key → value), không theo số 0, 1, 2
+        </span>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {pairs.map((p) => (
+            <div key={p.k} className="flex items-center justify-between rounded-xl border border-indigo-200 bg-white px-3 py-2 font-mono text-xs">
+              <span className="font-bold text-indigo-700">{p.k}</span>
+              <span className="text-slate-400">→</span>
+              <span className="rounded bg-slate-900 px-2 py-0.5 font-bold text-emerald-300">{p.v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-0-3-5' || cardId === 'fc-pyi-sets') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: 3 phép toán trên A = {'{1, 2, 3}'} và B = {'{3, 4}'}
+        </span>
+        <div className="grid grid-cols-1 gap-2 font-mono text-xs sm:grid-cols-3">
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="font-bold text-blue-700">A | B (Hợp)</div>
+            <div className="mt-1 text-slate-700">{'{1, 2, 3, 4}'}</div>
+          </div>
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="font-bold text-emerald-700">A &amp; B (Giao)</div>
+            <div className="mt-1 text-slate-700">{'{3}'}</div>
+          </div>
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="font-bold text-rose-700">A - B (Hiệu)</div>
+            <div className="mt-1 text-slate-700">{'{1, 2}'}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-2-2-3' || cardId === 'fc-libx-np-slice2d') {
+    const grid = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: arr[0:2, 1:3] = lấy hàng 0..1 và cột 1..2 (ô xanh)
+        </span>
+        <div className="inline-grid grid-cols-3 gap-1 font-mono text-xs">
+          {grid.flatMap((row, r) =>
+            row.map((val, c) => {
+              const hit = r < 2 && c >= 1;
+              return (
+                <div
+                  key={`${r}-${c}`}
+                  className={`flex h-8 w-10 items-center justify-center rounded border font-bold ${
+                    hit
+                      ? 'border-blue-500 bg-blue-600 text-white'
+                      : 'border-slate-300 bg-white text-slate-600'
+                  }`}
+                >
+                  {val}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-2-3-2' || cardId === 'fc-libx-np-broadcast') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: + 10 được cộng vào TỪNG Ô của bảng mà không cần vòng lặp
+        </span>
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+          <div className="rounded-xl border border-indigo-200 bg-white p-2 text-slate-800">
+            [ 1, 2 ]<br />[ 3, 4 ]
+          </div>
+          <span className="font-bold text-indigo-700">+ 10 →</span>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-2 font-bold text-emerald-900">
+            [ 11, 12 ]<br />[ 13, 14 ]
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-6-1-3' || cardId === 'fc-beg-splits') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Chia 100 mẫu thành 3 phần không trùng nhau
+        </span>
+        <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-2.5">
+            <div className="font-bold text-blue-800">Train (70%)</div>
+            <div className="text-blue-950">Học quy luật (fit)</div>
+          </div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5">
+            <div className="font-bold text-amber-800">Val (15%)</div>
+            <div className="text-amber-950">Chỉnh tham số (lr, depth)</div>
+          </div>
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5">
+            <div className="font-bold text-rose-800">Test (15%)</div>
+            <div className="text-rose-950">Chấm điểm 1 lần cuối</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-8-1-4' || cardId === 'fc-pt-train-step') {
+    const steps = ['1. zero_grad()', '2. model(x)', '3. loss', '4. backward()', '5. step()'];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Chu trình 5 bước khép kín cho mỗi batch
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+          {steps.map((s, idx) => (
+            <span key={s} className="inline-flex items-center gap-1.5">
+              <span className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-bold text-indigo-900">
+                {s}
+              </span>
+              {idx < steps.length - 1 && <span className="text-indigo-500">→</span>}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}

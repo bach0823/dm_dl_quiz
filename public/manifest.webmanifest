@@ -1,0 +1,11 @@
+{
+  "name": "Code Lab Studio — DL & DM Quiz",
+  "short_name": "DL/DM Quiz",
+  "description": "Ứng dụng học cú pháp và tư duy đọc hiểu PyTorch CNN, Librosa, Pandas, Scikit-learn từ Notebook thực tế.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "lang": "vi"
+}

@@ -1,0 +1,16 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+*.log
+
+# Android / Capacitor native build files
+android/
+capacitor.config.ts
+
+# Local workspace / agent metadata
+.agents/
+notes.txt
+.env
+.env.*
+.DS_Store

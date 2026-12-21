@@ -1,0 +1,292 @@
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Repeat,
+  RotateCw,
+} from 'lucide-react';
+import type { FlashcardItem } from '../data/curriculum';
+import { DIFFICULTY_META, NOTEBOOK_META, TOPIC_META } from '../lib/curriculumHelper';
+import { renderInlinePrompt, renderStructuredCardText } from '../lib/pythonHighlight';
+import { DataMechanismBox } from './DataMechanismBox';
+import { parseRealWorldLink } from '../lib/realWorldLinkHelper';
+import { CodeBlock } from './CodeBlock';
+
+interface FlashcardViewProps {
+  cards: FlashcardItem[];
+  mastery: Record<string, 'known' | 'learning'>;
+  onSetMastery: (cardId: string, status: 'known' | 'learning') => void;
+  onResetFilters: () => void;
+}
+
+type MasteryFilter = 'all' | 'unmastered' | 'known';
+
+export function FlashcardView({
+  cards,
+  mastery,
+  onSetMastery,
+  onResetFilters,
+}: FlashcardViewProps) {
+  const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
+  const [currentIdx, setCurrentIdx] = useState<number>(0);
+  const [flipped, setFlipped] = useState<boolean>(false);
+
+  const visibleCards = cards.filter((c) => {
+    const status = mastery[c.id];
+    if (masteryFilter === 'known') return status === 'known';
+    if (masteryFilter === 'unmastered') return status !== 'known';
+    return true;
+  });
+
+  const safeIdx = visibleCards.length === 0 ? 0 : Math.min(currentIdx, visibleCards.length - 1);
+  const activeCard = visibleCards[safeIdx] ?? null;
+
+  useEffect(() => {
+    setFlipped(false);
+  }, [activeCard?.id]);
+
+  const handleMark = (status: 'known' | 'learning') => {
+    if (!activeCard) return;
+    onSetMastery(activeCard.id, status);
+    setFlipped(false);
+    if (safeIdx < visibleCards.length - 1) {
+      setCurrentIdx(safeIdx + 1);
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!activeCard) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setFlipped((v) => !v);
+      } else if (e.key === '1') {
+        handleMark('learning');
+      } else if (e.key === '2') {
+        handleMark('known');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  const knownCount = cards.filter((c) => mastery[c.id] === 'known').length;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm">
+        <div className="flex flex-wrap gap-1.5">
+          {(
+            [
+              { id: 'all', label: `Tất cả (${cards.length})` },
+              { id: 'unmastered', label: `Cần ôn (${cards.length - knownCount})` },
+              { id: 'known', label: `Đã thuộc (${knownCount})` },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setMasteryFilter(tab.id);
+                setCurrentIdx(0);
+              }}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                masteryFilter === tab.id
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {activeCard && (
+          <div className="text-xs font-semibold text-slate-500">
+            Thẻ <strong className="text-slate-900">{safeIdx + 1}</strong> / {visibleCards.length} · Phím tắt:{' '}
+            <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px]">Space</kbd> lật
+          </div>
+        )}
+      </div>
+
+      {visibleCards.length === 0 || !activeCard ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+          <p className="text-sm font-medium text-slate-600">
+            Không có thẻ nào trong nhóm lọc này.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setMasteryFilter('all');
+              onResetFilters();
+            }}
+            className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            Hiển thị lại tất cả thẻ
+          </button>
+        </div>
+      ) : (
+        <div className="mx-auto max-w-3xl space-y-4">
+          <div
+            onClick={() => setFlipped((v) => !v)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') setFlipped((v) => !v);
+            }}
+            className="cursor-pointer rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 sm:p-8"
+          >
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${NOTEBOOK_META[activeCard.notebookId].badgeClass}`}>
+                  {NOTEBOOK_META[activeCard.notebookId].label}
+                </span>
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TOPIC_META[activeCard.topic].pillClass}`}>
+                  {TOPIC_META[activeCard.topic].label}
+                </span>
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_META[activeCard.difficulty].pillClass}`}>
+                  {DIFFICULTY_META[activeCard.difficulty].label}
+                </span>
+              </div>
+
+              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>{flipped ? 'Mặt sau (Chi tiết)' : 'Mặt trước (Nhấn để lật)'}</span>
+              </span>
+            </div>
+
+            {!flipped ? (
+              <div className="flex min-h-[220px] flex-col items-center justify-center text-center">
+                <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                  {activeCard.term}
+                </h3>
+                <code className="mt-4 max-w-full whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 font-mono text-sm font-medium text-blue-700">
+                  {activeCard.signature}
+                </code>
+                <p className="mt-6 text-xs font-medium text-slate-400">
+                  Thử nhớ lại ý nghĩa, ví dụ và lỗi hay gặp trước khi nhấn lật thẻ
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {activeCard.unitCode ? `[${activeCard.unitCode}] ` : ''}
+                    {activeCard.term}
+                  </h3>
+                  <p className="font-mono text-xs text-blue-700">{activeCard.signature}</p>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    1. Bản chất &amp; Trực giác
+                  </div>
+                  <div className="text-slate-800">
+                    {renderStructuredCardText(activeCard.meaning)}
+                  </div>
+                </div>
+
+                {activeCard.why && (
+                  <details className="group rounded-r-xl border-l-4 border-sky-400 bg-sky-50/60 px-3.5 py-2">
+                    <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-sky-800">
+                      2. Tại sao tồn tại? (bấm xem)
+                    </summary>
+                    <div className="mt-1.5 text-sky-950">
+                      {renderStructuredCardText(activeCard.why)}
+                    </div>
+                  </details>
+                )}
+
+                <div className="space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    3. Cơ chế dữ liệu (Trước → Sau)
+                  </div>
+                  {activeCard.dataMechanism && (
+                    <DataMechanismBox text={activeCard.dataMechanism} />
+                  )}
+                  <CodeBlock code={activeCard.exampleFromNotebook} compact />
+                  {activeCard.exampleOutput && (
+                    <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
+                      <div className="border-b border-slate-800 bg-slate-900/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Output
+                      </div>
+                      <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                        {activeCard.exampleOutput}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
+                    <AlertTriangle className="h-3.5 w-3.5" />
+                    <span>4. Quy tắc ngầm &amp; Bẫy dễ sai</span>
+                  </div>
+                  <div className="text-amber-950">
+                    {renderStructuredCardText(activeCard.beginnerGotcha)}
+                  </div>
+                </div>
+
+                {activeCard.realWorldLink && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                    <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                      5. Liên hệ thực tế
+                    </div>
+                    <p className="text-sm leading-relaxed text-emerald-950">
+                      {renderInlinePrompt(parseRealWorldLink(activeCard.realWorldLink).cleanText)}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safeIdx === 0}
+                onClick={() => setCurrentIdx(safeIdx - 1)}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                <span>Thẻ trước</span>
+              </button>
+              <button
+                type="button"
+                disabled={safeIdx >= visibleCards.length - 1}
+                onClick={() => setCurrentIdx(safeIdx + 1)}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <span>Thẻ sau</span>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleMark('learning')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-900 transition hover:bg-amber-100"
+              >
+                <Repeat className="h-4 w-4" />
+                <span>Cần ôn lại (1)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMark('known')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              >
+                <Check className="h-4 w-4" />
+                <span>Đã thuộc (2)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,123 @@
+export type NotebookId = 'urbansound8k' | 'income_prediction' | 'shared' | 'general';
+
+export type DifficultyLevel = 'basic' | 'intermediate' | 'advanced';
+
+export type TopicCategory =
+  | 'python_core'
+  | 'python_intermediate'
+  | 'numpy_math'
+  | 'matplotlib_viz'
+  | 'pandas_dm'
+  | 'seaborn_viz'
+  | 'sklearn_ml'
+  | 'librosa_audio'
+  | 'pytorch_cnn'
+  | 'python_bridge';
+
+export type QuestionType = 'concept' | 'trace' | 'spot_bug' | 'confusable';
+
+export interface DomainGlossaryItem {
+  term: string;
+  plainMeaning: string;
+}
+
+export interface WalkthroughLine {
+  lineNumber: number;
+  code: string;
+  meaning: string;
+  why?: string;
+  syntaxBreakdown: string;
+  dataShapeOrType?: string;
+  domainTerms?: DomainGlossaryItem[];
+  stateBefore?: string;
+  stateAfter?: string;
+}
+
+export interface CellWalkthrough {
+  id: string;
+  notebookId: 'urbansound8k' | 'income_prediction' | 'general';
+  cellIndex: number;
+  title: string;
+  difficulty: DifficultyLevel;
+  topic: TopicCategory;
+  prerequisites?: string[];
+  summary: string;
+  lines: WalkthroughLine[];
+}
+
+export interface McqQuestion {
+  id: string;
+  notebookId: NotebookId;
+  cellIndex?: number;
+  segmentLabel?: string; // e.g. "Đoạn 1/3 (Dòng 1–12)"
+  difficulty: DifficultyLevel;
+  topic: TopicCategory;
+  questionType?: QuestionType;
+  prerequisites?: string[];
+  prompt: string;
+  codeSnippet?: string;
+  options: string[];
+  correctIndex: number;
+  correctIndices?: number[]; // Present when multiple options must be selected
+  explanation: string;
+}
+
+export interface ReorderQuestion {
+  id: string;
+  notebookId: NotebookId;
+  cellIndex?: number;
+  difficulty: DifficultyLevel;
+  topic: TopicCategory;
+  questionType?: QuestionType;
+  prerequisites?: string[];
+  prompt: string;
+  /** Correct top-to-bottom order of code lines */
+  correctLines: string[];
+  hint: string;
+  explanation: string;
+}
+
+export interface FillBlankSlot {
+  id: string;
+  answer: string;
+  acceptedAnswers?: string[];
+  hint?: string;
+}
+
+export interface FillBlankQuestion {
+  id: string;
+  notebookId: NotebookId;
+  cellIndex?: number;
+  difficulty: DifficultyLevel;
+  topic: TopicCategory;
+  questionType?: QuestionType;
+  prerequisites?: string[];
+  prompt: string;
+  codeTemplate: string; // Use ___BLANK___ for blank placeholder (1 or more)
+  answer: string;
+  acceptedAnswers?: string[];
+  blanks?: FillBlankSlot[]; // Optional multi-blank specification
+  inputMode?: 'token-bank' | 'free-typing';
+  choices: string[]; // Clickable token chips (including distractor tokens)
+  hint: string;
+  explanation: string;
+}
+
+export interface FlashcardItem {
+  id: string;
+  unitCode?: string;
+  stageOrder?: number;
+  lessonGroup?: string;
+  notebookId: NotebookId;
+  difficulty: DifficultyLevel;
+  topic: TopicCategory;
+  term: string;
+  signature: string;
+  exampleFromNotebook: string;
+  exampleOutput?: string;
+  meaning: string;
+  why?: string;
+  dataMechanism?: string;
+  beginnerGotcha: string;
+  realWorldLink?: string;
+}
