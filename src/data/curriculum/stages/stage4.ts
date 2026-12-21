@@ -311,11 +311,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: "Sau khi đã đánh giá số lượng thiếu và tính giá trị thay thế ở thẻ trước, bạn có hai hướng xử lý `NaN`:\n- **`.fillna(val)`**: điền giá trị thay thế `val` (vd `0`, `s.median()`, `s.mode()[0]` hoặc `'Unknown'`) vào mọi ô `NaN`, giữ nguyên số lượng hàng.\n- **`.dropna()`**: xóa toàn bộ các hàng có chứa ít nhất một ô `NaN`; truyền **`subset=[...]`** để chỉ xóa khi thiếu ở các cột quan trọng chỉ định (giữ lại hàng nếu ô thiếu chỉ nằm ở cột khác).",
                   why: "Nhiều phép toán, biểu đồ và mô hình tính toán số không chấp nhận `NaN` hoặc bị sai lệch nếu bỏ mặc ô trống.",
                   dataMechanism:
-                        'Cả `.fillna()` và `.dropna()` đều **trả về đối tượng mới** mà không tự sửa `df` gốc nếu không gán lại. Trên `df` có 3 hàng (hàng 1 thiếu `"a"`, hàng 2 thiếu `"b"`): `df.dropna()` giữ lại `1` hàng; `df.dropna(subset=["a"])` chỉ kiểm tra cột `"a"` nên giữ lại `2` hàng.',
+                        'Cả `.fillna()` và `.dropna()` đều **trả về đối tượng mới** mà không tự sửa `df` gốc nếu không gán lại. Trên `df` có 4 hàng: cột `"a"` có `[1.0, None, 3.0, 5.0]` với trung vị `3.0`, nên `.fillna(df["a"].median())` điền `3.0`; cột `"cat"` có `["HN", "HCM", "HN", None]` với mode duy nhất là `"HN"`, nên `.fillna(df["cat"].mode()[0])` điền `"HN"`; còn `df.dropna(subset=["a"])` chỉ loại hàng thiếu ở `"a"` (giữ `3` hàng, giữ cả hàng thứ 4 chỉ thiếu `"cat"`).',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"a": [1.0, None, 3.0], "b": [10.0, 20.0, None]})\nfilled = df["a"].fillna(df["a"].median()).tolist()\ndrop_any = df.dropna()\ndrop_a = df.dropna(subset=["a"])\nprint("filled:", filled)\nprint("drop any len:", len(drop_any), "drop subset a len:", len(drop_a))',
+                        'import pandas as pd\ndf = pd.DataFrame({"a": [1.0, None, 3.0, 5.0], "cat": ["HN", "HCM", "HN", None]})\nfilled_num = df["a"].fillna(df["a"].median()).tolist()\nfilled_cat = df["cat"].fillna(df["cat"].mode()[0]).tolist()\ndrop_any = df.dropna()\ndrop_a = df.dropna(subset=["a"])\nprint("filled num:", filled_num, "| cat:", filled_cat)\nprint("drop any len:", len(drop_any), "drop subset a len:", len(drop_a))',
                   exampleOutput:
-                        "filled: [1.0, 2.0, 3.0]\ndrop any len: 1 drop subset a len: 2",
+                        "filled num: [1.0, 3.0, 3.0, 5.0] | cat: ['HN', 'HCM', 'HN', 'HN']\ndrop any len: 2 drop subset a len: 3",
                   beginnerGotcha:
                         "Quên gán lại `df = df.dropna()` khiến bảng `df` vẫn còn nguyên `NaN`; mặt khác, lạm dụng `df.dropna()` trên bảng có một cột phụ bị thiếu 80% dữ liệu sẽ làm bay mất gần hết tập dữ liệu.",
                   realWorldLink:

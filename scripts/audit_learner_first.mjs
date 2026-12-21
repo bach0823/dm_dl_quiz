@@ -224,6 +224,67 @@ const CONCEPT_DETECTORS = [
     regex: /@(classmethod|staticmethod|property)\b/,
     taughtByCardIds: ['u-1-4-4', 'u-1-4-5', 'u-1-4-6'],
   },
+  // Stage 2-8 Core APIs
+  {
+    key: 'np_round_allclose',
+    label: 'np.round() / np.allclose()',
+    regex: /\bnp\.(round|allclose)\s*\(/,
+    taughtByCardIds: ['u-2-1-4c'],
+  },
+  {
+    key: 'pd_missing_stats',
+    label: '.isna().sum() / .mode()',
+    regex: /(\.isna\s*\(\)\.sum\s*\(|\.\bmode\s*\()/,
+    taughtByCardIds: ['u-4-2-2d'],
+  },
+  {
+    key: 'pd_fillna_dropna',
+    label: '.fillna() / .dropna()',
+    regex: /\.(fillna|dropna)\s*\(/,
+    taughtByCardIds: ['u-4-2-2b'],
+  },
+  {
+    key: 'sns_figure_level',
+    label: 'sns.relplot / displot / catplot',
+    regex: /\bsns\.(relplot|displot|catplot)\s*\(/,
+    taughtByCardIds: ['u-5-1-4'],
+  },
+  {
+    key: 'sk_simple_imputer',
+    label: 'SimpleImputer',
+    regex: /\bSimpleImputer\s*\(/,
+    taughtByCardIds: ['u-6-1-3b'],
+  },
+  {
+    key: 'sk_cross_val',
+    label: 'cross_val_score / cross_validate',
+    regex: /\b(cross_val_score|cross_validate)\s*\(/,
+    taughtByCardIds: ['u-6-4-1c'],
+  },
+  {
+    key: 'sk_metrics_fn',
+    label: 'accuracy_score / precision_score / recall_score / f1_score',
+    regex: /\b(accuracy_score|precision_score|recall_score|f1_score)\s*\(/,
+    taughtByCardIds: ['u-6-4-4e'],
+  },
+  {
+    key: 'torch_tensor_ops',
+    label: 'torch.Tensor / torch.randn',
+    regex: /\btorch\.(Tensor|tensor|randn|ones|zeros)\s*\(/,
+    taughtByCardIds: ['u-8-1-2', 'u-8-1-2d'],
+  },
+  {
+    key: 'torch_conv2d',
+    label: 'nn.Conv2d',
+    regex: /\bnn\.Conv2d\s*\(/,
+    taughtByCardIds: ['u-8-2-1'],
+  },
+  {
+    key: 'torch_dataloader',
+    label: 'DataLoader',
+    regex: /\bDataLoader\s*\(/,
+    taughtByCardIds: ['u-8-3-1'],
+  },
 ];
 
 function extractTitleTokens(term, signature) {
@@ -253,7 +314,6 @@ function extractTitleTokens(term, signature) {
 function runTitleToContentAudit(stageBundles) {
   const reviewQueue = [];
   for (const bundle of stageBundles) {
-    if (bundle.stageOrder > 1) continue;
     for (const card of bundle.cards) {
       const titleTokens = extractTitleTokens(card.term, '');
       const missingInMeaning = [];
@@ -408,11 +468,10 @@ function runDependencyAndSequenceAudit(stageBundles, buildRoadmap) {
     }
   }
 
-  // Check card example forward-references inside Stage 0 & 1
+  // Check card example forward-references across Stage 0-8
   const cardIndexMap = new Map(allCards.map((c, idx) => [c.id, idx]));
   for (let i = 0; i < allCards.length; i++) {
     const card = allCards[i];
-    if ((card.stageOrder ?? 0) > 1) continue;
     for (const det of CONCEPT_DETECTORS) {
       if (det.purePythonForbidden) continue;
       if (det.regex.test(card.exampleFromNotebook)) {
@@ -469,7 +528,7 @@ function runDependencyAndSequenceAudit(stageBundles, buildRoadmap) {
               });
             }
           }
-          if (stage.order <= 1 && !lesson.isModuleQuiz) {
+          if (!lesson.isModuleQuiz) {
             const codeText =
               step.kind === 'mcq'
                 ? `${q.prompt}\n${q.codeSnippet ?? ''}\n${q.options.join('\n')}`
@@ -546,6 +605,145 @@ function runRegressionAudit(stageBundles, walkthroughs, annotatedNotebooks, buil
   return errors;
 }
 
+function runCoverageMatrixAudit(stageBundles, walkthroughs) {
+  const matrixPath = path.resolve(ROOT, 'docs/curriculum_coverage_matrix.md');
+  const errors = [];
+  const rowsWithoutExercises = [];
+  const allCards = stageBundles.flatMap((b) =>
+    b.cards.map((c) => ({ ...c, stageOrder: b.stageOrder }))
+  );
+  const cardById = new Map(allCards.map((c) => [c.id, c]));
+
+  const allExerciseIds = new Set();
+  const referencedCardIds = new Set();
+  for (const b of stageBundles) {
+    for (const q of [...b.mcqs, ...b.fillBlanks, ...(b.reorders ?? [])]) {
+      allExerciseIds.add(q.id);
+      for (const cid of [
+        ...(q.cardIds ?? []),
+        ...(q.prerequisites ?? []),
+      ]) {
+        referencedCardIds.add(cid);
+      }
+    }
+  }
+  for (const wt of walkthroughs) {
+    allExerciseIds.add(wt.id);
+    for (const p of wt.prerequisites ?? []) referencedCardIds.add(p);
+  }
+  const cardsWithoutExercises = allCards
+    .filter((c) => !referencedCardIds.has(c.id))
+    .map((c) => c.id);
+
+  if (!fs.existsSync(matrixPath)) {
+    errors.push({
+      kind: 'missing_coverage_matrix',
+      id: 'docs/curriculum_coverage_matrix.md',
+      detail: 'Thiếu file ma trận bao phủ docs/curriculum_coverage_matrix.md',
+    });
+    return {
+      rowCount: 0,
+      coveredCardCount: 0,
+      totalCards: allCards.length,
+      cardsWithoutExercises,
+      rowsWithoutExercises,
+      errors,
+    };
+  }
+
+  const lines = fs.readFileSync(matrixPath, 'utf8').split(/\r?\n/);
+  const rowLines = lines.filter((l) => /^\|\s*M-S\d+-\d+\s*\|/.test(l));
+  const coveredStages = new Set();
+  const mappedCardIds = new Set();
+
+  for (const line of rowLines) {
+    const cols = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (cols.length < 8) {
+      errors.push({ kind: 'malformed_matrix_row', id: line.slice(0, 24), detail: `Dòng bảng thiếu cột (${cols.length}/8)` });
+      continue;
+    }
+    const [rowId, stageStr, , , tokenCell, , cardCell, exerciseCell] = cols;
+    const stageOrder = Number(stageStr);
+    coveredStages.add(stageOrder);
+
+    const cardIds = cardCell
+      .replace(/`/g, '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && s !== '-');
+    const rowCards = [];
+    for (const cid of cardIds) {
+      const card = cardById.get(cid);
+      if (!card) {
+        errors.push({ kind: 'matrix_missing_card', id: rowId, detail: `Thẻ ${cid} không tồn tại` });
+        continue;
+      }
+      if (card.stageOrder !== stageOrder) {
+        errors.push({
+          kind: 'matrix_wrong_stage_card',
+          id: rowId,
+          detail: `Thẻ ${cid} thuộc Stage ${card.stageOrder}, không phải Stage ${stageOrder}`,
+        });
+      }
+      mappedCardIds.add(cid);
+      rowCards.push(card);
+    }
+
+    const combinedText = rowCards
+      .map((c) => [c.term, c.signature, c.meaning, c.exampleFromNotebook, c.exampleOutput, c.why, c.beginnerGotcha].filter(Boolean).join('\n'))
+      .join('\n');
+    const tokens = tokenCell
+      .replace(/`/g, '')
+      .split(';')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    for (const tok of tokens) {
+      if (!combinedText.includes(tok)) {
+        errors.push({
+          kind: 'matrix_missing_token',
+          id: rowId,
+          detail: `Token bắt buộc "${tok}" chưa xuất hiện trong nội dung/ví dụ các thẻ [${cardIds.join(', ')}]`,
+        });
+      }
+    }
+
+    const exIds = exerciseCell
+      .replace(/`/g, '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s && s !== '-');
+    if (exIds.length === 0) {
+      rowsWithoutExercises.push(rowId);
+    } else {
+      for (const eid of exIds) {
+        if (!allExerciseIds.has(eid)) {
+          errors.push({ kind: 'matrix_unknown_exercise', id: rowId, detail: `Bài tập ${eid} không tồn tại` });
+        }
+      }
+    }
+  }
+
+  for (const b of stageBundles) {
+    if (!coveredStages.has(b.stageOrder)) {
+      errors.push({ kind: 'matrix_missing_stage', id: `stage_${b.stageOrder}`, detail: `Ma trận thiếu Stage ${b.stageOrder}` });
+    }
+  }
+  for (const c of allCards) {
+    if (!mappedCardIds.has(c.id)) {
+      errors.push({ kind: 'matrix_unmapped_card', id: c.id, detail: `Thẻ ${c.id} (Stage ${c.stageOrder}) chưa được ánh xạ vào ma trận` });
+    }
+  }
+
+  return {
+    rowCount: rowLines.length,
+    coveredCardCount: mappedCardIds.size,
+    totalCards: allCards.length,
+    cardsWithoutExercises,
+    rowsWithoutExercises,
+    errors,
+  };
+}
+
 async function main() {
   try {
     const {
@@ -561,6 +759,9 @@ async function main() {
     const quality = runContentQualityAudit(ALL_STAGE_BUNDLES, paramMcqs);
     const dep = runDependencyAndSequenceAudit(ALL_STAGE_BUNDLES, buildRoadmapStages);
     const reg = runRegressionAudit(ALL_STAGE_BUNDLES, STAGE_WALKTHROUGHS, ANNOTATED_NOTEBOOKS, buildRoadmapStages);
+    const matrix = runCoverageMatrixAudit(ALL_STAGE_BUNDLES, STAGE_WALKTHROUGHS);
+    const titleReviewStage0_1 = titleReview.filter((r) => r.stageOrder <= 1);
+    const titleReviewStage2_8 = titleReview.filter((r) => r.stageOrder >= 2);
 
     const report = {
       summary: {
@@ -568,6 +769,12 @@ async function main() {
         totalCards: quality.cardCount,
         stage0Cards: ALL_STAGE_BUNDLES[0].cards.length,
         stage1Cards: ALL_STAGE_BUNDLES[1].cards.length,
+        coverageMatrixRows: matrix.rowCount,
+        coverageMappedCards: `${matrix.coveredCardCount}/${matrix.totalCards}`,
+        coverageMatrixErrors: matrix.errors.length,
+        cardsWithoutExercises: matrix.cardsWithoutExercises.length,
+        titleToContentReviewStage0_1: titleReviewStage0_1.length,
+        titleToContentReviewStage2_8: titleReviewStage2_8.length,
         titleToContentReviewQueue: titleReview.length,
         contentQualityIssues: quality.issues.length,
         duplicateIds: dep.duplicateIds.length,
@@ -581,6 +788,7 @@ async function main() {
       qualityIssues: quality.issues,
       dep,
       regressionErrors: reg,
+      coverageMatrix: matrix,
     };
 
     const jsonMode = process.argv.includes('--json');
@@ -589,10 +797,16 @@ async function main() {
     } else {
       console.log('=== LEARNER-FIRST CURRICULUM AUDIT SUMMARY ===');
       console.log(JSON.stringify(report.summary, null, 2));
-      if (titleReview.length > 0) {
-        console.log('\n--- [A] Title-to-Content Review Queue (Stage 0-1) ---');
-        for (const r of titleReview) {
+      if (titleReviewStage0_1.length > 0) {
+        console.log('\n--- [A1] Title-to-Content Review Queue (Stage 0-1) ---');
+        for (const r of titleReviewStage0_1) {
           console.log(`  [${r.cardId}] ${r.term} | missingMeaning=${JSON.stringify(r.missingInMeaning)} | missingExample=${JSON.stringify(r.missingInExample)}`);
+        }
+      }
+      if (titleReviewStage2_8.length > 0) {
+        console.log('\n--- [A2] Title-to-Content Review Queue (Stage 2-8, Top 30) ---');
+        for (const r of titleReviewStage2_8.slice(0, 30)) {
+          console.log(`  [S${r.stageOrder}][${r.cardId}] ${r.term} | missingMeaning=${JSON.stringify(r.missingInMeaning)} | missingExample=${JSON.stringify(r.missingInExample)}`);
         }
       }
       if (dep.forwardRefs.length > 0) {
@@ -619,6 +833,12 @@ async function main() {
           console.log(`  [${e.kind}][${e.id}] ${e.detail}`);
         }
       }
+      if (matrix.errors.length > 0) {
+        console.log('\n--- [F] Coverage Matrix Errors ---');
+        for (const m of matrix.errors) {
+          console.log(`  [${m.kind}][${m.id}] ${m.detail}`);
+        }
+      }
     }
 
     const blockingErrors =
@@ -627,6 +847,7 @@ async function main() {
       dep.forwardRefs.length +
       dep.sequenceIssues.length +
       reg.length +
+      matrix.errors.length +
       quality.issues.filter((i) =>
         ['non_pure_python_example', 'non_pure_python_question', 'blank_count_mismatch', 'missing_answer_in_choices', 'fb_leak', 'duplicate_options', 'trace_opt_explanation'].includes(i.kind)
       ).length;
