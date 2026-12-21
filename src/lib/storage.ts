@@ -50,13 +50,65 @@ export interface PathProgressState {
   roundByLesson: Record<string, number>;
 }
 
+export type FlashcardMasteryStatus =
+  | 'viewed'
+  | 'understood'
+  | 'needs_review'
+  | 'mastered'
+  | 'known'
+  | 'learning';
+
+export type NormalizedMasteryStatus =
+  | 'unseen'
+  | 'viewed'
+  | 'understood'
+  | 'needs_review'
+  | 'mastered';
+
+export function normalizeMasteryStatus(
+  status: FlashcardMasteryStatus | undefined
+): NormalizedMasteryStatus {
+  if (!status) return 'unseen';
+  if (status === 'known' || status === 'mastered') return 'mastered';
+  if (status === 'learning' || status === 'needs_review') return 'needs_review';
+  if (status === 'understood') return 'understood';
+  if (status === 'viewed') return 'viewed';
+  return 'unseen';
+}
+
+export const MASTERY_META: Record<
+  NormalizedMasteryStatus,
+  { label: string; pillClass: string }
+> = {
+  unseen: {
+    label: 'Chưa xem',
+    pillClass: 'border-slate-200 bg-slate-100 text-slate-600',
+  },
+  viewed: {
+    label: 'Đã xem',
+    pillClass: 'border-sky-200 bg-sky-50 text-sky-700',
+  },
+  understood: {
+    label: 'Đã hiểu',
+    pillClass: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+  },
+  needs_review: {
+    label: 'Cần ôn lại',
+    pillClass: 'border-amber-300 bg-amber-50 text-amber-800',
+  },
+  mastered: {
+    label: 'Đã thành thạo',
+    pillClass: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+  },
+};
+
 export interface PersistedAppState {
   shellMode: ShellMode;
   activeMode: LearningMode;
   filters: AppFilters;
   mcq: McqSessionState;
   fillBlank: FillBlankSessionState;
-  flashcardMastery: Record<string, 'known' | 'learning'>;
+  flashcardMastery: Record<string, FlashcardMasteryStatus>;
   walkthrough: WalkthroughSessionState;
   path: PathProgressState;
   customNotebooks: StoredCustomNotebook[];

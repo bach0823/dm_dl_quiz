@@ -40,6 +40,11 @@ import {
 import { DataMechanismBox } from './DataMechanismBox';
 import { parseRealWorldLink } from '../lib/realWorldLinkHelper';
 import type { LessonStep, RoadmapLesson } from '../lib/roadmap';
+import {
+  type FlashcardMasteryStatus,
+  MASTERY_META,
+  normalizeMasteryStatus,
+} from '../lib/storage';
 import { CodeBlock } from './CodeBlock';
 import { ConceptVisual } from './ConceptVisual';
 import { PrerequisitePills } from './PrerequisiteDrawer';
@@ -51,10 +56,11 @@ interface LessonPlayerProps {
   initialStepIndex: number;
   mcqAnswers: Record<string, number>;
   fillAnswers: Record<string, { value: string; isCorrect: boolean }>;
+  flashcardMastery: Record<string, FlashcardMasteryStatus>;
   onSaveStepIndex: (lessonId: string, stepIndex: number) => void;
   onAnswerMcq: (questionId: string, optionIdx: number) => void;
   onAnswerFill: (questionId: string, value: string, isCorrect: boolean) => void;
-  onMarkFlashcardKnown: (cardId: string) => void;
+  onSetFlashcardMastery: (cardId: string, status: FlashcardMasteryStatus) => void;
   onMarkWalkthroughVisited: (walkthroughId: string) => void;
   onCompleteLesson: (lessonId: string) => void;
   onReplayWithNewNumbers: (lessonId: string) => void;
@@ -151,10 +157,11 @@ export function LessonPlayer({
   initialStepIndex,
   mcqAnswers,
   fillAnswers,
+  flashcardMastery,
   onSaveStepIndex,
   onAnswerMcq,
   onAnswerFill,
-  onMarkFlashcardKnown,
+  onSetFlashcardMastery,
   onMarkWalkthroughVisited,
   onCompleteLesson,
   onReplayWithNewNumbers,
@@ -340,11 +347,30 @@ export function LessonPlayer({
     }
   };
 
-  const advanceStep = () => {
+  const syncPrereqMasteryFromQuiz = (prereqs: string[] | undefined, isCorrect: boolean) => {
+    if (!prereqs || prereqs.length === 0) return;
+    for (const cardId of prereqs) {
+      const current = normalizeMasteryStatus(flashcardMastery[cardId]);
+      if (!isCorrect) {
+        onSetFlashcardMastery(cardId, 'needs_review');
+      } else if (current !== 'needs_review') {
+        onSetFlashcardMastery(cardId, 'mastered');
+      }
+    }
+  };
+
+  const advanceStep = (explicitCardStatus?: FlashcardMasteryStatus) => {
     if (!currentStep) return;
 
     if (currentStep.kind === 'flashcard') {
-      onMarkFlashcardKnown(currentStep.card.id);
+      const currentNorm = normalizeMasteryStatus(flashcardMastery[currentStep.card.id]);
+      if (explicitCardStatus) {
+        if (explicitCardStatus === 'needs_review' || currentNorm !== 'mastered') {
+          onSetFlashcardMastery(currentStep.card.id, explicitCardStatus);
+        }
+      } else if (currentNorm === 'unseen') {
+        onSetFlashcardMastery(currentStep.card.id, 'viewed');
+      }
     } else if (currentStep.kind === 'walkthrough') {
       onMarkWalkthroughVisited(currentStep.walkthrough.id);
     }
@@ -571,6 +597,7 @@ export function LessonPlayer({
       const res = { value: serialized, isCorrect };
       setLocalFillChecked(res);
       onAnswerFill(currentStep.question.id, res.value, res.isCorrect);
+      syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, res.isCorrect);
       return;
     }
 
@@ -583,6 +610,7 @@ export function LessonPlayer({
     const res = { value: fillDraft.trim(), isCorrect };
     setLocalFillChecked(res);
     onAnswerFill(currentStep.question.id, res.value, res.isCorrect);
+    syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, res.isCorrect);
   };
 
   return (
@@ -646,7 +674,7 @@ export function LessonPlayer({
         <button
           type="button"
           disabled={stepIdx + 1 >= activeSteps.length}
-          onClick={advanceStep}
+          onClick={() => advanceStep()}
           aria-label="Bước tiếp"
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -669,9 +697,20 @@ export function LessonPlayer({
                   </span>
                 )}
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                Kiến thức cần nắm
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(() => {
+                  const status = normalizeMasteryStatus(flashcardMastery[currentStep.card.id]);
+                  const meta = MASTERY_META[status];
+                  return (
+                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.pillClass}`}>
+                      {meta.label}
+                    </span>
+                  );
+                })()}
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                  Kiến thức cần nắm
+                </span>
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -780,23 +819,39 @@ export function LessonPlayer({
             </div>
           </div>
 
-          <div className="sticky bottom-0 z-10 flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-md backdrop-blur-sm">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-md backdrop-blur-sm">
             <button
               type="button"
               disabled={stepIdx === 0}
               onClick={handlePrev}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:text-sm"
             >
               Bước trước
             </button>
-            <button
-              type="button"
-              onClick={advanceStep}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
-            >
-              <span>Đã hiểu, tiếp tục</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => advanceStep('needs_review')}
+                className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 sm:text-sm"
+              >
+                Cần ôn lại
+              </button>
+              <button
+                type="button"
+                onClick={() => advanceStep('viewed')}
+                className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:text-sm"
+              >
+                Đã xem
+              </button>
+              <button
+                type="button"
+                onClick={() => advanceStep('understood')}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 sm:text-sm"
+              >
+                <span>Đã hiểu, tiếp tục</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -872,7 +927,7 @@ export function LessonPlayer({
             </button>
             <button
               type="button"
-              onClick={advanceStep}
+              onClick={() => advanceStep()}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
             >
               <span>Đã nắm đoạn code, tiếp tục</span>
@@ -1083,11 +1138,16 @@ export function LessonPlayer({
                     const storedVal = allCorrect ? currentStep.question.correctIndex : -1;
                     setLocalMcqChecked(storedVal);
                     onAnswerMcq(currentStep.question.id, storedVal);
+                    syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, allCorrect);
                     return;
                   }
                   if (pendingOption === null) return;
                   setLocalMcqChecked(pendingOption);
                   onAnswerMcq(currentStep.question.id, pendingOption);
+                  syncPrereqMasteryFromQuiz(
+                    currentStep.question.prerequisites,
+                    pendingOption === currentStep.question.correctIndex
+                  );
                 }}
                 className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:bg-slate-300"
               >
@@ -1096,7 +1156,7 @@ export function LessonPlayer({
             ) : (
               <button
                 type="button"
-                onClick={advanceStep}
+                onClick={() => advanceStep()}
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-slate-800"
               >
                 <span>{stepIdx + 1 >= activeSteps.length ? 'Hoàn thành bài' : 'Tiếp tục'}</span>
@@ -1399,6 +1459,7 @@ export function LessonPlayer({
                     reorderLines.every((l, i) => l === currentStep.question.correctLines[i]);
                   setLocalReorderChecked({ lines: reorderLines, isCorrect });
                   onAnswerFill(currentStep.question.id, reorderLines.join('\n'), isCorrect);
+                  syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, isCorrect);
                 }}
                 className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
               >
@@ -1407,7 +1468,7 @@ export function LessonPlayer({
             ) : (
               <button
                 type="button"
-                onClick={advanceStep}
+                onClick={() => advanceStep()}
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-slate-800"
               >
                 <span>{stepIdx + 1 >= activeSteps.length ? 'Hoàn thành bài' : 'Tiếp tục'}</span>
@@ -1652,7 +1713,7 @@ export function LessonPlayer({
             ) : (
               <button
                 type="button"
-                onClick={advanceStep}
+                onClick={() => advanceStep()}
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-slate-800"
               >
                 <span>{stepIdx + 1 >= activeSteps.length ? 'Hoàn thành bài' : 'Tiếp tục'}</span>

@@ -14,14 +14,17 @@ import { DataMechanismBox } from './DataMechanismBox';
 import { parseRealWorldLink } from '../lib/realWorldLinkHelper';
 import { CodeBlock } from './CodeBlock';
 
+import type { FlashcardMasteryStatus } from '../lib/storage';
+import { MASTERY_META, normalizeMasteryStatus } from '../lib/storage';
+
 interface FlashcardViewProps {
   cards: FlashcardItem[];
-  mastery: Record<string, 'known' | 'learning'>;
-  onSetMastery: (cardId: string, status: 'known' | 'learning') => void;
+  mastery: Record<string, FlashcardMasteryStatus>;
+  onSetMastery: (cardId: string, status: FlashcardMasteryStatus) => void;
   onResetFilters: () => void;
 }
 
-type MasteryFilter = 'all' | 'unmastered' | 'known';
+type MasteryFilter = 'all' | 'unmastered' | 'needs_review' | 'known';
 
 export function FlashcardView({
   cards,
@@ -34,9 +37,10 @@ export function FlashcardView({
   const [flipped, setFlipped] = useState<boolean>(false);
 
   const visibleCards = cards.filter((c) => {
-    const status = mastery[c.id];
-    if (masteryFilter === 'known') return status === 'known';
-    if (masteryFilter === 'unmastered') return status !== 'known';
+    const status = normalizeMasteryStatus(mastery[c.id]);
+    if (masteryFilter === 'known') return status === 'mastered';
+    if (masteryFilter === 'needs_review') return status === 'needs_review';
+    if (masteryFilter === 'unmastered') return status !== 'mastered';
     return true;
   });
 
@@ -47,7 +51,7 @@ export function FlashcardView({
     setFlipped(false);
   }, [activeCard?.id]);
 
-  const handleMark = (status: 'known' | 'learning') => {
+  const handleMark = (status: FlashcardMasteryStatus) => {
     if (!activeCard) return;
     onSetMastery(activeCard.id, status);
     setFlipped(false);
@@ -64,16 +68,19 @@ export function FlashcardView({
         e.preventDefault();
         setFlipped((v) => !v);
       } else if (e.key === '1') {
-        handleMark('learning');
+        handleMark('needs_review');
       } else if (e.key === '2') {
-        handleMark('known');
+        handleMark('understood');
+      } else if (e.key === '3') {
+        handleMark('mastered');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const knownCount = cards.filter((c) => mastery[c.id] === 'known').length;
+  const knownCount = cards.filter((c) => normalizeMasteryStatus(mastery[c.id]) === 'mastered').length;
+  const reviewCount = cards.filter((c) => normalizeMasteryStatus(mastery[c.id]) === 'needs_review').length;
 
   return (
     <div className="space-y-4">
@@ -82,8 +89,9 @@ export function FlashcardView({
           {(
             [
               { id: 'all', label: `Tất cả (${cards.length})` },
-              { id: 'unmastered', label: `Cần ôn (${cards.length - knownCount})` },
-              { id: 'known', label: `Đã thuộc (${knownCount})` },
+              { id: 'unmastered', label: `Chưa thành thạo (${cards.length - knownCount})` },
+              { id: 'needs_review', label: `Cần ôn (${reviewCount})` },
+              { id: 'known', label: `Thành thạo (${knownCount})` },
             ] as const
           ).map((tab) => (
             <button
@@ -149,6 +157,9 @@ export function FlashcardView({
                 </span>
                 <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_META[activeCard.difficulty].pillClass}`}>
                   {DIFFICULTY_META[activeCard.difficulty].label}
+                </span>
+                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${MASTERY_META[normalizeMasteryStatus(mastery[activeCard.id])].pillClass}`}>
+                  {MASTERY_META[normalizeMasteryStatus(mastery[activeCard.id])].label}
                 </span>
               </div>
 
@@ -266,22 +277,29 @@ export function FlashcardView({
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => handleMark('learning')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-900 transition hover:bg-amber-100"
+                onClick={() => handleMark('needs_review')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900 transition hover:bg-amber-100"
               >
                 <Repeat className="h-4 w-4" />
-                <span>Cần ôn lại (1)</span>
+                <span>Cần ôn (1)</span>
               </button>
               <button
                 type="button"
-                onClick={() => handleMark('known')}
+                onClick={() => handleMark('understood')}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2.5 text-sm font-semibold text-indigo-800 transition hover:bg-indigo-100"
+              >
+                <span>Đã hiểu (2)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMark('mastered')}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
                 <Check className="h-4 w-4" />
-                <span>Đã thuộc (2)</span>
+                <span>Thành thạo (3)</span>
               </button>
             </div>
           </div>

@@ -576,6 +576,7 @@ export function App() {
               initialStepIndex={state.path.stepIndexByLesson[activeLesson.id] ?? 0}
               mcqAnswers={state.mcq.answersById}
               fillAnswers={state.fillBlank.answersById}
+              flashcardMastery={state.flashcardMastery}
               theme={theme}
               onToggleTheme={toggleTheme}
               onSaveStepIndex={(lessonId, stepIndex) =>
@@ -611,10 +612,10 @@ export function App() {
                   },
                 }))
               }
-              onMarkFlashcardKnown={(cardId) =>
+              onSetFlashcardMastery={(cardId, status) =>
                 setState((prev) => ({
                   ...prev,
-                  flashcardMastery: { ...prev.flashcardMastery, [cardId]: 'known' },
+                  flashcardMastery: { ...prev.flashcardMastery, [cardId]: status },
                 }))
               }
               onMarkWalkthroughVisited={(walkthroughId) =>
