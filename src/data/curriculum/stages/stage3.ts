@@ -40,14 +40,14 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Mô hình state-machine (pyplot), plt.figure & plt.rcParams",
                   signature:
                         'plt.rcParams["figure.figsize"] = (9, 4) | fig = plt.figure(figsize=(9, 4))',
-                  meaning: 'Matplotlib là thư viện vẽ biểu đồ phổ biến nhất trong Python. Khi viết `import matplotlib.pyplot as plt`, bạn dùng giao diện **`pyplot`** hoạt động theo cơ chế **state-machine** (máy trạng thái): `plt` luôn ngầm nhớ một **"khung hình hiện hành"** (active figure) để mọi lệnh vẽ `plt.*` gọi sau đó tự động vẽ lên đúng khung đó mà bạn không cần truyền tên biến khung vào từng lệnh. Trong Matplotlib, khung vẽ gồm 2 lớp: **`Figure`** là "tờ giấy trắng" bên ngoài, còn **`Axes`** là vùng khung trục tọa độ X/Y bên trong nơi dữ liệu thực sự hiện lên. **`plt.figure(figsize=(w, h))`** chủ động mở một tờ giấy `Figure` mới rộng `w` inch × cao `h` inch và đặt nó làm khung hiện hành. Để khỏi lặp lại `figsize` mỗi lần mở hình mới, **`plt.rcParams`** (từ điển cấu hình mặc định toàn phiên) cho phép đặt **`plt.rcParams["figure.figsize"] = (6, 3)`** dùng chung cho mọi `plt.figure()` tạo sau đó.',
+                  meaning: 'Matplotlib là thư viện vẽ biểu đồ phổ biến nhất trong Python. Khi viết `import matplotlib.pyplot as plt`, bạn dùng giao diện **`pyplot`** hoạt động theo cơ chế **state-machine** (máy trạng thái): `plt` luôn ngầm nhớ một **"khung hình hiện hành"** (active figure) để mọi lệnh vẽ `plt.*` gọi sau đó tự động vẽ lên đúng khung đó mà bạn không cần truyền tên biến khung vào từng lệnh. Trong Matplotlib, khung vẽ gồm 2 lớp: **`Figure`** là "tờ giấy trắng" bên ngoài, còn **`Axes`** là vùng khung trục tọa độ X/Y bên trong nơi dữ liệu thực sự hiện lên. **`plt.figure(figsize=(w, h))`** chủ động mở một tờ giấy `Figure` mới rộng `w` inch × cao `h` inch (ghi đè kích thước mặc định nếu cần cho riêng biểu đồ đó) và đặt nó làm khung hiện hành. Để khỏi lặp lại `figsize` mỗi lần mở hình mới, **`plt.rcParams`** (từ điển cấu hình mặc định toàn phiên) cho phép đặt **`plt.rcParams["figure.figsize"] = (9, 4)`** dùng chung cho mọi `plt.figure()` tạo sau đó.',
                   why: "Nếu không mở `plt.figure()` mới khi bắt đầu biểu đồ khác, các lệnh vẽ sau sẽ đè lên biểu đồ cũ; còn `plt.rcParams` giúp chuẩn hóa kích thước cả notebook ngay từ cell đầu tiên.",
                   dataMechanism:
-                        '`plt.rcParams["figure.figsize"] = (6, 3)` ghi `[6.0, 3.0]` vào cấu hình toàn cục → khi gọi `plt.figure()` không tham số, Matplotlib đọc cặp số đó để cấp phát tờ giấy `6×3` inch và gắn làm khung hiện hành → khi gọi `plt.plot(...)` (học chi tiết ở thẻ kế tiếp), `pyplot` tự tạo một `Axes` trên tờ giấy đó để vẽ.',
+                        '`plt.rcParams["figure.figsize"] = (9, 4)` ghi `[9.0, 4.0]` vào cấu hình toàn cục → khi gọi `plt.figure(figsize=(6, 3))`, đối số `figsize=(6, 3)` truyền trực tiếp ghi đè kích thước mặc định cho riêng khung hình này (tờ giấy `6×3` inch) và đặt làm khung hiện hành → khi gọi `plt.plot(...)` (học chi tiết ở thẻ kế tiếp), `pyplot` tự tạo một `Axes` trên tờ giấy đó để vẽ.',
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.rcParams["figure.figsize"] = (6, 3)\nfig = plt.figure()\nplt.plot([1, 2, 3], [0.60, 0.75, 0.82])\nprint("Default figsize:", plt.rcParams["figure.figsize"])\nprint("Current fig size (in):", tuple(round(float(v), 1) for v in fig.get_size_inches()))',
+                        'import matplotlib.pyplot as plt\nplt.rcParams["figure.figsize"] = (9, 4)\nfig = plt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.60, 0.75, 0.82])\nprint("Default figsize:", plt.rcParams["figure.figsize"])',
                   exampleOutput:
-                        "Default figsize: [6.0, 3.0]\nCurrent fig size (in): (6.0, 3.0)\n(Tờ giấy Figure rộng 6 inch, cao 3 inch chứa một Axes vẽ đường tăng từ 0.60 lên 0.82)",
+                        "Default figsize: [9.0, 4.0]\n(Tờ giấy Figure rộng 6 inch, cao 3 inch do figsize=(6, 3) ghi đè mặc định, chứa một Axes vẽ đường tăng từ 0.60 lên 0.82)",
                   exampleImage: "./charts/u-3-1-1.png",
                   beginnerGotcha:
                         "Đơn vị của `figsize=(w, h)` là **inch** (không phải pixel), nên đặt `(800, 600)` sẽ tạo ảnh khổng lồ gây tràn RAM. Ngoài ra, thay đổi `plt.rcParams` chỉ áp dụng cho các `Figure` tạo *sau* dòng thiết lập đó.",
@@ -70,9 +70,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`plt.plot(x, y, ...)` ghép từng phần tử cùng chỉ số `(x[0], y[0]), (x[1], y[1]), ...`, dựng các đoạn thẳng nối giữa chúng rồi đặt ký hiệu `marker` tại đúng mỗi tọa độ gốc.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nlines1 = plt.plot([1, 2, 3], [0.65, 0.78, 0.86], linestyle="-", marker="o")\nlines2 = plt.plot([1, 2, 3], [0.60, 0.74, 0.81], linestyle="--", marker="s")\nprint("Line 1 style/marker:", lines1[0].get_linestyle(), lines1[0].get_marker())\nprint("Line 2 style/marker:", lines2[0].get_linestyle(), lines2[0].get_marker())',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.65, 0.78, 0.86], linestyle="-", marker="o")\nplt.plot([1, 2, 3], [0.60, 0.74, 0.81], linestyle="--", marker="s")\nplt.plot([1, 2, 3], [0.55, 0.68, 0.75], linestyle=":", marker="^")',
                   exampleOutput:
-                        "Line 1 style/marker: - o\nLine 2 style/marker: -- s\n(Cùng một khung hình có đường nét liền chấm tròn nằm trên và đường gạch đứt chấm vuông nằm dưới)",
+                        "(Cùng một khung hình gồm 3 đường theo thứ tự từ trên xuống: đường nét liền '-' kèm chấm tròn 'o', đường gạch đứt '--' kèm chấm vuông 's', và đường nét chấm ':' kèm tam giác '^')",
                   exampleImage: "./charts/u-3-1-1c.png",
                   beginnerGotcha:
                         "Nếu `len(x) != len(y)` hoặc quên thứ tự `(x, y)` (truyền mỗi một mảng `plt.plot(y)` thì trục X tự lấy `0, 1, 2, ...`), đường vẽ sẽ sai trục hoặc văng `ValueError`. Gọi `plt.plot` cho biểu đồ mới mà quên `plt.figure()` sẽ vẽ chồng lên biểu đồ cũ.",
@@ -93,11 +93,11 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   meaning: '`plt.plot` nối các điểm thành đường liên tục nên không phù hợp để so sánh những **nhóm danh mục rời rạc** (như từng nghề nghiệp hay bậc học — không có khái niệm "nằm giữa" kỹ sư và quản lý). Để so sánh giá trị đã tổng hợp của từng nhóm, ta dùng biểu đồ cột: **`plt.bar(names, vals)`** dựng các cột đứng có chiều cao bằng `vals[i]` tại nhãn `names[i]`; còn **`plt.barh(names, vals)`** (`h` = *horizontal*) xoay các thanh nằm ngang với chiều dài bằng `vals[i]` để tên nhãn dài (như `"High School"`, `"Master Degree"`) hiển thị trọn vẹn theo chiều ngang mà không bị đè chữ.',
                   why: "Chọn đúng hướng cột giúp bảng so sánh danh mục dễ đọc ngay lập tức: ít nhãn ngắn dùng `plt.bar`, nhiều nhãn hoặc tên nhãn dài dùng `plt.barh`.",
                   dataMechanism:
-                        "Cả `plt.bar` và `plt.barh` đều ánh xạ 1-1 từng cặp `(names[i], vals[i])` bạn đã tính sẵn thành một hình chữ nhật (`Rectangle`); chỉ khác chiều trải dài là trục Y (`bar`) hay trục X (`barh`).",
+                        "Cả `plt.bar` và `plt.barh` đều ánh xạ 1-1 từng cặp `(names[i], vals[i])` bạn đã tính sẵn thành một thanh hình chữ nhật; chỉ khác chiều trải dài là trục Y (`bar`) hay trục X (`barh`). Để đặt hai biểu đồ `pyplot` cạnh nhau trên một khung hình `1×2`, dùng `plt.subplot(1, 2, 1)` và `plt.subplot(1, 2, 2)` (1 hàng, 2 cột, chọn lần lượt ô 1 và ô 2).",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nbars = plt.barh(["High School", "Master Degree", "PhD"], [30, 55, 72])\nprint("Bar widths:", [int(b.get_width()) for b in bars])',
+                        'import matplotlib.pyplot as plt\nnames = ["High School", "Master Degree", "PhD"]\nvals = [30, 55, 72]\nplt.figure(figsize=(8.5, 3))\nplt.subplot(1, 2, 1)\nplt.barh(names, vals)\nplt.subplot(1, 2, 2)\nplt.bar(["HS", "MSc", "PhD"], vals)',
                   exampleOutput:
-                        "Bar widths: [30, 55, 72]\n(Ba thanh ngang tương ứng từ dưới lên: High School dài 30, Master Degree dài 55, PhD dài 72)",
+                        "(Ô trái dùng plt.barh vẽ 3 thanh ngang hiển thị trọn nhãn dài: High School=30, Master Degree=55, PhD=72; ô phải dùng plt.bar vẽ 3 cột đứng với nhãn ngắn HS=30, MSc=55, PhD=72)",
                   exampleImage: "./charts/u-3-1-1b.png",
                   beginnerGotcha:
                         "Đưa dữ liệu thô chưa đếm/chưa gộp nhóm (ví dụ 1.000 số tuổi) vào `plt.bar` sẽ vẽ 1.000 cột riêng lẻ thay vì thống kê phân phối — khi đó phải dùng `plt.hist`. Ngoài ra `len(names)` phải bằng `len(vals)`.",
@@ -115,14 +115,14 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Biểu đồ phân phối tần suất (plt.hist)",
                   signature:
                         "counts, edges, patches = plt.hist(data, bins=10)",
-                  meaning: 'Khi có hàng nghìn con số liên tục (ví dụ độ tuổi hoặc thu nhập của 30.000 người), bạn chưa có sẵn nhóm để đưa vào `plt.bar`. **`plt.hist(data, bins=...)`** (histogram) nhận trực tiếp mảng số 1D thô đó, tự tìm `[min, max]`, chia đều thành **`bins`** khoảng liên tiếp (gọi là các *bin*), **đếm xem có bao nhiêu giá trị rơi vào mỗi khoảng**, rồi dựng các cột đứng sát nhau thể hiện mật độ phân phối. Hàm trả về bộ 3 `(counts, edges, patches)`: mảng số lượng đếm được mỗi khoảng, mảng ranh giới các khoảng, và danh sách cột vẽ.',
+                  meaning: 'Khi có hàng nghìn con số liên tục (ví dụ độ tuổi hoặc thu nhập của 30.000 người), bạn chưa có sẵn nhóm để đưa vào `plt.bar`. **`plt.hist(data, bins=...)`** (histogram) nhận trực tiếp mảng số 1D thô đó, tự tìm `[min, max]`, chia đều thành **`bins`** khoảng liên tiếp (gọi là các *bin*), **đếm xem có bao nhiêu giá trị rơi vào mỗi khoảng**, rồi dựng các cột đứng sát nhau thể hiện mật độ phân phối (truyền thêm **`edgecolor="black"`** để kẻ viền đen phân tách rõ ranh giới giữa các cột bin liền kề). Hàm trả về bộ 3 `(counts, edges, patches)`: mảng số lượng đếm được mỗi khoảng, mảng ranh giới các khoảng, và danh sách cột vẽ.',
                   why: "Cho thấy dữ liệu tập trung đông ở khoảng nào, có bị lệch trái/phải hay có hai đỉnh không chỉ từ một mảng số thô.",
                   dataMechanism:
                         "Với `[10, 12, 15, 22, 28]` và `bins=3`, `min=10`, `max=28` nên độ rộng mỗi khoảng là `(28 - 10) / 3 = 6`: khoảng 1 là `[10, 16)` chứa `{10, 12, 15}` → `3`; khoảng 2 là `[16, 22)` chứa `{}` → `0`; khoảng 3 là `[22, 28]` (đóng hai đầu ở bin cuối) chứa `{22, 28}` → `2`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\ncounts, edges, _ = plt.hist([10, 12, 15, 22, 28], bins=3, edgecolor="black")\nprint("Hist counts:", counts.tolist())\nprint("Bin edges:", [round(float(e), 1) for e in edges])',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\ncounts, edges, _ = plt.hist([10, 12, 15, 22, 28], bins=3, edgecolor="black")\nprint("Hist counts:", counts)\nprint("Bin edges:", edges)',
                   exampleOutput:
-                        "Hist counts: [3.0, 0.0, 2.0]\nBin edges: [10.0, 16.0, 22.0, 28.0]\n(Khoảng [10, 16) cao 3, khoảng [16, 22) trống 0, khoảng [22, 28] cao 2)",
+                        "Hist counts: [3. 0. 2.]\nBin edges: [10. 16. 22. 28.]\n(Khoảng [10, 16) cao 3, khoảng [16, 22) trống 0, khoảng [22, 28] cao 2, các cột có viền đen tách rõ từng bin)",
                   exampleImage: "./charts/u-3-1-1d.png",
                   beginnerGotcha:
                         "Chọn `bins` quá nhỏ (vd `bins=2`) làm gộp mất đặc điểm phân phối, còn `bins` quá lớn (vd `bins=500`) khiến biểu đồ thành răng cưa thưa thớt toàn `0` và `1`. Khác `plt.bar`, `plt.hist` chỉ nhận 1 mảng số liệu thô chứ không nhận cặp `(nhãn, chiều_cao)`.",
@@ -145,9 +145,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`plt.scatter` vẽ tại mỗi `(x[i], y[i])` một ký hiệu `marker` độc lập có diện tích `s` point² và đường viền `edgecolors`, lưu toàn bộ vào một đối tượng `PathCollection`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nx = [1.0, 2.0, 3.0, 4.0]\ny = [2.1, 1.9, 4.2, 3.8]\nsc = plt.scatter(x, y, s=90, marker="^", edgecolors="black")\nprint("Point count:", len(sc.get_offsets()))',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nx = [1.0, 2.0, 3.0, 4.0]\ny = [2.1, 1.9, 4.2, 3.8]\nplt.scatter(x, y, s=90, marker="^", edgecolors="black")',
                   exampleOutput:
-                        "Point count: 4\n(4 hình tam giác rời rạc có viền đen nằm tại các tọa độ (1.0, 2.1), (2.0, 1.9), (3.0, 4.2) và (4.0, 3.8))",
+                        "(4 hình tam giác rời rạc có viền đen nằm tại các tọa độ (1.0, 2.1), (2.0, 1.9), (3.0, 4.2) và (4.0, 3.8))",
                   exampleImage: "./charts/u-3-1-2.png",
                   beginnerGotcha:
                         "Nhầm `s` với tham số `markersize` của `plt.plot`: ở `plt.plot`, `markersize=10` đã khá to, còn ở `plt.scatter`, `s=10` rất nhỏ vì tính theo diện tích (`10² = 100` mới tương đương).",
@@ -164,15 +164,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Ánh xạ màu dữ liệu (c, cmap) & Thanh thước màu (plt.colorbar)",
                   signature:
-                        'sc = plt.scatter(x, y, c=labels, cmap="coolwarm") | plt.colorbar(label="Class")',
-                  meaning: 'Biểu đồ phẳng 2D chỉ có hai trục X và Y; để biểu diễn thêm **giá trị thứ 3** (như nhãn lớp `0`/`1` hay nhiệt độ), ta tô màu mỗi điểm theo giá trị số của nó. Truyền **`c=labels`** (mảng số cùng độ dài với `x, y`) kết hợp **`cmap="coolwarm"`** (*colormap* — bảng chuyển sắc ánh xạ số nhỏ nhất sang đầu màu này, số lớn nhất sang đầu màu kia). Lệnh `plt.scatter(..., c=...)` tạo ra một đối tượng ánh xạ số→màu (gọi là *ScalarMappable*); sau đó gọi **`plt.colorbar(label="Class")`** sẽ tự tìm đối tượng đó để dựng thanh thước màu bên cạnh giúp người xem tra ngược từ màu ra số.',
+                        'sc = plt.scatter(x, y, c=labels, cmap="coolwarm") | plt.colorbar(sc, label="Class")',
+                  meaning: 'Biểu đồ phẳng 2D chỉ có hai trục X và Y; để biểu diễn thêm **giá trị thứ 3** (như nhãn lớp `0`/`1` hay nhiệt độ), ta tô màu mỗi điểm theo giá trị số của nó. Truyền **`c=labels`** (mảng số cùng độ dài với `x, y`) kết hợp **`cmap="coolwarm"`** (*colormap* — bảng chuyển sắc ánh xạ số nhỏ nhất sang đầu màu này, số lớn nhất sang đầu màu kia). Lệnh `sc = plt.scatter(..., c=...)` tạo ra một đối tượng ánh xạ số→màu (gọi là *ScalarMappable*); sau đó gọi **`plt.colorbar(sc, label="Class")`** (hoặc gọi gọn `plt.colorbar(label="Class")` để tự lấy đối tượng vẽ gần nhất) sẽ dựng thanh thước màu bên cạnh giúp người xem tra ngược từ màu ra số.',
                   why: "Biểu diễn đồng thời 3 chiều thông tin `(x, y, giá_trị_màu)` trên cùng mặt phẳng 2D — rất phổ biến khi trực quan hóa phân lớp hoặc giảm chiều `PCA`/`t-SNE`.",
                   dataMechanism:
-                        "`c=labels` gắn mảng giá trị `[0, 0, 1, 1]` vào `sc` → `cmap=\"coolwarm\"` nội suy `0` thành xanh và `1` thành đỏ → `plt.colorbar()` đọc dải giá trị và bảng màu của `sc` để vẽ thanh chú thích từ `0.0` tới `1.0`.",
+                        "`c=labels` gắn mảng giá trị `[0, 0, 1, 1]` vào `sc` → `cmap=\"coolwarm\"` nội suy `0` thành xanh và `1` thành đỏ → `plt.colorbar(sc, label=\"Class\")` đọc dải giá trị và bảng màu của `sc` để vẽ thanh chú thích từ `0.0` tới `1.0`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nx = [1.0, 2.0, 3.0, 4.0]\ny = [2.1, 1.9, 4.2, 3.8]\nlabels = [0, 0, 1, 1]\nsc = plt.scatter(x, y, c=labels, cmap="coolwarm", s=80, edgecolors="black")\nplt.colorbar(label="Class")\nprint("Mapped values:", sc.get_array().tolist())',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nx = [1.0, 2.0, 3.0, 4.0]\ny = [2.1, 1.9, 4.2, 3.8]\nlabels = [0, 0, 1, 1]\nsc = plt.scatter(x, y, c=labels, cmap="coolwarm", s=80, edgecolors="black")\nplt.colorbar(sc, label="Class")',
                   exampleOutput:
-                        "Mapped values: [0.0, 0.0, 1.0, 1.0]\n(2 điểm trái màu xanh ứng với 0, 2 điểm phải màu đỏ ứng với 1, kèm thanh thước màu Class từ 0.0 đến 1.0)",
+                        "(2 điểm trái màu xanh ứng với nhãn 0, 2 điểm phải màu đỏ ứng với nhãn 1, kèm thanh thước màu Class từ 0.0 đến 1.0)",
                   exampleImage: "./charts/u-3-1-2b.png",
                   beginnerGotcha:
                         'Truyền đồng thời `c=labels` và `color="red"` sẽ gây xung đột. Gọi `plt.colorbar()` ngay sau `plt.plot(x, y)` (không có mảng ánh xạ số→màu) sẽ báo lỗi `RuntimeError: No mappable was found to use for colorbar`.',
@@ -195,9 +195,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`plt.grid(True, linestyle=\"--\", alpha=0.5)` bật các đường `gridline` gắn với vạch chia chính của hai trục X và Y ở lớp nền phía sau dữ liệu với độ mờ `50%`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nsc = plt.scatter([1.0, 2.0, 2.2, 4.0], [2.1, 1.9, 2.0, 3.8], s=100, alpha=0.75)\nplt.grid(True, linestyle="--", alpha=0.5)\nprint("Points alpha:", sc.get_alpha())',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.scatter([1.0, 2.0, 2.2, 4.0], [2.1, 1.9, 2.0, 3.8], s=100, alpha=0.75)\nplt.grid(True, linestyle="--", alpha=0.5)',
                   exampleOutput:
-                        "Points alpha: 0.75\n(Nền biểu đồ có lưới nét đứt mờ 50% giúp dóng tọa độ, các chấm tròn có độ mờ 0.75 nên chỗ hai điểm gần nhau (2.0, 1.9) và (2.2, 2.0) vẫn thấy phần chồng lấn)",
+                        "(Nền biểu đồ có lưới nét đứt mờ 50% giúp dóng tọa độ; các chấm tròn có độ mờ alpha=0.75 nên hai điểm gần nhau (2.0, 1.9) và (2.2, 2.0) vẫn thấy rõ phần chồng lấn)",
                   exampleImage: "./charts/u-3-1-2c.png",
                   beginnerGotcha:
                         'Đặt `plt.grid(True)` với `alpha=1.0` và nét liền đậm khiến lưới rối mắt ngang với đường dữ liệu; luôn giữ `alpha` khoảng `0.3`–`0.6` cho lưới. Truyền `alpha` ngoài khoảng `[0, 1]` sẽ văng `ValueError`.',
@@ -220,9 +220,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "Mỗi lệnh vẽ có `label=\"...\"` lưu tên chuỗi vào thuộc tính của đường vẽ đó → khi gọi `plt.legend()`, `pyplot` quét tất cả đối tượng trên `Axes` hiện hành có `label` (không bắt đầu bằng `_`) để tạo hộp chú thích tương ứng.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.65, 0.78, 0.86], marker="o", label="Train")\nplt.plot([1, 2, 3], [0.60, 0.74, 0.81], linestyle="--", marker="s", label="Val")\nplt.title("Accuracy by Epoch")\nplt.xlabel("Epoch")\nplt.ylabel("Accuracy")\nleg = plt.legend()\nprint("Legend labels:", [t.get_text() for t in leg.get_texts()])',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.65, 0.78, 0.86], marker="o", label="Train")\nplt.plot([1, 2, 3], [0.60, 0.74, 0.81], linestyle="--", marker="s", label="Val")\nplt.title("Accuracy by Epoch")\nplt.xlabel("Epoch")\nplt.ylabel("Accuracy")\nplt.legend()',
                   exampleOutput:
-                        "Legend labels: ['Train', 'Val']\n(Biểu đồ có tiêu đề 'Accuracy by Epoch', trục X 'Epoch', trục Y 'Accuracy' và hộp chú thích hiển thị hai đường Train, Val)",
+                        "(Biểu đồ có tiêu đề 'Accuracy by Epoch', trục X 'Epoch', trục Y 'Accuracy' và hộp chú thích hiển thị hai đường Train, Val)",
                   exampleImage: "./charts/u-3-1-3.png",
                   beginnerGotcha:
                         'Đã viết `label="Train"` trong `plt.plot(...)` nhưng quên gọi `plt.legend()` thì hộp chú thích hoàn toàn không hiện ra. Ngược lại, gọi `plt.legend()` khi không có lệnh vẽ nào truyền `label="..."` sẽ báo cảnh báo `No artists with labels found`.',
@@ -245,9 +245,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`plt.yscale(\"log\")` biến đổi tọa độ hiển thị theo $\\log_{10}(y)$ trước khi vẽ lên trục, còn `plt.ylim(5, 2000)` đặt lại cặp giới hạn dưới–trên của trục Y hiện hành.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [10, 100, 1000], marker="o")\nplt.xlim(0.8, 3.2)\nplt.ylim(5, 2000)\nplt.yscale("log")\nprint("Y-limits:", tuple(float(v) for v in plt.ylim()))',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [10, 100, 1000], marker="o")\nplt.xlim(0.8, 3.2)\nplt.ylim(5, 2000)\nplt.yscale("log")',
                   exampleOutput:
-                        "Y-limits: (5.0, 2000.0)\n(Trên trục Y thang logarit, các mốc 10, 100, 1000 cách đều nhau nên 3 điểm tạo thành đường thẳng đi lên rõ nét)",
+                        "(Khung nhìn X=[0.8, 3.2], Y=[5, 2000]; trên trục Y thang logarit, các mốc 10, 100, 1000 cách đều nhau nên 3 điểm tạo thành đường thẳng đi lên rõ nét)",
                   exampleImage: "./charts/u-3-1-3c.png",
                   beginnerGotcha:
                         'Thang logarit không biểu diễn được số `0` hoặc số âm (`log(0)` không xác định), nên đừng đặt `plt.ylim(0, 1000)` khi đang bật `plt.yscale("log")` — hãy bắt đầu từ số dương nhỏ như `plt.ylim(1, 2000)` hoặc `0.5`.',
@@ -264,15 +264,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Lưu ảnh (plt.savefig) & Hiển thị (plt.show)",
                   signature:
-                        'plt.savefig("out.png", dpi=150, bbox_inches="tight") | plt.show()',
-                  meaning: 'Để lưu biểu đồ ra đĩa làm báo cáo, dùng **`plt.savefig("ten_file.png", dpi=150, bbox_inches="tight")`**. Hai tham số quan trọng là **`dpi`** (*dots per inch* — mật độ điểm ảnh, `150`–`300` cho ảnh sắc nét hơn mặc định `100`) và **`bbox_inches="tight"`** (tự đo lại đường bao quanh toàn bộ chữ tiêu đề/nhãn trục rồi nới viền trắng vừa khít để chữ rìa không bị xén mất). Còn **`plt.show()`** mở cửa sổ hoặc xuất hình lên màn hình. Quy tắc sống còn là **luôn gọi `plt.savefig(...)` TRƯỚC `plt.show()`**.',
+                        'plt.savefig("out.png", dpi=150, bbox_inches="tight") | fig.savefig("out.png") | plt.show()',
+                  meaning: 'Để lưu biểu đồ ra đĩa làm báo cáo, dùng **`plt.savefig("ten_file.png", dpi=150, bbox_inches="tight")`** (hoặc gọi phương thức **`fig.savefig(...)`** trực tiếp trên biến `fig = plt.figure(...)`). Hai tham số quan trọng là **`dpi`** (*dots per inch* — mật độ điểm ảnh, `150`–`300` cho ảnh sắc nét hơn mặc định `100`) và **`bbox_inches="tight"`** (tự đo lại đường bao quanh toàn bộ chữ tiêu đề/nhãn trục rồi nới viền trắng vừa khít để chữ rìa không bị xén mất). Còn **`plt.show()`** mở cửa sổ hoặc xuất hình lên màn hình. Quy tắc sống còn là **luôn gọi `plt.savefig(...)` (hoặc `fig.savefig(...)`) TRƯỚC `plt.show()`**.',
                   why: "Đảm bảo file ảnh xuất ra sắc nét, không bị cắt mất nhãn trục và không bị biến thành ảnh trắng trơn.",
                   dataMechanism:
-                        "Trong chế độ `plt.show()` dạng blocking (thường gặp khi chạy script Python), sau khi hiển thị và đóng cửa sổ, `pyplot` giải phóng và gỡ đăng ký các `Figure` hiện hành; gọi `plt.savefig(...)` sau thời điểm đó sẽ lưu một `Figure` rỗng vừa tạo mới. Nếu bắt buộc phải lưu sau `show()`, hãy giữ biến `fig = plt.figure()` và gọi `fig.savefig(...)`; an toàn nhất vẫn là lưu trước khi `show()`.",
+                        "Trong chế độ `plt.show()` dạng blocking (thường gặp khi chạy script Python), sau khi hiển thị và đóng cửa sổ, `pyplot` giải phóng và gỡ đăng ký các `Figure` hiện hành; gọi `plt.savefig(...)` sau thời điểm đó sẽ lưu một `Figure` rỗng vừa tạo mới. Nếu giữ biến `fig = plt.figure()` để gọi `fig.savefig(...)` thì vẫn giữ được tham chiếu, nhưng an toàn và chuẩn mực nhất vẫn là lưu trước khi gọi `plt.show()`.",
                   exampleFromNotebook:
-                        'import os, tempfile, matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.60, 0.75, 0.82], marker="o")\nplt.title("Validation Accuracy")\nout_path = os.path.join(tempfile.gettempdir(), "val_acc_demo.png")\nplt.savefig(out_path, dpi=150, bbox_inches="tight")\nprint("Saved:", os.path.exists(out_path), "| Non-empty:", os.path.getsize(out_path) > 0)',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.60, 0.75, 0.82], marker="o")\nplt.title("Validation Accuracy")\nplt.savefig("val_acc_demo.png", dpi=150, bbox_inches="tight")\nplt.show()',
                   exampleOutput:
-                        "Saved: True | Non-empty: True\n(File ảnh val_acc_demo.png được lưu đủ nét trước khi hiển thị với đầy đủ tiêu đề không bị cắt mép)",
+                        "(File ảnh val_acc_demo.png được lưu đủ nét ở 150 dpi với viền vừa khít trước khi plt.show() hiển thị biểu đồ có tiêu đề 'Validation Accuracy')",
                   exampleImage: "./charts/u-3-1-3d.png",
                   beginnerGotcha:
                         'Đặt `plt.savefig(...)` sau `plt.show()` trong script thường tạo ra ảnh trắng trơn. Quên `bbox_inches="tight"` dễ làm chữ nhãn trục dài hoặc tiêu đề bị cắt cụt ở mép ảnh.',
@@ -295,9 +295,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`bars = plt.barh(...)` tạo container chứa các thanh → `plt.bar_label(bars, ...)` duyệt từng thanh lấy giá trị và đặt nhãn chữ cạnh mép → `plt.gca().invert_yaxis()` đảo chiều giới hạn trục Y từ `[ymin, ymax]` thành `[ymax, ymin]`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nbars = plt.barh(["PhD", "High school"], [95000, 42000])\nlabels = plt.bar_label(bars, fmt="{:,.0f}", padding=4)\nplt.gca().invert_yaxis()\nprint("Bar labels:", [t.get_text() for t in labels])\nprint("Y-axis inverted:", plt.gca().yaxis_inverted())',
+                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nbars = plt.barh(["PhD", "High school"], [95000, 42000])\nplt.bar_label(bars, fmt="{:,.0f}", padding=4)\nplt.xlim(0, 112000)\nplt.gca().invert_yaxis()',
                   exampleOutput:
-                        'Bar labels: [\'95,000\', \'42,000\']\nY-axis inverted: True\n(Thanh "PhD" nằm ở hàng trên cùng kèm nhãn "95,000", thanh "High school" nằm dưới kèm nhãn "42,000")',
+                        '(Thanh "PhD" nằm ở hàng trên cùng kèm nhãn "95,000", thanh "High school" nằm ở hàng dưới kèm nhãn "42,000")',
                   exampleImage: "./charts/u-3-1-3b.png",
                   beginnerGotcha:
                         "Quên gán `bars = plt.barh(...)` nên không có đối tượng truyền vào `plt.bar_label(...)`. Dùng nhầm `plt.gcf()` (*Get Current Figure*) thay vì `plt.gca()` sẽ báo lỗi vì `Figure` không có `.invert_yaxis()`.",
@@ -314,15 +314,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Giao diện OOP (fig, ax = plt.subplots()) & Line2D",
                   signature:
-                        'fig, ax = plt.subplots() | line, = ax.plot(x, y) | line.set_linewidth(2.5)',
-                  meaning: 'Phong cách `pyplot` (`plt.*`) tiện khi vẽ nhanh 1 hình, nhưng khi vẽ nhiều ô biểu đồ hoặc viết hàm tái sử dụng, việc phụ thuộc vào "khung hiện hành" dễ dẫn đến vẽ nhầm ô. Phong cách **OOP (hướng đối tượng)** gọi **`fig, ax = plt.subplots()`** để nhận tường minh 2 biến: **`fig`** (`Figure` — tờ giấy khung hình) và **`ax`** (`Axes` — ô tọa độ vẽ đồ thị), từ đó gọi phương thức trực tiếp trên đúng ô cần vẽ như **`ax.plot(x, y)`**. Vì một lời gọi `ax.plot(...)` có thể vẽ nhiều đường cùng lúc, nó luôn trả về một Python **`list` chứa các đối tượng đường vẽ `Line2D`** (dù chỉ vẽ 1 đường vẫn trả về `[Line2D]`); dùng cú pháp giải nén **`line, = ax.plot(...)`** (có dấu phẩy) để lấy ra đúng đường đó và chỉnh thuộc tính như `line.set_linewidth(2.5)`.',
+                        'fig, ax = plt.subplots() | line, = ax.plot(x, y) | line.set_linewidth(2.5) | line.set_linestyle("--")',
+                  meaning: 'Phong cách `pyplot` (`plt.*`) tiện khi vẽ nhanh 1 hình, nhưng khi vẽ nhiều ô biểu đồ hoặc viết hàm tái sử dụng, việc phụ thuộc vào "khung hiện hành" dễ dẫn đến vẽ nhầm ô. Phong cách **OOP (hướng đối tượng)** gọi **`fig, ax = plt.subplots()`** để nhận tường minh 2 biến: **`fig`** (`Figure` — tờ giấy khung hình) và **`ax`** (`Axes` — ô tọa độ vẽ đồ thị), từ đó gọi phương thức trực tiếp trên đúng ô cần vẽ như **`ax.plot(x, y)`**. Vì một lời gọi `ax.plot(...)` có thể vẽ nhiều đường cùng lúc, nó luôn trả về một Python **`list` chứa các đối tượng đường vẽ `Line2D`** (dù chỉ vẽ 1 đường vẫn trả về `[Line2D]`); dùng cú pháp giải nén **`line, = ax.plot(...)`** (có dấu phẩy) để lấy ra đúng đường đó và chỉnh trực tiếp thuộc tính như **`line.set_linewidth(2.5)`** (độ dày nét) hay **`line.set_linestyle("--")`** (kiểu nét gạch đứt).',
                   why: "Loại bỏ hoàn toàn nhầm lẫn vẽ nhầm biểu đồ khi làm việc với nhiều hình/nhiều ô và nắm được đối tượng `Line2D` để tùy biến chi tiết từng đường.",
                   dataMechanism:
-                        "`fig, ax = plt.subplots()` tạo `Figure` cùng 1 `Axes` gắn vào `fig` → `ax.plot([1, 2, 3], [2, 4, 3])` trả về `[Line2D]` → dấu phẩy giải nén `line, = ...` lấy phần tử `Line2D` duy nhất → `line.set_linewidth(2.5)` cập nhật độ dày nét trực tiếp trên đường đó.",
+                        "`fig, ax = plt.subplots()` tạo `Figure` cùng 1 `Axes` gắn vào `fig` → `ax.plot([1, 2, 3], [2, 4, 3])` trả về `[Line2D]` → dấu phẩy giải nén `line, = ...` lấy phần tử `Line2D` duy nhất → `line.set_linewidth(2.5)` và `line.set_linestyle(\"--\")` cập nhật trực tiếp độ dày và kiểu nét gạch đứt trên đường đó.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nline, = ax.plot([1, 2, 3], [2, 4, 3])\nline.set_linewidth(2.5)\nline.set_linestyle("--")\nprint("Artist type:", type(line).__name__, "| Width:", line.get_linewidth())',
+                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nline, = ax.plot([1, 2, 3], [2, 4, 3])\nline.set_linewidth(2.5)\nline.set_linestyle("--")',
                   exampleOutput:
-                        "Artist type: Line2D | Width: 2.5\n(Biểu đồ OOP vẽ một đường gạch đứt có độ dày nét 2.5 trên ô ax)",
+                        "(Biểu đồ OOP vẽ một đường gạch đứt có độ dày nét 2.5 trên ô ax)",
                   exampleImage: "./charts/u-3-2-1.png",
                   beginnerGotcha:
                         "Quên dấu phẩy giải nén (`line = ax.plot(...)` thay vì `line, = ax.plot(...)`) khiến `line` là một `list` chứ không phải `Line2D`, nên gọi `line.set_linewidth(2.5)` sẽ văng `AttributeError: 'list' object has no attribute 'set_linewidth'`.",
@@ -339,15 +339,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Cây phân cấp Artist (Figure → Axes → Axis / Tick / Spine)",
                   signature:
-                        'ax.spines["top"].set_visible(False) | ax.spines["right"].set_visible(False)',
-                  meaning: 'Mọi thành phần nhìn thấy được trên biểu đồ Matplotlib (tờ giấy, khung trục, vạch chia, chữ, đường cong, cột) đều là một **`Artist`** xếp theo cây cha–con rõ ràng: gốc là **`Figure`** → chứa các **`Axes`** → mỗi `Axes` chứa hai thanh trục **`Axis`** (`ax.xaxis`, `ax.yaxis`, bên trong giữ các vạch chia **`Tick`** và nhãn chữ **`Text`**), 4 đường khung viền **`Spine`** (`"top"`, `"bottom"`, `"left"`, `"right"` truy cập qua từ điển `ax.spines[...]`), cùng các `Artist` dữ liệu (`Line2D`, `Rectangle`). Nhờ cấu trúc cây này, bạn có thể bật/tắt hoặc sửa riêng từng bộ phận, ví dụ gọi `ax.spines["top"].set_visible(False)` và `ax.spines["right"].set_visible(False)` để bỏ khung trên và phải cho biểu đồ thoáng mắt.',
+                        'ax.spines["top"].set_visible(False) | ax.spines["right"].set_visible(False) | ax.xaxis.set_tick_params(length=6)',
+                  meaning: 'Mọi thành phần nhìn thấy được trên biểu đồ Matplotlib (tờ giấy, khung trục, vạch chia, chữ, đường cong, cột) đều là một **`Artist`** xếp theo cây cha–con rõ ràng: gốc là **`Figure`** → chứa các **`Axes`** → mỗi `Axes` chứa hai thanh trục **`Axis`** (`ax.xaxis`, `ax.yaxis`, bên trong giữ các vạch chia **`Tick`** và nhãn chữ **`Text`**), 4 đường khung viền **`Spine`** (`"top"`, `"bottom"`, `"left"`, `"right"` truy cập qua từ điển `ax.spines[...]`), cùng các `Artist` dữ liệu (`Line2D`, `Rectangle`). Nhờ cấu trúc cây này, bạn có thể bật/tắt hoặc sửa riêng từng bộ phận: gọi `ax.spines["top"].set_visible(False)` và `ax.spines["right"].set_visible(False)` để bỏ hai cạnh khung, dùng `ax.xaxis.set_tick_params(length=6, width=1.5)` chỉnh độ dài/dày các `Tick` trên trục X, và `ax.tick_params(top=False, right=False)` để tắt luôn vạch chia ở cạnh trên/phải.',
                   why: "Hiểu đúng bộ phận nào nằm ở tầng nào (`Figure` vs `Axes` vs `Axis` vs `Spine`) để biết gọi phương thức chính xác khi cần tinh chỉnh giao diện biểu đồ.",
                   dataMechanism:
-                        '`ax.spines` là từ điển gồm 4 `Spine` Artist bao quanh vùng vẽ của `ax` → gọi `.set_visible(False)` trên `"top"` và `"right"` chỉ ẩn 2 cạnh viền đó trong khi giữ nguyên dữ liệu `Line2D` và 2 trục `"left"`, `"bottom"`.',
+                        '`ax.spines` quản lý 4 `Spine` Artist bao quanh `ax` → `.set_visible(False)` ẩn cạnh `"top"` và `"right"`; `ax.xaxis.set_tick_params(length=6, width=1.5)` đi thẳng xuống `Axis` hoành để phóng to các vạch `Tick`, còn `ax.tick_params(top=False, right=False)` ẩn vạch `Tick` ở hai cạnh trên/phải.',
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3], [2, 4, 3], marker="o")\nax.spines["top"].set_visible(False)\nax.spines["right"].set_visible(False)\nprint("Top spine visible:", ax.spines["top"].get_visible(), "| Bottom:", ax.spines["bottom"].get_visible())',
+                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3], [2, 4, 3], marker="o")\nax.spines["top"].set_visible(False)\nax.spines["right"].set_visible(False)\nax.xaxis.set_tick_params(length=6, width=1.5)\nax.tick_params(top=False, right=False)',
                   exampleOutput:
-                        "Top spine visible: False | Bottom: True\n(Biểu đồ chỉ còn hai đường khung viền trái và dưới, đường viền trên và phải đã ẩn)",
+                        "(Biểu đồ chỉ còn khung viền trái/dưới cùng vạch Tick ở hai cạnh đó; riêng các vạch Tick của ax.xaxis nổi rõ với độ dài 6 và độ dày 1.5)",
                   exampleImage: "./charts/u-3-2-1b.png",
                   beginnerGotcha:
                         "Ẩn `Spine` (`set_visible(False)`) chỉ giấu đường khung viền chứ không tự xóa các vạch `Tick` hay nhãn chữ gắn trên cạnh đó (nếu cần ẩn cả tick cạnh nào thì chỉnh qua `ax.tick_params(...)`).",
@@ -365,14 +365,14 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Lưới đa ô: plt.subplots(squeeze=False, sharex, sharey)",
                   signature:
                         "fig, axes = plt.subplots(nrows, ncols, squeeze=False, sharex=True, sharey=False)",
-                  meaning: '**`plt.subplots(nrows, ncols)`** tạo cùng lúc một tờ giấy `Figure` (`fig`) và lưới `nrows × ncols` ô đồ thị `Axes` (`axes`). Mặc định **`squeeze=True`**, Matplotlib tự rút gọn các chiều có kích thước `1`: lưới `(1, 1)` bị rút thành 1 `Axes` đơn lẻ, lưới `(1, 3)` thành mảng 1D — nên vòng lặp viết `axes[r, c]` hoặc `axes[i]` sẽ văng `TypeError: \'Axes\' object is not subscriptable` hoặc `IndexError` khi số hàng/cột rơi đúng vào `1`. Đặt **`squeeze=False`** ép `axes` **luôn là mảng NumPy 2D shape `(nrows, ncols)`** để truy cập `axes[r, c]` an toàn trong mọi trường hợp. Ngoài ra, **`sharex=True`** / **`sharey=True`** đồng bộ cùng thang đo trục X hoặc Y giữa các ô và tự ẩn nhãn trục trùng lặp ở các ô bên trong.',
+                  meaning: '**`plt.subplots(nrows, ncols)`** tạo cùng lúc một tờ giấy `Figure` (`fig`) và lưới `nrows × ncols` ô đồ thị `Axes` (`axes`). Mặc định **`squeeze=True`**, Matplotlib tự rút gọn các chiều có kích thước `1`: lưới `(1, 1)` bị rút thành 1 `Axes` đơn lẻ, lưới `(1, 2)` bị rút thành mảng 1D shape `(2,)` — nên vòng lặp viết `axes[r, c]` hoặc `axes[i]` sẽ văng `TypeError: \'Axes\' object is not subscriptable` hoặc `IndexError` khi số hàng/cột rơi đúng vào `1`. Đặt **`squeeze=False`** ép `axes` **luôn là mảng NumPy 2D shape `(nrows, ncols)`** để truy cập `axes[r, c]` an toàn trong mọi trường hợp. Ngoài ra, **`sharex=True`** / **`sharey=True`** đồng bộ cùng thang đo trục X hoặc Y giữa các ô và tự ẩn nhãn số trùng lặp ở các ô bên trong. Khi tô màu nhiều đường cạnh nhau, các tên **`"tab:blue"`**, **`"tab:orange"`** thuộc bảng màu mặc định *Tableau* chuẩn của Matplotlib giúp các biểu đồ tách màu hài hòa.',
                   why: "Giúp vòng lặp vẽ lưới động (khi `n_rows` có thể bằng `1` hoặc nhiều) không bao giờ sập lỗi chỉ số, đồng thời so sánh công bằng các ô trên cùng một thang đo.",
                   dataMechanism:
-                        "`plt.subplots(2, 1, squeeze=False, sharex=True)` luôn trả về `axes` có shape `(2, 1)` → `axes[0, 0]` là ô trên, `axes[1, 0]` là ô dưới; nhờ `sharex=True`, hai ô dùng chung giới hạn X và ô trên tự ẩn các nhãn số trục X tránh lặp.",
+                        "`plt.subplots(1, 2, squeeze=False, sharey=True)` giữ `axes` có shape 2D `(1, 2)` thay vì bị rút gọn thành `(2,)` như khi `squeeze=True` → `axes[0, 0]` là ô trái (màu `\"tab:blue\"`), `axes[0, 1]` là ô phải (màu `\"tab:orange\"`); nhờ `sharey=True`, hai ô dùng chung giới hạn Y và ô phải tự ẩn nhãn số trục Y tránh lặp.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(2, 1, figsize=(6, 3.6), squeeze=False, sharex=True)\naxes[0, 0].plot([1, 2, 3], [0.8, 0.5, 0.3], marker="o")\naxes[1, 0].plot([1, 2, 3], [60, 78, 88], marker="s", color="tab:orange")\nprint("axes shape:", axes.shape)',
+                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2, figsize=(6.5, 3), squeeze=False, sharey=True)\naxes[0, 0].plot([1, 2, 3], [0.4, 0.7, 0.85], marker="o", color="tab:blue")\naxes[0, 0].set_title("Model A")\naxes[0, 1].plot([1, 2, 3], [0.5, 0.6, 0.75], marker="s", color="tab:orange")\naxes[0, 1].set_title("Model B")\nprint("axes shape:", axes.shape)',
                   exampleOutput:
-                        "axes shape: (2, 1)\n(Khung hình gồm 2 ô xếp dọc truy cập qua axes[0, 0] và axes[1, 0], dùng chung trục X ở đáy dưới)",
+                        "axes shape: (1, 2)\n(Khung hình gồm 2 ô xếp ngang truy cập qua axes[0, 0] màu tab:blue và axes[0, 1] màu tab:orange; dùng chung thang trục Y nhờ sharey=True nên ô phải tự ẩn nhãn số trục Y)",
                   exampleImage: "./charts/u-3-2-2.png",
                   beginnerGotcha:
                         "Quên `squeeze=False` khi viết hàm nhận tham số `n_plots`: code chạy ngon với `n_plots=3` nhưng hễ truyền `n_plots=1` là báo `TypeError: 'Axes' object is not subscriptable`.",
@@ -389,15 +389,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Thiết lập hàng loạt thuộc tính Axes (ax.set(...))",
                   signature:
-                        'ax.set(title="...", xlabel="...", ylabel="...", xlim=(a, b), ylim=(c, d))',
+                        'ax.set(title="...", xlabel="...", ylabel="...", xlim=(a, b), ylim=(c, d), yscale="log")',
                   meaning: 'Trong giao diện OOP, các hàm `plt.title(...)`, `plt.xlabel(...)`, `plt.xlim(...)` của `pyplot` đổi tên thành phương thức gắn tiền tố `set_` trên từng ô `Axes`: `ax.set_title(...)`, `ax.set_xlabel(...)`, `ax.set_xlim(...)`. Thay vì phải viết 4–5 dòng riêng lẻ cho mỗi ô trong lưới đa biểu đồ, **`ax.set(...)`** cho phép truyền toàn bộ các thuộc tính đó dưới dạng tham số từ khóa trong **một lời gọi duy nhất** (`title`, `xlabel`, `ylabel`, `xlim`, `ylim`, `xscale`, `yscale`).',
                   why: "Giúp code trang trí từng ô `Axes` trong lưới `subplots` ngắn gọn, đồng bộ và dễ đọc hơn nhiều so với 5 dòng `ax.set_*` lặp đi lặp lại.",
                   dataMechanism:
                         "Bên trong, `ax.set(title=..., xlabel=..., ...)` duyệt từng cặp `(tên_thuộc_tính, giá_trị)` và tự gọi phương thức `ax.set_<tên_thuộc_tính>(giá_trị)` tương ứng lên đúng đối tượng `ax`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3], [0.8, 0.5, 0.3], marker="o")\nax.set(title="Training Loss", xlabel="Epoch", ylabel="Loss", xlim=(0.8, 3.2), ylim=(0.0, 1.0))\nprint("Title:", ax.get_title(), "| X-label:", ax.get_xlabel())',
+                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3], [0.8, 0.35, 0.12], marker="o")\nax.set(title="Training Loss", xlabel="Epoch", ylabel="Loss", xlim=(0.8, 3.2), ylim=(0.05, 1.0), yscale="log")',
                   exampleOutput:
-                        "Title: Training Loss | X-label: Epoch\n(Ô ax được gắn đồng thời tiêu đề, nhãn hai trục và giới hạn hiển thị X=[0.8, 3.2], Y=[0.0, 1.0])",
+                        "(Ô ax được gắn đồng thời tiêu đề 'Training Loss', nhãn trục X 'Epoch', trục Y 'Loss', giới hạn X=[0.8, 3.2], Y=[0.05, 1.0] và thang logarit cho trục Y)",
                   exampleImage: "./charts/u-3-2-2b.png",
                   beginnerGotcha:
                         "Không nhầm giữa `pyplot` (`plt.title(...)`, `plt.xlabel(...)`) với OOP (`ax.set_title(...)` hoặc `ax.set(title=...)`) — gọi `ax.title(...)` trực tiếp sẽ báo lỗi `AttributeError`.",
@@ -415,14 +415,14 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Hai trục tung độc lập trên cùng trục hoành (ax.twinx())",
                   signature:
                         'ax2 = ax.twinx() | ax2.set_ylabel("Acc (%)")',
-                  meaning: 'Đôi khi bạn muốn vẽ hai đại lượng có **đơn vị và thang giá trị chênh lệch hoàn toàn** (ví dụ `Loss` từ `0.3`–`0.8` và `Accuracy %` từ `60`–`88`) trên cùng một trục `Epoch`. Nếu vẽ chung 1 trục Y, đường `Loss` sẽ bị bẹp dí sát đáy `0`. **`ax2 = ax.twinx()`** tạo ra một `Axes` thứ hai (`ax2`) đặt chồng khít lên đúng vị trí của `ax`: nó **dùng chung trục X** ở đáy, nhưng tách **một trục Y độc lập hoàn toàn ở cạnh phải** (`ax` giữ thang Y trái, `ax2` giữ thang Y phải).',
+                  meaning: 'Đôi khi bạn muốn vẽ hai đại lượng có **đơn vị và thang giá trị chênh lệch hoàn toàn** (ví dụ `Loss` từ `0.3`–`0.8` và `Accuracy %` từ `60`–`88`) trên cùng một trục `Epoch`. Nếu vẽ chung 1 trục Y, đường `Loss` sẽ bị bẹp dí sát đáy `0`. **`ax2 = ax.twinx()`** tạo ra một `Axes` thứ hai (`ax2`) đặt chồng khít lên đúng vị trí của `ax`: nó **dùng chung trục X** ở đáy, nhưng tách **một trục Y độc lập hoàn toàn ở cạnh phải** (`ax` giữ thang Y trái, `ax2` giữ thang Y phải). Vì `ax` và `ax2` là hai `Axes` tách biệt, gọi `ax.legend()` chỉ thu thập nhãn trên `ax`; muốn gộp chú thích của cả hai trục vào một hộp, ta giải nén `l1, = ax.plot(...)`, `l2, = ax2.plot(...)` rồi truyền danh sách đường qua **`handles=[l1, l2]`** kèm **`loc="center right"`** (vị trí đặt hộp chú thích như `"upper right"`, `"center right"`, `"best"`) vào `ax.legend(...)`.',
                   why: "Đối chiếu trực tiếp nhịp biến động của hai chỉ số khác đơn vị (như Loss vs Accuracy, hay Lượng mưa vs Nhiệt độ) trên cùng một mốc thời gian/epoch.",
                   dataMechanism:
-                        "`ax.twinx()` tạo `Axes` nền trong suốt xếp chồng lên `ax`, liên kết chung giới hạn X giữa `ax` và `ax2`, ẩn thước đo Y trái của `ax2` và bật thước đo Y bên phải cho `ax2`.",
+                        "`ax.twinx()` tạo `Axes` nền trong suốt xếp chồng lên `ax`, liên kết chung giới hạn X giữa `ax` và `ax2`, ẩn thước đo Y trái của `ax2` và bật thước đo Y bên phải cho `ax2`; `ax.legend(handles=[l1, l2], loc=\"center right\")` gom cả hai `Line2D` vào cùng một hộp chú thích đặt ở cạnh giữa-phải.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nl1, = ax.plot([1, 2, 3], [0.8, 0.5, 0.3], color="tab:blue", marker="o", label="Loss")\nax.set(xlabel="Epoch", ylabel="Loss")\nax2 = ax.twinx()\nl2, = ax2.plot([1, 2, 3], [60, 78, 88], color="tab:orange", marker="s", linestyle="--", label="Acc (%)")\nax2.set_ylabel("Acc (%)")\nax.legend(handles=[l1, l2], loc="center right")\nprint("Left Y:", ax.get_ylabel(), "| Right Y:", ax2.get_ylabel())',
+                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nl1, = ax.plot([1, 2, 3], [0.8, 0.5, 0.3], color="tab:blue", marker="o", label="Loss")\nax.set(xlabel="Epoch", ylabel="Loss")\nax2 = ax.twinx()\nl2, = ax2.plot([1, 2, 3], [60, 78, 88], color="tab:orange", marker="s", linestyle="--", label="Acc (%)")\nax2.set_ylabel("Acc (%)")\nax.legend(handles=[l1, l2], loc="center right")',
                   exampleOutput:
-                        "Left Y: Loss | Right Y: Acc (%)\n(Cùng 1 ô đồ thị: trục trái đo Loss 0.3–0.8 màu xanh, trục phải đo Acc (%) 60–88 màu cam, hộp legend hiện đủ cả 2 đường)",
+                        "(Cùng một ô đồ thị: trục Y trái đo Loss 0.3–0.8 màu xanh, trục Y phải đo Acc (%) 60–88 màu cam, hộp legend ở vị trí center right hiện đủ cả Loss và Acc (%))",
                   exampleImage: "./charts/u-3-2-2c.png",
                   beginnerGotcha:
                         "Gọi `ax.legend()` một mình khi dùng `twinx()` sẽ chỉ hiện nhãn của trục trái (bỏ sót đường trên `ax2`); muốn gộp chú thích cả 2 trục phải truyền danh sách đường từ cả hai (`handles=[l1, l2]`) hoặc gom qua `get_legend_handles_labels()`.",
@@ -464,15 +464,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Lưới cắt lát theo chỉ số (GridSpec & fig.add_gridspec)",
                   signature:
-                        "gs = fig.add_gridspec(2, 2, width_ratios=[2, 1]) | fig.add_subplot(gs[:, 0])",
-                  meaning: 'Bên dưới `subplot_mosaic`, công cụ nền tảng điều khiển lưới bất đối xứng bằng chỉ số cắt lát (slicing) của Python là **`GridSpec`**. Gọi **`gs = fig.add_gridspec(nrows, ncols, width_ratios=..., height_ratios=...)`** để tạo lưới ảo có tỷ lệ rộng/cao tùy ý (ví dụ cột trái rộng gấp đôi cột phải với `width_ratios=[2, 1]`). Sau đó gọi **`fig.add_subplot(gs[slice_hàng, slice_cột])`** để đặt từng `Axes` vào bất kỳ vùng hình chữ nhật nào — ví dụ `gs[:, 0]` chiếm toàn bộ các hàng ở cột `0`, còn `gs[0, 1]` chỉ nằm ở hàng `0`, cột `1`.',
+                        'gs = fig.add_gridspec(2, 2, width_ratios=[2, 1], height_ratios=[1, 2]) | fig.add_subplot(gs[:, 0])',
+                  meaning: 'Bên dưới `subplot_mosaic`, công cụ nền tảng điều khiển lưới bất đối xứng bằng chỉ số cắt lát (slicing) của Python là **`GridSpec`**. Gọi **`gs = fig.add_gridspec(nrows, ncols, width_ratios=..., height_ratios=...)`** để tạo lưới ảo có tỷ lệ rộng/cao tùy ý (ví dụ cột trái rộng gấp đôi cột phải với `width_ratios=[2, 1]`, hàng dưới cao gấp đôi hàng trên với `height_ratios=[1, 2]`). Sau đó gọi **`fig.add_subplot(gs[slice_hàng, slice_cột])`** để đặt từng `Axes` vào bất kỳ vùng hình chữ nhật nào (và mỗi `Axes` tạo ra được gắn vào danh sách **`fig.axes`**) — ví dụ `gs[:, 0]` chiếm toàn bộ các hàng ở cột `0`, còn `gs[0, 1]` chỉ nằm ở hàng `0`, cột `1`.',
                   why: "Cần thiết khi viết code tạo lưới động theo vòng lặp số hoặc khi muốn đặt tỷ lệ kích thước cột/hàng chính xác như `[2, 1]`.",
                   dataMechanism:
-                        "`fig.add_gridspec(2, 2, width_ratios=[2, 1])` chia khung thành lưới ảo 2×2 (cột 0 rộng 2/3, cột 1 rộng 1/3) → `fig.add_subplot(gs[:, 0])` tạo 1 `Axes` trải dài hàng 0..1 cột 0 và gắn vào danh sách `fig.axes`.",
+                        "`fig.add_gridspec(2, 2, width_ratios=[2, 1], height_ratios=[1, 2])` chia khung thành lưới ảo 2×2 (cột 0 rộng 2/3, cột 1 rộng 1/3; hàng 0 cao 1/3, hàng 1 cao 2/3) → `fig.add_subplot(gs[:, 0])` tạo 1 `Axes` trải dài hàng 0..1 cột 0 và gắn vào danh sách `fig.axes`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(6, 3.5), layout="constrained")\ngs = fig.add_gridspec(2, 2, width_ratios=[2, 1])\nax_big = fig.add_subplot(gs[:, 0])\nax_top = fig.add_subplot(gs[0, 1])\nax_bot = fig.add_subplot(gs[1, 1])\nax_big.plot([1, 2, 3], [1, 3, 2])\nax_big.set_title("Wide Left (gs[:, 0])")\nax_top.set_title("gs[0, 1]")\nax_bot.set_title("gs[1, 1]")\nprint("GridSpec axes:", len(fig.axes))',
+                        'import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(6, 3.6), layout="constrained")\ngs = fig.add_gridspec(2, 2, width_ratios=[2, 1], height_ratios=[1, 2])\nax_big = fig.add_subplot(gs[:, 0])\nax_top = fig.add_subplot(gs[0, 1])\nax_bot = fig.add_subplot(gs[1, 1])\nax_big.plot([1, 2, 3], [1, 3, 2])\nax_big.set_title("Wide Left (gs[:, 0])")\nax_top.set_title("gs[0, 1]")\nax_bot.set_title("gs[1, 1]")\nprint("GridSpec axes:", len(fig.axes))',
                   exampleOutput:
-                        "GridSpec axes: 3\n(Khung hình gồm 3 Axes: 1 ô rộng gấp đôi trải hết chiều cao bên trái và 2 ô nhỏ xếp dọc bên phải)",
+                        "GridSpec axes: 3\n(Khung hình gồm 3 Axes: ô trái rộng gấp đôi cột phải theo width_ratios=[2, 1]; bên phải ô dưới gs[1, 1] cao gấp đôi ô trên gs[0, 1] theo height_ratios=[1, 2])",
                   exampleImage: "./charts/u-3-2-3b.png",
                   beginnerGotcha:
                         "Đặt hai lần `fig.add_subplot(...)` có vùng slice chồng lấn nhau sẽ vẽ đè hoặc xóa mất `Axes` cũ mà không cảnh báo rõ ràng; luôn kiểm tra các lát cắt không giao nhau.",
@@ -490,14 +490,14 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Tọa độ thanh (get_x/y/width/height), ax.containers & Ghi nhãn ax.text",
                   signature:
                         "ax.bar(...) | ax.containers[0] | b.get_x(), b.get_y(), b.get_width(), b.get_height() | ax.text(x, y, s)",
-                  meaning: 'Trong giao diện OOP, mỗi thanh do `ax.bar` hoặc `ax.barh` vẽ là một `Rectangle` Artist nằm trong danh sách **`ax.containers`** (truy xuất tập thanh đầu tiên bằng `ax.containers[0]`). Điểm neo gốc của mỗi `Rectangle` nằm ở **góc dưới-trái** `(b.get_x(), b.get_y())`, kết hợp kích thước ngang **`b.get_width()`** và đứng **`b.get_height()`**. Từ 4 tọa độ đó, bạn dùng **`ax.text(x, y, "chữ", ha="center")`** đặt chữ tùy biến đúng tâm đỉnh cột đứng tại `(b.get_x() + b.get_width() / 2, b.get_height())`, hoặc tâm đầu phải thanh ngang `barh` tại `(b.get_width(), b.get_y() + b.get_height() / 2)`.',
+                  meaning: 'Trong giao diện OOP, mỗi thanh do `ax.bar` hoặc `ax.barh` vẽ là một `Rectangle` Artist nằm trong danh sách **`ax.containers`** (truy xuất tập thanh đầu tiên bằng `ax.containers[0]`). Điểm neo gốc của mỗi `Rectangle` nằm ở **góc dưới-trái** `(b.get_x(), b.get_y())`, kết hợp kích thước ngang **`b.get_width()`** và đứng **`b.get_height()`**. Từ 4 tọa độ đó, bạn dùng **`ax.text(x, y, "chữ", ha="center")`** (căn giữa theo chiều ngang `ha`) để đặt chữ đúng tâm đỉnh cột đứng tại `(b.get_x() + b.get_width() / 2, b.get_height())`, hoặc dùng **`va="center"`** (căn giữa theo chiều dọc `va`) để đặt chữ đúng tâm đầu phải thanh ngang `barh` tại `(b.get_width(), b.get_y() + b.get_height() / 2)`.',
                   why: "Tùy biến định dạng, vị trí hoặc màu sắc nhãn số liệu trực tiếp lên từng thanh trong code OOP khi cần kiểm soát chính xác từng chữ.",
                   dataMechanism:
-                        "`ax.bar(...)` thêm 1 `BarContainer` vào `ax.containers` → vòng lặp `for b in ax.containers[0]:` đọc tọa độ góc dưới-trái cùng kích thước của từng `Rectangle` → `ax.text(cx, cy, ...)` chèn `Text` Artist căn giữa (`ha=\"center\"`) ngay trên đỉnh cột.",
+                        "`ax.bar(...)` và `ax.barh(...)` đều thêm `BarContainer` vào `ax.containers` → vòng lặp `for b in ax.containers[0]:` đọc `(get_x(), get_y(), get_width(), get_height())` của từng `Rectangle` → `ax.text(...)` chèn `Text` Artist căn giữa đỉnh cột đứng (`ha=\"center\"`) hoặc đầu phải thanh ngang (`va=\"center\"`).",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nax.bar(["class_a", "class_b"], [80.5, 91.2])\nax.set_ylim(0, 105)\ncoords = []\nfor b in ax.containers[0]:\n    cx = b.get_x() + b.get_width() / 2\n    cy = b.get_height() + 1.5\n    ax.text(cx, cy, f"{b.get_height():.1f}%", ha="center")\n    coords.append((round(float(cx), 2), float(cy)))\nprint("Label coords:", coords)',
+                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2, figsize=(7.5, 3), squeeze=False, layout="constrained")\naxes[0, 0].bar(["class_a", "class_b"], [80.5, 91.2])\naxes[0, 0].set_ylim(0, 105)\nv_coords = []\nfor b in axes[0, 0].containers[0]:\n    cx = b.get_x() + b.get_width() / 2\n    cy = b.get_height() + 1.5\n    axes[0, 0].text(cx, cy, f"{b.get_height():.1f}%", ha="center")\n    v_coords.append((round(float(cx), 2), float(cy)))\naxes[0, 1].barh(["MSc", "PhD"], [82.0, 95.0])\naxes[0, 1].set_xlim(0, 118)\nh_coords = []\nfor b in axes[0, 1].containers[0]:\n    cx = b.get_width() + 1.5\n    cy = b.get_y() + b.get_height() / 2\n    axes[0, 1].text(cx, cy, f"{b.get_width():.1f}%", va="center")\n    h_coords.append((float(cx), round(float(cy), 2)))\nprint("Bar coords:", v_coords)\nprint("Barh coords:", h_coords)',
                   exampleOutput:
-                        'Label coords: [(0.0, 82.0), (1.0, 92.7)]\n(Chữ "80.5%" căn giữa ngay phía trên đỉnh cột thứ nhất tại x=0.0, "91.2%" trên cột thứ hai tại x=1.0)',
+                        'Bar coords: [(0.0, 82.0), (1.0, 92.7)]\nBarh coords: [(83.5, 0.0), (96.5, 1.0)]\n(Ô trái ghi "80.5%" và "91.2%" căn giữa phía trên đỉnh cột đứng; ô phải ghi "82.0%" và "95.0%" căn giữa theo chiều dọc ngay bên phải mỗi thanh ngang)',
                   exampleImage: "./charts/u-3-2-4.png",
                   beginnerGotcha:
                         "Nhầm công thức cột đứng và thanh ngang: với `barh`, giá trị dữ liệu nằm ở `get_width()` chứ không phải `get_height()`, còn tâm theo chiều dọc nằm ở `get_y() + get_height() / 2`.",
@@ -520,9 +520,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`ax.tick_params` chỉ chỉnh góc xoay tick label của `Axis`; còn `plt.setp(ax.get_xticklabels(), rotation=30, ha=\"right\")` lặp qua từng `Text` Artist trên trục X để đặt đồng thời `rotation=30` và `ha=\"right\"` (horizontal alignment).",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2, figsize=(7, 3), squeeze=False)\nnames = ["air_conditioner", "street_music"]\naxes[0, 0].bar(names, [78, 85])\naxes[0, 0].tick_params(axis="x", rotation=30)\naxes[0, 0].set_title("tick_params only")\naxes[0, 1].bar(names, [78, 85])\nplt.setp(axes[0, 1].get_xticklabels(), rotation=30, ha="right")\naxes[0, 1].set_title("setp + ha=right")\nfig.subplots_adjust(bottom=0.25)\nprint("Rotations:", [t.get_rotation() for t in axes[0, 1].get_xticklabels()])',
+                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2, figsize=(7, 3), squeeze=False, layout="constrained")\nnames = ["air_conditioner", "street_music"]\naxes[0, 0].bar(names, [78, 85])\naxes[0, 0].tick_params(axis="x", rotation=30)\naxes[0, 0].set_title("tick_params only")\naxes[0, 1].bar(names, [78, 85])\nplt.setp(axes[0, 1].get_xticklabels(), rotation=30, ha="right")\naxes[0, 1].set_title("setp + ha=right")',
                   exampleOutput:
-                        "Rotations: [30.0, 30.0]\n(Ô trái xoay 30° giữ tâm giữa, ô phải xoay 30° kèm ha='right' neo mép phải chữ thẳng ngay dưới vạch tick)",
+                        "(Ô trái xoay 30° giữ tâm giữa, ô phải xoay 30° kèm ha='right' neo mép phải chữ thẳng ngay dưới vạch tick; layout='constrained' tự căn lề để chữ nghiêng không bị cắt)",
                   exampleImage: "./charts/u-3-2-4c.png",
                   beginnerGotcha:
                         'Xoay chữ 15°–45° nhưng quên `ha="right"` khiến đuôi chữ vểnh sang cột kế bên gây nhầm lẫn nhãn thuộc về cột nào.',
@@ -564,15 +564,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Hiển thị Ma trận Ảnh & Phổ 2D (ax.imshow)",
                   signature:
-                        'im = ax.imshow(arr_2d, cmap="magma", aspect="auto", origin="lower") | fig.colorbar(im, ax=ax)',
+                        'im = ax.imshow(arr_2d, cmap="magma", aspect="auto", origin="lower") | fig.colorbar(im, ax=ax) | ax.imshow(np.transpose(img_chw, (1, 2, 0)))',
                   meaning: '**`ax.imshow(arr)`** biến một mảng số 2D có shape `(H, W)` (*Height × Width* — chiều cao × chiều rộng, dùng cho ma trận nhiệt, phổ âm thanh) hoặc mảng ảnh màu 3D `(H, W, C)` (*C* = kênh màu RGB) thành hình ảnh trực quan trên `ax`. Với mảng 2D, từng ô số được tô màu theo `cmap` và trả về đối tượng ảnh `im` để gắn thước màu **`fig.colorbar(im, ax=ax)`**. Hai tham số quan trọng cho dữ liệu khoa học là **`origin="lower"`** (đặt hàng `0` ở đáy dưới để trục tần số thấp nằm dưới cùng, thay vì mặc định `"upper"` đặt hàng `0` trên đỉnh như ảnh chụp) và **`aspect="auto"`** (kéo giãn vừa khít khung `ax` thay vì ép mỗi ô thành hình vuông `1:1`). Với ảnh PyTorch dạng `(C, H, W)`, phải hoán vị trục thành `(H, W, C)` trước khi đưa vào `imshow`.',
                   why: "Trực quan hóa Log-Mel Spectrogram (âm thanh), ảnh đầu vào CNN hoặc ma trận trọng số/nhầm lẫn 2D.",
                   dataMechanism:
-                        "Mảng 2D `(H, W)` ánh xạ từng giá trị số qua `cmap` thành màu; mảng 3D `(H, W, 3)` lấy trực tiếp 3 kênh Đỏ–Lục–Lam tại trục cuối, nên tensor `(3, H, W)` cần chuyển vị `np.transpose(img, (1, 2, 0))` trước khi gọi `ax.imshow`.",
+                        "Mảng 2D `(H, W)` ánh xạ từng giá trị số qua `cmap` thành màu; mảng 3D `(H, W, 3)` lấy trực tiếp 3 kênh Đỏ–Lục–Lam tại trục cuối, nên tensor `(3, H, W)` cần chuyển vị `np.transpose(img_chw, (1, 2, 0))` thành `(H, W, 3)` trước khi gọi `ax.imshow`.",
                   exampleFromNotebook:
-                        'import numpy as np, matplotlib.pyplot as plt\nspec = np.arange(6).reshape(2, 3)\nfig, ax = plt.subplots(figsize=(6, 3))\nim = ax.imshow(spec, cmap="viridis", aspect="auto", origin="lower")\nfig.colorbar(im, ax=ax)\nprint("Origin:", im.origin, "| Shape:", im.get_array().shape)',
+                        'import numpy as np, matplotlib.pyplot as plt\nspec = np.arange(6).reshape(2, 3)\nimg_chw = np.zeros((3, 4, 4), dtype=np.uint8)\nimg_chw[0, :2, :] = 220\nimg_chw[1, 2:, :2] = 200\nimg_chw[2, 2:, 2:] = 220\nimg_hwc = np.transpose(img_chw, (1, 2, 0))\nfig, axes = plt.subplots(1, 2, figsize=(7, 3), squeeze=False, layout="constrained")\nim = axes[0, 0].imshow(spec, cmap="viridis", aspect="auto", origin="lower")\nfig.colorbar(im, ax=axes[0, 0])\naxes[0, 0].set_title("2D (origin=\'lower\')")\naxes[0, 1].imshow(img_hwc)\naxes[0, 1].set_title("RGB (H, W, 3)")\nprint("Transposed RGB shape:", img_hwc.shape)',
                   exampleOutput:
-                        "Origin: lower | Shape: (2, 3)\n(Hàng 0 gồm [0, 1, 2] nằm ở đáy dưới, hàng 1 gồm [3, 4, 5] nằm ở trên, kèm thanh colorbar từ 0 đến 5)",
+                        "Transposed RGB shape: (4, 4, 3)\n(Ô trái hiển thị ma trận 2D với hàng 0 nằm ở đáy dưới kèm colorbar từ 0 đến 5; ô phải hiển thị ảnh màu RGB 4×4 sau khi chuyển vị từ (3, 4, 4) sang (4, 4, 3))",
                   exampleImage: "./charts/u-3-2-4b.png",
                   beginnerGotcha:
                         "Đưa mảng shape `(3, 64, 64)` (kênh màu ở đầu) trực tiếp vào `ax.imshow` sẽ báo lỗi `TypeError: Invalid shape (3, 64, 64) for image data`; cần hoán vị thành `(64, 64, 3)`.",
@@ -589,15 +589,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Biểu đồ Bề mặt & Ranh giới (ax.contour vs ax.contourf)",
                   signature:
-                        'cf = ax.contourf(XX, YY, ZZ, levels=20, alpha=0.4, cmap="coolwarm") | ax.contour(XX, YY, ZZ, levels=10)',
-                  meaning: "Khi muốn biểu diễn một đại lượng thứ 3 (`ZZ`, ví dụ độ cao, hàm mất mát hoặc xác suất dự đoán) trên toàn bộ mặt phẳng 2D `(X, Y)`, trước hết ta dùng `XX, YY = np.meshgrid(x, y)` để nhân bản 2 vector 1D thành 2 ma trận tọa độ 2D phủ kín từng ô lưới, rồi tính giá trị `ZZ` tại mọi ô đó. Sau đó: **`ax.contour(XX, YY, ZZ, levels=...)`** chỉ vẽ các **đường đồng mức mảnh** nối những điểm có cùng giá trị `ZZ` (giống bản đồ địa hình); còn **`ax.contourf(XX, YY, ZZ, levels=..., alpha=..., cmap=...)`** (`f` = *filled*) **tô kín màu** giữa các khoảng mức độ cao đó, thường đi kèm `fig.colorbar(cf, ax=ax)` để đọc thang giá trị.",
+                        'cf = ax.contourf(XX, YY, ZZ, levels=20, alpha=0.4, cmap="coolwarm") | ax.contour(XX, YY, ZZ, levels=10, colors="black", linewidths=0.5)',
+                  meaning: "Khi muốn biểu diễn một đại lượng thứ 3 (`ZZ`, ví dụ độ cao, hàm mất mát hoặc xác suất dự đoán) trên toàn bộ mặt phẳng 2D `(X, Y)`, trước hết ta dùng `XX, YY = np.meshgrid(x, y)` để nhân bản 2 vector 1D thành 2 ma trận tọa độ 2D phủ kín từng ô lưới, rồi tính giá trị `ZZ` tại mọi ô đó. Sau đó: **`ax.contour(XX, YY, ZZ, levels=..., colors=..., linewidths=...)`** chỉ vẽ các **đường đồng mức mảnh** nối những điểm có cùng giá trị `ZZ` (với `colors` chỉnh màu nét và `linewidths` chỉnh độ dày nét); còn **`ax.contourf(XX, YY, ZZ, levels=..., alpha=..., cmap=...)`** (`f` = *filled*) **tô kín màu** giữa các khoảng mức độ cao đó, thường đi kèm `fig.colorbar(cf, ax=ax)` để đọc thang giá trị.",
                   why: "Vẽ bề mặt hàm mất mát 2D hoặc tô vùng nền phân chia ranh giới quyết định của mô hình phân loại trên mặt phẳng đặc trưng.",
                   dataMechanism:
-                        "`XX`, `YY`, `ZZ` có cùng shape 2D `(Ny, Nx)` → `ax.contourf` chia dải giá trị của `ZZ` thành `levels` khoảng, tô màu chuyển sắc bán trong suốt (`alpha=0.4`) cho từng vùng và trả về `cf` cho `fig.colorbar(cf, ax=ax)`.",
+                        "`XX`, `YY`, `ZZ` có cùng shape 2D `(Ny, Nx)` → `ax.contourf` chia dải giá trị của `ZZ` thành `levels` khoảng, tô màu chuyển sắc bán trong suốt (`alpha=0.5`) và trả về `cf` cho `fig.colorbar(cf, ax=ax)`; sau đó `ax.contour(..., colors=\"black\", linewidths=0.5)` kẻ thêm các đường đồng mức đen nét mảnh chồng lên trên.",
                   exampleFromNotebook:
-                        'import numpy as np, matplotlib.pyplot as plt\nx = np.linspace(-2, 2, 5)\nXX, YY = np.meshgrid(x, x)\nZZ = XX**2 + YY**2\nfig, ax = plt.subplots()\ncf = ax.contourf(XX, YY, ZZ, levels=8, alpha=0.5, cmap="viridis")\nax.contour(XX, YY, ZZ, levels=8, colors="black", linewidths=0.5)\nfig.colorbar(cf, ax=ax)\nprint("Grid shape:", ZZ.shape, "| Min/Max Z:", ZZ.min(), ZZ.max())',
+                        'import numpy as np, matplotlib.pyplot as plt\nx = np.linspace(-2, 2, 5)\nXX, YY = np.meshgrid(x, x)\nZZ = XX**2 + YY**2\nfig, ax = plt.subplots(figsize=(6, 3.5))\ncf = ax.contourf(XX, YY, ZZ, levels=8, alpha=0.5, cmap="viridis")\nax.contour(XX, YY, ZZ, levels=8, colors="black", linewidths=0.5)\nfig.colorbar(cf, ax=ax)\nprint("Grid shape:", ZZ.shape, "| Min/Max Z:", ZZ.min(), ZZ.max())',
                   exampleOutput:
-                        "Grid shape: (5, 5) | Min/Max Z: 0.0 8.0\n(Mặt phẳng 5×5 hiện các vòng tròn đồng tâm tô màu từ 0.0 ở tâm (0,0) đến 8.0 ở 4 góc kèm đường viền đen mảnh)",
+                        "Grid shape: (5, 5) | Min/Max Z: 0.0 8.0\n(Mặt phẳng 5×5 hiện các vòng đồng tâm tô màu từ 0.0 ở tâm (0,0) đến 8.0 ở 4 góc, đường đồng mức màu đen nét mảnh 0.5 và thanh colorbar từ 0.0 đến 8.0 bên phải)",
                   exampleImage: "./charts/u-3-3-1.png",
                   beginnerGotcha:
                         "Cả `XX`, `YY`, `ZZ` bắt buộc phải là mảng 2D cùng kích thước. Quên đặt `alpha < 1` khi tô nền `contourf` sẽ che khuất mất các điểm dữ liệu `scatter` vẽ lên trên/dưới.",
@@ -620,9 +620,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`errorbar` vẽ đoạn thẳng đứng dài `2 * yerr[i]` lấy `mean[i]` làm tâm; `fill_between` nối các đoạn thẳng dọc từ `(x[i], low[i])` đến `(x[i], high[i])` thành đa giác kín có độ trong suốt `alpha`.",
                   exampleFromNotebook:
-                        'import numpy as np, matplotlib.pyplot as plt\nx = np.array([1, 2, 3, 4])\nm = np.array([0.70, 0.80, 0.85, 0.84])\ns = np.array([0.04, 0.03, 0.02, 0.03])\nfig, ax = plt.subplots()\nax.errorbar(x, m, yerr=s, fmt="o-", capsize=4, label="Mean ± std")\nax.fill_between(x, m - s, m + s, alpha=0.2)\nprint("Band at x=3:", round(m[2] - s[2], 2), "to", round(m[2] + s[2], 2))',
+                        'import numpy as np, matplotlib.pyplot as plt\nx = np.array([1, 2, 3, 4])\nm = np.array([0.70, 0.80, 0.85, 0.84])\ns = np.array([0.04, 0.03, 0.02, 0.03])\nfig, ax = plt.subplots(figsize=(6, 3))\nax.errorbar(x, m, yerr=s, fmt="o-", capsize=4, label="Mean ± std")\nax.fill_between(x, m - s, m + s, alpha=0.2)\nax.legend()\nprint("Band at x=3:", round(m[2] - s[2], 2), "to", round(m[2] + s[2], 2))',
                   exampleOutput:
-                        "Band at x=3: 0.83 to 0.87\n(Đường nối 4 điểm kèm thanh sai số có mũ ngang và dải nền mờ bao quanh từ m-s đến m+s)",
+                        "Band at x=3: 0.83 to 0.87\n(Đường nối 4 điểm kèm thanh sai số có mũ ngang, dải nền mờ bao quanh từ m-s đến m+s và hộp chú thích 'Mean ± std')",
                   exampleImage: "./charts/u-3-3-2.png",
                   beginnerGotcha:
                         "Trong `fill_between`, nếu mảng `x` không được sắp xếp tăng dần, vùng tô màu sẽ bị đan chéo lộn xộn. Với `errorbar`, truyền `yerr=std` đã là bán kính sai số `±std` — đừng nhân đôi `2 * std` nếu không muốn thanh dài gấp đôi.",
@@ -645,9 +645,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "Matplotlib đặt hộp chữ `text` tại `xytext`, vẽ mũi tên từ mép hộp chữ đó hướng thẳng tới `xy` theo cấu hình `arrowprops`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([1, 2, 3, 4], [0.70, 0.80, 0.85, 0.84])\nann = ax.annotate("Best", xy=(3, 0.85), xytext=(2.2, 0.88), arrowprops={"arrowstyle": "->"})\nprint("Target xy:", ann.xy, "| Text xy:", ann.get_position())',
+                        'import matplotlib.pyplot as plt\nfig, ax = plt.subplots(figsize=(6, 3))\nax.plot([1, 2, 3, 4], [0.70, 0.80, 0.85, 0.84], marker="o")\nax.annotate("Best", xy=(3, 0.85), xytext=(2.2, 0.88), arrowprops={"arrowstyle": "->"})\nax.set_ylim(0.66, 0.91)',
                   exampleOutput:
-                        'Target xy: (3, 0.85) | Text xy: (2.2, 0.88)\n(Chữ "Best" nằm ở (2.2, 0.88) phía trên bên trái và mũi tên chỉ thẳng vào đỉnh (3, 0.85))',
+                        '(Chữ "Best" nằm ở (2.2, 0.88) phía trên bên trái và mũi tên chỉ thẳng vào đỉnh (3, 0.85))',
                   exampleImage: "./charts/u-3-3-2b.png",
                   beginnerGotcha:
                         "Rất dễ nhầm ngược `xy` và `xytext`: `xy` là **điểm đích mũi tên chỉ tới**, còn `xytext` là **nơi đặt văn bản** (đặt ngược sẽ khiến mũi tên chĩa ngược từ dữ liệu ra khoảng trống!).",

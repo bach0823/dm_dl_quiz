@@ -79,6 +79,11 @@ Mọi thành phần xuất hiện trong tiêu đề (`term`) đều phải đư�
 - Không giải thích sơ sài bằng _"rất đơn giản"_, _"chỉ cần nhớ rằng"_, _"Python tự xử lý"_.
 - Không dùng ví dụ phức tạp (hoặc thư viện ngoài ở Stage 0–1) làm ví dụ đầu tiên.
 - Không nhồi nhiều mục chỉ để đối phó checklist, nhưng cũng không ép ngắn bằng cách cắt mất phần giải thích cần thiết.
+- Không nhồi mã scaffolding/getter nội bộ (như `.get_offsets()`, `.get_width()`, `.get_size_inches()`, `.to_dict("records")`, `io.BytesIO`/`seek(0)` dư thừa) vào `exampleFromNotebook` chỉ để ép in `stdout` khi những hàm/thuộc tính đó chưa được giảng và không phải kiến thức nền của bài.
+
+### Quy tắc xác định phạm vi kiến thức nền bắt buộc (4 nguồn + Tiêu chí tác vụ)
+
+Không tự nghĩ danh sách API hoặc sao chép máy móc mọi lệnh trong notebook; phải đối chiếu qua 4 nguồn: (1) giáo trình chuẩn, (2) tài liệu chính thức của thư viện, (3) tác vụ thực tế của lĩnh vực, và (4) bài toán thực hành kiểm chứng. Áp dụng tiêu chí: *nếu thiếu kiến thức này, người học không thể tự thực hiện một công việc nằm trong mục tiêu của chặng thì kiến thức đó bắt buộc phải có mặt và đứng đúng thứ tự tiên quyết* (ví dụ quy trình xử lý dữ liệu thiếu trong Pandas phải đủ `.isna()` → đánh giá `.isna().sum()` → `.dropna()` / `.fillna()` kết hợp `.mean()`, `.median()`, `.mode()[0]`). Đánh dấu rõ phần nâng cao/mở rộng thay vì trộn vào phần nền.
 
 ---
 

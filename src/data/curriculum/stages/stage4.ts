@@ -52,14 +52,14 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Series, DataFrame, Index & Căn chỉnh theo Index (Index Alignment)",
                   signature:
                         "pd.Series(data, index=...) | pd.DataFrame({...}) | pd.Series(val, index=df.index)",
-                  meaning: "Trong Pandas, dữ liệu bảng xoay quanh 3 thành phần:\n- **`Index`**: nhãn định danh gắn cố định vào từng hàng (mặc định là `0, 1, 2...`, nhưng không đổi khi bạn lọc hay sắp xếp hàng).\n- **`Series`**: một dãy/cột dữ liệu 1 chiều (1D) có gắn `Index` đi kèm.\n- **`DataFrame`**: bảng 2 chiều (2D) gồm nhiều cột `Series` dùng chung một `Index`.\n\n**Cơ chế Index Alignment**: Khi bạn cộng, trừ hoặc gán hai `Series` (vd `s1 + s2`), Pandas **không ghép mù theo vị trí thứ tự 0, 1, 2** như `list` hay mảng NumPy. Thay vào đó, nó đối chiếu các phần tử có **cùng nhãn `Index`**. Nhãn nào chỉ xuất hiện ở một bên không tìm được cặp sẽ trở thành **`NaN`** (Not a Number — ô thiếu/không xác định). Vì vậy, khi tạo một cột hằng số mới để ghép vào bảng `df`, hãy truyền `pd.Series(2, index=df.index)` để khớp sẵn bộ nhãn `Index` của `df`.",
+                  meaning: "Trong Pandas, dữ liệu bảng xoay quanh 3 thành phần:\n- **`Index`**: nhãn định danh gắn cố định vào từng hàng (mặc định là `0, 1, 2...`, nhưng không đổi khi bạn lọc hay sắp xếp hàng).\n- **`Series`**: một dãy/cột dữ liệu 1 chiều (1D) có gắn `Index` đi kèm.\n- **`DataFrame`**: bảng 2 chiều (2D) gồm nhiều cột `Series` dùng chung một `Index`.\n\n**Cơ chế Index Alignment**: Khi bạn cộng, trừ hoặc gán hai `Series` (vd `s1 + s2`), Pandas **không ghép mù theo vị trí thứ tự 0, 1, 2** như `list` hay mảng NumPy. Thay vào đó, nó đối chiếu các phần tử có **cùng nhãn `Index`**. Nhãn nào chỉ xuất hiện ở một bên không tìm được cặp sẽ trở thành **`NaN`** (Not a Number — ô thiếu/không xác định, biểu diễn ở dạng số thực `float64` nên các giá trị cùng cột cũng hiển thị kèm `.0`). Vì vậy, khi tạo một cột hằng số mới để ghép vào bảng `df`, hãy truyền `pd.Series(2, index=df.index)` để khớp sẵn bộ nhãn `Index` của `df`.",
                   why: "Giải thích vì sao hai cột cùng độ dài nhưng lệch `Index` khi cộng/trừ lại sinh ra toàn `NaN` thay vì cộng đúng từng dòng.",
                   dataMechanism:
-                        "`s1` mang nhãn `[0, 1]`, `s2` mang nhãn `[1, 2]` → `s1 + s2` chỉ ghép được nhãn chung `1` (`20 + 1 = 21.0`), còn nhãn `0` và `2` thiếu một vế nên thành `NaN` (khiến dtype cột chuyển sang `float64`).",
+                        "`s1` mang nhãn `[0, 1]`, `s2` mang nhãn `[1, 2]` → `s1 + s2` chỉ ghép được nhãn chung `1` (`20 + 1 = 21.0`), còn nhãn `0` và `2` thiếu một vế nên thành `NaN` (do `NaN` là giá trị số thực nên dtype của `Series` kết quả chuyển từ `int64` sang `float64`).",
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"age": [15, 25, 35]})\nconst = pd.Series(2, index=df.index)\ns1 = pd.Series([10, 20], index=[0, 1])\ns2 = pd.Series([1, 2], index=[1, 2])\nprint("align:", (s1 + s2).to_dict())\nprint("const:", const.tolist())',
+                        'import pandas as pd\ndf = pd.DataFrame({"age": [15, 25, 35]})\nconst = pd.Series(2, index=df.index)\ns1 = pd.Series([10, 20], index=[0, 1])\ns2 = pd.Series([1, 2], index=[1, 2])\nprint(s1 + s2)\nprint("const:\\n" + str(const))',
                   exampleOutput:
-                        "align: {0: nan, 1: 21.0, 2: nan}\nconst: [2, 2, 2]",
+                        "0     NaN\n1    21.0\n2     NaN\ndtype: float64\nconst:\n0    2\n1    2\n2    2\ndtype: int64",
                   beginnerGotcha:
                         "Đừng gán một `Series` có Index mặc định `0..N-1` vào một `DataFrame` vừa bị lọc còn Index `[1, 4, 7]`: Pandas sẽ căn chỉnh theo nhãn Index nên các hàng `4, 7` bị điền `NaN`!",
                   realWorldLink:
@@ -75,18 +75,42 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   term: "Đánh lại Index sạch sau khi lọc (df.reset_index(drop=True))",
                   signature: "df.reset_index(drop=True)",
-                  meaning: "Sau khi lọc bớt dòng hoặc sắp xếp lại bảng, `Index` cũ vẫn bám theo từng hàng nên bị nhảy cóc hoặc xáo trộn (vd `[1, 2]` thay vì `[0, 1]`). Nếu giữ nguyên `Index` lỗ hổng này rồi ghép với mảng/Series đánh số `0..N-1`, Index Alignment sẽ làm lệch hàng và sinh `NaN`.\n\nPhương thức **`df.reset_index(drop=True)`** tạo một bảng mới có `Index` sạch tuần tự `0..N-1`:\n- Tham số **`drop=True`**: vứt bỏ hoàn toàn `Index` cũ sau khi đánh số lại.\n- Nếu **quên `drop=True`** (`df.reset_index()`): Pandas đẩy `Index` cũ thành một cột dữ liệu mới tên `'index'`.",
-                  why: "Chuẩn hóa lại chỉ số hàng `0..N-1` ngay sau bước lọc đối tượng hoặc chia tập train/test để tránh lệch hàng và lỗi `KeyError`.",
+                  meaning: "Sau khi xóa bớt dòng (vd `df.drop(index=1)` xóa hàng mang nhãn `Index` là `1`), lọc hoặc sắp xếp lại bảng, `Index` cũ vẫn bám theo từng hàng nên bị nhảy cóc (vd `[0, 2]` thay vì `[0, 1]`). Nếu truy xuất trực tiếp hàng theo nhãn cũ như `.loc[1]` sẽ báo **`KeyError`** vì nhãn `1` không còn tồn tại; hoặc nếu giữ `Index` lỗ hổng này để ghép với mảng/Series đánh số `0..N-1`, Index Alignment sẽ làm lệch hàng và sinh `NaN`.\n\nPhương thức **`df.reset_index(drop=True)`** tạo một bảng mới có `Index` sạch tuần tự `0..N-1`:\n- Tham số **`drop=True`**: vứt bỏ hoàn toàn `Index` cũ sau khi đánh số lại.\n- Nếu **quên `drop=True`** (`df.reset_index()`): Pandas đẩy `Index` cũ thành một cột dữ liệu mới tên `'index'`.",
+                  why: "Chuẩn hóa lại chỉ số hàng `0..N-1` ngay sau bước lọc hoặc xóa hàng để tránh lệch hàng khi ghép và tránh `KeyError` do nhãn `Index` bị khuyết.",
                   dataMechanism:
-                        "Bảng `adult_rows` sau khi lọc còn 2 hàng mang Index `[1, 2]`: `.reset_index(drop=True)` thay Index thành `[0, 1]` và giữ nguyên cột `['age']`; nếu bỏ `drop=True`, bảng bị thêm cột `'index'`.",
+                        "Sau `sub = df.drop(index=1)`, bảng `sub` mang Index `[0, 2]` nên `sub.loc[1]` ném `KeyError: 1`. Gọi `.reset_index(drop=True)` đánh lại Index thành `[0, 1]` và giữ nguyên cột `'age'`; nếu bỏ `drop=True`, bảng bị thêm cột `'index'`.",
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"age": [15, 25, 35]})\nadult_rows = df[df["age"] >= 20]\nprint("raw index:", adult_rows.index.tolist())\nclean = adult_rows.reset_index(drop=True)\nprint("clean index:", clean.index.tolist(), "cols:", clean.columns.tolist())\nkept = adult_rows.reset_index()\nprint("without drop:", kept.columns.tolist())',
+                        'import pandas as pd\ndf = pd.DataFrame({"age": [15, 25, 35]})\nsub = df.drop(index=1)\nprint("raw index:", list(sub.index))\ntry:\n    print(sub.loc[1])\nexcept KeyError as e:\n    print("loc[1] KeyError:", e)\nclean = sub.reset_index(drop=True)\nprint("clean:\\n" + str(clean))\nkept = sub.reset_index()\nprint("without drop:\\n" + str(kept))',
                   exampleOutput:
-                        "raw index: [1, 2]\nclean index: [0, 1] cols: ['age']\nwithout drop: ['index', 'age']",
+                        "raw index: [0, 2]\nloc[1] KeyError: 1\nclean:\n   age\n0   15\n1   35\nwithout drop:\n   index  age\n0      0   15\n1      2   35",
                   beginnerGotcha:
                         "Quên `drop=True` sinh ra cột rác `'index'` làm sai số lượng cột đặc trưng; còn gọi `df.reset_index(drop=True)` mà quên gán lại `df = ...` sẽ giữ nguyên Index lỗ hổng cũ.",
                   realWorldLink:
                         "Mở khóa `reset_index(drop=True)` ngay sau bước lọc đối tượng (`income` C7, C18, C19).",
+            },
+            {
+                  id: "u-4-1-1c",
+                  unitCode: "4.1.1c",
+                  stageOrder: 4,
+                  lessonGroup: "4.1",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  term: "Quan sát nhanh bảng: .head(), .tail(), .shape, .columns & .dtypes",
+                  signature:
+                        "df.head(n=5) | df.tail(n=5) | df.shape | df.columns | df.dtypes",
+                  meaning: "Với bảng dữ liệu hàng chục nghìn dòng, bạn không nên `print(df)` toàn bộ bảng mà cần 5 công cụ kiểm tra nhanh gồm 2 phương thức (có ngoặc `()`) và 3 thuộc tính (không ngoặc):\n- **`df.head(n)`** / **`df.tail(n)`**: xem `n` hàng đầu / `n` hàng cuối bảng (mặc định `n=5`) để đối chiếu mẫu dữ liệu thật.\n- **`df.shape`**: thuộc tính trả về tuple `(số_hàng, số_cột)`.\n- **`df.columns`**: thuộc tính trả về đối tượng `Index` chứa danh sách tên các cột.\n- **`df.dtypes`**: thuộc tính trả về `Series` liệt kê kiểu dữ liệu của từng cột (như `int64` cho số nguyên, `float64` cho số thực, `str` trên Pandas 3.x hoặc `object` trên Pandas 2.x cho chuỗi).",
+                  why: "Nắm ngay kích thước, danh sách tên cột, kiểu dữ liệu từng cột và vài dòng đầu/cuối trước khi chạy phân tích hoặc lọc dữ liệu.",
+                  dataMechanism:
+                        "Trên bảng 6 hàng × 3 cột: `.head(2)` trích 2 dòng Index `[0, 1]`, `.tail(2)` trích 2 dòng Index `[4, 5]`, `.shape` là `(6, 3)`, `list(df.columns)` là `['name', 'age', 'score']`, và `.dtypes` báo `'name'` là `str`, `'age'` là `int64`, `'score'` là `float64`.",
+                  exampleFromNotebook:
+                        'import pandas as pd\ndf = pd.DataFrame({\n    "name": ["An", "Binh", "Chi", "Dung", "Em", "Giang"],\n    "age": [20, 25, 30, 22, 28, 35],\n    "score": [7.5, 8.0, 9.0, 6.5, 8.5, 9.5],\n})\nprint("head(2):\\n" + str(df.head(2)))\nprint("tail(2):\\n" + str(df.tail(2)))\nprint("shape:", df.shape)\nprint("columns:", list(df.columns))\nprint("dtypes:\\n" + str(df.dtypes))',
+                  exampleOutput:
+                        "head(2):\n   name  age  score\n0    An   20    7.5\n1  Binh   25    8.0\ntail(2):\n    name  age  score\n4     Em   28    8.5\n5  Giang   35    9.5\nshape: (6, 3)\ncolumns: ['name', 'age', 'score']\ndtypes:\nname         str\nage        int64\nscore    float64\ndtype: object",
+                  beginnerGotcha:
+                        "Gọi nhầm `df.shape()`, `df.columns()` hoặc `df.dtypes()` (thêm dấu `()`) sẽ báo `TypeError` vì đây là **thuộc tính**, không phải hàm! Ngược lại, gọi `df.head` thiếu `()` chỉ in thông tin phương thức chứ không hiện dữ liệu. Trên Pandas 2.x, cột chuỗi hiện dtype `object` thay vì `str`.",
+                  realWorldLink:
+                        "Quy trình Getting Started chuẩn của Pandas để kiểm tra hình dạng bảng ngay sau `pd.read_csv`.",
             },
             {
                   id: "u-4-1-2",
@@ -101,11 +125,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: "**`pd.read_csv(path)`** đọc tệp văn bản CSV (các cột ngăn bởi dấu phẩy) thành `DataFrame`. (Trong ví dụ minh họa không có tệp trên đĩa, `io.StringIO(...)` được dùng để giả lập tệp CSV từ một chuỗi trong RAM.)\n\nNgay khi nạp bảng, cần kiểm tra sức khỏe dữ liệu bằng 2 lệnh bổ trợ nhau:\n- **`df.info()`**: kiểm tra **cấu trúc & kiểu dữ liệu** — in tên cột, số ô có giá trị (`Non-Null Count`), kiểu cột (`Dtype` như `int64`, `float64`, `str`/`object`) và RAM.\n- **`df.describe()`**: tính **tóm tắt phân phối số** — `count`, trung bình `mean`, độ lệch chuẩn `std`, `min`, tứ phân vị `25%/50%/75%` và `max`.",
                   why: "Nhanh chóng phát hiện cột bị thiếu dữ liệu, cột số bị lẫn chữ bẩn nên bị đọc thành kiểu chữ, hoặc giá trị ngoại lai vô lý (vd tuổi âm).",
                   dataMechanism:
-                        "`df.info()` cho biết cột `'age'` có `3 non-null` kiểu `int64` và cột `'cls'` kiểu `str` (Pandas 3.x) hoặc `object` (Pandas 2.x); `df.describe()` chỉ tóm tắt cột số `'age'`.",
+                        "`df.info()` cho biết cột `'cls'` có `3 non-null` kiểu `str` (Pandas 3.x) hoặc `object` (Pandas 2.x), `'age'` kiểu `int64` và `'score'` kiểu `float64`; `df.describe()` chỉ tóm tắt hai cột số `'age'` và `'score'`.",
                   exampleFromNotebook:
-                        'import io, pandas as pd\ncsv_txt = "cls,age\\ndog,3\\ncat,5\\ndog,4"\ndf = pd.read_csv(io.StringIO(csv_txt))\ndf.info()\nprint(df.describe().round(2).to_dict())',
+                        'import io, pandas as pd\ncsv_txt = "cls,age,score\\ndog,3,3.5\\ncat,5,4.0\\ndog,4,4.5"\ndf = pd.read_csv(io.StringIO(csv_txt))\ndf.info()\nprint(df.describe())',
                   exampleOutput:
-                        "<class 'pandas.DataFrame'>\nRangeIndex: 3 entries, 0 to 2\nData columns (total 2 columns):\n #   Column  Non-Null Count  Dtype\n---  ------  --------------  -----\n 0   cls     3 non-null      str  \n 1   age     3 non-null      int64\ndtypes: int64(1), str(1)\nmemory usage: 189.0 bytes\n{'age': {'count': 3.0, 'mean': 4.0, 'std': 1.0, 'min': 3.0, '25%': 3.5, '50%': 4.0, '75%': 4.5, 'max': 5.0}}",
+                        "<class 'pandas.DataFrame'>\nRangeIndex: 3 entries, 0 to 2\nData columns (total 3 columns):\n #   Column  Non-Null Count  Dtype  \n---  ------  --------------  -----  \n 0   cls     3 non-null      str    \n 1   age     3 non-null      int64  \n 2   score   3 non-null      float64\ndtypes: float64(1), int64(1), str(1)\nmemory usage: 213.0 bytes\n       age  score\ncount  3.0   3.00\nmean   4.0   4.00\nstd    1.0   0.50\nmin    3.0   3.50\n25%    3.5   3.75\n50%    4.0   4.00\n75%    4.5   4.25\nmax    5.0   4.50",
                   beginnerGotcha:
                         'Mặc định `df.describe()` bỏ qua các cột chữ — phải truyền `df.describe(include="all")` mới xem được thống kê cột phân loại (`unique`, `top`, `freq`). Ngoài ra trên Pandas 2.x, cột chữ hiển thị `object` thay vì `str` và số byte RAM trong `df.info()` sẽ khác Pandas 3.x.',
                   realWorldLink:
@@ -124,11 +148,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: "Khi cần liệt kê hoặc đếm các nhãn phân biệt trong một cột `Series`:\n- **`s.unique()`**: trả về tập các giá trị phân biệt theo thứ tự xuất hiện (bao gồm cả `NaN` nếu cột có ô trống).\n- **`s.nunique()`**: đếm **số lượng** giá trị khác nhau và trả về một số nguyên `int` (mặc định **bỏ qua `NaN`**; truyền `dropna=False` nếu muốn đếm cả `NaN`).\n- **`s.tolist()`**: chuyển `Series` (hoặc mảng từ `.unique()`) thành `list` Python thuần để truyền vào vòng lặp, Matplotlib hoặc lập chỉ mục `0..K-1`.",
                   why: "Kiểm tra nhanh số lớp mục tiêu trong bài toán phân loại (vd 10 lớp âm thanh, 25 nhóm nghề) và trích danh sách tên lớp dạng `list` chuẩn.",
                   dataMechanism:
-                        "Trên `['dog', 'cat', 'dog', None]`: `.unique()` giữ lại 3 mục kể cả `nan`; `.nunique()` mặc định bỏ qua `None` nên trả `2`; `.dropna().tolist()` cho `list` Python thuần `['dog', 'cat', 'dog']`.",
+                        "Trên `['dog', 'cat', 'dog', None]`: `.unique()` giữ lại 3 mục kể cả `nan`; `.nunique()` mặc định bỏ qua `None` nên trả `2`, còn `.nunique(dropna=False)` đếm cả `nan` nên trả `3`; `.tolist()` trên `Series` nhãn sạch cho `list` Python thuần `['dog', 'cat', 'dog']`.",
                   exampleFromNotebook:
-                        'import pandas as pd\ns = pd.Series(["dog", "cat", "dog", None])\nprint("unique:", s.unique().tolist())\nprint("nunique:", s.nunique())\nnames = s.dropna().tolist()\nprint("list:", names, type(names).__name__)',
+                        'import pandas as pd\ns = pd.Series(["dog", "cat", "dog", None])\nprint("unique:", s.unique().tolist())\nprint("nunique:", s.nunique(), "with_na:", s.nunique(dropna=False))\nlabels = pd.Series(["dog", "cat", "dog"])\nnames = labels.tolist()\nprint("list:", names, type(names).__name__)',
                   exampleOutput:
-                        "unique: ['dog', 'cat', nan]\nnunique: 2\nlist: ['dog', 'cat', 'dog'] list",
+                        "unique: ['dog', 'cat', nan]\nnunique: 2 with_na: 3\nlist: ['dog', 'cat', 'dog'] list",
                   beginnerGotcha:
                         "`.unique()` có tính cả `NaN` trong kết quả nhưng `.nunique()` mặc định lại **không đếm `NaN`**! Ngoài ra, `s.unique()` trả về mảng (`ndarray`/`ExtensionArray`), muốn dùng hàm `list` Python thuần thì gọi thêm `.tolist()`.",
                   realWorldLink:
@@ -189,16 +213,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   term: "Copy vs View & Gán dữ liệu an toàn (.copy(), df.loc[mask, col] = val)",
-                  signature: 'sub = df[mask].copy() | df.loc[mask, "col"] = val',
-                  meaning: 'Khi tách một bảng con từ `df`, kết quả có thể là:\n- **View** (khung nhìn dùng chung vùng nhớ với `df` gốc — sửa view là làm biến đổi cả `df`), hoặc\n- **Copy** (bản sao có vùng nhớ độc lập — sửa copy không chạm tới `df`).\n\nVì thế, câu lệnh gán lồng hai ngoặc **`df[mask]["col"] = val`** (chained assignment) luôn rủi ro: bước đầu `df[mask]` tạo bảng trung gian nên lệnh gán sau **không sửa được `df` gốc** (Pandas 2.x báo `SettingWithCopyWarning` mơ hồ, còn Pandas 3.x bật sẵn cơ chế **Copy-on-Write (CoW)** nên báo **`ChainedAssignmentError`** và giữ nguyên `df`).\n\n2 quy tắc an toàn tuyệt đối:\n1. Muốn **tách bảng con để sửa riêng**: thêm `.copy()` (`sub = df[mask].copy()`) để bảo đảm tách vùng nhớ trên mọi phiên bản Pandas.\n2. Muốn **sửa trực tiếp trên `df` gốc**: gộp thành **1 bước** với `df.loc[mask, "col"] = val`.',
+                  signature: 'sub = df.iloc[:2].copy() | df.loc[0, "col"] = val',
+                  meaning: 'Khi tách một bảng con từ `df`, kết quả có thể là:\n- **View** (khung nhìn dùng chung vùng nhớ với `df` gốc — sửa view là làm biến đổi cả `df`), hoặc\n- **Copy** (bản sao có vùng nhớ độc lập — sửa copy không chạm tới `df`).\n\nVì thế, câu lệnh gán lồng hai ngoặc **`df.iloc[:2]["col"] = val`** (chained assignment) luôn rủi ro: bước đầu `df.iloc[:2]` tạo bảng trung gian nên lệnh gán sau **không sửa được `df` gốc** (Pandas 2.x báo `SettingWithCopyWarning` mơ hồ, còn Pandas 3.x bật sẵn cơ chế **Copy-on-Write (CoW)** nên báo **`ChainedAssignmentError`** và giữ nguyên `df`).\n\n2 quy tắc an toàn tuyệt đối:\n1. Muốn **tách bảng con để sửa riêng**: thêm `.copy()` (`sub = df.iloc[:2].copy()`) để bảo đảm tách vùng nhớ trên mọi phiên bản Pandas.\n2. Muốn **sửa trực tiếp trên `df` gốc**: gộp thành **1 bước** với `df.loc[0, "col"] = val` (hoặc `df.loc[hàng, cột] = val`).',
                   why: "Ngăn lỗi cập nhật dữ liệu biến mất âm thầm và giữ code tương thích ổn định giữa Pandas 2.x và Pandas 3.x.",
                   dataMechanism:
-                        '`df.loc[df["a"] >= 20, "b"] = 1` ghi trực tiếp vào đúng các ô thỏa điều kiện trên `df` trong một bước; `sub = df[...].copy()` cấp vùng nhớ mới nên sửa `sub["b"] = 99` hoàn toàn không ảnh hưởng `df["b"]`.',
+                        '`df.loc[0, "b"] = 99` ghi trực tiếp vào đúng ô hàng `0`, cột `"b"` trên `df` trong một bước (`[99, 0, 0]`); `sub = df.iloc[:2].copy()` cấp vùng nhớ mới cho 2 dòng đầu nên sửa `sub["b"] = 55` hoàn toàn không ảnh hưởng `df["b"]`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"a": [10, 20, 30], "b": [0, 0, 0]})\ndf.loc[df["a"] >= 20, "b"] = 1\nsub = df[df["a"] >= 20].copy()\nsub["b"] = 99\nprint("df b:", df["b"].tolist(), "sub b:", sub["b"].tolist())',
-                  exampleOutput: "df b: [0, 1, 1] sub b: [99, 99]",
+                        'import pandas as pd\ndf = pd.DataFrame({"a": [10, 20, 30], "b": [0, 0, 0]})\ndf.loc[0, "b"] = 99\nsub = df.iloc[:2].copy()\nsub["b"] = 55\nprint("df b:", df["b"].tolist(), "sub b:", sub["b"].tolist())',
+                  exampleOutput: "df b: [99, 0, 0] sub b: [55, 55]",
                   beginnerGotcha:
-                        'Tuyệt đối tránh `df[mask]["col"] = val` (hai ngoặc vuông nối tiếp ở vế trái dấu `=`). Dù trên Pandas 3.0 cơ chế Copy-on-Write đã tách vùng nhớ cho `sub = df[mask]`, vẫn nên viết `.copy()` nếu chạy trên môi trường Pandas 2.x.',
+                        'Tuyệt đối tránh gán hai ngoặc vuông nối tiếp ở vế trái dấu `=` (như `df.iloc[:2]["b"] = 99`). Dù trên Pandas 3.0 cơ chế Copy-on-Write đã tách vùng nhớ cho lát cắt `df.iloc[:2]`, vẫn nên viết `.copy()` nếu chạy trên môi trường Pandas 2.x.',
                   realWorldLink:
                         "Mở khóa `df[cols].copy()` (`income` C6, C7) và gán nhãn lớp bằng `.loc` trên `income_prediction`.",
             },
@@ -213,13 +237,14 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Toán tử lọc &, |, ~, .isin() & .isna() / .notna()",
                   signature:
                         '(df["A"] > 0) & (df["B"] == 1) | vals.notna() & ~vals.isin(valid_keys)',
-                  meaning: 'Phép so sánh một cột `Series` (vd `df["A"] > 0`) tạo ra một **mặt nạ boolean (boolean mask)** — là `Series` gồm `True`/`False` cho từng dòng. Khi truyền `df[mask]`, Pandas giữ lại đúng các dòng `True`.\n\nĐể kết hợp nhiều điều kiện cho từng dòng:\n- **`&`** (VÀ), **`|`** (HOẶC), **`~`** (PHỦ ĐỊNH — đảo `True` ↔ `False`).\n- **`.isin(tap_hop)`**: `True` nếu giá trị nằm trong tập hợp cho phép.\n- **`.isna()` / `.notna()`**: kiểm tra ô thiếu (`NaN`/`None`) hoặc có dữ liệu (không thể dùng `s == None` vì `NaN == NaN` luôn ra `False`).',
+                  meaning: 'Phép so sánh một cột `Series` (vd `df["A"] > 0`) tạo ra một **mặt nạ boolean (boolean mask)** — là `Series` gồm `True`/`False` cho từng dòng. Khi truyền `df[mask]`, Pandas giữ lại đúng các dòng `True`.\n\nĐể kết hợp nhiều điều kiện cho từng dòng:\n- **`&`** (VÀ), **`|`** (HOẶC), **`~`** (PHỦ ĐỊNH — đảo `True` ↔ `False`).\n- **`.isin(tap_hop)`**: `True` nếu giá trị nằm trong tập hợp cho phép.\n- **`.isna()` / `.notna()`**: kiểm tra ô thiếu (`NaN`/`None`) hoặc có dữ liệu (không thể dùng `s == None` vì `NaN == NaN` luôn ra `False`).\n- Gọi **`.sum()` trên boolean mask** sẽ đếm số dòng thỏa điều kiện vì trong Python/Pandas, `True` có giá trị `1` và `False` có giá trị `0`.',
                   why: "Lọc đúng nhóm đối tượng phân tích (độ tuổi lao động, giờ làm việc) và phát hiện ngay mọi mã lạ nằm ngoài từ điển cho phép.",
                   dataMechanism:
-                        "Từ khóa `and`/`or`/`not` của Python chỉ xét một giá trị `bool` duy nhất nên báo lỗi `ValueError: The truth value of a Series is ambiguous`; `&`/`|`/`~` đối chiếu từng cặp phần tử song song trên cả cột.",
+                        'Từ khóa `and`/`or`/`not` của Python chỉ xét một giá trị `bool` duy nhất nên báo lỗi `ValueError: The truth value of a Series is ambiguous`; `&`/`|`/`~` đối chiếu từng cặp phần tử song song trên cả cột. Trên `df`, chỉ hàng `1` thỏa cả `A > 0` và `B == 1`; trên `s`, `bad_mask` có đúng 1 ô `True` (`99`) nên `.sum()` cộng `0+0+1+0 = 1`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ns = pd.Series([1, 2, 99, None])\nvalid = {1, 2}\nbad_mask = s.notna() & ~s.isin(valid)\neither_mask = (s == 1) | s.isna()\nprint("bad:", bad_mask.sum(), "either:", either_mask.tolist())',
-                  exampleOutput: "bad: 1 either: [True, False, False, True]",
+                        'import pandas as pd\ndf = pd.DataFrame({"A": [-1, 5, 10], "B": [1, 1, 0]})\nfiltered = df[(df["A"] > 0) & (df["B"] == 1)]\nprint("filtered:\\n" + str(filtered))\ns = pd.Series([1, 2, 99, None])\nvalid = {1, 2}\nbad_mask = s.notna() & ~s.isin(valid)\neither_mask = (s == 1) | s.isna()\nprint("bad:", bad_mask.sum(), "either:", either_mask.tolist())',
+                  exampleOutput:
+                        "filtered:\n   A  B\n1  5  1\nbad: 1 either: [True, False, False, True]",
                   beginnerGotcha:
                         '**Bắt buộc bọc ngoặc tròn `(...)` quanh từng điều kiện so sánh** trước khi ghép `&` hoặc `|` (viết `df["A"] > 0 & df["B"] > 0` sẽ lỗi vì `&` có độ ưu tiên cao hơn `>`!).',
                   realWorldLink:
@@ -239,15 +264,39 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: 'Chỉ cần một ô chữ `"bad"` hoặc `"N/A"` lọt vào cột số, cả cột sẽ mang kiểu chữ (`str`/`object`) và không thể cộng/trừ/tính trung bình.\n- **`s.astype("int64")`**: ép kiểu trực tiếp rất nhanh khi cột đã sạch 100%, nhưng sẽ **báo lỗi ngay** nếu gặp chữ bẩn hoặc ô thiếu `NaN`.\n- **`pd.to_numeric(s, errors="raise")`**: chuyển chuỗi số sang kiểu số; gặp chữ bẩn lập tức ném `ValueError` để kiểm tra dữ liệu.\n- **`pd.to_numeric(s, errors="coerce")`**: chuyển mọi chữ bẩn không đọc thành số được thành **`NaN`** (vì `NaN` là số thực nên cột kết quả mang kiểu `float64`).',
                   why: 'Phát hiện dữ liệu bẩn ẩn trong cột số (chế độ `"raise"`) hoặc biến chữ bẩn thành `NaN` để xử lý tiếp (chế độ `"coerce"`) trước khi tính toán.',
                   dataMechanism:
-                        '`Series(["20", "bad", "30"])`: `.astype("int64")` báo lỗi ngay tại `"bad"`; `pd.to_numeric(..., errors="coerce")` biến `"bad"` thành `nan` và trả `[20.0, nan, 30.0]` (`float64`).',
+                        '`Series(["20", "bad", "30"])`: `pd.to_numeric(..., errors="raise")` ném `ValueError` ngay khi gặp `"bad"`; `pd.to_numeric(..., errors="coerce")` biến `"bad"` thành `nan` và trả `[20.0, nan, 30.0]` (`float64`); khi chuỗi đã sạch 100%, `.astype("int64")` ép thẳng sang `int64`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ns = pd.Series(["20", "bad", "30"])\ncoerced = pd.to_numeric(s, errors="coerce")\nprint("coerce:", coerced.tolist(), coerced.dtype)\nclean = pd.Series(["20", "30"]).astype("int64")\nprint("astype:", clean.tolist(), clean.dtype)',
+                        'import pandas as pd\ns = pd.Series(["20", "bad", "30"])\ntry:\n    pd.to_numeric(s, errors="raise")\nexcept ValueError as e:\n    print("raise:", type(e).__name__)\ncoerced = pd.to_numeric(s, errors="coerce")\nprint("coerce:", coerced.tolist(), coerced.dtype)\nclean = pd.Series(["20", "30"]).astype("int64")\nprint("astype:", clean.tolist(), clean.dtype)',
                   exampleOutput:
-                        "coerce: [20.0, nan, 30.0] float64\nastype: [20, 30] int64",
+                        "raise: ValueError\ncoerce: [20.0, nan, 30.0] float64\nastype: [20, 30] int64",
                   beginnerGotcha:
-                        'Một cột đang có `NaN` không thể gọi thẳng `.astype("int64")` vì kiểu `int64` chuẩn không chứa được `NaN` — phải xử lý `NaN` bằng `.fillna(...)` hoặc `.dropna()` trước (học ngay ở thẻ sau).',
+                        'Một cột đang có `NaN` không thể gọi thẳng `.astype("int64")` vì kiểu `int64` chuẩn không chứa được `NaN` — phải xử lý `NaN` bằng `.fillna(...)` hoặc `.dropna()` trước (học ngay ở 2 thẻ sau).',
                   realWorldLink:
                         'Mở khóa `pd.to_numeric(..., errors="raise")` (`income` C9, C21) và `.astype("int64")` (`income` C23).',
+            },
+            {
+                  id: "u-4-2-2d",
+                  unitCode: "4.2.2d",
+                  stageOrder: 4,
+                  lessonGroup: "4.2",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  term: "Đánh giá & Thống kê điền thiếu (.isna().sum(), .mean(), .median(), .mode())",
+                  signature:
+                        "df.isna().sum() | s.mean() | s.median() | s.mode()[0]",
+                  meaning: "Theo quy trình xử lý dữ liệu thiếu của Pandas (*Working with missing data*), trước khi xóa hay điền ô trống (`NaN`), ta cần **đo lượng ô thiếu** rồi **chọn giá trị đại diện phù hợp với kiểu cột**:\n1. **`df.isna().sum()`**: `.isna()` trả về mặt nạ `True` (`1`) tại mỗi ô thiếu và `False` (`0`) tại ô có dữ liệu; nối `.sum()` cộng theo từng cột để đếm **tổng số ô thiếu của mỗi cột**.\n2. **`s.mean()` & `s.median()`** (cho **cột số**): tính trung bình cộng và trung vị (giá trị nằm giữa sau khi sắp xếp). Mặc định Pandas **tự bỏ qua `NaN`** (`skipna=True`) khi tính để kết quả không bị kéo thành `NaN`; nên ưu tiên `.median()` nếu cột có giá trị ngoại lai quá lớn/nhỏ.\n3. **`s.mode()[0]`** (cho **cột phân loại/chữ**): `.mode()` tìm giá trị xuất hiện nhiều lần nhất (mốt). Vì một cột có thể có nhiều giá trị đồng hạng cao nhất, `.mode()` luôn trả về một **`Series`** (chứa 1 hoặc nhiều phần tử), nên cần lấy **`[0]`** để rút đúng phần tử đầu tiên làm giá trị thay thế.",
+                  why: "Biết chính xác cột nào bị thiếu bao nhiêu ô và tính đúng thống kê thay thế (trung bình/trung vị cho cột số, giá trị phổ biến nhất cho cột chữ) trước khi gọi `.fillna()`.",
+                  dataMechanism:
+                        'Trên `age = [20.0, 30.0, None, 100.0]` và `city = ["HN", "HCM", "HN", None]`: `df.isna().sum()` báo mỗi cột thiếu `1` ô; `age.mean()` bỏ qua `None` tính `(20+30+100)/3 = 50.0`, `age.median()` lấy `30.0` (ít bị `100.0` kéo lệch); `city.mode()` trả về `Series(["HN"])` nên `[0]` rút ra chuỗi `"HN"`.',
+                  exampleFromNotebook:
+                        'import pandas as pd\ndf = pd.DataFrame({\n    "age": [20.0, 30.0, None, 100.0],\n    "city": ["HN", "HCM", "HN", None],\n})\nprint("missing:\\n" + str(df.isna().sum()))\nprint("mean:", df["age"].mean(), "median:", df["age"].median())\nmode_series = df["city"].mode()\nprint("mode series:", mode_series.tolist(), "top1:", mode_series[0])',
+                  exampleOutput:
+                        "missing:\nage     1\ncity    1\ndtype: int64\nmean: 50.0 median: 30.0\nmode series: ['HN'] top1: HN",
+                  beginnerGotcha:
+                        "Truyền thẳng `df['city'].fillna(df['city'].mode())` mà quên `[0]` sẽ đưa vào một `Series` có Index `0` — nếu ô thiếu nằm ở hàng Index `3`, Index Alignment không khớp khiến ô đó vẫn còn nguyên `NaN`! Ngoài ra, nếu cả cột toàn `NaN`, `.mode()` rỗng nên gọi `[0]` sẽ lỗi.",
+                  realWorldLink:
+                        "Bước đánh giá ô thiếu chuẩn Pandas (`income` C10) và nền tảng trực tiếp cho `SimpleImputer` (`mean`/`median`/`most_frequent`) ở Stage 6.",
             },
             {
                   id: "u-4-2-2b",
@@ -258,15 +307,15 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pandas_dm",
                   term: "Xử lý giá trị thiếu NaN (.fillna() vs .dropna())",
-                  signature: "s.fillna(val) | df.dropna()",
-                  meaning: "Sau khi phát hiện hoặc tạo ra `NaN` (từ tệp CSV trống, phép `pd.to_numeric(..., errors='coerce')` hay lệch Index), bạn có hai hướng xử lý chính:\n- **`.fillna(val)`**: điền giá trị thay thế `val` (vd `0`, trung vị, hoặc `'Unknown'`) vào mọi ô `NaN`, giữ nguyên số lượng hàng.\n- **`.dropna()`**: xóa toàn bộ các hàng có chứa ít nhất một ô `NaN` (truyền `subset=[...]` nếu chỉ muốn xét các cột quan trọng).",
+                  signature: "s.fillna(val) | df.dropna(subset=[...])",
+                  meaning: "Sau khi đã đánh giá số lượng thiếu và tính giá trị thay thế ở thẻ trước, bạn có hai hướng xử lý `NaN`:\n- **`.fillna(val)`**: điền giá trị thay thế `val` (vd `0`, `s.median()`, `s.mode()[0]` hoặc `'Unknown'`) vào mọi ô `NaN`, giữ nguyên số lượng hàng.\n- **`.dropna()`**: xóa toàn bộ các hàng có chứa ít nhất một ô `NaN`; truyền **`subset=[...]`** để chỉ xóa khi thiếu ở các cột quan trọng chỉ định (giữ lại hàng nếu ô thiếu chỉ nằm ở cột khác).",
                   why: "Nhiều phép toán, biểu đồ và mô hình tính toán số không chấp nhận `NaN` hoặc bị sai lệch nếu bỏ mặc ô trống.",
                   dataMechanism:
-                        "Cả `.fillna()` và `.dropna()` đều **trả về đối tượng mới** đã xử lý mà không tự sửa bảng `df` gốc nếu bạn không gán lại `df = ...`.",
+                        'Cả `.fillna()` và `.dropna()` đều **trả về đối tượng mới** mà không tự sửa `df` gốc nếu không gán lại. Trên `df` có 3 hàng (hàng 1 thiếu `"a"`, hàng 2 thiếu `"b"`): `df.dropna()` giữ lại `1` hàng; `df.dropna(subset=["a"])` chỉ kiểm tra cột `"a"` nên giữ lại `2` hàng.',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"a": [1.0, None, 3.0], "b": [10, 20, 30]})\nfilled = df["a"].fillna(0).tolist()\ndropped = df.dropna()\nprint("filled:", filled)\nprint("dropped len:", len(dropped), "orig len:", len(df))',
+                        'import pandas as pd\ndf = pd.DataFrame({"a": [1.0, None, 3.0], "b": [10.0, 20.0, None]})\nfilled = df["a"].fillna(df["a"].median()).tolist()\ndrop_any = df.dropna()\ndrop_a = df.dropna(subset=["a"])\nprint("filled:", filled)\nprint("drop any len:", len(drop_any), "drop subset a len:", len(drop_a))',
                   exampleOutput:
-                        "filled: [1.0, 0.0, 3.0]\ndropped len: 2 orig len: 3",
+                        "filled: [1.0, 2.0, 3.0]\ndrop any len: 1 drop subset a len: 2",
                   beginnerGotcha:
                         "Quên gán lại `df = df.dropna()` khiến bảng `df` vẫn còn nguyên `NaN`; mặt khác, lạm dụng `df.dropna()` trên bảng có một cột phụ bị thiếu 80% dữ liệu sẽ làm bay mất gần hết tập dữ liệu.",
                   realWorldLink:
@@ -281,15 +330,15 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   term: "Xóa cột dư thừa & dòng trùng lặp (.drop(), .drop_duplicates())",
-                  signature: "df.drop(columns=[...]) | df.drop_duplicates()",
-                  meaning: "Để làm gọn bảng trước khi phân tích:\n- **`df.drop(columns=[...])`**: xóa các cột phụ/rác không dùng đến.\n- **`df.drop_duplicates()`**: loại bỏ các hàng giống hệt nhau, chỉ giữ lại bản xuất hiện đầu tiên (có thể truyền `subset=['col1', 'col2']` để chỉ kiểm tra trùng trên một số cột khóa).",
+                  signature: "df.drop(columns=[...]) | df.drop_duplicates(subset=[...])",
+                  meaning: "Để làm gọn bảng trước khi phân tích:\n- **`df.drop(columns=[...])`**: xóa các cột phụ/rác không dùng đến.\n- **`df.drop_duplicates()`**: loại bỏ các hàng giống hệt nhau trên mọi cột, chỉ giữ lại bản xuất hiện đầu tiên; truyền **`subset=['col1', ...]`** để chỉ kiểm tra trùng dựa trên các cột khóa chỉ định.",
                   why: "Loại bỏ cột trung gian thừa (tránh rò rỉ nhãn hoặc tốn RAM) và đảm bảo các bảng tra cứu/thống kê không bị đếm lặp bản ghi.",
                   dataMechanism:
-                        "Giống các hàm làm sạch khác của Pandas, `.drop()` và `.drop_duplicates()` **trả về bảng mới** (bản sao đã loại bỏ) chứ không sửa trực tiếp `df` gốc nếu không gán lại; sau khi xóa dòng, nên `.reset_index(drop=True)` để Index liền mạch.",
+                        'Giống các hàm làm sạch khác của Pandas, `.drop()` và `.drop_duplicates()` **trả về bảng mới** (bản sao đã loại bỏ) chứ không sửa trực tiếp `df` gốc nếu không gán lại. Sau `drop(columns=["tmp"])`, cột `"cls"` ở hai dòng `id=1` khác nhau (`"dog"` vs `"cat"`), nên `drop_duplicates(subset=["id"])` chỉ xét trùng trên `"id"` để giữ lại dòng đầu (`id=1, "dog"`) và `id=2`; cuối cùng `.reset_index(drop=True)` đánh lại Index `0, 1`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"id": [1, 1, 2], "cls": ["dog", "dog", "cat"], "tmp": [9, 9, 8]})\nno_tmp = df.drop(columns=["tmp"])\nclean = no_tmp.drop_duplicates().reset_index(drop=True)\nprint("cols:", clean.columns.tolist())\nprint("rows:", clean.to_dict("records"))',
+                        'import pandas as pd\ndf = pd.DataFrame({"id": [1, 1, 2], "cls": ["dog", "cat", "cat"], "tmp": [9, 9, 8]})\nno_tmp = df.drop(columns=["tmp"])\nclean = no_tmp.drop_duplicates(subset=["id"]).reset_index(drop=True)\nprint(clean)',
                   exampleOutput:
-                        "cols: ['id', 'cls']\nrows: [{'id': 1, 'cls': 'dog'}, {'id': 2, 'cls': 'cat'}]",
+                        "   id  cls\n0   1  dog\n1   2  cat",
                   beginnerGotcha:
                         "Gọi `df.drop_duplicates()` một mình mà không gán lại `df = df.drop_duplicates()` thì các dòng trùng lặp trong `df` vẫn còn nguyên!",
                   realWorldLink:
@@ -354,7 +403,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Rời rạc hóa Biến liên tục (pd.cut vs pd.qcut)",
                   signature:
                         "pd.cut(s, bins=[0, 30, 60, 100]) | pd.qcut(s, q=3, labels=[0, 1, 2])",
-                  meaning: "**Rời rạc hóa (binning)** là biến đổi cột số liên tục (tuổi, thu nhập) thành các nhãn nhóm rời rạc (vd Thấp/Trung bình/Cao).\n- **`pd.cut(s, bins=[...])`**: chia khoảng theo **ngưỡng giá trị cố định** do bạn tự đặt (vd `[0, 30, 60, 100]` → các khoảng `(0, 30]`, `(30, 60]`, `(60, 100]`).\n- **`pd.qcut(s, q=3)`**: tự tính các mốc **phân vị (quantile)** — tức các ngưỡng chia dữ liệu thành `q` phần có **số lượng mẫu gần bằng nhau** (vd mốc `33.3%` và `66.7%`).",
+                  meaning: "**Rời rạc hóa (binning)** là biến đổi cột số liên tục (tuổi, thu nhập) thành các nhãn nhóm rời rạc (vd Thấp/Trung bình/Cao).\n- **`pd.cut(s, bins=[...])`**: chia khoảng theo **ngưỡng giá trị cố định** do bạn tự đặt (vd `[0, 30, 60, 100]` → các khoảng `(0, 30]`, `(30, 60]`, `(60, 100]`).\n- **`pd.qcut(s, q=3)`**: tự tính các mốc **phân vị (quantile)** — tức các ngưỡng chia dữ liệu thành `q` phần có **số lượng mẫu gần bằng nhau** (vd mốc `33.3%` và `66.7%`).\n- Tham số **`labels=[...]`**: mặc định kết quả là các khoảng toán học `Interval` như `(0, 30]`; truyền danh sách `labels` (có độ dài đúng bằng số khoảng tạo thành) sẽ thay thế tên khoảng đó bằng nhãn gọn dễ đọc (`['L', 'M', 'H']`) hoặc mã số (`[0, 1, 2]`).",
                   why: "Chuyển bài toán dự báo số liên tục thành bài toán phân loại nhiều lớp cân bằng hoặc gom nhóm tuổi để lập bảng thống kê.",
                   dataMechanism:
                         "`pd.cut` giữ nguyên ranh giới giá trị cố định (dễ sinh nhóm rỗng nếu phân phối lệch); `pd.qcut(s, q=3)` co giãn độ rộng khoảng để mỗi nhóm chứa ~1/3 tổng số mẫu.",
@@ -399,15 +448,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pandas_dm",
                   term: "Gom khung Thời gian với DatetimeIndex (.resample())",
-                  signature: 'pd.date_range(...) | ts.resample("W").mean()',
-                  meaning: 'Khi muốn gộp dữ liệu đo theo từng giờ/ngày thành tổng hợp theo **tuần, tháng hoặc quý**, Pandas dùng **`.resample(freq)`** (tương tự `groupby` nhưng gom theo lịch thời gian).\n\nĐiều kiện bắt buộc là bảng/Series phải có **`DatetimeIndex`** (Index mang kiểu ngày giờ — tạo bằng `pd.date_range(...)` hoặc đặt cột `datetime64` qua `.set_index()`). Các mã tần suất phổ biến: `"D"` (ngày), `"W"` (tuần), `"ME"` (cuối tháng).',
+                  signature:
+                        'pd.date_range(start, periods=..., freq=...) | df.set_index("date") | ts.resample("W" | "ME").mean()',
+                  meaning: 'Khi muốn gộp dữ liệu đo theo từng giờ/ngày thành tổng hợp theo **tuần, tháng hoặc quý**, Pandas dùng **`.resample(freq)`** (tương tự `groupby` nhưng gom theo lịch thời gian).\n\nĐiều kiện bắt buộc là bảng/Series phải có **`DatetimeIndex`** (Index mang kiểu ngày giờ):\n- **`pd.date_range(start, periods=..., freq=...)`**: tạo nhanh một chuỗi mốc thời gian `DatetimeIndex` bắt đầu từ `start`, gồm `periods` mốc với bước nhảy `freq` (vd `"D"` cho từng ngày).\n- **`df.set_index("date")`**: đưa cột ngày giờ kiểu `datetime64` sẵn có trong bảng lên làm `DatetimeIndex`.\n- Các mã tần suất phổ biến khi `.resample(freq)`: `"D"` (ngày), `"W"` (tuần), `"ME"` (cuối tháng — Month End; từ Pandas 2.2+/3.x thay cho `"M"` cũ).',
                   why: "Chuyển chuỗi dữ liệu cảm biến hoặc giao dịch dày đặc theo ngày về chuỗi tổng hợp theo tuần/tháng để giảm nhiễu và phân tích xu hướng.",
                   dataMechanism:
-                        '10 ngày từ `2026-01-01` đến `2026-01-10` mang giá trị `0..9`: `.resample("W")` gom tuần đầu (1/1–4/1, gồm `0,1,2,3` → TB `1.5`) và tuần sau (5/1–10/1, gồm `4..9` → TB `6.5`).',
+                        '10 ngày từ `2026-01-01` đến `2026-01-10` mang giá trị `0..9` được đưa lên `DatetimeIndex` qua `.set_index("date")`: `.resample("W")` gom tuần 1 (1/1–4/1 → TB `1.5`) và tuần 2 (5/1–10/1 → TB `6.5`); `.resample("ME")` gom cả tháng 1/2026 vào mốc cuối tháng `2026-01-31` với TB `4.5`.',
                   exampleFromNotebook:
-                        'import pandas as pd\nidx = pd.date_range("2026-01-01", periods=10, freq="D")\nts = pd.Series(range(10), index=idx)\nweekly = ts.resample("W").mean().round(1)\nprint("weekly values:", weekly.tolist())\nprint("week ends:", weekly.index.strftime("%Y-%m-%d").tolist())',
+                        'import pandas as pd\ndf = pd.DataFrame({\n    "date": pd.date_range("2026-01-01", periods=10, freq="D"),\n    "val": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],\n})\nts = df.set_index("date")["val"]\nweekly = ts.resample("W").mean()\nmonthly = ts.resample("ME").mean()\nprint("weekly:\\n" + str(weekly))\nprint("monthly idx:", monthly.index.astype(str).tolist(), "vals:", monthly.tolist())',
                   exampleOutput:
-                        "weekly values: [1.5, 6.5]\nweek ends: ['2026-01-04', '2026-01-11']",
+                        "weekly:\ndate\n2026-01-04    1.5\n2026-01-11    6.5\nFreq: W-SUN, Name: val, dtype: float64\nmonthly idx: ['2026-01-31'] vals: [4.5]",
                   beginnerGotcha:
                         "Gọi `.resample(...)` trên bảng có Index số nguyên `0, 1, 2...` sẽ báo `TypeError: Only valid with DatetimeIndex...` — phải đưa cột thời gian `datetime64` lên làm Index trước!",
                   realWorldLink:
@@ -423,8 +473,8 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   term: "Kiểu Phân loại Có Thứ tự (pd.Categorical(..., ordered=True))",
                   signature:
-                        'pd.Categorical(s, categories=["Low", "Middle", "High"], ordered=True)',
-                  meaning: 'Nếu để cột phân loại ở dạng chữ `str`, khi gọi `.sort_values()`, Pandas xếp theo bảng chữ cái (`"High" < "Low" < "Middle"` — sai hoàn toàn về mặt ngữ nghĩa).\n\n**`pd.Categorical(s, categories=[...], ordered=True)`** gắn thứ tự logic rõ ràng đúng theo danh sách `categories` bạn khai báo và lưu ngầm bằng mã số nguyên `0, 1, 2...` (đọc qua **`.cat.codes`**). Nhờ vậy `.sort_values()` và phép so sánh `s >= "Middle"` hoạt động đúng thứ tự thực tế.',
+                        'pd.Series(pd.Categorical(s, categories=["Low", "Middle", "High"], ordered=True))',
+                  meaning: 'Nếu để cột phân loại ở dạng chữ `str`, khi gọi `.sort_values()`, Pandas xếp theo bảng chữ cái (`"High" < "Low" < "Middle"` — sai hoàn toàn về mặt ngữ nghĩa).\n\n**`pd.Categorical(s, categories=[...], ordered=True)`** tạo một mảng phân loại gắn thứ tự logic đúng theo danh sách `categories` bạn khai báo và mã hóa ngầm bằng số nguyên `0, 1, 2...`. Khi bọc nó vào **`pd.Series(pd.Categorical(...))`**, bạn thu được một `Series` đầy đủ có gắn `Index` để dùng `.sort_values()`, lọc so sánh `s >= "Middle"` và đọc mã số nguyên qua bộ truy cập **`.cat.codes`**.',
                   why: "Bảo đảm bảng tổng hợp và biểu đồ cột theo trình độ học vấn hoặc mức thu nhập tự động xếp đúng từ thấp đến cao.",
                   dataMechanism:
                         'Với `categories=["Low", "Middle", "High"], ordered=True`, `"Low"` ứng mã `0`, `"Middle"` ứng `1`, `"High"` ứng `2` trong `.cat.codes`.',
@@ -475,9 +525,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         '`tbl.set_index("raw")["grp"]` biến cột `"raw"` (`[101, 102]`) thành `Index` cho `Series` `"grp"`, giúp `df["job"].map(lookup)` tra thẳng theo Index của `lookup`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ntbl = pd.DataFrame({"raw": [101, 102], "grp": ["IT", "HR"]})\nlookup = tbl.set_index("raw")["grp"]\ndf = pd.DataFrame({"code": [101, 102]}).rename(columns={"code": "job"})\ndf["grp"] = df["job"].map(lookup)\nprint(df.to_dict("list"))',
+                        'import pandas as pd\ntbl = pd.DataFrame({"raw": [101, 102], "grp": ["IT", "HR"]})\nlookup = tbl.set_index("raw")["grp"]\ndf = pd.DataFrame({"code": [101, 102]}).rename(columns={"code": "job"})\ndf["grp"] = df["job"].map(lookup)\nprint(df)',
                   exampleOutput:
-                        "{'job': [101, 102], 'grp': ['IT', 'HR']}",
+                        "   job grp\n0  101  IT\n1  102  HR",
                   beginnerGotcha:
                         "Cả `.set_index()` và `.rename()` đều trả về `DataFrame` mới — quên gán lại `df = ...` sẽ không lưu thay đổi! Nếu bảng `tbl` có khóa `" + '"raw"' + "` bị trùng lặp, `.map(lookup)` sẽ báo lỗi `InvalidIndexError`.",
                   realWorldLink:
@@ -496,11 +546,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: "Khi phép biến đổi quá đặc thù để dùng `+`, `*` hay `.map(dict)` (vd logic rẽ nhánh nhiều điều kiện hoặc gọi một hàm thư viện lên từng cột), bạn dùng **`.apply(fn)`**:\n- Trên **`Series`**: `s.apply(fn)` gọi hàm `fn(x)` lần lượt lên từng phần tử.\n- Trên **`DataFrame`**: `df.apply(fn, axis=0)` truyền **từng cột** vào `fn` (mặc định), còn `axis=1` truyền **từng hàng** vào `fn`.",
                   why: "Đóng gói quy tắc nghiệp vụ phức tạp hoặc áp một hàm xử lý (như `pd.to_numeric`) đồng loạt qua nhiều cột chỉ bằng 1 dòng.",
                   dataMechanism:
-                        "`s.apply(lambda age: ...)` chạy từng phần tử qua logic rẽ nhánh Python; `df.apply(pd.to_numeric)` lần lượt chuyển từng cột chuỗi `'a'`, `'b'` của `df` thành `int64`.",
+                        "`s.apply(lambda age: ...)` chạy từng phần tử qua logic rẽ nhánh Python; `df.apply(pd.to_numeric)` (mặc định `axis=0`) lần lượt chuyển từng cột chuỗi `'a'`, `'b'` thành `int64`; còn `num_df.apply(..., axis=1)` nhận từng hàng `r` để tính tổng ngang `r['a'] + r['b']` (`[11, 22]`).",
                   exampleFromNotebook:
-                        'import pandas as pd\ns = pd.Series([15, 45, 70])\nlabel = s.apply(lambda age: "Tre" if age < 18 else ("Cao tuoi" if age >= 60 else "Lao dong"))\nprint("series apply:", label.tolist())\ndf = pd.DataFrame({"a": ["1", "2"], "b": ["10", "20"]})\nnum_df = df.apply(pd.to_numeric)\nprint("df dtypes:", num_df.dtypes.astype(str).to_dict())',
+                        'import pandas as pd\ns = pd.Series([15, 45, 70])\nlabel = s.apply(lambda age: "Tre" if age < 18 else ("Cao tuoi" if age >= 60 else "Lao dong"))\nprint("series apply:", label.tolist())\ndf = pd.DataFrame({"a": ["1", "2"], "b": ["10", "20"]})\nnum_df = df.apply(pd.to_numeric)\nrow_sum = num_df.apply(lambda r: r["a"] + r["b"], axis=1)\nprint("dtypes:\\n" + str(num_df.dtypes))\nprint("row sum:", row_sum.tolist())',
                   exampleOutput:
-                        "series apply: ['Tre', 'Lao dong', 'Cao tuoi']\ndf dtypes: {'a': 'int64', 'b': 'int64'}",
+                        "series apply: ['Tre', 'Lao dong', 'Cao tuoi']\ndtypes:\na    int64\nb    int64\ndtype: object\nrow sum: [11, 22]",
                   beginnerGotcha:
                         "`.apply()` chạy bằng vòng lặp Python bên dưới nên **chậm hơn nhiều** so với phép toán vector hóa (`s * 10`, `&`/`|`) và `.map(dict)`. Đừng dùng `.apply(lambda x: x * 10)` cho phép tính số học đơn giản!",
                   realWorldLink:
@@ -521,9 +571,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         'Từ cột `"cls"` gồm `["cat", "dog", "cat"]`, `pd.get_dummies` xóa cột `"cls"` và thay bằng 2 cột `cls_cat`, `cls_dog` (mặc định Pandas 2+/3.x mang kiểu `bool`; truyền `dtype=int` để ra `1`/`0`).',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"id": [1, 2, 3], "cls": ["cat", "dog", "cat"]})\nohe_bool = pd.get_dummies(df, columns=["cls"])\nohe_int = pd.get_dummies(df, columns=["cls"], dtype=int)\nprint("bool cols:", ohe_bool.dtypes.astype(str).to_dict())\nprint("int rows:", ohe_int.to_dict("list"))',
+                        'import pandas as pd\ndf = pd.DataFrame({"id": [1, 2, 3], "cls": ["cat", "dog", "cat"]})\nohe_bool = pd.get_dummies(df, columns=["cls"])\nohe_int = pd.get_dummies(df, columns=["cls"], dtype=int)\nprint("bool dtypes:\\n" + str(ohe_bool.dtypes))\nprint("ohe int:\\n" + str(ohe_int))',
                   exampleOutput:
-                        "bool cols: {'id': 'int64', 'cls_cat': 'bool', 'cls_dog': 'bool'}\nint rows: {'id': [1, 2, 3], 'cls_cat': [1, 0, 1], 'cls_dog': [0, 1, 0]}",
+                        "bool dtypes:\nid         int64\ncls_cat     bool\ncls_dog     bool\ndtype: object\nohe int:\n   id  cls_cat  cls_dog\n0   1        1        0\n1   2        0        1\n2   3        1        0",
                   beginnerGotcha:
                         "Không truyền cột có hàng nghìn giá trị riêng lẻ (như `user_id` hay mã bưu chính) vào `pd.get_dummies()` vì sẽ sinh ra hàng nghìn cột làm nổ RAM! Ngoài ra, trên tập `train/test` tách biệt, dùng `OneHotEncoder(handle_unknown='ignore')` của Scikit-learn an toàn hơn vì giữ cố định bộ cột.",
                   realWorldLink:
@@ -543,11 +593,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: '`groupby` thực hiện quy trình 3 bước **Split – Apply – Combine** (Tách nhóm – Tính toán – Gộp bảng):\n1. **`df.groupby("edu")`**: tách các hàng có cùng giá trị `"edu"` vào từng nhóm.\n2. **`.agg(n=("pay", "size"), med=("pay", "median"))`**: tính toán thống kê trên từng nhóm và đặt luôn tên cột kết quả rõ nghĩa (`"size"` đếm mọi dòng kể cả `NaN`, `"count"` chỉ đếm ô không thiếu).\n3. **`.reset_index()`**: mặc định khóa nhóm (`"edu"`) bị đưa lên làm `Index`; gọi `.reset_index()` để trả nó về cột bình thường.',
                   why: "Tổng hợp số lượng mẫu và thu nhập trung vị theo từng trình độ học vấn hoặc vùng miền chỉ trong 1 câu lệnh.",
                   dataMechanism:
-                        'Nhóm `"A"` có 1 dòng `[40]` → `n=1, med=40.0`; nhóm `"B"` có 2 dòng `[60, 80]` → `n=2, med=70.0`.',
+                        'Nhóm `"A"` có 1 dòng `[40]` → `n_all=1, n_valid=1, med=40.0`; nhóm `"B"` có 3 dòng `[60, 80, None]` → `"size"` đếm cả ô `NaN` ra `n_all=3`, `"count"` bỏ qua `NaN` ra `n_valid=2`, còn `"median"` tự bỏ qua `NaN` tính `(60+80)/2 = 70.0`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"edu": ["B", "A", "B"], "pay": [60, 40, 80]})\nsummary = df.groupby("edu").agg(n=("pay", "size"), med=("pay", "median")).reset_index()\nprint(summary)',
+                        'import pandas as pd\ndf = pd.DataFrame({"edu": ["B", "A", "B", "B"], "pay": [60, 40, 80, None]})\nsummary = df.groupby("edu").agg(n_all=("pay", "size"), n_valid=("pay", "count"), med=("pay", "median")).reset_index()\nprint(summary)',
                   exampleOutput:
-                        "  edu  n   med\n0   A  1  40.0\n1   B  2  70.0",
+                        "  edu  n_all  n_valid   med\n0   A      1        1  40.0\n1   B      3        2  70.0",
                   beginnerGotcha:
                         'Quên `.reset_index()` sau `.groupby(...).agg(...)` khiến cột nhóm nằm ở `Index` nên bạn không thể truy xuất `summary["edu"]` như cột thông thường.',
                   realWorldLink:
@@ -563,15 +613,15 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   term: "Xếp hạng & Nhãn cực trị (.sort_values(), .nlargest(), .idxmin() / .idxmax())",
                   signature:
-                        "s.sort_values(ascending=False) | s.nlargest(k) | s.idxmin() | s.idxmax()",
-                  meaning: "Ba thao tác sắp xếp và tìm cực trị trên `Series` / `DataFrame`:\n- **`.sort_values(ascending=False)`**: sắp xếp các hàng theo thứ tự giá trị giảm dần (mặc định `ascending=True` là tăng dần).\n- **`.nlargest(k)`** (và `.nsmallest(k)`): lấy nhanh `k` phần tử có giá trị lớn nhất (nhanh hơn sắp xếp toàn bộ bảng rồi cắt `.head(k)`).\n- **`.idxmin()` / `.idxmax()`**: trả về **nhãn `Index`** của phần tử nhỏ nhất / lớn nhất (không phải giá trị min/max và cũng không phải vị trí `0..N-1`).",
+                        "s.sort_values(ascending=False) | s.nlargest(k) | s.nsmallest(k) | s.idxmin() | s.idxmax()",
+                  meaning: "Các thao tác sắp xếp và tìm cực trị trên `Series` / `DataFrame`:\n- **`.sort_values(ascending=False)`**: sắp xếp các hàng theo thứ tự giá trị giảm dần (mặc định `ascending=True` là tăng dần).\n- **`.nlargest(k)` / `.nsmallest(k)`**: lấy nhanh `k` phần tử có giá trị lớn nhất / nhỏ nhất kèm đúng nhãn `Index` của chúng (nhanh hơn sắp xếp toàn bộ bảng rồi cắt `.head(k)`).\n- **`.idxmin()` / `.idxmax()`**: trả về **nhãn `Index`** của phần tử nhỏ nhất / lớn nhất (không phải giá trị min/max và cũng không phải vị trí `0..N-1`).",
                   why: "Xếp hạng Top-10 đặc trưng quan trọng nhất và tìm ra ngay tên mô hình hay số fold đạt sai số thấp nhất.",
                   dataMechanism:
-                        "Trên `s = Series([0.5, 0.2, 0.8], index=[10, 20, 30])`: `s.min()` là `0.2`, vị trí là `1`, còn **`s.idxmin()` trả về nhãn Index `20`**.",
+                        "Trên `s = Series([0.5, 0.2, 0.8], index=[10, 20, 30])`: `.sort_values(ascending=False)` xếp Index thành `[30, 10, 20]`; `.nlargest(2)` lấy `[0.8, 0.5]`, `.nsmallest(2)` lấy `[0.2, 0.5]`; còn **`s.idxmin()` trả về nhãn Index `20`** (không phải giá trị `0.2` hay vị trí `1`).",
                   exampleFromNotebook:
-                        'import pandas as pd\ns = pd.Series([0.5, 0.2, 0.8], index=[10, 20, 30])\nprint("sorted:", s.sort_values(ascending=False).to_dict())\nprint("top2:", s.nlargest(2).to_dict())\nprint("idxmin:", s.idxmin(), "idxmax:", s.idxmax())',
+                        'import pandas as pd\ns = pd.Series([0.5, 0.2, 0.8], index=[10, 20, 30])\nprint("sorted idx:", s.sort_values(ascending=False).index.tolist())\nprint("top2:", s.nlargest(2).tolist(), "bot2:", s.nsmallest(2).tolist())\nprint("idxmin:", s.idxmin(), "idxmax:", s.idxmax())',
                   exampleOutput:
-                        "sorted: {30: 0.8, 10: 0.5, 20: 0.2}\ntop2: {30: 0.8, 10: 0.5}\nidxmin: 20 idxmax: 30",
+                        "sorted idx: [30, 10, 20]\ntop2: [0.8, 0.5] bot2: [0.2, 0.5]\nidxmin: 20 idxmax: 30",
                   beginnerGotcha:
                         "Rất dễ nhầm `.idxmin()` với `.min()` (trả về giá trị `0.2`) hoặc `np.argmin()` (trả về vị trí `1`). Luôn nhớ `idx` là viết tắt của **Index label**!",
                   realWorldLink:
@@ -592,9 +642,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`pd.Series([0, 0, 1]).value_counts()` chỉ trả ra 2 khóa `{0: 2, 1: 1}`; gọi `.reindex([0, 1, 2], fill_value=0)` bổ sung khóa `2` với giá trị `0`.",
                   exampleFromNotebook:
-                        'import pandas as pd\ny = pd.Series([0, 0, 1])\nraw_counts = y.value_counts()\nprint("raw:", raw_counts.to_dict())\nfull_counts = raw_counts.reindex([0, 1, 2], fill_value=0)\nprint("reindexed:", full_counts.to_dict())',
+                        'import pandas as pd\ny = pd.Series([0, 0, 1])\nraw_counts = y.value_counts()\nfull_counts = raw_counts.reindex([0, 1, 2], fill_value=0)\nprint("raw:\\n" + str(raw_counts))\nprint("reindexed:\\n" + str(full_counts))',
                   exampleOutput:
-                        "raw: {0: 2, 1: 1}\nreindexed: {0: 2, 1: 1, 2: 0}",
+                        "raw:\n0    2\n1    1\nName: count, dtype: int64\nreindexed:\n0    2\n1    1\n2    0\nName: count, dtype: int64",
                   beginnerGotcha:
                         "Nhầm `.reindex()` với `.reset_index()`: `.reset_index()` xóa/đổi Index về `0..N-1`, còn `.reindex(keys)` ép `Series`/`DataFrame` căn chỉnh theo một bộ nhãn `keys` cụ thể.",
                   realWorldLink:
@@ -613,11 +663,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: "**`df.to_csv(path, index=False)`** lưu `DataFrame` thành tệp CSV trên đĩa. Mặc định `index=True`, nghĩa là Pandas xuất luôn cả cột `Index` (`0, 1, 2...`) không có tiêu đề vào đầu mỗi dòng CSV.\n\nKhi `Index` chỉ là số đếm thứ tự `0..N-1` không mang ý nghĩa nghiệp vụ, hãy luôn truyền **`index=False`** để chỉ xuất các cột dữ liệu thực.",
                   why: "Lưu kết quả tiền xử lý hoặc bảng báo cáo ra CSV sạch sẽ, đọc lại bằng `pd.read_csv()` không bị đẻ thêm cột rác.",
                   dataMechanism:
-                        "Thiếu `index=False` tạo dòng tiêu đề `,edu,med` (cột đầu rỗng tên); có `index=False` tạo tiêu đề sạch `edu,med`.",
+                        'Thiếu `index=False`, CSV tạo cột đầu không tên khiến `pd.read_csv()` đọc lại sinh cột `"Unnamed: 0"`; có `index=False`, danh sách cột sạch là `["edu", "med"]`.',
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"edu": ["A", "B"], "med": [40.0, 70.0]})\nbad_csv = df.to_csv(lineterminator="\\n").strip()\nclean_csv = df.to_csv(index=False, lineterminator="\\n").strip()\nprint("with index:\\n" + bad_csv)\nprint("index=False:\\n" + clean_csv)',
+                        'import io, pandas as pd\ndf = pd.DataFrame({"edu": ["A", "B"], "med": [40.0, 70.0]})\nbad_csv = df.to_csv()\nclean_csv = df.to_csv(index=False)\nprint("bad cols:", pd.read_csv(io.StringIO(bad_csv)).columns.tolist())\nprint("clean cols:", pd.read_csv(io.StringIO(clean_csv)).columns.tolist())',
                   exampleOutput:
-                        "with index:\n,edu,med\n0,A,40.0\n1,B,70.0\nindex=False:\nedu,med\nA,40.0\nB,70.0",
+                        "bad cols: ['Unnamed: 0', 'edu', 'med']\nclean cols: ['edu', 'med']",
                   beginnerGotcha:
                         'Quên `index=False` khi xuất CSV làm lần sau đọc lại bằng `pd.read_csv()` xuất hiện thêm cột rác `"Unnamed: 0"`!',
                   realWorldLink:
@@ -659,11 +709,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: "Với `MultiIndex` 2 tầng `('sex', 'edu')`, bạn dùng `s.loc[1]` để lấy tầng ngoài (`sex=1`) rất dễ, nhưng không thể viết `s.loc[16]` để lọc trực tiếp tầng trong (`edu=16`). Hai công cụ xử lý vấn đề này là:\n- **`.xs(key, level=...)`** (cross-section): rút thẳng lát cắt tại giá trị `key` thuộc bất kỳ tầng `level` nào mà không cần gõ tầng ngoài.\n- **`.swaplevel()`**: hoán đổi thứ tự 2 tầng Index cho nhau (đưa `edu` ra tầng ngoài, `sex` vào tầng trong).",
                   why: "Lọc nhanh theo một nhánh tầng trong của bảng đa tầng mà không phải phá cấu trúc `MultiIndex` bằng `.reset_index()`.",
                   dataMechanism:
-                        "`s.xs(16, level='edu')` giữ lại mọi cặp có `edu == 16` và trả về `Series` chỉ còn Index `sex` (`{1: 40.0, 2: 50.0}`); `s.swaplevel()` đổi cặp `(sex, edu)` thành `(edu, sex)`.",
+                        "`s.loc[1]` rút nhánh tầng ngoài `sex=1` (`edu` `16, 21`); `s.xs(16, level='edu')` rút lát cắt tầng trong `edu=16` còn lại Index `sex` (`1: 40.0, 2: 50.0`); `s.swaplevel().sort_index()` đổi cặp `(sex, edu)` thành `(edu, sex)` đã sắp xếp.",
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"sex": [1, 1, 2], "edu": [16, 21, 16], "pay": [40, 80, 50]})\ns = df.groupby(["sex", "edu"])["pay"].median()\nprint("xs edu=16:", s.xs(16, level="edu").to_dict())\nswapped = s.swaplevel().sort_index()\nprint("swapped keys:", swapped.index.tolist())',
+                        'import pandas as pd\ndf = pd.DataFrame({"sex": [1, 1, 2], "edu": [16, 21, 16], "pay": [40, 80, 50]})\ns = df.groupby(["sex", "edu"])["pay"].median()\nprint("loc[1]:\\n" + str(s.loc[1]))\nprint("xs edu=16:\\n" + str(s.xs(16, level="edu")))\nswapped = s.swaplevel().sort_index()\nprint("swapped keys:", swapped.index.tolist())',
                   exampleOutput:
-                        "xs edu=16: {1: 40.0, 2: 50.0}\nswapped keys: [(16, 1), (16, 2), (21, 1)]",
+                        "loc[1]:\nedu\n16    40.0\n21    80.0\nName: pay, dtype: float64\nxs edu=16:\nsex\n1    40.0\n2    50.0\nName: pay, dtype: float64\nswapped keys: [(16, 1), (16, 2), (21, 1)]",
                   beginnerGotcha:
                         "Sau `.swaplevel()`, thứ tự các khóa Index có thể bị xáo trộn — nên nối thêm **`.sort_index()`** để MultiIndex được sắp xếp gọn gàng trước khi cắt lát `.loc[...]`.",
                   realWorldLink:
@@ -679,8 +729,8 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   term: "Tổng hợp bảng chéo 2D (pd.pivot_table & pd.crosstab)",
                   signature:
-                        'pd.pivot_table(df, index=..., columns=..., values=..., aggfunc="mean") | pd.crosstab(s1, s2)',
-                  meaning: "Dữ liệu **dạng dài (long-form)** đặt mỗi quan sát ở một hàng; còn **bảng tổng hợp 2D (wide-form)** trải một biến theo hàng và một biến theo cột để đối chiếu trực quan:\n- **`pd.pivot_table(df, index=..., columns=..., values=..., aggfunc=...)`**: xoay bảng dài thành bảng 2D và tự gộp nhiều dòng trùng cặp `(index, columns)` bằng hàm `aggfunc` (như `'mean'`, `'sum'`, `'median'`).\n- **`pd.crosstab(s1, s2)`**: bảng tần suất chéo chuyên **đếm số lần xuất hiện** của từng cặp giá trị `(s1, s2)` mà không cần cột `values`.",
+                        'pd.pivot_table(df, index=..., columns=..., values=..., aggfunc="mean", fill_value=0) | pd.crosstab(s1, s2)',
+                  meaning: "Dữ liệu **dạng dài (long-form)** đặt mỗi quan sát ở một hàng; còn **bảng tổng hợp 2D (wide-form)** trải một biến theo hàng và một biến theo cột để đối chiếu trực quan:\n- **`pd.pivot_table(df, index=..., columns=..., values=..., aggfunc=..., fill_value=0)`**: xoay bảng dài thành bảng 2D và tự gộp nhiều dòng trùng cặp `(index, columns)` bằng hàm `aggfunc` (như `'mean'`, `'sum'`, `'median'`). Mặc định tổ hợp khuyết sẽ hiện `NaN`; truyền `fill_value=0` để điền `0` vào các ô không có dữ liệu đó.\n- **`pd.crosstab(s1, s2)`**: bảng tần suất chéo chuyên **đếm số lần xuất hiện** của từng cặp giá trị `(s1, s2)` mà không cần cột `values`.",
                   why: "Tóm tắt mối quan hệ giữa 2 biến phân loại (tần suất chéo hoặc giá trị trung bình theo từng ô giao nhau) nhanh như Pivot Table trong Excel.",
                   dataMechanism:
                         "`pivot_table` tính `aggfunc` trên cột số `values` tại mỗi ô `(grp, cls)`; `crosstab` đếm số dòng rơi vào từng cặp `(grp, cls)`.",
@@ -708,9 +758,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`pd.melt` biến 2 cột `['X', 'Y']` thành 4 hàng dài mang nhãn `'X'`, `'Y'` trong cột `cls`; `report.T` hoán đổi tên cột `cls0, cls1` xuống làm hàng.",
                   exampleFromNotebook:
-                        'import pandas as pd\nwide = pd.DataFrame({"grp": ["A", "B"], "X": [10, 30], "Y": [20, 0]})\nlong_df = pd.melt(wide, id_vars=["grp"], var_name="cls", value_name="v")\nprint("melt:", long_df.to_dict("records"))\nreport = pd.DataFrame({"cls0": {"f1": 0.85}, "cls1": {"f1": 0.91}})\nprint("T:\\n", report.T)',
+                        'import pandas as pd\nwide = pd.DataFrame({"grp": ["A", "B"], "X": [10, 30], "Y": [20, 0]})\nlong_df = pd.melt(wide, id_vars=["grp"], var_name="cls", value_name="v")\nprint("melt:\\n" + str(long_df))\nreport = pd.DataFrame({"cls0": {"f1": 0.85}, "cls1": {"f1": 0.91}})\nprint("T:\\n" + str(report.T))',
                   exampleOutput:
-                        "melt: [{'grp': 'A', 'cls': 'X', 'v': 10}, {'grp': 'B', 'cls': 'X', 'v': 30}, {'grp': 'A', 'cls': 'Y', 'v': 20}, {'grp': 'B', 'cls': 'Y', 'v': 0}]\nT:\n         f1\ncls0  0.85\ncls1  0.91",
+                        "melt:\n  grp cls   v\n0   A   X  10\n1   B   X  30\n2   A   Y  20\n3   B   Y   0\nT:\n        f1\ncls0  0.85\ncls1  0.91",
                   beginnerGotcha:
                         "Nhầm `pd.melt` với `df.T`: `.T` chỉ lật ngang ↔ dọc nguyên vẹn cấu trúc ma trận `m × n` thành `n × m`, còn `pd.melt` gộp tên nhiều cột lại thành giá trị bên trong một cột mới.",
                   realWorldLink:
@@ -730,11 +780,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: 'Hai cách ghép nhiều bảng `DataFrame` với bản chất hoàn toàn khác nhau:\n- **`pd.merge(a, b, on="id", how="left")`**: ghép ngang dựa trên **cột khóa chung** (giống SQL JOIN). `how="left"` giữ mọi dòng của bảng trái `a` và điền `NaN` nếu bảng `b` thiếu khóa; `how="inner"` (mặc định) chỉ giữ khóa có ở cả hai.\n- **`pd.concat([a, b], axis=0)`**: xếp chồng các bảng có cùng cột theo chiều dọc (`axis=0`, thêm hàng; truyền `ignore_index=True` để đánh lại Index `0..N-1`). Khi đặt `axis=1`, `concat` ghép sát cạnh theo chiều ngang và tự **căn chỉnh theo `Index`** (lệch Index sẽ sinh `NaN`).',
                   why: "Nối bảng thông tin phụ từ nguồn khác theo mã ID (`merge`) hoặc gộp nhiều mảnh dữ liệu cùng cấu trúc theo từng tháng/fold (`concat`).",
                   dataMechanism:
-                        '`pd.merge(a, b, on="id", how="left")` khớp `id=1` lấy `tag="ok"`, còn `id=2` không có ở `b` nên thành `NaN`; `pd.concat([a, a], ignore_index=True)` nối thành 4 hàng với Index `[0, 1, 2, 3]`.',
+                        '`pd.merge(a, b, on="id", how="left")` giữ cả 2 dòng của `a` (hàng `id=2` thiếu ở `b` thành `NaN`), còn `how="inner"` chỉ giữ khóa `id=1` có mặt ở cả hai. `pd.concat([a, a], axis=0, ignore_index=True)` xếp chồng dọc thành 4 hàng Index `[0, 1, 2, 3]`; `pd.concat([a, b[["tag"]]], axis=1)` ghép ngang theo `Index` (`0` khớp `"ok"`, `1` thiếu ở `b` thành `NaN`).',
                   exampleFromNotebook:
-                        'import pandas as pd\na = pd.DataFrame({"id": [1, 2], "val": [10, 20]})\nb = pd.DataFrame({"id": [1], "tag": ["ok"]})\nprint("merge:", pd.merge(a, b, on="id", how="left").fillna("missing").to_dict("records"))\nstacked = pd.concat([a, a], ignore_index=True)\nprint("concat len:", len(stacked), "idx:", stacked.index.tolist())',
+                        'import pandas as pd\na = pd.DataFrame({"id": [1, 2], "val": [10, 20]})\nb = pd.DataFrame({"id": [1], "tag": ["ok"]})\nprint("left:\\n" + str(pd.merge(a, b, on="id", how="left")))\nprint("inner:\\n" + str(pd.merge(a, b, on="id", how="inner")))\nstacked = pd.concat([a, a], axis=0, ignore_index=True)\nside = pd.concat([a, b[["tag"]]], axis=1)\nprint("concat axis=0 len:", len(stacked), "idx:", stacked.index.tolist())\nprint("concat axis=1:\\n" + str(side))',
                   exampleOutput:
-                        "merge: [{'id': 1, 'val': 10, 'tag': 'ok'}, {'id': 2, 'val': 20, 'tag': 'missing'}]\nconcat len: 4 idx: [0, 1, 2, 3]",
+                        "left:\n   id  val  tag\n0   1   10   ok\n1   2   20  NaN\ninner:\n   id  val tag\n0   1   10  ok\nconcat axis=0 len: 4 idx: [0, 1, 2, 3]\nconcat axis=1:\n   id  val  tag\n0   1   10   ok\n1   2   20  NaN",
                   beginnerGotcha:
                         "Trong `pd.merge`, nếu cột khóa bị **trùng lặp ở cả 2 bảng** (quan hệ nhiều–nhiều), `merge` sẽ nhân từng cặp `m × n` làm số dòng phình to bất thường! Còn với `pd.concat([a, b])` theo `axis=0` mà quên `ignore_index=True`, bảng mới sẽ có `Index` bị lặp `[0, 1, 0, 1]`.",
                   realWorldLink:
@@ -778,8 +828,8 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`.assign(pay=...)` tạo bảng mới có thêm cột `'pay'`, rồi `.pipe(keep_min, col='pay', val=500)` gọi `keep_min(bảng_mới, col='pay', val=500)` để lọc giữ dòng có `pay >= 500`.",
                   exampleFromNotebook:
-                        'import pandas as pd\ndef keep_min(d, col, val): return d[d[col] >= val]\ndf = pd.DataFrame({"h": [20, 40], "rate": [15, 25]})\nout = df.assign(pay=lambda d: d["h"] * d["rate"]).pipe(keep_min, col="pay", val=500)\nprint(out.to_dict("records"))',
-                  exampleOutput: "[{'h': 40, 'rate': 25, 'pay': 1000}]",
+                        'import pandas as pd\ndef keep_min(d, col, val): return d[d[col] >= val]\ndf = pd.DataFrame({"h": [20, 40], "rate": [15, 25]})\nout = df.assign(pay=lambda d: d["h"] * d["rate"]).pipe(keep_min, col="pay", val=500)\nprint(out)',
+                  exampleOutput: "    h  rate   pay\n1  40    25  1000",
                   beginnerGotcha:
                         'Bên trong `.assign(a=..., b=df["a"] * 2)`, nếu viết thẳng `df["a"]` thay vì `lambda d: d["a"]`, Python sẽ đọc cột `"a"` từ bảng `df` ban đầu chứ không thấy cột `"a"` vừa tạo ở ngay tham số trước!',
                   realWorldLink:
@@ -795,14 +845,14 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   term: "Đo & Tối ưu RAM DataFrame (memory_usage, category & downcast)",
                   signature:
-                        'df.memory_usage(deep=True).sum() | s.astype("category") | pd.to_numeric(s, downcast="integer")',
+                        'df.memory_usage(deep=True).sum() | s.astype("category") | pd.to_numeric(s, downcast="integer" | "float")',
                   meaning: 'Bảng nhiều triệu dòng rất dễ ăn hết RAM nếu dùng kiểu dữ liệu mặc định cồng kềnh:\n- **`df.memory_usage(deep=True).sum()`**: tính tổng byte RAM thực tế (cờ `deep=True` bắt buộc để đo cả nội dung chuỗi bên trong cột `str`/`object`).\n- **`s.astype("category")`**: chuyển cột chữ lặp lại nhiều lần (vd `"dog"`, `"cat"`) sang lưu bằng mã số nguyên nhỏ + 1 từ điển tra cứu chung.\n- **`pd.to_numeric(s, downcast="integer"|"float")`**: ép số từ 64-bit mặc định xuống 8/16/32-bit nhỏ nhất đủ chứa dải giá trị hiện có.',
                   why: "Giảm lượng RAM tiêu thụ đi 5–10× cho bảng lớn đã nạp vào bộ nhớ để tính toán nhanh hơn và tránh tràn RAM.",
                   dataMechanism:
-                        "Trên 300 dòng thử nghiệm (Pandas 3.0.5), ép `'cls'` sang `category` và `'x'` (`1..3`) từ `int64` xuống `int8` giúp RAM giảm từ `5832` xuống `755` bytes (con số byte cụ thể thay đổi theo phiên bản Pandas/Python).",
+                        "Trên 300 dòng thử nghiệm (Pandas 3.0.5), ép `'cls'` sang `category`, `'x'` (`1..3`) từ `int64` xuống `int8` (`downcast='integer'`), và `'f'` (`1.5..3.5`) từ `float64` xuống `float32` (`downcast='float'`) giúp RAM giảm từ `8232` xuống `1955` bytes (con số byte cụ thể thay đổi theo phiên bản Pandas/Python).",
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({"cls": ["dog", "cat", "dog"] * 100, "x": [1, 2, 3] * 100})\nbefore = df.memory_usage(deep=True).sum()\ndf["cls"] = df["cls"].astype("category")\ndf["x"] = pd.to_numeric(df["x"], downcast="integer")\nafter = df.memory_usage(deep=True).sum()\nprint("RAM bytes:", before, "->", after)',
-                  exampleOutput: "RAM bytes: 5832 -> 755",
+                        'import pandas as pd\ndf = pd.DataFrame({\n    "cls": ["dog", "cat", "dog"] * 100,\n    "x": [1, 2, 3] * 100,\n    "f": [1.5, 2.5, 3.5] * 100,\n})\nbefore = df.memory_usage(deep=True).sum()\ndf["cls"] = df["cls"].astype("category")\ndf["x"] = pd.to_numeric(df["x"], downcast="integer")\ndf["f"] = pd.to_numeric(df["f"], downcast="float")\nafter = df.memory_usage(deep=True).sum()\nprint("dtypes:", df["x"].dtype, df["f"].dtype)\nprint("RAM bytes:", before, "->", after)',
+                  exampleOutput: "dtypes: int8 float32\nRAM bytes: 8232 -> 1955",
                   beginnerGotcha:
                         "Gọi `df.memory_usage()` thiếu `deep=True` sẽ báo **thấp giả tạo** dung lượng cột chuỗi vì chỉ đếm kích thước con trỏ! Ngược lại, ép cột toàn giá trị duy nhất (như `user_id` riêng lẻ) sang `category` lại **tốn thêm RAM** do phải lưu bảng tra cứu khổng lồ.",
                   realWorldLink:
@@ -841,13 +891,13 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Vẽ nhanh từ Pandas (.plot.bar, .plot.barh(ax=...)) & ax.containers",
                   signature:
                         'ax = df.set_index("name")[cols].plot.bar(...) | s.plot.barh(ax=ax) | ax.containers',
-                  meaning: "`Series` và `DataFrame` tích hợp sẵn hàm vẽ Matplotlib qua **`.plot.bar(...)`** (cột đứng) và **`.plot.barh(...)`** (cột ngang): tự lấy `Index` làm nhãn trục, các cột số làm từng nhóm cột và trả về đối tượng `Axes`.\n\nKhi dựng nhiều biểu đồ trong lưới `subplots`, truyền **`ax=axes[...]`** để vẽ vào đúng ô chỉ định. Khi vẽ cột nhóm (vd `cv` và `test`), **`ax.containers`** chứa danh sách các `BarContainer` (mỗi chuỗi cột là một container) để lặp qua gắn nhãn số lên đỉnh cột bằng `ax.bar_label(container)`.",
+                  meaning: "`Series` và `DataFrame` tích hợp sẵn hàm vẽ Matplotlib qua **`.plot.bar(...)`** (cột đứng) và **`.plot.barh(...)`** (cột ngang): tự lấy `Index` làm nhãn trục, các cột số làm từng nhóm cột và trả về đối tượng `Axes`.\n\nKhi dựng nhiều biểu đồ trong lưới `subplots`, truyền **`ax=axes[...]`** để vẽ vào đúng ô chỉ định và truyền **`rot=0`** để giữ nhãn chữ trên trục ngang nằm thẳng `0°` cho dễ đọc (mặc định `plot.bar` xoay dọc `90°`). Khi vẽ cột nhóm (vd `cv` và `test`), **`ax.containers`** chứa danh sách các `BarContainer` (mỗi chuỗi cột là một container) để duyệt `for c in ax.containers: ax.bar_label(c, fmt=\"%.2f\")` gắn nhãn giá trị lên đỉnh từng cột.",
                   why: "Vẽ nhanh biểu đồ so sánh đa mô hình hoặc Top-10 đặc trưng trực tiếp từ bảng trong 1–2 dòng mà vẫn tùy biến đầy đủ bằng Matplotlib OOP.",
                   dataMechanism:
-                        '`df.set_index("model")[["cv", "test"]].plot.bar(ax=axes[0])` vẽ 2 chuỗi cột vào ô đầu tiên tạo ra 2 `BarContainer` trong `ax.containers`; `plot.barh(ax=axes[1])` vẽ cột ngang vào ô thứ hai.',
+                        '`df.set_index("model")[["cv", "test"]].plot.bar(ax=axes[0], rot=0)` vẽ 2 chuỗi cột với nhãn nằm ngang (`0°`) tạo ra 2 `BarContainer` trong `ax.containers`; vòng lặp `ax.bar_label(c, fmt="%.2f")` gắn đủ `4` nhãn số lên 4 cột vào `axes[0].texts`; `plot.barh(ax=axes[1])` vẽ cột ngang vào ô thứ hai.',
                   exampleFromNotebook:
-                        'import pandas as pd, matplotlib.pyplot as plt\ndf = pd.DataFrame({"model": ["CART", "RF"], "cv": [0.71, 0.74], "test": [0.70, 0.74]})\nfig, axes = plt.subplots(1, 2, figsize=(8, 3))\nax = df.set_index("model")[["cv", "test"]].plot.bar(ax=axes[0], rot=0)\ndf.set_index("model")["test"].plot.barh(ax=axes[1])\nprint("containers:", len(ax.containers))\nplt.close(fig)',
-                  exampleOutput: "containers: 2",
+                        'import pandas as pd, matplotlib.pyplot as plt\ndf = pd.DataFrame({"model": ["CART", "RF"], "cv": [0.71, 0.74], "test": [0.70, 0.74]})\nfig, axes = plt.subplots(1, 2, figsize=(8, 3))\nax = df.set_index("model")[["cv", "test"]].plot.bar(ax=axes[0], rot=0)\nfor c in ax.containers:\n    ax.bar_label(c, fmt="%.2f")\ndf.set_index("model")["test"].plot.barh(ax=axes[1])\nprint("containers:", len(ax.containers), "label count:", len(axes[0].texts))\nplt.close(fig)',
+                  exampleOutput: "containers: 2 label count: 4",
                   beginnerGotcha:
                         "Quên `.set_index(...)` trước khi gọi `.plot.bar()` làm trục hiện số thứ tự `0, 1, 2...` thay vì tên nhóm! Trong lưới `subplots`, quên truyền `ax=axes[...]` khiến Pandas mở hẳn một khung hình mới bên ngoài lưới.",
                   realWorldLink:
@@ -927,7 +977,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   questionType: "spot_bug",
-                  prerequisites: ["u-4-1-3b"],
+                  prerequisites: ["u-4-1-3b", "u-4-2-1"],
                   prompt: 'Cách viết nào dưới đây an toàn để cập nhật cột `"tag"` thành `1` cho các hàng thỏa `df["age"] >= 18` trên bảng `df` gốc mà không gặp `SettingWithCopyWarning`/lỗi gán?',
                   options: [
                         '`df[df["age"] >= 18]["tag"] = 1`',
@@ -1263,7 +1313,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "pandas_dm",
                   questionType: "confusable",
-                  prerequisites: ["u-4-3-6"],
+                  prerequisites: ["u-4-3-6", "u-4-1-1c"],
                   prompt: "Khi muốn biết chính xác tổng dung lượng RAM thực tế mà toàn bộ `DataFrame` (bao gồm cả dữ liệu chuỗi ký tự bên trong các cột `object`/`str` và Index) đang chiếm, cần dùng câu lệnh nào?",
                   options: [
                         "`df.dtypes.value_counts()`",
@@ -1356,7 +1406,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   questionType: "concept",
-                  prerequisites: ["u-4-1-3"],
+                  prerequisites: ["u-4-1-3", "u-4-2-2d"],
                   prompt: "Truy xuất các dòng theo mảng vị trí số nguyên `train_rows` trên Series `PERNP` để tính trung bình:",
                   codeTemplate:
                         'avg_income = data["PERNP"].___BLANK___[train_rows].mean()',

@@ -393,7 +393,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "@functools.lru_cache (Lưu đệm kết quả hàm)",
                   signature:
                         "@functools.lru_cache(maxsize=128)",
-                  meaning: "**Vấn đề:** Một hàm tính toán hoặc đệ quy (như tính số Fibonacci `fib(n)`) bị gọi lặp đi lặp lại với cùng bộ đầu vào giống hệt nhau, khiến chương trình tính đi tính lại rất chậm.\n**`@functools.lru_cache(maxsize=...)`** (viết gọn `@lru_cache(maxsize=...)` từ module `functools`) tự động bọc hàm bằng một **bộ nhớ đệm (memoization/cache)** nội bộ (hoạt động như một `dict` lấy bộ đối số đầu vào làm khóa):\n- Nếu gặp bộ đối số **đã từng tính** (cache hit), Python trả ngay kết quả lưu sẵn mà không chạy lại thân hàm.\n- Nếu chưa có (cache miss), hàm chạy bình thường rồi lưu kết quả vào cache.\n- **`LRU` (Least Recently Used):** khi số mục lưu vượt `maxsize`, mục lâu nhất chưa dùng sẽ bị xóa bớt để tiết kiệm RAM.",
+                  meaning: "**Vấn đề:** Một hàm tính toán hoặc đệ quy (như tính số Fibonacci `fib(n)`) bị gọi lặp đi lặp lại với cùng bộ đầu vào giống hệt nhau, khiến chương trình tính đi tính lại rất chậm.\n**`@functools.lru_cache(maxsize=...)`** (viết gọn `@lru_cache(maxsize=...)` từ module `functools`) tự động bọc hàm bằng một **bộ nhớ đệm (memoization/cache)** nội bộ (hoạt động như một `dict` lấy bộ đối số đầu vào làm khóa):\n- Nếu gặp bộ đối số **đã từng tính** (cache hit), Python trả ngay kết quả lưu sẵn mà không chạy lại thân hàm.\n- Nếu chưa có (cache miss), hàm chạy bình thường rồi lưu kết quả vào cache.\n- **`LRU` (Least Recently Used):** khi số mục lưu vượt `maxsize`, mục lâu nhất chưa dùng sẽ bị xóa bớt để tiết kiệm RAM.\n- **Kiểm tra cache với `.cache_info()`:** gọi `ten_ham.cache_info()` trả về thống kê gồm số lượt trúng (`hits`), trượt (`misses`), giới hạn (`maxsize`) và `.currsize` (số mục hiện đang lưu trong bộ đệm).",
                   why: "Tăng tốc hàng nghìn lần các hàm đệ quy hoặc tra cứu/tính toán thuần túy lặp lại cùng đầu vào.",
                   dataMechanism:
                         "Khi gắn `@lru_cache(maxsize=64)` lên `fib(n)`, lời gọi `fib(20)` chỉ tính mỗi giá trị `fib(0)..fib(20)` đúng **1 lần** rồi đọc lại từ bộ đệm (21 mục lưu trong `fib.cache_info().currsize`), cho `6765` tức thì thay vì bùng nổ hàng chục nghìn lời gọi đệ quy.",
@@ -530,14 +530,14 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "Thuộc tính tính toán & chỉ đọc với @property",
                   signature:
-                        "@property def count(self): ... | @count.setter",
-                  meaning: "**Vấn đề:** Bạn muốn `box.count` luôn phản ánh đúng độ dài hiện tại của `self._items` (không bị lỗi thời khi `_items` thay đổi), nhưng lại muốn người dùng đọc gọn như thuộc tính `box.count` (không ngoặc `()`) và không gán đè tùy tiện từ bên ngoài.\n**`@property`** biến một phương thức tính toán thành **thuộc tính ảo**:\n- Khi đọc `b.count`, Python tự động chạy hàm `count(self)` ở bên dưới và trả kết quả về.\n- Nếu chỉ có `@property` mà không khai báo thêm `@count.setter`, thuộc tính ở trạng thái **chỉ đọc** (gán `b.count = 5` sẽ báo `AttributeError`). Nếu cần cho phép gán có kiểm tra điều kiện, có thể bổ sung `@count.setter`.",
+                        "@property def count(self): return len(self._items)",
+                  meaning: "**Vấn đề:** Bạn muốn `box.count` luôn phản ánh đúng độ dài hiện tại của `self._items` (không bị lỗi thời khi `_items` thay đổi), nhưng lại muốn người dùng đọc gọn như thuộc tính `box.count` (không ngoặc `()`) và không gán đè tùy tiện từ bên ngoài.\n**`@property`** biến một phương thức tính toán thành **thuộc tính ảo**:\n- Khi đọc `b.count`, Python tự động chạy hàm `count(self)` ở bên dưới và trả kết quả về.\n- Khi chỉ có `@property`, thuộc tính ở trạng thái **chỉ đọc** (gán `b.count = 5` sẽ báo `AttributeError`). *(Mở rộng: khi cần cho phép gán có kiểm tra điều kiện, Python hỗ trợ thêm decorator `@count.setter`.)*",
                   why: "Tạo giao diện đọc thuộc tính gọn gàng, luôn đồng bộ theo trạng thái nội bộ và kiểm soát được việc gán giá trị.",
                   dataMechanism:
-                        "Khi đọc `b.count`, Python ngầm gọi phương thức `count(b)` và trả `len(self._items)` = `3`. Sau khi thêm phần tử vào `b._items`, lần đọc `b.count` tiếp theo tự tính lại thành `4`.",
+                        "Khi đọc `b.count` lần 1, Python ngầm gọi `count(b)` trả `len(self._items)` = `3`. Sau khi thêm `4` vào `b._items`, lần đọc `b.count` thứ 2 tự động gọi lại `count(b)` và tính ra `4`.",
                   exampleFromNotebook:
-                        "class Box:\n    def __init__(self, items):\n        self._items = items\n    @property\n    def count(self): return len(self._items)\nb = Box([1, 2, 3])\nprint(b.count)",
-                  exampleOutput: "3",
+                        "class Box:\n    def __init__(self, items):\n        self._items = items\n    @property\n    def count(self): return len(self._items)\nb = Box([1, 2, 3])\nfirst = b.count\nb._items.append(4)\nprint(first, b.count)",
+                  exampleOutput: "3 4",
                   beginnerGotcha:
                         "Gọi `b.count()` có dấu ngoặc tròn sẽ báo `TypeError: 'int' object is not callable` vì `@property` đã tự gọi hàm và trả thẳng giá trị `3` rồi.",
                   realWorldLink:
@@ -694,10 +694,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   meaning: 'Mỗi file `.py` là một **module**. Bạn có thể đưa code từ module khác vào theo 3 cách:\n- `import mod`: nạp cả module, gọi hàm qua `mod.fn()`.\n- `import mod as alias`: đặt tên viết tắt ngắn hơn cho module (`alias.fn()`).\n- `from mod import fn`: lấy riêng `fn` vào file hiện tại để gọi thẳng `fn()`.\n**Vấn đề:** Khi bạn `import helper`, Python **thực thi toàn bộ file `helper.py` từ trên xuống dưới một lần**. Nếu trong `helper.py` có code chạy thử ở cấp ngoài cùng, nó sẽ chạy luôn lúc bị `import`!\n**Cơ chế `__name__`:** Python tự gán biến `__name__` cho mỗi file: khi bị `import`, `__name__` bằng tên module (`"helper"`); **chỉ khi chạy trực tiếp** `python helper.py` thì `__name__` mới bằng `"__main__"`. Nhờ khối `if __name__ == "__main__":`, phần code chạy thử chỉ kích hoạt khi bạn chạy trực tiếp file đó.',
                   why: "Tổ chức mã thành nhiều file dùng chung mà không vô tình kích hoạt phần mã chạy thử nghiệm hoặc huấn luyện khi `import`.",
                   dataMechanism:
-                        'Chạy `python train.py` → trong `train.py`: `__name__ == "__main__"` (khối `if` được chạy); trong `helper.py` được `train.py` import: `__name__ == "helper"` (khối `if` bị bỏ qua).',
+                        '`import math as m` đặt bí danh `m` (gọi `m.floor(...)`), còn `from math import isqrt` nhập riêng `isqrt` để gọi thẳng. Khi chạy trực tiếp file này, `__name__ == "__main__"` đúng nên khối `if` chạy `helper(9)` trả về `(4, 3)` (nếu file bị module khác `import`, `__name__` mang tên module nên khối `if` bị bỏ qua).',
                   exampleFromNotebook:
-                        'def helper():\n    return "ok"\nif __name__ == "__main__":\n    print(helper())',
-                  exampleOutput: "ok",
+                        'import math as m\nfrom math import isqrt\ndef helper(n):\n    return m.floor(n / 2), isqrt(n)\nif __name__ == "__main__":\n    print(helper(9))',
+                  exampleOutput: "(4, 3)",
                   beginnerGotcha:
                         "Tránh để hai file import vòng nhau (`A` import `B` và `B` lại import `A`) vì dễ gây `ImportError` hoặc `AttributeError` do module chưa chạy xong phần định nghĩa.",
                   realWorldLink:
@@ -739,10 +739,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   meaning: "**Vấn đề:** Khi xáo trộn dữ liệu hoặc tạo nhiễu ngẫu nhiên trong thí nghiệm, nếu mỗi lần chạy ra một dãy số khác nhau thì rất khó so sánh hoặc tái hiện lại kết quả cũ.\nModule chuẩn `random` dùng bộ sinh số giả ngẫu nhiên:\n- **`random.seed(42)`:** Đặt **hạt giống (seed)** khởi đầu; cùng một giá trị `seed`, mọi lần chạy lại đều sinh ra đúng chuỗi kết quả giống hệt nhau.\n- **`random.uniform(a, b)`:** trả về số thực ngẫu nhiên trong `[a, b]`.\n- **`random.randint(a, b)`:** trả về số nguyên ngẫu nhiên trong `[a, b]` (**gồm cả hai đầu mút `a` và `b`**).\n- **`random.shuffle(xs)`:** xáo trộn danh sách **tại chỗ** (sửa trực tiếp `xs` và trả về `None`).",
                   why: "Bảo đảm thí nghiệm chạy lại ra đúng kết quả cũ (reproducibility) khi xáo trộn dữ liệu hoặc tăng cường mẫu ngẫu nhiên.",
                   dataMechanism:
-                        "`random.seed(42)` cố định trạng thái khởi đầu của bộ sinh số; `random.shuffle(xs)` hoán đổi thứ tự `[1, 2, 3]` tại chỗ thành `[2, 1, 3]`, và `round(random.uniform(0.8, 1.2), 2)` luôn cho `0.81`.",
+                        "`random.seed(42)` cố định trạng thái khởi đầu của bộ sinh số; `random.shuffle(xs)` hoán đổi thứ tự `[1, 2, 3]` tại chỗ thành `[2, 1, 3]`, `round(random.uniform(0.8, 1.2), 2)` luôn cho `0.81`, và `random.randint(1, 5)` sinh số nguyên `3` trong đoạn `[1, 5]`.",
                   exampleFromNotebook:
-                        'import random\nrandom.seed(42)\nxs = [1, 2, 3]\nrandom.shuffle(xs)\nprint(round(random.uniform(0.8, 1.2), 2), xs)',
-                  exampleOutput: "0.81 [2, 1, 3]",
+                        'import random\nrandom.seed(42)\nxs = [1, 2, 3]\nrandom.shuffle(xs)\nprint(round(random.uniform(0.8, 1.2), 2), random.randint(1, 5), xs)',
+                  exampleOutput: "0.81 3 [2, 1, 3]",
                   beginnerGotcha:
                         "`random.shuffle(xs)` sửa trực tiếp tại chỗ và trả về **`None`** (viết `xs = random.shuffle(xs)` sẽ mất hết dữ liệu!). `random.randint(0, 10)` **bao gồm cả `10`**, khác với `range(0, 10)`.",
                   realWorldLink:
@@ -758,14 +758,14 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "Đo thời gian thực thi với mô-đun time",
                   signature:
-                        "t0 = time.perf_counter() | elapsed = time.perf_counter() - t0",
+                        "t0 = time.perf_counter() | elapsed = time.perf_counter() - t0 | ts = time.time()",
                   meaning: "**Vấn đề:** Khi tối ưu hóa một đoạn code hoặc vòng lặp huấn luyện, cảm giác \"nhanh hay chậm\" rất dễ sai; bạn cần đo chính xác đoạn code tốn bao nhiêu giây.\nModule chuẩn **`time`** cung cấp mốc thời gian:\n- **`time.perf_counter()`:** trả về bộ đếm thời gian độ phân giải cao (tính bằng giây), phù hợp nhất để **đo hiệu năng** một đoạn code qua phép hiệu `t1 - t0`.\n- **`time.time()`:** trả về thời gian đồng hồ hệ thống (số giây tính từ mốc 1970-01-01 UTC), thường dùng ghi dấu mốc thời điểm (`timestamp`), nhưng không ổn định bằng `perf_counter()` khi đo khoảng thời gian ngắn.",
                   why: "Đo thời lượng từng bước tiền xử lý hoặc từng epoch để phát hiện đoạn code nào đang làm chậm toàn chương trình.",
                   dataMechanism:
-                        "Lưu mốc bắt đầu `t0 = time.perf_counter()`, chạy phép tính `sum(range(1000))`, rồi gọi `time.perf_counter() - t0` để lấy số giây đã trôi qua (`elapsed >= 0`).",
+                        "`ts = time.time()` lấy mốc thời gian hệ thống hiện tại (`ts > 0`), còn `t0 = time.perf_counter()` và `time.perf_counter() - t0` đo thời lượng chạy `sum(range(1000))` (`elapsed >= 0`).",
                   exampleFromNotebook:
-                        'import time\nt0 = time.perf_counter()\n_ = sum(range(1000))\nelapsed = time.perf_counter() - t0\nprint("valid:", elapsed >= 0)',
-                  exampleOutput: "valid: True",
+                        'import time\nts = time.time()\nt0 = time.perf_counter()\n_ = sum(range(1000))\nelapsed = time.perf_counter() - t0\nprint("ts > 0:", ts > 0, "| elapsed >= 0:", elapsed >= 0)',
+                  exampleOutput: "ts > 0: True | elapsed >= 0: True",
                   beginnerGotcha:
                         "Không nên viết `time.sleep(...)` (dừng chờ) bên trong vòng lặp huấn luyện hay hàm `async` nếu không thực sự cần tạm dừng tiến trình; khi đo tốc độ code hãy ưu tiên `time.perf_counter()` thay vì `time.time()`.",
                   realWorldLink:
@@ -781,11 +781,11 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "Kiểm soát cảnh báo với mô-đun warnings",
                   signature:
-                        'warnings.warn("...") | warnings.filterwarnings("ignore")',
-                  meaning: '**Vấn đề:** Một số thư viện in ra hàng loạt dòng cảnh báo phụ (ví dụ báo hàm sắp đổi tên ở phiên bản sau) mà không làm dừng chương trình, làm trôi mất kết quả cần xem trên màn hình.\nModule chuẩn **`warnings`** quản lý luồng cảnh báo:\n- `warnings.warn("...")`: phát ra cảnh báo mà không dừng code như `raise`.\n- `warnings.filterwarnings("ignore")`: tắt hiển thị cảnh báo toàn cục.\n- `with warnings.catch_warnings(record=True):`: chỉ chặn hoặc ghi lại cảnh báo **tạm thời bên trong khối `with`**, thoát ra là tự khôi phục như cũ.',
+                        'warnings.warn("...") | warnings.filterwarnings("ignore") | warnings.simplefilter("ignore")',
+                  meaning: '**Vấn đề:** Một số thư viện in ra hàng loạt dòng cảnh báo phụ (ví dụ báo hàm sắp đổi tên ở phiên bản sau) mà không làm dừng chương trình, làm trôi mất kết quả cần xem trên màn hình.\nModule chuẩn **`warnings`** quản lý luồng cảnh báo:\n- `warnings.warn("...")`: phát ra cảnh báo mà không dừng code như `raise`.\n- `warnings.filterwarnings("ignore")`: tắt hiển thị cảnh báo toàn cục.\n- `with warnings.catch_warnings(record=True) as caught:`: cô lập bộ lọc cảnh báo **tạm thời bên trong khối `with`** (thoát khối là tự khôi phục như cũ); tham số `record=True` yêu cầu ghi nhận các cảnh báo không bị lọc bỏ vào danh sách `caught`.\n- `warnings.simplefilter("ignore")`: thiết lập quy tắc lọc đơn giản (bỏ qua mọi cảnh báo với `"ignore"`, hoặc ghi nhận với `"always"`), thường dùng ngay bên trong khối `catch_warnings`.',
                   why: "Giữ bảng kết quả sạch sẽ khi chạy thử nghiệm nhiều lần nhưng vẫn không che mất cảnh báo ở phần code khác.",
                   dataMechanism:
-                        'Trong khối `with warnings.catch_warnings(record=True) as caught:`, lệnh `warnings.simplefilter("ignore")` chặn cảnh báo `"deprecated"` nên danh sách `caught` rỗng (`0`).',
+                        'Trong khối `with warnings.catch_warnings(record=True) as caught:`, lệnh `warnings.simplefilter("ignore")` bỏ qua cảnh báo `"deprecated"` trước khi ghi nhận nên danh sách `caught` rỗng (`len(caught) == 0`).',
                   exampleFromNotebook:
                         'import warnings\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter("ignore")\n    warnings.warn("deprecated")\nprint("caught:", len(caught))',
                   exampleOutput: "caught: 0",
@@ -877,10 +877,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   meaning: "**Vấn đề:** Khi đọc dòng `def process(items, limit=10):`, người đọc không biết `items` là `list[str]` hay `dict`, còn hàm trả về kiểu gì nếu không đọc hết toàn bộ thân hàm.\n**Type Hints** là cú pháp ghi chú kiểu dữ liệu dự kiến cho biến (`x: int = 5`), tham số (`vals: list[float]`) và giá trị trả về (`-> list[float]`).\n**Cơ chế thực thi:** Python **không kiểm tra hay ép kiểu** theo Type Hints lúc chạy (nếu truyền chuỗi vào tham số ghi `int`, Python vẫn chạy bình thường miễn phép toán bên trong không lỗi). Type Hints chủ yếu phục vụ người đọc, IDE gợi ý code, công cụ kiểm tra tĩnh và là cơ sở để `@dataclass` ở bài kế tiếp nhận diện các trường dữ liệu.",
                   why: "Đọc chữ ký hàm phức tạp biết ngay cấu trúc đầu vào/đầu ra kỳ vọng và làm nền tảng cho cú pháp khai báo trường của `@dataclass`.",
                   dataMechanism:
-                        "`def greet(name: str, times: int = 1) -> str:` ghi chú nhận `str` và `int`, trả `str`. Khi gọi bình thường `greet('An', 2)` trả `'AnAn'`; kể cả gọi `greet('Hi', True)` Python không cản trở ở bước kiểm tra kiểu gợi ý (vì `True` nhân chuỗi hoạt động như `1`).",
+                        '`def repeat_tag(tag: str, times: int = 2) -> str:` ghi chú nhận `str` và `int`, trả `str`, còn `labels: list[str]` ghi chú biến là danh sách chuỗi. Khi gọi `repeat_tag(labels[0], 2)` trả `"catcat"`; khi gọi `repeat_tag("Hi", True)` (truyền `bool` thay cho `int`), Python không kiểm tra kiểu lúc chạy mà thực thi `"Hi" * True` thành `"Hi"` (vì `True` có giá trị số là `1`).',
                   exampleFromNotebook:
-                        'def repeat_tag(tag: str, times: int = 2) -> str:\n    return tag * times\nlabels: list[str] = ["cat", "dog"]\nprint(repeat_tag(labels[0], 2))',
-                  exampleOutput: "catcat",
+                        'def repeat_tag(tag: str, times: int = 2) -> str:\n    return tag * times\nlabels: list[str] = ["cat", "dog"]\nprint(repeat_tag(labels[0], 2), repeat_tag("Hi", True))',
+                  exampleOutput: "catcat Hi",
                   beginnerGotcha:
                         "Đừng lầm tưởng Type Hints tự động chặn dữ liệu sai kiểu lúc chạy (`f(\"abc\")` vẫn chạy dù ghi `x: int`). Cần phân biệt `list[str]` (kiểu dữ liệu lồng nhau từ Python 3.9+) với `list` thông thường.",
                   realWorldLink:
@@ -900,11 +900,11 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   meaning: "**Vấn đề:** Khi viết một lớp chỉ để giữ vài thông số cấu hình, việc tự gõ lại `def __init__`, `def __repr__`, `def __eq__` rất dài và lặp lại.\n**`@dataclass`** (từ module `dataclasses`) đọc các trường có Type Hint bên trong `class` và **tự động sinh** `__init__`, `__repr__` và `__eq__`.\n**Mặc định mutable trong dataclass:** Khác với hàm thường (`def f(tags=[])` vốn hợp lệ nhưng dùng chung một `list` cho mọi lần gọi), `@dataclass` hiện đại **từ chối giá trị mặc định không hashable như `= []`** ngay lúc tạo lớp (báo `ValueError`) để chặn lỗi dùng chung bộ nhớ giữa các đối tượng. Phải dùng **`field(default_factory=list)`** để mỗi đối tượng mới gọi `list()` tạo một danh sách riêng.",
                   why: "Viết các lớp chứa dữ liệu/cấu hình cực gọn, dễ in log, dễ so sánh bằng `==` và tránh lỗi dùng chung danh sách mặc định.",
                   dataMechanism:
-                        "`@dataclass` đọc `lr: float` và `folds: list[int]` rồi tự sinh `__init__` và `__repr__`. Mỗi lần gọi `TrainConfig()`, `default_factory=list` gọi `list()` tạo một list mới; nên `first.folds.append(1)` chỉ sửa `first`, không ảnh hưởng `second.folds`.",
+                        "`@dataclass` đọc `lr: float` và `folds: list[int]` rồi tự sinh `__init__`, `__repr__` và `__eq__`. Mỗi lần gọi `TrainConfig()`, `default_factory=list` tạo một list mới; nên `first.folds.append(1)` chỉ sửa `first` (`folds=[1]`), không ảnh hưởng `second` (`folds=[]`). Nhờ `__eq__` tự sinh so sánh từng trường, `TrainConfig() == second` là `True` còn `first == second` là `False`.",
                   exampleFromNotebook:
-                        "from dataclasses import dataclass, field\n@dataclass\nclass TrainConfig:\n    lr: float = 1e-3\n    folds: list[int] = field(default_factory=list)\nfirst = TrainConfig()\nsecond = TrainConfig()\nfirst.folds.append(1)\nprint(first, second)",
+                        "from dataclasses import dataclass, field\n@dataclass\nclass TrainConfig:\n    lr: float = 1e-3\n    folds: list[int] = field(default_factory=list)\nfirst = TrainConfig()\nsecond = TrainConfig()\nfirst.folds.append(1)\nprint(first, second)\nprint(TrainConfig() == second, first == second)",
                   exampleOutput:
-                        "TrainConfig(lr=0.001, folds=[1]) TrainConfig(lr=0.001, folds=[])",
+                        "TrainConfig(lr=0.001, folds=[1]) TrainConfig(lr=0.001, folds=[])\nTrue False",
                   beginnerGotcha:
                         "Viết trực tiếp `tags: list[str] = []` bên trong `@dataclass` sẽ văng `ValueError: mutable default ... is not allowed` ngay khi khai báo lớp — luôn bọc bằng `field(default_factory=list)` (hoặc `dict`, `set`).",
                   realWorldLink:
@@ -924,10 +924,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   meaning: "**Vấn đề:** Dùng `print()` để theo dõi chương trình chạy lâu khiến bạn không tắt bớt thông tin chi tiết khi chạy thật, cũng không gắn được mức độ nghiêm trọng.\nModule **`logging`** cung cấp hệ thống ghi nhật ký với **5 cấp mức độ tăng dần**: `DEBUG < INFO < WARNING < ERROR < CRITICAL`.\n**Cơ chế ngưỡng lọc (`level`) & định dạng (`format`):** Bạn đặt ngưỡng tối thiểu qua `logging.basicConfig(level=...)`. Mọi thông báo có mức **từ ngưỡng đó trở lên** sẽ được định dạng theo mẫu (như `%(levelname)s:%(message)s` để in tên mức kèm nội dung) và ghi ra luồng `stderr`; mọi thông báo **thấp hơn ngưỡng** bị bỏ qua lặng lẽ.",
                   why: "Trong các script chạy nền hoặc pipeline huấn luyện nhiều giờ, `logging` giúp lọc mức độ chi tiết theo môi trường và dễ chuyển hướng ghi ra file.",
                   dataMechanism:
-                        'Khi đặt `level=logging.INFO`, `logging.debug("Hidden detail")` (mức `DEBUG < INFO`) bị lọc bỏ không in; `logging.info("Training started")` (mức `INFO >= INFO`) được định dạng theo `"%(levelname)s:%(message)s"` và ghi ra luồng `stderr` (tách với `stdout` của `print()`) thành `INFO:Training started`.',
+                        'Khi đặt `level=logging.INFO`, `logging.debug("Hidden detail")` (`DEBUG < INFO`) bị lọc bỏ không in; `logging.info("Training started")` (`INFO >= INFO`) và `logging.warning("High loss")` (`WARNING >= INFO`) đều được định dạng theo `"%(levelname)s:%(message)s"` và ghi ra luồng `stderr` (tách với `stdout` của `print()`).',
                   exampleFromNotebook:
-                        'import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s:%(message)s")\nlogging.debug("Hidden detail")\nlogging.info("Training started")',
-                  exampleOutput: "INFO:Training started  # Mặc định ghi ra stderr",
+                        'import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s:%(message)s")\nlogging.debug("Hidden detail")\nlogging.info("Training started")\nlogging.warning("High loss")',
+                  exampleOutput: "INFO:Training started\nWARNING:High loss  # Mặc định ghi ra stderr",
                   beginnerGotcha:
                         "Mặc định ngưỡng ban đầu của `logging` là **`WARNING`** — nếu gọi `logging.info(...)` mà chưa gọi `logging.basicConfig(level=logging.INFO)` thì sẽ **không thấy dòng nào** được in ra! Gọi `basicConfig` lần 2 khi logger đã có handler cũng không có tác dụng.",
                   realWorldLink:
@@ -943,13 +943,13 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "Kiểm thử Tự động (unittest / pytest)",
                   signature:
-                        'def test_fn(): assert clean(" a ") == "a" | pytest.approx(0.3)',
-                  meaning: "**Vấn đề:** Một thay đổi nhỏ có thể vô tình làm hỏng tính năng khác (lỗi hồi quy), còn kiểm tra bằng mắt rất dễ sót.\n**Kiểm thử tự động:** Viết các hàm kiểm tra bằng `assert` (đã học ở GĐ 0): điều kiện đúng thì đi tiếp, sai thì phát sinh `AssertionError`. Mặc định, `pytest` tìm các hàm `test_*` trong các file `test_*.py`, còn `unittest` discovery tìm các lớp con của `unittest.TestCase` và chạy các method `test_*` bên trong.\n*(Lưu ý số thực: trong nhị phân máy tính, `0.1 + 0.2` bằng `0.30000000000000004` chứ không đúng khít `0.3`, nên test số thực cần so sánh có dung sai như `pytest.approx(0.3)` hoặc `self.assertAlmostEqual(...)`.)*",
+                        'def test_fn(): assert clean(" a ") == "a" | pytest.approx(0.3) | assertAlmostEqual',
+                  meaning: "**Vấn đề:** Một thay đổi nhỏ có thể vô tình làm hỏng tính năng khác (lỗi hồi quy), còn kiểm tra bằng mắt rất dễ sót.\n**Kiểm thử tự động:** Viết các hàm kiểm tra bằng `assert` (đã học ở GĐ 0): điều kiện đúng thì đi tiếp, sai thì phát sinh `AssertionError`. Mặc định, `pytest` tìm các hàm `test_*` trong các file `test_*.py`, còn `unittest` (có sẵn trong thư viện chuẩn) dùng các lớp con của `unittest.TestCase` và chạy các method `test_*` bên trong.\n- **Kiểm tra số thực có dung sai:** Trong nhị phân máy tính, `0.1 + 0.2` bằng `0.30000000000000004` nên `0.1 + 0.2 == 0.3` là `False`. Trong thư viện chuẩn có `unittest.TestCase().assertAlmostEqual(a, b)` (hoặc viết `abs(a - b) < 1e-9`), còn trong `pytest` viết `assert 0.1 + 0.2 == pytest.approx(0.3)`.",
                   why: "Bảo đảm khi sửa hoặc tối ưu code ở một phần sẽ không vô tình phá hỏng chức năng đang chạy đúng ở phần khác.",
                   dataMechanism:
-                        "Đoạn ví dụ gọi trực tiếp hàm `test_parse_prefix()` theo phong cách `pytest` để chạy độc lập: hai lệnh `assert` đều đúng nên đi tiếp tới dòng `print(\"Tests passed\")` (nếu một `assert` sai, Python lập tức dừng ở `AssertionError`).",
+                        "Hàm `test_parse_prefix()` kiểm tra hai phép `assert` chuỗi đều đúng, rồi `unittest.TestCase().assertAlmostEqual(0.1 + 0.2, 0.3)` (tương đương vai trò `pytest.approx(0.3)`) xác nhận hai số thực bằng nhau trong dung sai nên chạy tới `print(\"Tests passed\")`.",
                   exampleFromNotebook:
-                        'def parse_prefix(raw):\n    return raw.split("-")[0].strip()\ndef test_parse_prefix():\n    assert parse_prefix(" MGR - Chief ") == "MGR"\n    assert parse_prefix("ENG") == "ENG"\ntest_parse_prefix()\nprint("Tests passed")',
+                        'import unittest\ndef parse_prefix(raw):\n    return raw.split("-")[0].strip()\ndef test_parse_prefix():\n    assert parse_prefix(" MGR - Chief ") == "MGR"\n    assert parse_prefix("ENG") == "ENG"\n    unittest.TestCase().assertAlmostEqual(0.1 + 0.2, 0.3)\ntest_parse_prefix()\nprint("Tests passed")',
                   exampleOutput: "Tests passed",
                   beginnerGotcha:
                         'So sánh số thực bằng `==` dễ trượt vì sai số dấu phẩy động (`0.1 + 0.2 == 0.3` là `False`), cần dùng `pytest.approx(0.3)` hoặc `assertAlmostEqual`. Nếu chỉ test ca "đẹp" mà bỏ qua đầu vào rỗng/sai kiểu, lỗi sẽ vẫn lọt vào sản phẩm.',
@@ -967,7 +967,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "CLI Script với argparse (Tham số dòng lệnh)",
                   signature:
                         'parser.add_argument("--lr", type=float) | args = parser.parse_args()',
-                  meaning: '**Vấn đề:** Nếu giá trị `epochs = 25` được viết cứng trong code, mỗi lần muốn thử cấu hình mới bạn đều phải mở file sửa code.\n**CLI (Command-Line Interface)** là cách chạy file từ terminal kèm các **cờ (flag)** cấu hình như `python train.py --epochs 25 --eval-only`. Bộ phân tích dựng sẵn `argparse.ArgumentParser()` giúp đọc các cờ này:\n- `add_argument("--epochs", type=int, default=10)`: khai báo cờ nhận giá trị và tự ép kiểu sang `int` (lấy `10` nếu không truyền).\n- `add_argument("--eval-only", action="store_true")`: khai báo cờ dạng công tắc bật/tắt (có cờ thành `True`, vắng cờ là `False`).\n- `parse_args()`: đọc danh sách chuỗi từ dòng lệnh (hoặc truyền thẳng list giả lập `["--epochs", "25", ...]` khi thử nghiệm) và gói vào đối tượng `args`.\n*(Ghi chú thực tế: trong các script `.py` chạy vòng lặp dài ngoài notebook, thư viện ngoài `tqdm` thường được bọc quanh iterable `for item in tqdm(items, desc="Extract"):` để hiện thanh tiến độ mà vẫn trả về nguyên từng phần tử gốc.)*',
+                  meaning: '**Vấn đề:** Nếu giá trị `epochs = 25` được viết cứng trong code, mỗi lần muốn thử cấu hình mới bạn đều phải mở file sửa code.\n**CLI (Command-Line Interface)** là cách chạy file từ terminal kèm các **cờ (flag)** cấu hình như `python train.py --epochs 25 --eval-only`. Bộ phân tích dựng sẵn `argparse.ArgumentParser()` giúp đọc các cờ này:\n- `add_argument("--epochs", type=int, default=10)`: khai báo cờ nhận giá trị và tự ép kiểu sang `int` (lấy `10` nếu không truyền).\n- `add_argument("--eval-only", action="store_true")`: khai báo cờ dạng công tắc bật/tắt (có cờ thành `True`, vắng cờ là `False`).\n- `parse_args()`: đọc danh sách chuỗi từ dòng lệnh (hoặc truyền thẳng list giả lập `["--epochs", "25", ...]` khi thử nghiệm) và gói vào đối tượng `args`.',
                   why: "Thử nhiều cấu hình huấn luyện từ dòng lệnh mà không phải sửa code nguồn bên trong script.",
                   dataMechanism:
                         'Khi truyền `["--epochs", "25", "--eval-only"]`, `parse_args` ép `"25"` qua `type=int` thành số `25` gán vào `args.epochs`, và thấy cờ `--eval-only` nên đặt `args.eval_only = True`.',
@@ -977,7 +977,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         'Quên truyền `type=int` hoặc `type=float` trong `add_argument` khiến tham số nhận được mặc định là **`str`** (`"25"` chứ không phải `25`!). Với cờ bật/tắt boolean phải dùng `action="store_true"` — viết `type=bool` khiến `--flag False` vẫn thành `True` vì `"False"` là chuỗi khác rỗng!',
                   realWorldLink:
-                        "Đưa code huấn luyện từ notebook sang script `.py` thực chiến chạy trên server/terminal (`GĐ 8`).",
+                        "Đưa code huấn luyện từ notebook sang script `.py` thực chiến chạy trên server/terminal (`GĐ 8`). [Mở rộng thư viện ngoài]: trong các script vòng lặp dài, gói thư viện ngoài `tqdm` (`pip install tqdm`) thường được bọc quanh iterable `for item in tqdm(items, desc=\"Extract\"):` để hiện thanh tiến độ mà vẫn trả về nguyên từng phần tử gốc.",
             },
             {
                   id: "u-1-5-1",
