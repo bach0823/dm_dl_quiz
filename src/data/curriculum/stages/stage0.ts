@@ -526,17 +526,40 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       notebookId: 'shared',
       difficulty: 'basic',
       topic: 'python_core',
-      term: 'Hàm (def), return & Positional vs Keyword args',
-      signature: 'def greet(name, punct="!"): return ... | greet("An", "?") | greet(punct=".", name="An")',
+      term: 'Hàm (def), return vs print() & Tham số vs Đối số',
+      signature: 'def double(n): return n * 2 | res = double(5)',
       meaning:
-        '`def` đóng gói một đoạn lệnh có thể gọi lại nhiều lần; `return` trả kết quả ra ngoài (nếu thiếu `return`, hàm mặc định trả về `None`). Khi gọi hàm:\n• **Positional arg (theo vị trí):** truyền đúng thứ tự tham số đã khai báo.\n• **Keyword arg (`ten=gia_tri`):** ghi rõ tên tham số nên đổi thứ tự vẫn chạy đúng.',
-      why: 'Tái sử dụng quy trình làm sạch hoặc huấn luyện mà không lặp lại code; keyword arg giúp gọi các hàm ML/DL nhiều tùy chọn mà không cần nhớ thứ tự.',
-      dataMechanism: '`greet("An")` → `"Hello An!"` (dùng mặc định `punct="!"`); `greet("An", "?")` → `"Hello An?"` (theo vị trí); `greet(punct=".", name="An")` → `"Hello An."` (theo tên — đổi chỗ vẫn đúng).',
+        'Khi một phép tính phải lặp lại nhiều lần ở nhiều chỗ, viết chép lại code rất dễ sai khi cần sửa.\n**Hàm (`def`)** gói đoạn lệnh đó thành một khối có tên để gọi chạy lại bất cứ lúc nào.\n• **Tham số (`parameter`):** tên biến giữ chỗ viết trong `(...)` lúc khai báo `def` để chờ nhận đầu vào (vd `n`).\n• **Đối số (`argument`):** giá trị thực tế truyền vào lúc gọi hàm (vd `5`).\n• **`return`:** gửi kết quả ra ngoài về đúng chỗ gọi hàm để gán vào biến hoặc tính tiếp (khác với `print()` chỉ hiện chữ lên màn hình chứ không trả giá trị; thiếu `return`, hàm mặc định trả về `None`).',
+      why: 'Giúp tách chương trình thành từng công việc rõ ràng, sửa công thức ở 1 chỗ là mọi nơi gọi đều cập nhật theo.',
+      dataMechanism:
+        'Lúc chạy dòng `def double(n):`, Python chỉ ghi nhớ hàm (chưa chạy thân). Khi gọi `res = double(5)`: Python gán tạm `n = 5` → tính `5 * 2 = 10` → gặp `return 10` thì thay thế `double(5)` bằng `10` → `res` nhận `10`.',
       exampleFromNotebook:
-        'def greet(name, punct="!"):\n    return f"Hello {name}{punct}"\nprint(greet("An"))\nprint(greet("An", "?"))\nprint(greet(punct=".", name="An"))',
+        'def double(n):\n    return n * 2\n\ndef show_only(n):\n    print("In:", n * 2)\n\na = double(5)\nb = show_only(5)\nprint("a =", a, "| b =", b)',
+      exampleOutput: 'In: 10\na = 10 | b = None',
+      beginnerGotcha:
+        'Nhầm `print()` với `return` là lỗi phổ biến nhất: `show_only(5)` in ra `10` trên màn hình nhưng `b` lại nhận `None` vì thân hàm không có `return`. Ngoài ra mọi lệnh đặt sau `return` trong cùng nhánh đều không bao giờ chạy.',
+      realWorldLink: 'Nền tảng để viết các hàm tiền xử lý dữ liệu và mô hình tái sử dụng được ở `income` và `us`.',
+    },
+    {
+      id: 'u-0-4-1a',
+      unitCode: '0.4.1a',
+      stageOrder: 0,
+      lessonGroup: '0.4',
+      notebookId: 'shared',
+      difficulty: 'basic',
+      topic: 'python_core',
+      term: 'Tham số mặc định, Đối số Vị trí (Positional) & Có tên (Keyword)',
+      signature: 'def greet(name, punct="!"): ... | greet("An", "?") | greet(punct=".", name="An")',
+      meaning:
+        'Khi hàm có nhiều đầu vào, ta có thể đặt **giá trị mặc định** ngay lúc khai báo (vd `punct="!"`): nếu người gọi không truyền `punct`, Python tự lấy `"!"`.\nKhi gọi hàm có 2 cách truyền đối số:\n• **Đối số vị trí (`positional`):** truyền giá trị trần không ghi tên (`greet("An", "?")`); Python ghép lần lượt từ trái sang phải theo đúng thứ tự tham số.\n• **Đối số có tên (`keyword`):** viết rõ `tên_tham_số=giá_trị` (`greet(punct=".", name="An")`); vì đã chỉ đích danh tên tham số nên đổi thứ tự vẫn chạy đúng.',
+      why: 'Giúp hàm vừa gọn ở trường hợp thông thường (nhờ giá trị mặc định), vừa rõ nghĩa và khó nhầm thứ tự khi hàm có nhiều tùy chọn.',
+      dataMechanism:
+        '`greet("An")` → `name="An"`, `punct` dùng mặc định `"!"` → `"Hello An!"`; `greet(punct=".", name="An")` → khớp theo tên → `"Hello An."`.',
+      exampleFromNotebook:
+        'def greet(name, punct="!"):\n    return f"Hello {name}{punct}"\n\nprint(greet("An"))\nprint(greet("An", "?"))\nprint(greet(punct=".", name="An"))',
       exampleOutput: 'Hello An!\nHello An?\nHello An.',
       beginnerGotcha:
-        'Khi gọi hàm, đối số vị trí (positional) **bắt buộc đứng trước** đối số có tên (`key=val`); viết `greet(name="An", "?")` sẽ gây `SyntaxError`.',
+        'Khi truyền kết hợp trong cùng một lời gọi, **mọi đối số vị trí bắt buộc đứng trước đối số có tên**. Viết `greet(name="An", "?")` khiến Python không xác định được `"?"` thuộc vị trí nào và báo `SyntaxError`.',
       realWorldLink: 'Mở khóa cách gọi keyword argument trong `ACSDataSource(...)` (`income` C5) và `librosa.load(..., sr=...)` (`us` C9).',
     },
     {
@@ -548,16 +571,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       difficulty: 'intermediate',
       topic: 'python_core',
       term: 'Bẫy tham số mặc định có thể sửa tại chỗ (buf=[] vs buf=None)',
-      signature: 'def f(x, items=None): if items is None: items = []',
+      signature: 'def f(x, buf=None): if buf is None: buf = []',
       meaning:
-        'Nếu đặt giá trị mặc định là một đối tượng có thể sửa trực tiếp tại chỗ như danh sách `[]` hay từ điển `{}` (`def add(x, buf=[]):`), Python chỉ tạo `buf` **đúng 1 lần lúc định nghĩa `def`** chứ không tạo mới mỗi lần gọi. Để mỗi lần gọi nhận danh sách sạch mới, hãy đặt mặc định `=None` rồi tạo `[]` ở bên trong thân hàm.',
-      why: 'Tránh lỗi dữ liệu của lần gọi trước âm thầm dính sang lần gọi sau khi xử lý nhiều tệp hoặc nhiều tập cấu hình.',
-      dataMechanism: '`def add(x, buf=[]):` gọi `add(1)` → `[1]`; gọi tiếp `add(2)` → `[1, 2]` (dùng chung 1 `buf`); dùng `buf=None` tạo `[]` mới mỗi lượt.',
+        'Với giá trị mặc định bất biến như số `0` hoặc chuỗi `"!"`, mỗi lần gọi hàm đều độc lập. Nhưng nếu đặt mặc định là đối tượng có thể sửa trực tiếp tại chỗ (**mutable**) như `list` `[]` hay `dict` `{}` (`def add(x, buf=[]):`), Python chỉ chạy dòng `def` và tạo `buf` **đúng 1 lần duy nhất lúc định nghĩa hàm**.\nVì thế mọi lần gọi thiếu `buf` về sau đều dùng chung và sửa nối tiếp vào cùng một chiếc `list` đó! Cách sửa chuẩn là đặt mặc định `buf=None` rồi tạo `buf = []` mới bên trong thân hàm.',
+      why: 'Ngăn lỗi dữ liệu của lần gọi trước âm thầm dính sang lần gọi sau khi xử lý nhiều tệp hoặc nhiều cấu hình.',
+      dataMechanism:
+        'Với `def add_bad(x, buf=[]):`: lúc `def` tạo 1 list `L = []` → gọi `add_bad(1)` sửa `L` thành `[1]` → gọi `add_bad(2)` tiếp tục sửa chính `L` thành `[1, 2]`. Dùng `if buf is None: buf = []` thì mỗi lần gọi tự cấp phát một list mới riêng biệt.',
       exampleFromNotebook:
-        'def append_safe(x, buf=None):\n    if buf is None:\n        buf = []\n    buf.append(x)\n    return buf\nprint(append_safe(1), append_safe(2))',
-      exampleOutput: '[1] [2]',
+        'def add_bad(x, buf=[]):\n    buf.append(x)\n    return buf\n\ndef add_safe(x, buf=None):\n    if buf is None:\n        buf = []\n    buf.append(x)\n    return buf\n\nprint("bad:", add_bad(1), add_bad(2))\nprint("safe:", add_safe(1), add_safe(2))',
+      exampleOutput: 'bad: [1, 2] [1, 2]\nsafe: [1] [2]',
       beginnerGotcha:
-        'Viết `def f(x, cfg={}):` hoặc `buf=[]` không báo lỗi lúc chạy nhưng khiến mọi lần gọi thiếu đối số đều sửa chung một vùng nhớ.',
+        'Để ý ở dòng output đầu tiên: cả kết quả in của `add_bad(1)` lẫn `add_bad(2)` đều hiện `[1, 2]` vì Python chạy cả 2 lời gọi xong mới `print`, và cả hai đều trỏ chung về cùng một list trong bộ nhớ!',
       realWorldLink: 'Mở khóa mẫu an toàn `aug = aug if aug is not None else DEFAULT_AUG` (`us` C16).',
     },
     {
@@ -568,17 +592,18 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       notebookId: 'general',
       difficulty: 'intermediate',
       topic: 'python_core',
-      term: 'Phạm vi Local vs Global (global & UnboundLocalError)',
-      signature: 'global var',
+      term: 'Phạm vi biến (Local vs Global), global & UnboundLocalError',
+      signature: 'x = 10 (Global) | def f(): y = 5 (Local) | global x',
       meaning:
-        'Biến gán bên trong hàm thuộc phạm vi **Local** (chỉ sống trong hàm đó), biến ở cấp file là **Global**, còn hàm dựng sẵn như `len` thuộc **Built-in**; Python tìm tên theo thứ tự `Local → Global → Built-in`. Muốn **gán sửa trực tiếp** biến ngoài file từ trong hàm, phải khai báo `global ten_bien`.',
-      why: 'Hiểu quy tắc tạo biến cục bộ giúp tránh lỗi `UnboundLocalError` khi vừa đọc vừa gán lại một biến cùng tên biến ngoài.',
-      dataMechanism: '`n = 10` ở Global; `def f(): print(n); n = 5` → `UnboundLocalError` vì có lệnh gán `n = 5` nên Python coi `n` là Local toàn thân hàm `f`.',
+        'Nếu hai hàm cùng dùng tên biến tạm `total = 0`, chúng không đè lên nhau nhờ **phạm vi biến (`scope`)** — vùng code mà tên biến tồn tại và truy cập được:\n• **Local (cục bộ):** biến được gán bên trong thân `def`; chỉ sống khi hàm đang chạy và tách biệt khỏi bên ngoài.\n• **Global (toàn cục):** biến tạo ở cấp ngoài cùng của file; hàm bên trong có thể **đọc** được nếu không có biến Local trùng tên.\n• **`global ten_bien`:** xin phép từ trong hàm được gán sửa trực tiếp biến Global ở ngoài.',
+      why: 'Giữ cho biến tạm bên trong mỗi hàm không vô tình làm hỏng biến cùng tên ở phần khác của chương trình, đồng thời hiểu rõ nguyên nhân lỗi `UnboundLocalError`.',
+      dataMechanism:
+        'Trước khi chạy thân hàm, Python **quét toàn bộ lệnh bên trong `def`**: thấy bất kỳ phép gán `total = ...` nào thì đánh dấu `total` là biến **Local** trong cả hàm đó. Vì vậy nếu đọc `print(total)` trước dòng gán `total = 5`, Python tìm biến Local `total` chưa được gán giá trị nên báo `UnboundLocalError` (thay vì lấy biến `total` ở ngoài).',
       exampleFromNotebook:
-        'calls = 0\ndef bump(step):\n    global calls\n    calls += step\nbump(2)\nbump(3)\nprint(calls)',
-      exampleOutput: '5',
+        'total = 10\ndef demo_local():\n    total = 99\n    return total\n\ndef bump_global(step):\n    global total\n    total += step\n\nprint("local:", demo_local(), "global after local:", total)\nbump_global(5)\nprint("after global:", total)',
+      exampleOutput: 'local: 99 global after local: 10\nafter global: 15',
       beginnerGotcha:
-        'Lạm dụng `global` làm các hàm phụ thuộc ngầm vào trạng thái bên ngoài rất khó kiểm thử; bình thường nên nhận tham số và trả kết quả qua `return`.',
+        'Lạm dụng `global` khiến hàm phụ thuộc ngầm vào trạng thái bên ngoài rất khó kiểm soát. Cách chuẩn là nhận giá trị qua tham số và trả kết quả mới qua `return`.',
       realWorldLink: 'Chuẩn bị nền cho quy tắc phạm vi hàm lồng nhau `LEGB` và `nonlocal` ở `GĐ 1`.',
     },
     {
@@ -1002,12 +1027,25 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       explanation: '`.copy()` chỉ sao chép lớp vỏ ngoài nên `a[0]` và `orig[0]` vẫn trỏ chung một list con, còn `deepcopy` tách rời hoàn toàn `b[0]`.',
     },
     {
+      id: 'q-0-4-1-ret',
+      notebookId: 'general',
+      difficulty: 'basic',
+      topic: 'python_core',
+      questionType: 'confusable',
+      prerequisites: ['u-0-4-1'],
+      prompt: 'Đoạn code phân biệt `print()` và `return` dưới đây in ra `res` bằng bao nhiêu?',
+      codeSnippet: 'def calc(x):\n    print(x * 3)\n\nres = calc(4)\nprint("res:", res)',
+      options: ['res: 12', 'res: 4', 'res: None', 'NameError'],
+      correctIndex: 2,
+      explanation: 'Hàm `calc` chỉ gọi `print(12)` ra màn hình chứ không có lệnh `return`, nên lời gọi `calc(4)` mặc định trả về `None` cho biến `res`.',
+    },
+    {
       id: 'q-0-4-1-a',
       notebookId: 'shared',
       difficulty: 'basic',
       topic: 'python_core',
       questionType: 'spot_bug',
-      prerequisites: ['u-0-4-1'],
+      prerequisites: ['u-0-4-1', 'u-0-4-1a'],
       prompt: 'Lời gọi hàm `greet` nào dưới đây bị lỗi `SyntaxError` vì đặt keyword arg đứng trước positional arg?',
       codeSnippet: 'def greet(name, punct="!"):\n    return f"Hello {name}{punct}"',
       options: [
@@ -1536,7 +1574,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       difficulty: 'basic',
       topic: 'python_core',
       questionType: 'concept',
-      prerequisites: ['u-0-4-1'],
+      prerequisites: ['u-0-4-1', 'u-0-4-1a'],
       prompt: 'Định nghĩa hàm `greet` nhận tên người dùng và trả chuỗi chào, sau đó gọi bằng keyword argument `punct="?"`:',
       codeTemplate: '___BLANK___ greet(name, punct="!"):\n    ___BLANK___ f"Hello {name}{punct}"\nmsg = greet(punct="?", ___BLANK___="An")',
       answer: 'def',
