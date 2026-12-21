@@ -98,8 +98,8 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
       why: 'Dùng để tái sử dụng một `dict` cấu hình dùng chung (`**cm_args`) cho nhiều lần vẽ hoặc truyền dải biên `tuple` (`*RANGE`) vào hàm chỉ nhận 2 tham số rời.',
       dataMechanism: '`r = (0.85, 1.15); span(*r)` ≡ `span(0.85, 1.15)`; `cfg = {"cmap": "Blues"}; draw(**cfg)` ≡ `draw(cmap="Blues")`.',
       exampleFromNotebook:
-        'def span(low, high):\n    return high - low\nbounds = (0.85, 1.15)\ncfg = {"cmap": "Blues", "fmt": "d"}\ndef show_args(**kwargs): return kwargs\nprint(round(span(*bounds), 2), show_args(**cfg))',
-      exampleOutput: '0.3 {\'cmap\': \'Blues\', \'fmt\': \'d\'}',
+        'def span(low, high):\n    return high - low\nbounds = (0.85, 1.15)\ncfg = {"cmap": "Blues"}\ndef collect(*args, **kwargs): return args, kwargs\nprint(round(span(*bounds), 2), collect(1, 2, **cfg))',
+      exampleOutput: "0.3 ((1, 2), {'cmap': 'Blues'})",
       beginnerGotcha:
         'Nếu bung `**cfg` trong lời gọi mà lại truyền trùng một khóa ở ngoài (vd `draw(cmap="Reds", **cfg)` khi `cfg` cũng có `"cmap"`), Python lập tức báo `TypeError: got multiple values for keyword argument`.',
       realWorldLink: 'Mở khóa `random.uniform(*STRETCH_RATE_RANGE)` (`us` C11) và `ConfusionMatrixDisplay.from_predictions(..., **cm_args)` (`income` C36).',
@@ -253,7 +253,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-1',
-      unitCode: '1.4.1',
+      unitCode: '1.3.1',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'shared',
@@ -274,7 +274,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-2',
-      unitCode: '1.4.2',
+      unitCode: '1.3.2',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'shared',
@@ -295,7 +295,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-3',
-      unitCode: '1.4.3',
+      unitCode: '1.3.3',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'shared',
@@ -316,7 +316,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-3b',
-      unitCode: '1.4.3b',
+      unitCode: '1.3.3b',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'general',
@@ -337,7 +337,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-4',
-      unitCode: '1.4.4',
+      unitCode: '1.3.4',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'general',
@@ -358,7 +358,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-5',
-      unitCode: '1.4.5',
+      unitCode: '1.3.5',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'general',
@@ -379,7 +379,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-4-6',
-      unitCode: '1.4.6',
+      unitCode: '1.3.6',
       stageOrder: 1,
       lessonGroup: '1.3',
       notebookId: 'general',
@@ -400,7 +400,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-1',
-      unitCode: '1.3.1',
+      unitCode: '1.4.1',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'shared',
@@ -421,7 +421,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-1b',
-      unitCode: '1.3.1b',
+      unitCode: '1.4.1b',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'shared',
@@ -442,7 +442,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-1c',
-      unitCode: '1.3.1c',
+      unitCode: '1.4.1c',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'shared',
@@ -463,7 +463,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-1d',
-      unitCode: '1.3.1d',
+      unitCode: '1.4.1d',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',
@@ -484,7 +484,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-2',
-      unitCode: '1.3.2',
+      unitCode: '1.4.2',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',
@@ -505,7 +505,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-3',
-      unitCode: '1.3.3',
+      unitCode: '1.4.3',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',
@@ -526,7 +526,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-4',
-      unitCode: '1.3.4',
+      unitCode: '1.4.4',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',
@@ -547,7 +547,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-5',
-      unitCode: '1.3.5',
+      unitCode: '1.4.5',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',
@@ -568,7 +568,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-6',
-      unitCode: '1.3.6',
+      unitCode: '1.4.6',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',
@@ -589,7 +589,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
     },
     {
       id: 'u-1-3-7',
-      unitCode: '1.3.7',
+      unitCode: '1.4.7',
       stageOrder: 1,
       lessonGroup: '1.4',
       notebookId: 'general',

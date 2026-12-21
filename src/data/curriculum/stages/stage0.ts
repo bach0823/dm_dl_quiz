@@ -218,8 +218,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       why: 'Xử lý ngoại lệ mã đặc biệt tách riêng khỏi quy tắc chung và chọn nhanh cấu hình thiết bị chạy động theo điều kiện phần cứng.',
       dataMechanism: '`has_gpu = False` → `mode = "cuda" if has_gpu else "cpu"` → `"cpu"`.',
       exampleFromNotebook:
-        'raw_code = 9920\nif raw_code == 9920:\n    label = "SPECIAL_9920"\nelse:\n    label = "PREFIX"\nhas_gpu = False\nmode = "cuda" if has_gpu else "cpu"\nprint(label, mode)',
-      exampleOutput: 'SPECIAL_9920 cpu',
+        'raw_code = 2500\nif raw_code == 9920:\n    label = "SPECIAL_9920"\nelif raw_code >= 2100:\n    label = "PREFIX_21+"\nelse:\n    label = "OTHER"\nhas_gpu = False\nmode = "cuda" if has_gpu else "cpu"\nprint(label, mode)',
+      exampleOutput: 'PREFIX_21+ cpu',
       beginnerGotcha:
         'Trong chuỗi `if / elif / else`, chỉ duy nhất nhánh đúng **đầu tiên** được chạy, khác hoàn toàn với việc viết nhiều lệnh `if` nối tiếp nhau. Nếu đặt nhánh điều kiện rộng đứng trước nhánh hẹp, nhánh hẹp bên dưới sẽ không bao giờ chạy.',
       realWorldLink: 'Mở khóa nhánh `if raw_code == 9920:` (`income` C18) và `DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")` (`us` C4).',
@@ -260,8 +260,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
       why: 'Dùng `continue` để bỏ qua dòng dữ liệu lỗi, `break` để dừng sớm ngay khi mô hình hết cải thiện, và `while` khi chờ điều kiện hội tụ.',
       dataMechanism: 'Khi `x == 2` gặp `continue` → bỏ qua lệnh bên dưới ở lượt `2`; khi gặp `break` → thoát luôn vòng lặp và bỏ qua khối `else:`.',
       exampleFromNotebook:
-        'n = 0\nwhile n < 4:\n    n += 1\n    if n == 2:\n        continue\n    if n == 4:\n        break\n    print("n =", n)\nelse:\n    print("Done without break")',
-      exampleOutput: 'n = 1\nn = 3',
+        'n = 0\nwhile n < 4:\n    n += 1\n    if n == 2:\n        continue\n    if n == 4:\n        break\n    print("while n =", n)\nfor ep in range(1, 3):\n    pass\nelse:\n    print("for finished without break")',
+      exampleOutput: 'while n = 1\nwhile n = 3\nfor finished without break',
       beginnerGotcha:
         'Người mới hay nhầm `for...else` nghĩa là "nếu vòng lặp không chạy lần nào thì vào else", thực chất `else:` chỉ chạy khi vòng lặp **không bị ngắt bởi `break`**. Dùng `while` mà quên cập nhật biến điều kiện sẽ gây lặp vô tận.',
       realWorldLink: 'Mở khóa dừng sớm Early Stopping dùng `break` (`us` C26) và bỏ qua dòng trống dùng `continue`.',

@@ -325,7 +325,7 @@ export function LessonPlayer({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [shortcutWalkthrough, shortcutAnnotated]);
 
-  const resetStepAnswer = (step: LessonStep | undefined) => {
+  const resetStepAnswer = () => {
     setPendingOption(null);
     setPendingMultiOptions([]);
     setFillDraft('');
@@ -339,22 +339,73 @@ export function LessonPlayer({
     setLocalMcqChecked(null);
     setLocalMultiMcqChecked(null);
     setLocalFillChecked(null);
-    if (!step) return;
-    if (step.kind === 'mcq') {
-      onClearMissedAnswers([step.question.id], []);
-    } else if (step.kind === 'fill_blank' || step.kind === 'reorder') {
-      onClearMissedAnswers([], [step.question.id]);
-    }
   };
 
-  const syncPrereqMasteryFromQuiz = (prereqs: string[] | undefined, isCorrect: boolean) => {
+  const isQuizStepCorrect = (
+    step: Extract<LessonStep, { kind: 'mcq' | 'fill_blank' | 'reorder' }>,
+    nextMcq: Record<string, number>,
+    nextFill: Record<string, { value: string; isCorrect: boolean }>
+  ): boolean | null => {
+    if (step.kind === 'mcq') {
+      const ans = nextMcq[step.question.id];
+      if (ans === undefined) return null;
+      return ans === step.question.correctIndex;
+    }
+    const ans = nextFill[step.question.id];
+    if (!ans) return null;
+    return ans.isCorrect;
+  };
+
+  const syncPrereqMasteryFromQuiz = (
+    prereqs: string[] | undefined,
+    isCorrect: boolean,
+    nextMcq: Record<string, number>,
+    nextFill: Record<string, { value: string; isCorrect: boolean }>
+  ) => {
     if (!prereqs || prereqs.length === 0) return;
-    for (const cardId of prereqs) {
-      const current = normalizeMasteryStatus(flashcardMastery[cardId]);
-      if (!isCorrect) {
+    if (!isCorrect) {
+      // If a question cites multiple prerequisites, avoid demoting already-mastered foundational cards
+      // unless all cited cards are mastered (then demote the primary/last target card).
+      const targets = prereqs.filter(
+        (id) => normalizeMasteryStatus(flashcardMastery[id]) !== 'mastered'
+      );
+      const toDemote = targets.length > 0 ? targets : [prereqs[prereqs.length - 1]];
+      for (const cardId of toDemote) {
         onSetFlashcardMastery(cardId, 'needs_review');
-      } else if (current !== 'needs_review') {
+      }
+      return;
+    }
+
+    // Only auto-evaluate mastery promotion for the primary target card of a question
+    // (or single prerequisite), never bulk-promoting multiple prerequisite cards at once.
+    const primaryTargets =
+      prereqs.length === 1 ? prereqs : [prereqs[prereqs.length - 1]];
+
+    for (const cardId of primaryTargets) {
+      const current = normalizeMasteryStatus(flashcardMastery[cardId]);
+      if (current === 'mastered') continue;
+
+      const cardQuizSteps = lesson.steps.filter(
+        (s): s is Extract<LessonStep, { kind: 'mcq' | 'fill_blank' | 'reorder' }> =>
+          (s.kind === 'mcq' || s.kind === 'fill_blank' || s.kind === 'reorder') &&
+          Boolean(s.question.prerequisites?.includes(cardId))
+      );
+
+      const results = cardQuizSteps.map((s) => isQuizStepCorrect(s, nextMcq, nextFill));
+      const allAnsweredCorrect = results.length > 0 && results.every((r) => r === true);
+      const hasHigherDepth =
+        cardQuizSteps.length >= 2 ||
+        cardQuizSteps.some(
+          (s) =>
+            s.question.difficulty === 'intermediate' ||
+            s.question.difficulty === 'advanced' ||
+            s.kind === 'reorder'
+        );
+
+      if (allAnsweredCorrect && hasHigherDepth) {
         onSetFlashcardMastery(cardId, 'mastered');
+      } else if (current === 'unseen' || current === 'viewed' || current === 'needs_review') {
+        onSetFlashcardMastery(cardId, 'understood');
       }
     }
   };
@@ -382,7 +433,7 @@ export function LessonPlayer({
     }
 
     const nextIdx = stepIdx + 1;
-    resetStepAnswer(activeSteps[nextIdx]);
+    resetStepAnswer();
     setStepIdx(nextIdx);
     if (!reviewSteps) {
       onSaveStepIndex(lesson.id, nextIdx);
@@ -392,7 +443,7 @@ export function LessonPlayer({
   const handlePrev = () => {
     if (stepIdx <= 0) return;
     const prevIdx = stepIdx - 1;
-    resetStepAnswer(activeSteps[prevIdx]);
+    resetStepAnswer();
     setStepIdx(prevIdx);
     if (!reviewSteps) {
       onSaveStepIndex(lesson.id, prevIdx);
@@ -597,7 +648,12 @@ export function LessonPlayer({
       const res = { value: serialized, isCorrect };
       setLocalFillChecked(res);
       onAnswerFill(currentStep.question.id, res.value, res.isCorrect);
-      syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, res.isCorrect);
+      syncPrereqMasteryFromQuiz(
+        currentStep.question.prerequisites,
+        res.isCorrect,
+        mcqAnswers,
+        { ...fillAnswers, [currentStep.question.id]: res }
+      );
       return;
     }
 
@@ -610,7 +666,12 @@ export function LessonPlayer({
     const res = { value: fillDraft.trim(), isCorrect };
     setLocalFillChecked(res);
     onAnswerFill(currentStep.question.id, res.value, res.isCorrect);
-    syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, res.isCorrect);
+    syncPrereqMasteryFromQuiz(
+      currentStep.question.prerequisites,
+      res.isCorrect,
+      mcqAnswers,
+      { ...fillAnswers, [currentStep.question.id]: res }
+    );
   };
 
   return (
@@ -1138,7 +1199,12 @@ export function LessonPlayer({
                     const storedVal = allCorrect ? currentStep.question.correctIndex : -1;
                     setLocalMcqChecked(storedVal);
                     onAnswerMcq(currentStep.question.id, storedVal);
-                    syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, allCorrect);
+                    syncPrereqMasteryFromQuiz(
+                      currentStep.question.prerequisites,
+                      allCorrect,
+                      { ...mcqAnswers, [currentStep.question.id]: storedVal },
+                      fillAnswers
+                    );
                     return;
                   }
                   if (pendingOption === null) return;
@@ -1146,7 +1212,9 @@ export function LessonPlayer({
                   onAnswerMcq(currentStep.question.id, pendingOption);
                   syncPrereqMasteryFromQuiz(
                     currentStep.question.prerequisites,
-                    pendingOption === currentStep.question.correctIndex
+                    pendingOption === currentStep.question.correctIndex,
+                    { ...mcqAnswers, [currentStep.question.id]: pendingOption },
+                    fillAnswers
                   );
                 }}
                 className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:bg-slate-300"
@@ -1458,8 +1526,14 @@ export function LessonPlayer({
                     reorderLines.length === currentStep.question.correctLines.length &&
                     reorderLines.every((l, i) => l === currentStep.question.correctLines[i]);
                   setLocalReorderChecked({ lines: reorderLines, isCorrect });
-                  onAnswerFill(currentStep.question.id, reorderLines.join('\n'), isCorrect);
-                  syncPrereqMasteryFromQuiz(currentStep.question.prerequisites, isCorrect);
+                  const val = reorderLines.join('\n');
+                  onAnswerFill(currentStep.question.id, val, isCorrect);
+                  syncPrereqMasteryFromQuiz(
+                    currentStep.question.prerequisites,
+                    isCorrect,
+                    mcqAnswers,
+                    { ...fillAnswers, [currentStep.question.id]: { value: val, isCorrect } }
+                  );
                 }}
                 className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
               >
