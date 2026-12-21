@@ -17,7 +17,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import type { CellWalkthrough, FlashcardItem } from '../data/curriculum';
+import type { CellWalkthrough, FlashcardItem, ReorderQuestion } from '../data/curriculum';
 import {
   ANNOTATED_NOTEBOOKS,
   type AnnotatedCell,
@@ -43,6 +43,7 @@ import type { LessonStep, RoadmapLesson } from '../lib/roadmap';
 import {
   type FlashcardMasteryStatus,
   MASTERY_META,
+  type RoadmapScope,
   normalizeMasteryStatus,
 } from '../lib/storage';
 import { CodeBlock } from './CodeBlock';
@@ -50,9 +51,20 @@ import { ConceptVisual } from './ConceptVisual';
 import { PrerequisitePills } from './PrerequisiteDrawer';
 import { AnnotatedLineDetails, WalkthroughLineDetails } from './WalkthroughLineDetails';
 
+function getAcceptedReorderOrders(question: ReorderQuestion): string[][] {
+  return [question.correctLines, ...(question.acceptedLineOrders ?? [])];
+}
+
+function isReorderSequenceCorrect(lines: string[], question: ReorderQuestion): boolean {
+  return getAcceptedReorderOrders(question).some(
+    (order) => lines.length === order.length && lines.every((line, idx) => line === order[idx])
+  );
+}
+
 interface LessonPlayerProps {
   lesson: RoadmapLesson;
   nextLesson: RoadmapLesson | null;
+  roadmapScope?: RoadmapScope;
   initialStepIndex: number;
   mcqAnswers: Record<string, number>;
   fillAnswers: Record<string, { value: string; isCorrect: boolean }>;
@@ -154,6 +166,7 @@ function RawCellToggle({
 export function LessonPlayer({
   lesson,
   nextLesson,
+  roadmapScope = 'all',
   initialStepIndex,
   mcqAnswers,
   fillAnswers,
@@ -269,14 +282,14 @@ export function LessonPlayer({
           currentStep.question.correctLines,
           currentStep.question.id
         );
-        // Ensure shuffled order differs from correct order when possible
-        if (
-          shuffled.length > 1 &&
-          shuffled.every((l, idx) => l === currentStep.question.correctLines[idx])
+        // Ensure shuffled order differs from every accepted order when possible
+        for (
+          let tries = 0;
+          tries < shuffled.length && isReorderSequenceCorrect(shuffled, currentStep.question);
+          tries++
         ) {
-          const tmp = shuffled[0];
-          shuffled[0] = shuffled[1];
-          shuffled[1] = tmp;
+          const first = shuffled.shift();
+          if (first !== undefined) shuffled.push(first);
         }
         setReorderLines(shuffled);
         setLocalReorderChecked(null);
@@ -877,17 +890,16 @@ export function LessonPlayer({
 
               {currentStep.card.realWorldLink && (() => {
                 const { cleanText, refs } = parseRealWorldLink(currentStep.card.realWorldLink);
-                return (
-                  <div className="border-l-4 border-emerald-400 bg-emerald-50/60 px-3.5 py-2.5 rounded-r-xl">
-                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                      5. Liên hệ thực tế &amp; Chuyển giao Notebook
-                    </span>
+                const visibleRefs =
+                  roadmapScope === 'all' ? refs : refs.filter((ref) => ref.nbId === roadmapScope);
+                const body = (
+                  <>
                     <p className="text-sm leading-[1.7] text-emerald-950">
                       {renderInlinePrompt(cleanText)}
                     </p>
-                    {refs.length > 0 && (
+                    {visibleRefs.length > 0 && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {refs.map((ref) => (
+                        {visibleRefs.map((ref) => (
                           <button
                             key={`${ref.nbId}:${ref.cell}`}
                             type="button"
@@ -910,6 +922,24 @@ export function LessonPlayer({
                         ))}
                       </div>
                     )}
+                  </>
+                );
+                if (refs.length > 0 && roadmapScope === 'all') {
+                  return (
+                    <details className="rounded-r-xl border-l-4 border-emerald-400 bg-emerald-50/50 px-3.5 py-2.5">
+                      <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        5. Liên hệ Notebook (mở rộng tùy chọn)
+                      </summary>
+                      <div className="mt-2">{body}</div>
+                    </details>
+                  );
+                }
+                return (
+                  <div className="border-l-4 border-emerald-400 bg-emerald-50/60 px-3.5 py-2.5 rounded-r-xl">
+                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                      5. Liên hệ thực tế &amp; Chuyển giao Notebook
+                    </span>
+                    {body}
                   </div>
                 );
               })()}
@@ -1328,7 +1358,9 @@ export function LessonPlayer({
                   seenLines.set(line, occ + 1);
                   const isLocked = Boolean(localReorderChecked);
                   const isExactSpot =
-                    isLocked && line === currentStep.question.correctLines[lIdx];
+                    isLocked &&
+                    (Boolean(localReorderChecked?.isCorrect) ||
+                      line === currentStep.question.correctLines[lIdx]);
                   const isDragging = reorderDrag?.originIdx === lIdx;
 
                   let rowTranslateY = 0;
@@ -1558,9 +1590,7 @@ export function LessonPlayer({
               <button
                 type="button"
                 onClick={() => {
-                  const isCorrect =
-                    reorderLines.length === currentStep.question.correctLines.length &&
-                    reorderLines.every((l, i) => l === currentStep.question.correctLines[i]);
+                  const isCorrect = isReorderSequenceCorrect(reorderLines, currentStep.question);
                   setLocalReorderChecked({ lines: reorderLines, isCorrect });
                   const val = reorderLines.join('\n');
                   onAnswerFill(currentStep.question.id, val, isCorrect);

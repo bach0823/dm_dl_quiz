@@ -11,26 +11,44 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
       lessons: [
             {
                   groupCode: "6.1",
-                  title: "Giao thức Scikit-learn, Chia tập, Chống Leakage & Tiền xử lý Đầy đủ",
-                  subtitle: "Estimator/Transformer/Predictor/Clusterer (_), make_*/load_*, Train/Val/Test, Scalers, Encoders, Imputers, Polynomial, Custom Transformer & Feature Selection.",
+                  title: "Giao thức Scikit-learn, Chia tập & Chống Leakage",
+                  subtitle: "Estimator/Transformer/Predictor/Clusterer (_), make_*/load_*, Train/Val/Test & SimpleImputer chống rò rỉ.",
                   difficulty: "basic",
             },
             {
+                  groupCode: "6.1b",
+                  title: "Tiền xử lý Đặc trưng: Scalers, Encoders, KNNImputer & Feature Selection",
+                  subtitle: "Standard/MinMax/RobustScaler, Ordinal/OneHotEncoder, KNNImputer, PolynomialFeatures, Custom Transformer & SelectKBest/RFE/SelectFromModel.",
+                  difficulty: "intermediate",
+            },
+            {
                   groupCode: "6.2",
-                  title: "Học Có Giám sát (Tuyến tính, KNN/NB, Cây/RF, SVM, Boosting, Ensemble) & Pipeline",
-                  subtitle: "Linear/Logistic, L1/L2 (C vs alpha), KNN/Naive Bayes, DecisionTree/RandomForest, SVC/SVR, ColumnTransformer/Pipeline, Boosting & Voting/Stacking.",
+                  title: "Học Có Giám sát: Tuyến tính, KNN, Naive Bayes & Cây/RF",
+                  subtitle: "Linear/Logistic, L1/L2 (C vs alpha), KNN, Gaussian/MultinomialNB, DecisionTree & RandomForest.",
+                  difficulty: "intermediate",
+            },
+            {
+                  groupCode: "6.2b",
+                  title: "Pipeline, SVM, Boosting & Ensemble (Voting/Stacking)",
+                  subtitle: "ColumnTransformer/Pipeline, SVC/SVR, GradientBoosting/XGBoost, Voting & Stacking.",
                   difficulty: "intermediate",
             },
             {
                   groupCode: "6.3",
                   title: "Học Không Giám sát (Clustering, Giảm chiều) & Anomaly Detection",
-                  subtitle: "K-Means (inertia/Elbow/silhouette), DBSCAN, AgglomerativeClustering, PCA/TruncatedSVD vs t-SNE và IsolationForest.",
+                  subtitle: "K-Means, Elbow/silhouette_score, DBSCAN, AgglomerativeClustering, PCA/TruncatedSVD vs t-SNE và IsolationForest.",
                   difficulty: "intermediate",
             },
             {
                   groupCode: "6.4",
-                  title: "Đánh giá, Model Selection, Calibration, Lưu Mô hình & SciPy Stats",
-                  subtitle: "KFold/Stratified/GroupKFold, learning/validation_curve, Grid/RandomizedSearchCV, MAE..R², Macro-F1/ROC-AUC, Calibration/Threshold, joblib & scipy.stats.",
+                  title: "Cross-Validation, Tuning & Đánh giá Mô hình",
+                  subtitle: "KFold/Stratified/GroupKFold, learning/validation_curve, Grid/RandomizedSearchCV, MAE..R², F1 & ROC-AUC.",
+                  difficulty: "intermediate",
+            },
+            {
+                  groupCode: "6.4b",
+                  title: "Calibration, Ngưỡng, Lưu Mô hình & SciPy Stats",
+                  subtitle: "Calibration/Threshold, joblib.dump/load, kiểm định ttest/chi2, pearsonr/spearmanr & scipy.stats.norm.",
                   difficulty: "intermediate",
             },
       ],
@@ -46,12 +64,12 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Giao thức API Scikit-learn (Estimator, Transformer, Predictor, Clusterer & hậu tố _)",
                   signature:
                         "est.fit(X, y) | est.classes_ | trans.transform(X) | clf.predict_proba(X) | clu.fit_predict(X)",
-                  meaning: "Nếu mỗi mô hình trong thư viện có tên hàm khác nhau, bạn sẽ phải học thuộc hàng chục cách gọi. `scikit-learn` giải quyết bằng một giao thức chung xoay quanh **`Estimator`** (bộ học quy luật): mọi đối tượng đều học từ dữ liệu qua `.fit(...)` và lưu những gì **mới học được** vào thuộc tính có **dấu gạch dưới ở cuối `_`** (khác với cài đặt bạn truyền vào lúc khởi tạo vốn không có `_`). Từ nền đó chia 4 vai trò: **`Transformer`** (biến đổi dữ liệu qua `.transform(X)` hoặc gộp `.fit_transform(X)`), **`Predictor`** (dự đoán nhãn/số qua `.predict(X)`, xác suất qua `.predict_proba(X)` và chấm điểm qua `.score(X, y)`), **`Clusterer`** (tự gom nhóm không cần nhãn qua `.fit_predict(X)`).",
-                  why: "Nắm quy ước API thống nhất giúp bạn thay đổi từ cây quyết định sang hồi quy hay chuẩn hóa dữ liệu chỉ bằng cách đổi tên lớp mà giữ nguyên khung code.",
+                  meaning: "Nếu mỗi mô hình trong thư viện có tên hàm khác nhau, bạn sẽ phải học thuộc hàng chục cách gọi. `scikit-learn` giải quyết bằng một giao thức chung xoay quanh **`Estimator`** (bộ học quy luật): mọi đối tượng đều học từ dữ liệu qua `.fit(...)` và lưu những gì **mới học được** vào thuộc tính có **dấu gạch dưới ở cuối `_`** (khác với cài đặt bạn truyền vào lúc khởi tạo vốn không có `_`). Từ nền đó chia 4 vai trò: **`Transformer`** (biến đổi dữ liệu qua `.transform(X)`, hoặc gọi gộp `.fit_transform(X)` tức `.fit(X)` rồi `.transform(X)` liên tiếp), **`Predictor`** (dự đoán nhãn/số qua `.predict(X)`, xác suất qua `.predict_proba(X)` và chấm điểm qua `.score(X, y)`), **`Clusterer`** (tự gom nhóm không cần nhãn qua `.fit_predict(X)`).",
+                  why: "Nắm quy ước API thống nhất giúp bạn đổi từ chuẩn hóa dữ liệu sang cây quyết định hay gom cụm mà vẫn giữ nguyên khung gọi `.fit()` / `.predict()`.",
                   dataMechanism:
-                        "Trước `.fit()`: đối tượng chỉ giữ siêu tham số (vd `max_depth=2`). Sau `.fit(X, y)`: sinh thuộc tính học được như `mean_`, `classes_`, `feature_importances_`.",
+                        "Trước `.fit()`: đối tượng chỉ giữ siêu tham số cài đặt (vd `max_depth=2`). Sau `.fit(X, y)`: sinh thuộc tính học được từ dữ liệu như `mean_`, `classes_`, `feature_importances_`.",
                   exampleFromNotebook:
-                        'from sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.cluster import KMeans\nX = [[0, 1], [1, 0], [5, 6], [6, 5]]\ny = [0, 0, 1, 1]\nscaler = StandardScaler()\nX_s = scaler.fit_transform(X)                         # Transformer: fit rồi transform train\nclf = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X_s, y) # Estimator + Predictor\nclu_labels = KMeans(n_clusters=2, n_init="auto", random_state=42).fit_predict(X_s) # Clusterer\nquery_s = scaler.transform([[2, 2]])                  # Dùng đúng phép biến đổi đã fit\nprint("classes_:", clf.classes_, "proba:", clf.predict_proba(query_s).round(2), "clu:", clu_labels)',
+                        'from sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.cluster import KMeans\nX = [[0, 1], [1, 0], [5, 6], [6, 5]]\ny = [0, 0, 1, 1]\nscaler = StandardScaler()                                      # Transformer: chuẩn hóa thang đo\nX_s = scaler.fit_transform(X)                                  # Học mean_, scale_ và biến đổi X\nclf = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X_s, y) # Predictor: học cây phân loại\nclu_labels = KMeans(n_clusters=2, n_init="auto", random_state=42).fit_predict(X_s) # Clusterer: tự gom nhóm\nquery_s = scaler.transform([[2, 2]])                           # Áp dụng đúng thang đo đã học\nprint("classes_:", clf.classes_, "proba:", clf.predict_proba(query_s).round(2), "clu:", clu_labels)',
                   exampleOutput:
                         "classes_: [0 1] proba: [[1. 0.]] clu: [0 0 1 1]",
                   beginnerGotcha:
@@ -70,7 +88,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Dữ liệu mẫu sklearn.datasets (load_* vs make_*)",
                   signature:
                         "load_iris(return_X_y=True) | make_classification(...) | make_regression(...) | make_blobs(...)",
-                  meaning: "Khi mới thử nghiệm một mô hình hay kiểm tra xem pipeline có chạy lỗi không, việc tải bảng dữ liệu thật nặng hàng trăm MB rất mất thời gian. Module `sklearn.datasets` giải quyết bằng 2 nhóm hàm tạo sẵn `(X, y)`: nhóm **`load_*`** (như `load_iris`) nạp các bộ dữ liệu kinh điển nhỏ gọn có sẵn trong thư viện; nhóm **`make_*`** (`make_classification` cho phân loại, `make_regression` cho hồi quy, `make_blobs` cho phân cụm) tự **sinh dữ liệu giả lập** theo đúng số dòng, số cột và độ nhiễu bạn chỉ định.",
+                  meaning: "Khi mới thử nghiệm một mô hình hay kiểm tra xem luồng xử lý có chạy lỗi không, việc tải bảng dữ liệu thật nặng hàng trăm MB rất mất thời gian. Module `sklearn.datasets` giải quyết bằng 2 nhóm hàm tạo sẵn `(X, y)`: nhóm **`load_*`** (như `load_iris`) nạp các bộ dữ liệu kinh điển nhỏ gọn có sẵn trong thư viện; nhóm **`make_*`** (`make_classification` cho phân loại, `make_regression` cho hồi quy, `make_blobs` cho phân cụm) tự **sinh dữ liệu giả lập** theo số dòng (`n_samples`), số cột (`n_features`) và độ nhiễu bạn chỉ định.",
                   why: "Giúp kiểm chứng nhanh thuật toán trên dữ liệu sạch, biết trước quy luật trước khi áp dụng lên dữ liệu thật phức tạp.",
                   dataMechanism:
                         "`load_iris(return_X_y=True)` trả về ngay cặp `(X, y)` của 150 bông hoa (4 đặc trưng); `make_classification(n_samples=60, n_features=4)` sinh mảng `X` `(60, 4)` và `y` `(60,)`.",
@@ -117,10 +135,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Chia tập Train / Validation / Test & Khái niệm Data Leakage (train_test_split, stratify)",
                   signature:
                         "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)",
-                  meaning: "Nếu chấm điểm mô hình trên chính dữ liệu nó đã học, giống như cho học sinh thi lại đúng đề đã giải thuộc lòng — điểm cao nhưng không đo được khả năng làm bài mới. Vì vậy dữ liệu thường được chia làm 3 phần: **`Train`** (để mô hình học quy luật), **`Validation`** (để tinh chỉnh cấu hình/chọn mô hình), và **`Test`** (khóa kín đến cuối cùng mới mở ra chấm điểm). Có thể gọi `train_test_split` hai lần để tạo ba phần; `stratify=y` giữ gần đúng tỷ lệ lớp ở mỗi lần tách. **Data Leakage (rò rỉ dữ liệu)** xảy ra khi bất kỳ thông tin nào của tập `Test` (kể cả ngưỡng trung bình hay `quantile`) bị tính gộp trước khi chia.",
+                  meaning: "Nếu chấm điểm mô hình trên chính dữ liệu nó đã học, giống như cho học sinh thi lại đúng đề đã giải thuộc lòng — điểm cao nhưng không đo được khả năng làm bài mới. Vì vậy dữ liệu thường được chia làm 3 phần: **`Train`** (để mô hình học quy luật), **`Validation`** (để tinh chỉnh cấu hình/chọn mô hình), và **`Test`** (khóa kín đến cuối cùng mới mở ra chấm điểm). Có thể gọi `train_test_split` hai lần để tách 3 phần; `stratify=y` giữ tỷ lệ các lớp gần giống nhau nhất có thể ở mỗi lần tách. **Data Leakage (rò rỉ dữ liệu)** xảy ra khi bất kỳ thông tin nào của tập `Test` (kể cả ngưỡng trung bình hay `quantile`) bị tính gộp trước khi chia.",
                   why: "Bảo đảm điểm đánh giá trên tập `Test` phản ánh trung thực năng lực mô hình khi gặp dữ liệu mới ngoài đời.",
                   dataMechanism:
-                        'Luôn gọi `train_test_split` **đầu tiên**; sau đó mọi thống kê (như ngưỡng chia nhóm `q1 = df["PERNP"].iloc[tr_idx].quantile(1/3)`) chỉ được tính trên chỉ số `tr_idx`.',
+                        'Luôn gọi `train_test_split` **đầu tiên**; sau đó mọi thống kê (như ngưỡng chia nhóm `q1 = df["PERNP"].iloc[tr_idx].quantile(1/3)`) chỉ được tính trên chỉ số `tr_idx`. Trong ví dụ `20` dòng: tách `20%` thành `Test` (`4` dòng), rồi lấy `25%` của `16` dòng còn lại (`0.25 × 0.8 = 0.2`) thành `Val` (`4` dòng) và `Train` (`12` dòng).',
                   exampleFromNotebook:
                         'from sklearn.model_selection import train_test_split\nimport numpy as np\nX = np.arange(40).reshape(20, 2)\ny = np.array([0] * 16 + [1] * 4)  # 80% lớp 0, 20% lớp 1\nX_train_val, X_test, y_train_val, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)\nX_train, X_val, y_train, y_val = train_test_split(X_train_val, y_train_val, test_size=0.25, stratify=y_train_val, random_state=42)\nprint("Train:", X_train.shape, "| Val:", X_val.shape, "| Test:", X_test.shape)',
                   exampleOutput: "Train: (12, 2) | Val: (4, 2) | Test: (4, 2)",
@@ -140,10 +158,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Quy tắc Transformer: fit_transform trên Train vs transform trên Test (StandardScaler & SimpleImputer)",
                   signature:
                         'fit_transform(X_train) vs transform(X_test) | SimpleImputer(strategy="median") | StandardScaler()',
-                  meaning: "Trước khi đưa vào mô hình, dữ liệu thô thường có ô trống `NaN` và các cột lệch đơn vị (tuổi `20..60` vs lương `10^7`). **`SimpleImputer`** điền ô trống bằng giá trị thống kê (như `median`), còn **`StandardScaler`** đưa mỗi cột về trung bình `0` và độ lệch chuẩn `1`. Quy tắc sống còn của mọi `Transformer`: trên tập `Train`, gọi **`.fit_transform(X_train)`** (vừa học thống kê của `Train` vừa biến đổi `Train`); trên tập `Test`, chỉ được gọi **`.transform(X_test)`** (dùng lại đúng thống kê đã học từ `Train`, tuyệt đối không học lại trên `Test`).",
+                  meaning: "Trước khi đưa vào mô hình, dữ liệu thô thường có ô trống `NaN` và các cột lệch đơn vị (tuổi `20..60` vs lương `10^7`). **`SimpleImputer`** điền ô trống bằng một giá trị thống kê cố định của cột (như `median` — giá trị đứng giữa sau khi sắp xếp), còn **`StandardScaler`** đưa mỗi cột về trung bình `0` và độ lệch chuẩn `1` theo công thức `(x - mean) / scale`. Quy tắc sống còn của mọi `Transformer`: trên tập `Train`, gọi **`.fit_transform(X_train)`** (vừa học thống kê của `Train` vừa biến đổi `Train`); trên tập `Test`, chỉ được gọi **`.transform(X_test)`** (dùng lại đúng thống kê đã học từ `Train`, tuyệt đối không học lại trên `Test`).",
                   why: "Nếu gọi `.fit_transform(X_test)`, tập `Test` sẽ bị biến đổi theo trung bình của chính nó — mô hình nhận thước đo khác hẳn lúc học và đoán sai hoàn toàn.",
                   dataMechanism:
-                        "`imp.fit_transform(X_tr)` lưu `imp.statistics_` từ `X_tr`; `sc.fit_transform(X_tr_i)` lưu `sc.mean_` và `sc.scale_`. Khi gọi `.transform(X_te)`, cả hai áp đúng các con số đã lưu này lên `X_te`.",
+                        "`imp.fit_transform(X_tr)` lưu `imp.statistics_ = [2.0, 20.0]`; `sc.fit_transform(...)` lưu `sc.mean_ = [2.0, 20.0]` và `sc.scale_`. Khi gọi `.transform(X_te)`, `NaN` được điền thành `2.0` nên dòng test trở thành `[2.0, 20.0]`, khớp đúng `sc.mean_` và biến đổi ra `[[0., 0.]]`.",
                   exampleFromNotebook:
                         'from sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX_tr = np.array([[1.0, 10.0], [np.nan, 20.0], [3.0, 30.0]])\nX_te = np.array([[np.nan, 20.0]])\nimp = SimpleImputer(strategy="median")\nsc = StandardScaler()\nX_tr_s = sc.fit_transform(imp.fit_transform(X_tr)) # học median=2.0, mean=[2,20]\nX_te_s = sc.transform(imp.transform(X_te))         # dùng lại đúng median=2.0 & mean=[2,20]\nprint("Test scaled:", X_te_s.round(2))',
                   exampleOutput: "Test scaled: [[0. 0.]]",
@@ -156,17 +174,17 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-1-4",
                   unitCode: "6.1.4",
                   stageOrder: 6,
-                  lessonGroup: "6.1",
+                  lessonGroup: "6.1b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   term: "Chuẩn hóa Dữ liệu (StandardScaler vs MinMaxScaler vs RobustScaler)",
                   signature:
                         "StandardScaler() | MinMaxScaler() | RobustScaler()",
-                  meaning: "Các thuật toán đo khoảng cách (KNN, SVM, K-Means) sẽ bị cột có số lớn áp đảo nếu không đưa các cột về cùng thang đo. Ba bộ chuẩn hóa chính khác nhau ở cách tính: **`StandardScaler`** trừ đi trung bình `mean` và chia cho độ lệch chuẩn `std` (đưa về tâm `0`); **`MinMaxScaler`** nén toàn bộ giá trị vào đoạn `[0, 1]` theo `min` và `max`; **`RobustScaler`** trừ đi trung vị `median` và chia cho khoảng tứ phân vị `IQR` (`Q3 - Q1`).",
+                  meaning: "Các thuật toán đo khoảng cách (như tìm láng giềng gần nhất hay gom cụm) sẽ bị cột có giá trị lớn áp đảo nếu các cột không cùng thang đo. Ba bộ chuẩn hóa chính khác nhau ở cách tính: **`StandardScaler`** trừ đi trung bình `mean` và chia cho độ lệch chuẩn `std` (đưa về tâm `0`); **`MinMaxScaler`** nén toàn bộ giá trị vào đoạn `[0, 1]` theo `min` và `max`; **`RobustScaler`** trừ đi trung vị `median` và chia cho khoảng tứ phân vị `IQR` (`Q3 - Q1`, hiệu giữa mốc 75% và 25% của dữ liệu).",
                   why: "Dữ liệu thu nhập/giá cả thực tế hay có vài giá trị ngoại lệ (outlier) cực lớn làm `mean`, `std`, `max` bị kéo lệch nặng — lúc đó `RobustScaler` giữ cho đa số điểm bình thường không bị nén bẹp.",
                   dataMechanism:
-                        "Trên `[1, 2, 3, 100]`: `MinMaxScaler` ép `1, 2, 3` sát về `0.00–0.02` vì `max=100`; `RobustScaler` dùng `median=2.5` nên các điểm bình thường giữ khoảng cách tương đối hợp lý.",
+                        "Trên `[1, 2, 3, 100]`: `MinMaxScaler` lấy `min=1, max=100` nên ép `1, 2, 3` sát về `0.00–0.02`; `StandardScaler` bị `100` kéo `mean` lên `26.5` nên `1, 2, 3` đều âm quanh `-0.58`; còn `RobustScaler` dùng `median=2.5` nên các điểm bình thường giữ khoảng cách tương đối ổn định.",
                   exampleFromNotebook:
                         'from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler\nimport numpy as np\nX = np.array([[1.0], [2.0], [3.0], [100.0]])  # 100.0 là outlier\nprint("Standard:", StandardScaler().fit_transform(X).ravel().round(2))\nprint("MinMax:  ", MinMaxScaler().fit_transform(X).ravel().round(2))\nprint("Robust:  ", RobustScaler().fit_transform(X).ravel().round(2))',
                   exampleOutput:
@@ -180,40 +198,63 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-1-4b",
                   unitCode: "6.1.4b",
                   stageOrder: 6,
-                  lessonGroup: "6.1",
+                  lessonGroup: "6.1b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  term: "Mã hóa Biến phân loại & Điền khuyết (OrdinalEncoder, OneHotEncoder & KNNImputer)",
+                  term: "Mã hóa Biến phân loại (OrdinalEncoder vs OneHotEncoder)",
                   signature:
-                        'OrdinalEncoder() | OneHotEncoder(handle_unknown="ignore") | KNNImputer(n_neighbors=2)',
-                  meaning: "Mô hình ML chỉ tính toán trên số, nên cột chữ phải được mã hóa: **`OrdinalEncoder`** đổi từng nhãn thành số nguyên `0, 1, 2...` (hợp với biến có thứ tự như `Thấp < Trung < Cao` hoặc mô hình cây); **`OneHotEncoder`** tạo riêng mỗi giá trị một cột nhị phân `0/1` (tránh gán thứ tự giả cho biến danh nghĩa như `Hà Nội`, `Đà Nẵng`). Với ô trống `NaN`, thay vì điền một giá trị chung như `SimpleImputer`, **`KNNImputer`** tìm `k` dòng giống nhất ở các cột khác rồi lấy trung bình của chúng để điền.",
-                  why: "Giữ đúng bản chất có thứ tự hay không thứ tự của cột phân loại và điền giá trị thiếu chính xác hơn dựa theo bối cảnh các cột liên quan.",
+                        'OrdinalEncoder(categories=...) | OneHotEncoder(sparse_output=False, handle_unknown="ignore")',
+                  meaning: "Mô hình ML tính toán trên số, nên cột chứa nhãn chữ (biến phân loại) phải được đổi sang số theo đúng bản chất: **`OrdinalEncoder`** gán mỗi nhãn một số nguyên `0, 1, 2...` trong cùng một cột — phù hợp với biến **có thứ tự tự nhiên** (như `Thấp < Trung < Cao`) hoặc đầu vào cho mô hình cây. Ngược lại, với biến **danh nghĩa không có thứ tự** (như `HN`, `HCM`, `Đà Nẵng`), gán `0, 1, 2` dễ làm mô hình tuyến tính tưởng nhầm `Đà Nẵng > HCM`; lúc đó **`OneHotEncoder`** tách mỗi nhãn thành một cột nhị phân `0/1` riêng biệt.",
+                  why: "Giữ đúng bản chất có thứ tự hay không thứ tự của biến phân loại, tránh tạo ra phép so sánh lớn/nhỏ giả tạo giữa các danh mục.",
                   dataMechanism:
-                        "`OneHotEncoder(sparse_output=False)` biến cột 2 giá trị thành 2 cột `[1, 0]` và `[0, 1]`; `KNNImputer(n_neighbors=1)` chép giá trị của hàng xóm gần nhất vào ô `NaN`.",
+                        '`OrdinalEncoder(categories=[["Thấp", "Trung", "Cao"]])` ép đúng thứ tự `0, 1, 2` thay vì xếp theo bảng chữ cái. `OneHotEncoder(sparse_output=False, handle_unknown="ignore")` trả mảng NumPy thường (không ở dạng thưa) và mã hóa nhãn mới chưa gặp lúc `fit` thành toàn số `0`.',
                   exampleFromNotebook:
-                        'from sklearn.preprocessing import OrdinalEncoder, OneHotEncoder\nfrom sklearn.impute import KNNImputer\nimport numpy as np\ncats = [["Thấp"], ["Cao"], ["Trung"]]\nprint("Ordinal:", OrdinalEncoder(categories=[["Thấp", "Trung", "Cao"]]).fit_transform(cats).ravel())\nprint("OneHot:\\n", OneHotEncoder(sparse_output=False, handle_unknown="ignore").fit_transform([["A"], ["B"]]))\nX_nan = np.array([[1.0, 10.0], [1.1, np.nan], [9.0, 90.0]])\nprint("KNNImputer:", KNNImputer(n_neighbors=1).fit_transform(X_nan)[1])',
+                        'from sklearn.preprocessing import OrdinalEncoder, OneHotEncoder\ncats = [["Thấp"], ["Cao"], ["Trung"]]\nord_enc = OrdinalEncoder(categories=[["Thấp", "Trung", "Cao"]])\nprint("Ordinal:", ord_enc.fit_transform(cats).ravel())\nohe = OneHotEncoder(sparse_output=False, handle_unknown="ignore").fit([["HN"], ["HCM"]])\nprint("OneHot train:\\n", ohe.transform([["HN"], ["HCM"]]))\nprint("OneHot unknown:", ohe.transform([["Đà Nẵng"]]))',
                   exampleOutput:
-                        "Ordinal: [0. 2. 1.]\nOneHot:\n [[1. 0.]\n [0. 1.]]\nKNNImputer: [ 1.1 10. ]",
+                        "Ordinal: [0. 2. 1.]\nOneHot train:\n [[0. 1.]\n [1. 0.]]\nOneHot unknown: [[0. 0.]]",
                   beginnerGotcha:
-                        'Với `OneHotEncoder()`, quên tham số `handle_unknown="ignore"` sẽ làm chương trình crash ngay khi tập `Test` xuất hiện một nhãn chữ mới chưa từng có ở `Train`. Với `KNNImputer`, cần chuẩn hóa (`Scaler`) trước để cột có đơn vị lớn không áp đảo khoảng cách tìm hàng xóm.',
+                        'Với `OneHotEncoder()`, quên `handle_unknown="ignore"` sẽ làm chương trình ném `ValueError` ngay khi tập `Test` xuất hiện một nhãn chữ mới chưa từng có ở `Train`. Với `OrdinalEncoder()`, không truyền `categories=...` sẽ làm nó xếp thứ tự theo bảng chữ cái (`Cao` = 0, `Thấp` = 1, `Trung` = 2) sai ý nghĩa.',
                   realWorldLink:
-                        "Xử lý các cột phân loại và ô thiếu trên dữ liệu bảng thực tế.",
+                        "Mã hóa biến phân loại có thứ tự và danh nghĩa trên dữ liệu bảng thực tế.",
+            },
+            {
+                  id: "u-6-1-4d",
+                  unitCode: "6.1.4d",
+                  stageOrder: 6,
+                  lessonGroup: "6.1b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  term: "Điền khuyết theo Láng giềng (KNNImputer)",
+                  signature: "KNNImputer(n_neighbors=2)",
+                  meaning: "`SimpleImputer` điền mọi ô thiếu `NaN` trong cùng một cột bằng **cùng một con số chung** (như `median`), bỏ qua thông tin ở các cột khác của dòng đó. **`KNNImputer`** giải quyết bằng cách tìm `k` (`n_neighbors`) **dòng láng giềng giống nhất** với dòng bị thiếu dựa trên khoảng cách Euclidean ở những cột *không bị thiếu*, rồi lấy trung bình giá trị của `k` hàng xóm đó để điền vào ô `NaN`.",
+                  why: "Khi các cột có liên hệ với nhau (như tuổi, thâm niên và thu nhập), điền theo hàng xóm giống mình giữ ngữ cảnh chính xác hơn một giá trị trung vị chung.",
+                  dataMechanism:
+                        "Vì khoảng cách Euclidean bị cột có đơn vị lớn chi phối, ta cần chuẩn hóa thang đo (`StandardScaler`) trên tập `Train` trước khi chạy `KNNImputer`, rồi dùng `.inverse_transform()` nếu muốn đọc lại ở đơn vị gốc.",
+                  exampleFromNotebook:
+                        'from sklearn.impute import KNNImputer\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX_tr = np.array([[1.0, 10.0], [1.2, 12.0], [9.0, 90.0]])\nX_te = np.array([[1.1, np.nan]])\nsc = StandardScaler()\nimp = KNNImputer(n_neighbors=1)\nX_tr_imp = imp.fit_transform(sc.fit_transform(X_tr))\nX_te_scaled_imp = imp.transform(sc.transform(X_te))\nprint("KNNImputer (scaled):", X_te_scaled_imp.round(2))\nprint("Original scale:", sc.inverse_transform(X_te_scaled_imp).round(2))',
+                  exampleOutput:
+                        "KNNImputer (scaled): [[-0.71 -0.73]]\nOriginal scale: [[ 1.1 10. ]]",
+                  beginnerGotcha:
+                        "Đưa bảng **chưa chuẩn hóa** vào `KNNImputer` làm cột có số lớn chi phối việc chọn hàng xóm. Ngoài ra, trên bảng hàng trăm nghìn dòng, `KNNImputer` chạy chậm hơn nhiều so với `SimpleImputer` vì phải tính khoảng cách giữa các cặp dòng.",
+                  realWorldLink:
+                        "Điền giá trị thiếu có xét ngữ cảnh các cột liên quan trên dữ liệu bảng.",
             },
             {
                   id: "u-6-1-4c",
                   unitCode: "6.1.4c",
                   stageOrder: 6,
-                  lessonGroup: "6.1",
+                  lessonGroup: "6.1b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   term: "Tạo Đặc trưng Phi tuyến (PolynomialFeatures)",
                   signature: "PolynomialFeatures(degree=2, include_bias=False)",
-                  meaning: "Mô hình tuyến tính chỉ vẽ được đường thẳng theo từng cột riêng lẻ, nên bó tay trước quan hệ cong (như diện tích $x^2$) hoặc tương tác chéo giữa 2 cột (như `tuổi × giờ_làm`). **`PolynomialFeatures`** giải quyết bằng cách tự động sinh thêm các cột lũy thừa bậc cao ($a^2, b^2$) và cột tích tương tác ($a \\cdot b$) từ các cột gốc.",
+                  meaning: "Mô hình tuyến tính chỉ vẽ được đường thẳng theo từng cột riêng lẻ, nên bó tay trước **quan hệ phi tuyến** (đường cong, như diện tích $x^2$) hoặc tương tác chéo giữa 2 cột (như `tuổi × giờ_làm`). **`PolynomialFeatures`** giải quyết bằng cách tự động sinh thêm các cột lũy thừa bậc cao ($a^2, b^2$) và cột tích tương tác ($a \\cdot b$) từ các cột gốc.",
                   why: "Giúp mô hình tuyến tính đơn giản học được các ranh giới cong phi tuyến mà không cần đổi sang mô hình phức tạp.",
                   dataMechanism:
-                        "Đầu vào `2` cột `[a, b]` qua `PolynomialFeatures(degree=2, include_bias=False)` sinh `5` cột `[a, b, a², ab, b²]`. Tắt `include_bias=False` để không sinh thêm cột toàn số `1` dư thừa.",
+                        "Đầu vào `2` cột `[a, b] = [2.0, 3.0]` qua `PolynomialFeatures(degree=2, include_bias=False)` sinh `5` cột `[a, b, a², ab, b²] = [2., 3., 4., 6., 9.]`. Tắt `include_bias=False` để không sinh thêm cột toàn số `1` dư thừa.",
                   exampleFromNotebook:
                         'from sklearn.preprocessing import PolynomialFeatures\nimport numpy as np\nX = np.array([[2.0, 3.0]])\npoly = PolynomialFeatures(degree=2, include_bias=False)\nprint("Transformed:", poly.fit_transform(X))\nprint("Shape:", poly.fit_transform(X).shape)',
                   exampleOutput:
@@ -227,17 +268,17 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-1-5",
                   unitCode: "6.1.5",
                   stageOrder: 6,
-                  lessonGroup: "6.1",
+                  lessonGroup: "6.1b",
                   notebookId: "general",
                   difficulty: "advanced",
                   topic: "sklearn_ml",
                   term: "Custom Transformer (BaseEstimator, TransformerMixin & return self)",
                   signature:
                         "class MyTrans(BaseEstimator, TransformerMixin): def fit(self, X, y=None): return self",
-                  meaning: "Khi bạn có một phép biến đổi đặc thù của riêng bài toán (như lấy `np.log1p` hay cắt ngưỡng `np.clip`) mà `scikit-learn` không có sẵn, viết hàm rời bên ngoài sẽ không nhét vào `Pipeline` hay `GridSearchCV` được. Giải pháp là viết **Custom Transformer** bằng cách kế thừa `(BaseEstimator, TransformerMixin)` và định nghĩa 2 phương thức `fit(self, X, y=None)` + `transform(self, X)`. `BaseEstimator` tự cung cấp `.get_params()`/`.set_params()`, còn `TransformerMixin` tự sinh `.fit_transform()` bằng cách gọi `self.fit(X, y).transform(X)`.",
-                  why: "Đóng gói logic tiền xử lý riêng thành một khối hợp chuẩn `Pipeline`, đảm bảo chạy Cross-Validation an toàn không rò rỉ dữ liệu.",
+                  meaning: "Khi bạn có một phép biến đổi đặc thù của riêng bài toán (như `np.log1p(x)` tính $\\ln(1+x)$ để làm mượt số lệch phải hay cắt ngưỡng `np.clip`) mà `scikit-learn` không có sẵn, viết hàm rời bên ngoài sẽ không nhét vào chuỗi xử lý (`Pipeline`) hay công cụ dò cấu hình tự động (`GridSearchCV` ở bài 6.4) được. Giải pháp là viết **Custom Transformer** bằng cách kế thừa `(BaseEstimator, TransformerMixin)` và định nghĩa 2 phương thức `fit(self, X, y=None)` + `transform(self, X)`. `BaseEstimator` tự cung cấp `.get_params()`/`.set_params()`, còn `TransformerMixin` tự sinh `.fit_transform()` bằng cách gọi `self.fit(X, y).transform(X)`.",
+                  why: "Đóng gói logic tiền xử lý riêng thành một khối hợp chuẩn `scikit-learn`, bảo đảm chạy kiểm chứng chéo an toàn không rò rỉ dữ liệu.",
                   dataMechanism:
-                        "Vì `TransformerMixin.fit_transform()` thực thi `return self.fit(X, y).transform(X)`, nên hàm `fit()` **bắt buộc phải `return self`** để nối chuỗi gọi được `.transform(X)`.",
+                        "Vì `TransformerMixin.fit_transform()` thực thi `return self.fit(X, y).transform(X)`, hàm `fit()` **bắt buộc phải `return self`** để nối chuỗi gọi được `.transform(X)`. Trong ví dụ, `np.maximum(X, 0)` chặn số âm trước khi tính `np.log1p(9.0) ≈ 2.30`.",
                   exampleFromNotebook:
                         "from sklearn.base import BaseEstimator, TransformerMixin\nimport numpy as np\nclass Log1pTransformer(BaseEstimator, TransformerMixin):\n    def fit(self, X, y=None):\n        return self\n    def transform(self, X):\n        return np.log1p(np.maximum(X, 0))\nX = np.array([[0.0, 9.0]])\nprint(Log1pTransformer().fit_transform(X).round(2))",
                   exampleOutput: "[[0.  2.3]]",
@@ -250,24 +291,48 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-1-5b",
                   unitCode: "6.1.5b",
                   stageOrder: 6,
-                  lessonGroup: "6.1",
+                  lessonGroup: "6.1b",
                   notebookId: "general",
                   difficulty: "advanced",
                   topic: "sklearn_ml",
-                  term: "Tuyển chọn Đặc trưng: Filter (SelectKBest), Wrapper (RFE) & Embedded (SelectFromModel)",
-                  signature:
-                        "SelectKBest(k=2) | RFE(est, n_features_to_select=2) | SelectFromModel(est)",
-                  meaning: "Bảng dữ liệu có quá nhiều cột nhiễu làm mô hình chậm và dễ học vẹt. Ba chiến lược lọc bớt cột gồm: **Filter (`SelectKBest`)** chấm điểm từng cột độc lập bằng kiểm định thống kê rồi giữ `k` cột cao nhất (nhanh nhất); **Wrapper (`RFE`)** huấn luyện mô hình lặp đi lặp lại để loại dần cột yếu nhất; **Embedded (`SelectFromModel`)** tận dụng ngay trọng số/độ quan trọng (`coef_` hoặc `feature_importances_`) từ một mô hình để giữ các cột vượt ngưỡng.",
-                  why: "Giảm số chiều dư thừa để tăng tốc huấn luyện, giảm overfit và giúp mô hình dễ diễn giải hơn.",
+                  term: "Tuyển chọn Đặc trưng — Nhóm Filter (SelectKBest)",
+                  signature: "SelectKBest(score_func=f_classif, k=2)",
+                  meaning: "Bảng dữ liệu có nhiều cột nhiễu vừa làm mô hình chậm vừa tăng nguy cơ học vẹt. **Nhóm Filter (`SelectKBest`)** lọc cột nhanh nhất vì không cần huấn luyện mô hình dự đoán: nó dùng một phép **chấm điểm thống kê (`score_func`)** đo riêng từng cột với nhãn `y` (như `f_classif` cho phân loại, `f_regression` cho hồi quy), rồi giữ lại đúng **`k` cột đạt điểm cao nhất**.",
+                  why: "Loại bỏ nhanh các cột ít liên hệ với `y` trước khi huấn luyện mà chi phí tính toán rất nhỏ.",
                   dataMechanism:
-                        "Cả 3 đều là `Transformer`: sau `.fit(X_train, y_train)`, gọi `.transform(X)` để rút gọn số cột từ `D` xuống còn `k` cột được chọn (xem mặt nạ chọn qua `.get_support()`).",
+                        "`SelectKBest` là một `Transformer`: `.fit(X_train, y_train)` lưu điểm số `scores_` từng cột, `.get_support()` trả mặt nạ `True/False` đánh dấu `k` cột được chọn, và `.transform(X)` rút gọn số cột xuống còn `k`.",
                   exampleFromNotebook:
-                        'from sklearn.datasets import make_classification\nfrom sklearn.feature_selection import SelectKBest, RFE, SelectFromModel\nfrom sklearn.tree import DecisionTreeClassifier\nX, y = make_classification(n_samples=40, n_features=5, n_informative=2, random_state=42)\nskb = SelectKBest(k=2).fit_transform(X, y)\nrfe = RFE(DecisionTreeClassifier(random_state=42), n_features_to_select=2).fit_transform(X, y)\nsfm = SelectFromModel(DecisionTreeClassifier(random_state=42).fit(X, y), prefit=True).transform(X)\nprint("Shapes:", skb.shape, rfe.shape, sfm.shape)',
-                  exampleOutput: "Shapes: (40, 2) (40, 2) (40, 1)",
+                        'from sklearn.datasets import make_classification\nfrom sklearn.feature_selection import SelectKBest, f_classif\nX, y = make_classification(n_samples=40, n_features=5, n_informative=2, random_state=42)\nskb = SelectKBest(score_func=f_classif, k=2)\nX_new = skb.fit_transform(X, y)\nprint("Selected mask:", skb.get_support())\nprint("Shape:", X_new.shape)',
+                  exampleOutput:
+                        "Selected mask: [False  True False  True False]\nShape: (40, 2)",
                   beginnerGotcha:
-                        "Chạy `SelectKBest` hay `RFE` trên **toàn bộ dữ liệu** trước khi chia tập hoặc ngoài `Pipeline` CV sẽ làm rò rỉ thông tin nhãn `y` của tập kiểm thử vào quá trình chọn cột!",
+                        "Chạy `SelectKBest` trên **toàn bộ dữ liệu** trước khi chia tập sẽ làm rò rỉ thông tin nhãn `y` của tập `Test` vào quyết định chọn cột! Ngoài ra, `Filter` chấm từng cột độc lập nên có thể bỏ sót cặp cột chỉ mạnh khi đi cùng nhau.",
                   realWorldLink:
-                        "Rút gọn đặc trưng trên dữ liệu bảng nhiều cột nhiễu.",
+                        "Lọc nhanh đặc trưng nhiễu trên dữ liệu nhiều cột.",
+            },
+            {
+                  id: "u-6-1-5c",
+                  unitCode: "6.1.5c",
+                  stageOrder: 6,
+                  lessonGroup: "6.1b",
+                  notebookId: "general",
+                  difficulty: "advanced",
+                  topic: "sklearn_ml",
+                  term: "Tuyển chọn Đặc trưng theo Mô hình: Wrapper (RFE) & Embedded (SelectFromModel)",
+                  signature:
+                        "RFE(est, n_features_to_select=2) | SelectFromModel(est, threshold='mean')",
+                  meaning: "Khác với `Filter` chỉ chấm từng cột rời rạc, hai nhóm sau tận dụng chính **mô hình học máy** để đánh giá tổ hợp cột (chẳng hạn mô hình tuyến tính `LogisticRegression` gán một trọng số cho mỗi cột — cột ảnh hưởng lớn có trị tuyệt đối trọng số lớn): **Wrapper (`RFE` — Recursive Feature Elimination)** huấn luyện mô hình lặp đi lặp lại nhiều vòng, mỗi vòng loại bớt cột yếu nhất cho đến khi còn `n_features_to_select` cột; **Embedded (`SelectFromModel`)** chỉ huấn luyện **1 lần** rồi giữ lại những cột có độ quan trọng (`coef_` hoặc `feature_importances_`) vượt ngưỡng `threshold` (mặc định là trung bình).",
+                  why: "Xét được tương tác giữa nhiều cột cùng lúc thay vì chấm từng cột độc lập như `SelectKBest`.",
+                  dataMechanism:
+                        "`RFE(..., n_features_to_select=2)` luôn trả đúng `2` cột nhưng phải `.fit()` lại nhiều lần nên chậm hơn; `SelectFromModel` chỉ `.fit()` một lần nên nhanh hơn, số cột giữ lại phụ thuộc ngưỡng `threshold` (hoặc đặt `max_features`).",
+                  exampleFromNotebook:
+                        'from sklearn.datasets import make_classification\nfrom sklearn.feature_selection import RFE, SelectFromModel\nfrom sklearn.linear_model import LogisticRegression\nX, y = make_classification(n_samples=40, n_features=5, n_informative=2, random_state=42)\nbase = LogisticRegression(max_iter=500, random_state=42)\nrfe = RFE(base, n_features_to_select=2).fit(X, y)\nsfm = SelectFromModel(base).fit(X, y)\nprint("RFE mask:", rfe.get_support(), "shape:", rfe.transform(X).shape)\nprint("SFM mask:", sfm.get_support(), "shape:", sfm.transform(X).shape)',
+                  exampleOutput:
+                        "RFE mask: [False  True False  True False] shape: (40, 2)\nSFM mask: [False  True False  True False] shape: (40, 2)",
+                  beginnerGotcha:
+                        "Cả `RFE` lẫn `SelectFromModel` đều phải đặt bên trong `Train` (hoặc `Pipeline` khi chạy kiểm chứng chéo) để không làm rò rỉ nhãn `Test`. Khi dùng mô hình tuyến tính làm bộ chấm điểm, cần chuẩn hóa thang đo trước để trọng số so sánh công bằng giữa các cột.",
+                  realWorldLink:
+                        "Rút gọn đặc trưng dựa trên trọng số hoặc độ quan trọng của mô hình.",
             },
             {
                   id: "u-6-2-1",
@@ -280,10 +345,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Mô hình Tuyến tính (LinearRegression & LogisticRegression)",
                   signature:
                         "LinearRegression().fit(X, y) | LogisticRegression().fit(X, y) | .coef_ | .intercept_",
-                  meaning: 'Cách đơn giản nhất để dự đoán từ nhiều cột là nhân mỗi cột với một **trọng số (`coef_`)** rồi cộng với độ lệch **`intercept_`**: $z = w_1 x_1 + w_2 x_2 + b$. **`LinearRegression`** dùng thẳng giá trị $z$ này để dự đoán **số liên tục** (Hồi quy). Dù mang chữ "Regression", **`LogisticRegression`** lại là mô hình **Phân loại**: nó đưa $z$ qua hàm nén **Sigmoid** (nhị phân) hoặc **Softmax** (đa lớp) để biến thành xác suất trong `[0, 1]`, rồi chọn lớp có xác suất cao nhất.',
+                  meaning: 'Cách đơn giản nhất để dự đoán từ nhiều cột là nhân mỗi cột với một **trọng số (`coef_`)** rồi cộng với độ lệch **`intercept_`**: $z = w_1 x_1 + w_2 x_2 + b$. **`LinearRegression`** dùng thẳng giá trị $z$ này để dự đoán **số liên tục** (Hồi quy). Dù mang chữ "Regression", **`LogisticRegression`** lại là mô hình **Phân loại**: nó đưa $z$ qua hàm nén **Sigmoid** ($\\frac{1}{1 + e^{-z}}$, ép mọi số thực vào `(0, 1)`) cho bài toán nhị phân, hoặc **Softmax** (biến điểm số của nhiều lớp thành các xác suất cộng lại bằng `1`) cho bài toán đa lớp, rồi chọn lớp có xác suất cao nhất.',
                   why: "Là điểm khởi đầu (baseline) nhanh, dễ giải thích trọng số và là nền toán học trực tiếp cho tầng `nn.Linear` trong PyTorch.",
                   dataMechanism:
-                        "`.fit(X, y)` tìm `coef_` và `intercept_`; `LinearRegression.predict(X)` trả số thực, còn `LogisticRegression.predict_proba(X)` trả ma trận xác suất `(N, số_lớp)`.",
+                        "`.fit(X, y)` học `coef_` và `intercept_`; `LinearRegression.predict(X)` trả thẳng số thực $z$. `LogisticRegression.predict_proba(X)` trả ma trận xác suất `(N, số_lớp)`: ở ví dụ `[[0.28, 0.72]]`, lớp `1` có xác suất `0.72` lớn hơn `0.28` nên `.predict` chọn `[1]`.",
                   exampleFromNotebook:
                         'from sklearn.linear_model import LinearRegression, LogisticRegression\nimport numpy as np\nX = np.array([[1.0], [2.0], [3.0], [4.0]])\nlin = LinearRegression().fit(X, np.array([2.0, 4.0, 6.0, 8.0]))\nlog = LogisticRegression().fit(X, np.array([0, 0, 1, 1]))\nprint("Linear pred(5):", round(float(lin.predict([[5.0]])[0]), 2), "coef_:", lin.coef_.round(2))\nprint("Logistic pred(3.5):", log.predict([[3.5]]), "proba:", log.predict_proba([[3.5]]).round(2))',
                   exampleOutput:
@@ -304,10 +369,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Regularization L1 (Lasso) vs L2 (Ridge) & Nghịch đảo C vs alpha",
                   signature:
                         "Ridge(alpha=1.0) | Lasso(alpha=0.1) | LogisticRegression(C=1.0)",
-                  meaning: 'Khi có nhiều cột nhiễu, mô hình tuyến tính dễ đẩy các trọng số `w` lên cực lớn để khớp từng điểm nhiễu (học vẹt/overfit). **Regularization** khắc phục bằng cách cộng thêm một khoản **"phạt độ lớn trọng số"** vào hàm mất mát: **`L2` (`Ridge`)** phạt tổng bình phương $w_i^2$, kéo mọi trọng số nhỏ đều lại; **`L1` (`Lasso`)** phạt tổng trị tuyệt đối $|w_i|$, có khả năng **đẩy hẳn trọng số của cột vô dụng về đúng `0`**. Chú ý ký hiệu ngược chiều: trong `Ridge`/`Lasso`, **`alpha` càng lớn → phạt càng mạnh**; còn trong `LogisticRegression`/`SVC`, **`C` là nghịch đảo (`1/lambda`) nên `C` càng nhỏ → phạt càng mạnh**!',
+                  meaning: 'Khi có nhiều cột nhiễu, mô hình tuyến tính dễ đẩy các trọng số `w` lên cực lớn để khớp từng điểm nhiễu trong tập train (học vẹt/overfit). **Regularization** khắc phục bằng cách cộng thêm vào **hàm mất mát (loss — thước đo sai lệch của mô hình mà `.fit()` cố giảm thiểu)** một khoản **"phạt độ lớn trọng số"**: **`L2` (`Ridge`)** phạt theo tổng bình phương $w_i^2$, kéo mọi trọng số nhỏ đều lại; **`L1` (`Lasso`)** phạt theo tổng trị tuyệt đối $|w_i|$, có khả năng **đẩy hẳn trọng số của cột ít đóng góp về đúng `0`**. Chú ý ký hiệu ngược chiều: trong `Ridge`/`Lasso`, **`alpha` càng lớn → phạt càng mạnh**; còn trong `LogisticRegression`/`SVC`, **`C` tỉ lệ nghịch với hệ số phạt $\\lambda$ (`C = 1/lambda`) nên `C` càng nhỏ → phạt càng mạnh**!',
                   why: "Kiểm soát độ phức tạp mô hình tuyến tính và hiểu đúng ý nghĩa tham số `C` (SVM/Logistic) và `weight_decay` (`L2` trong PyTorch).",
                   dataMechanism:
-                        "Trên cột nhiễu, `Lasso` ép `coef_` của cột đó về `0.0`, trong khi `Ridge` giữ các trọng số nhỏ khác `0`. Giảm `C` từ `10` xuống `0.01` làm đường biên đơn giản đi rõ rệt.",
+                        "Trên cột thứ 2 gần như nhiễu, `Lasso(alpha=0.5)` ép trọng số về `0.0`, trong khi `Ridge(alpha=1.0)` giữ cả hai trọng số ở mức nhỏ (`1.67` và `-0.03`). Với `LogisticRegression(C=0.01)`, hình phạt rất mạnh ép `coef_` thu nhỏ gần `0` (`[[0.02 -0.]]`).",
                   exampleFromNotebook:
                         'from sklearn.linear_model import Ridge, Lasso, LogisticRegression\nimport numpy as np\nX = np.array([[1.0, 0.0], [2.0, 0.1], [3.0, -0.1], [4.0, 0.0]])\ny_reg = np.array([2.0, 4.0, 6.0, 8.0])\nprint("Ridge coef:", Ridge(alpha=1.0).fit(X, y_reg).coef_.round(2))\nprint("Lasso coef:", Lasso(alpha=0.5).fit(X, y_reg).coef_.round(2))\nprint("LogReg C=0.01 coef:", LogisticRegression(C=0.01).fit(X, [0, 0, 1, 1]).coef_.round(2))',
                   exampleOutput:
@@ -325,21 +390,42 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  term: "K-Nearest Neighbors (KNN) & Naive Bayes (GaussianNB, MultinomialNB)",
+                  term: "K-Nearest Neighbors (KNeighborsClassifier & KNeighborsRegressor)",
                   signature:
-                        "KNeighborsClassifier(n_neighbors=5) | KNeighborsRegressor | GaussianNB | MultinomialNB",
-                  meaning: "**KNN** là mô hình **phi tham số** (không học phương trình cố định lúc `.fit()`, mà lưu các mẫu train): khi dự đoán điểm mới, nó đo khoảng cách tới `k` (`n_neighbors`) hàng xóm gần nhất rồi lấy số đông nhãn (`KNeighborsClassifier`) hoặc trung bình giá trị (`KNeighborsRegressor`). **Naive Bayes** dùng định lý Bayes và giả định các đặc trưng độc lập có điều kiện khi đã biết lớp. **`GaussianNB`** phù hợp với đặc trưng số liên tục; mô hình ước lượng trung bình và phương sai của từng đặc trưng trong từng lớp, rồi dùng phân phối Gaussian để tính mức độ phù hợp của giá trị mới. Đây là giả định của mô hình, không phải điều được bảo đảm đúng với mọi dữ liệu. **`MultinomialNB`** thay vào đó mô hình hóa số lần xuất hiện không âm (thường dùng cho tần suất từ trong văn bản).",
-                  why: "KNN cho trực giác rõ ràng về ranh giới cục bộ (`k` nhỏ dễ overfit, `k` lớn làm mượt biên); Naive Bayes chạy cực nhanh làm baseline cho dữ liệu nhiều chiều.",
+                        "KNeighborsClassifier(n_neighbors=5) | KNeighborsRegressor(n_neighbors=5)",
+                  meaning: "Không phải mô hình nào cũng tìm một công thức như $wx + b$. **KNN (K-Nearest Neighbors)** là mô hình **phi tham số** (không học trọng số cố định lúc `.fit()`, mà lưu lại toàn bộ mẫu train). Khi cần dự đoán một điểm mới, KNN tính **khoảng cách (mặc định là Euclidean)** tới tất cả điểm train, chọn **`k` (`n_neighbors`) hàng xóm gần nhất**, rồi lấy **nhãn phổ biến nhất** (`KNeighborsClassifier`) hoặc **trung bình giá trị** của `k` hàng xóm đó (`KNeighborsRegressor`).",
+                  why: "Cho trực giác rõ về ranh giới cục bộ (`k` nhỏ dễ theo sát nhiễu/overfit, `k` lớn làm mượt biên nhưng có thể bỏ qua chi tiết cục bộ).",
                   dataMechanism:
-                        "`k = 1` tạo đường biên răng cưa khớp từng điểm đơn lẻ; `MultinomialNB` đếm tần suất xuất hiện nên từ chối mọi số âm.",
+                        "Khi `n_neighbors=2` trên dữ liệu đã chuẩn hóa, điểm truy vấn `[0.2, 0.2]` gần 2 mẫu đầu (`y_cls=[0, 0]`, `y_reg=[10, 20]`) nên bộ phân loại trả `[0]` và bộ hồi quy trả trung bình `(10+20)/2 = [15.]`.",
                   exampleFromNotebook:
-                        'from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor\nfrom sklearn.naive_bayes import GaussianNB, MultinomialNB\nimport numpy as np\nX = np.array([[0, 0], [0, 1], [3, 3], [3, 4]])\ny = np.array([0, 0, 1, 1])\nprint("KNN cls:", KNeighborsClassifier(n_neighbors=2).fit(X, y).predict([[0.2, 0.2]]))\nprint("KNN reg:", KNeighborsRegressor(n_neighbors=2).fit(X, [10, 20, 50, 60]).predict([[0.1, 0.5]]))\nprint("GaussNB:", GaussianNB().fit(X, y).predict([[2.8, 3.5]]))\nprint("MultiNB:", MultinomialNB().fit(X, y).predict([[3, 3]]))',
-                  exampleOutput:
-                        "KNN cls: [0]\nKNN reg: [15.]\nGaussNB: [1]\nMultiNB: [1]",
+                        'from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX = np.array([[0, 0], [0, 1], [3, 3], [3, 4]])\ny_cls = np.array([0, 0, 1, 1])\ny_reg = np.array([10, 20, 50, 60])\nsc = StandardScaler()\nX_s = sc.fit_transform(X)\nq_s = sc.transform([[0.2, 0.2]])\nprint("KNN cls:", KNeighborsClassifier(n_neighbors=2).fit(X_s, y_cls).predict(q_s))\nprint("KNN reg:", KNeighborsRegressor(n_neighbors=2).fit(X_s, y_reg).predict(q_s))',
+                  exampleOutput: "KNN cls: [0]\nKNN reg: [15.]",
                   beginnerGotcha:
-                        "Đưa dữ liệu **chưa chuẩn hóa thang đo** vào `KNN` khiến cột đơn vị lớn chi phối toàn bộ khoảng cách; dự đoán trên tập train lớn rất chậm vì phải đo khoảng cách tới mọi điểm. `MultinomialNB` sẽ báo lỗi `ValueError` nếu dữ liệu sau `StandardScaler` chứa số âm!",
+                        "Đưa dữ liệu **chưa chuẩn hóa thang đo** vào KNN khiến cột có đơn vị lớn chi phối toàn bộ khoảng cách. Ngoài ra, KNN dự đoán chậm khi tập train có rất nhiều dòng vì mỗi lần `.predict()` phải đo khoảng cách tới các điểm đã lưu.",
                   realWorldLink:
-                        "Hoàn thiện các họ mô hình phân loại/hồi quy cốt lõi theo tài liệu chính thức Scikit-learn.",
+                        "Hoàn thiện mô hình láng giềng gần nhất cho cả phân loại và hồi quy.",
+            },
+            {
+                  id: "u-6-2-2b",
+                  unitCode: "6.2.2b",
+                  stageOrder: 6,
+                  lessonGroup: "6.2",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  term: "Naive Bayes (GaussianNB & MultinomialNB)",
+                  signature: "GaussianNB() | MultinomialNB(alpha=1.0)",
+                  meaning: '**Naive Bayes** dựa trên định lý xác suất Bayes: để đoán xem mẫu $X$ thuộc lớp nào, mô hình kết hợp tỷ lệ xuất hiện sẵn có của mỗi lớp với xác suất gặp các đặc trưng của $X$ trong lớp đó. Chữ **"Naive" (ngây thơ)** là vì mô hình giả định các cột đặc trưng độc lập có điều kiện với nhau khi đã biết lớp (đây là giả định đơn giản hóa của mô hình, không phải điều được bảo đảm đúng trên mọi dữ liệu). **`GaussianNB`** dành cho số thực liên tục (ước lượng trung bình và phương sai mỗi cột theo phân phối hình chuông Gaussian); **`MultinomialNB`** dành cho **số đếm không âm** (như tần suất từ trong văn bản).',
+                  why: "Huấn luyện và dự đoán rất nhanh (chỉ tính thống kê trên từng cột), thường dùng làm mô hình nền (baseline) cho dữ liệu nhiều chiều hoặc phân loại văn bản.",
+                  dataMechanism:
+                        "`GaussianNB` lưu `theta_` (trung bình) và `var_` (phương sai) của từng cột cho mỗi lớp; `MultinomialNB` đếm tần suất xuất hiện theo từng lớp nên từ chối mọi giá trị âm.",
+                  exampleFromNotebook:
+                        'from sklearn.naive_bayes import GaussianNB, MultinomialNB\nimport numpy as np\nX_cont = np.array([[-1.2, 0.5], [-0.8, 0.2], [2.5, 3.1], [3.0, 3.4]])\nX_counts = np.array([[3, 0], [2, 1], [0, 4], [1, 5]])\ny = np.array([0, 0, 1, 1])\nprint("GaussianNB:", GaussianNB().fit(X_cont, y).predict([[2.8, 3.2]]))\nprint("MultinomialNB:", MultinomialNB().fit(X_counts, y).predict([[0, 3]]))',
+                  exampleOutput: "GaussianNB: [1]\nMultinomialNB: [1]",
+                  beginnerGotcha:
+                        "Đưa dữ liệu đã qua `StandardScaler` vào **`MultinomialNB`** sẽ gây lỗi `ValueError: Negative values in data` vì `StandardScaler` tạo ra số âm còn `MultinomialNB` yêu cầu đầu vào `>= 0`.",
+                  realWorldLink:
+                        "Làm baseline xác suất nhanh cho phân loại số liên tục và văn bản đếm từ.",
             },
             {
                   id: "u-6-2-3",
@@ -349,37 +435,61 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  term: "Cây Quyết định (DecisionTree & plot_tree) và Rừng Ngẫu nhiên (RandomForest)",
+                  term: "Cây Quyết định (DecisionTreeClassifier, DecisionTreeRegressor & plot_tree)",
                   signature:
-                        "DecisionTreeClassifier/Regressor(max_depth=...) | plot_tree(...) | RandomForestClassifier(n_estimators=...)",
-                  meaning: "**`DecisionTree`** chia không gian dữ liệu bằng chuỗi câu hỏi nhị phân kiểu `cột <= ngưỡng` (như sơ đồ cây rẽ nhánh, vẽ trực quan bằng **`plot_tree`**). Một cây đơn không giới hạn `max_depth` rất dễ học vẹt từng điểm nhiễu. **`RandomForest`** khắc phục bằng kỹ thuật **Bagging**: huấn luyện song song nhiều cây độc lập trên các tập con ngẫu nhiên (cả dòng lẫn cột), rồi tổng hợp biểu quyết/trung bình để giảm mạnh phương sai (overfit) và cho ra độ quan trọng cột `feature_importances_`.",
-                  why: "Cây và Rừng là lựa chọn hàng đầu cho dữ liệu bảng vì xử lý tự nhiên quan hệ phi tuyến mà không bắt buộc chuẩn hóa thang đo.",
+                        "DecisionTreeClassifier(max_depth=...) | DecisionTreeRegressor(max_depth=...) | plot_tree(dt)",
+                  meaning: "**Cây Quyết định (`DecisionTree`)** chia dữ liệu bằng một chuỗi câu hỏi nhị phân kiểu `cột <= ngưỡng` (vẽ trực quan bằng **`plot_tree`**). Ở mỗi nút, thuật toán chọn cột và ngưỡng tách sao cho các nhánh con **thuần nhất có thể**: bài toán phân loại giảm **độ lẫn lớp** (đo bằng chỉ số `Gini` hoặc `Entropy` — bằng `0` khi một nút chỉ chứa toàn 1 lớp), còn bài toán hồi quy giảm sai số bình phương quanh giá trị trung bình của nút.",
+                  why: "Xử lý tự nhiên quan hệ phi tuyến, không yêu cầu chuẩn hóa thang đo (`StandardScaler`) và dễ giải thích từng nhánh rẽ quyết định.",
                   dataMechanism:
-                        "`DecisionTree` tách nút để giảm độ hỗn loạn (Gini/Entropy); `RandomForest(n_estimators=10)` gộp kết quả 10 cây độc lập.",
+                        "Sau `.fit()`, mỗi nút lá trả nhãn chiếm đa số (`DecisionTreeClassifier`) hoặc trung bình giá trị trong lá (`DecisionTreeRegressor`). Không giới hạn `max_depth` làm cây tách sâu tới tận từng mẫu đơn lẻ (học vẹt).",
                   exampleFromNotebook:
-                        'from sklearn.tree import DecisionTreeClassifier, plot_tree\nfrom sklearn.ensemble import RandomForestClassifier\nX = [[0, 1], [1, 0], [5, 6], [6, 5]]\ny = [0, 0, 1, 1]\ndt = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X, y)\nrf = RandomForestClassifier(n_estimators=10, random_state=42).fit(X, y)\nprint("DT depth:", dt.get_depth(), "| RF pred:", rf.predict([[5.5, 5.5]]), "| imp:", rf.feature_importances_.round(2))',
+                        'from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree\nX = [[0, 1], [1, 0], [5, 6], [6, 5]]\ny_cls = [0, 0, 1, 1]\ny_reg = [10.0, 12.0, 50.0, 52.0]\ndt_cls = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X, y_cls)\ndt_reg = DecisionTreeRegressor(max_depth=2, random_state=42).fit(X, y_reg)\nprint("DT depth:", dt_cls.get_depth(), "| cls pred:", dt_cls.predict([[5.5, 5.5]]), "| reg pred:", dt_reg.predict([[5.5, 5.5]]))',
                   exampleOutput:
-                        "DT depth: 1 | RF pred: [1] | imp: [0.57 0.43]",
+                        "DT depth: 1 | cls pred: [1] | reg pred: [52.]",
                   beginnerGotcha:
-                        "Để `max_depth=None` trên `DecisionTree` làm cây mọc sâu tới tận từng mẫu đơn lẻ (Train 100% nhưng Test tụt dốc). Thuộc tính `feature_importances_` của cây/rừng hay thiên vị các cột có nhiều giá trị phân biệt liên tục.",
+                        "Để mặc định `max_depth=None` trên `DecisionTree` dễ làm cây mọc quá sâu, đạt điểm cao trên `Train` nhưng tụt dốc trên `Test`. Ngoài ra, một thay đổi nhỏ ở dữ liệu train có thể làm cấu trúc cây rẽ nhánh khác hẳn.",
                   realWorldLink:
-                        "Mở khóa `DecisionTreeClassifier`, `RandomForestClassifier`, `plot_tree`, `feature_importances_` (`income` C29, C30, C38, C39).",
+                        "Mở khóa `DecisionTreeClassifier` và `plot_tree` (`income` C29, C38).",
+            },
+            {
+                  id: "u-6-2-3d",
+                  unitCode: "6.2.3d",
+                  stageOrder: 6,
+                  lessonGroup: "6.2",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  term: "Rừng Ngẫu nhiên (RandomForest & feature_importances_)",
+                  signature:
+                        "RandomForestClassifier(n_estimators=100, random_state=42) | rf.feature_importances_",
+                  meaning: "Một cây quyết định đơn lẻ rất nhạy với nhiễu (phương sai cao). **`RandomForest`** khắc phục bằng kỹ thuật **Bagging**: huấn luyện song song `n_estimators` cây độc lập, trong đó mỗi cây chỉ nhìn một **tập mẫu con lấy ngẫu nhiên có hoàn lại (bootstrap)** và tại mỗi nút tách chỉ xét một **tập con ngẫu nhiên các cột** để các cây không giống hệt nhau. Cuối cùng, rừng tổng hợp bằng **bỏ phiếu số đông** (phân loại) hoặc **trung bình** (hồi quy).",
+                  why: "Giảm mạnh độ bất ổn (variance) so với một cây đơn lẻ và thường đạt chất lượng vững vàng trên dữ liệu bảng.",
+                  dataMechanism:
+                        "Sau `.fit()`, `rf.estimators_` lưu danh sách các cây thành phần, còn `rf.feature_importances_` tính mức giảm độ lẫn trung bình mà mỗi cột đóng góp trên toàn bộ rừng (tổng bằng `1.0`).",
+                  exampleFromNotebook:
+                        'from sklearn.ensemble import RandomForestClassifier\nX = [[0, 1], [1, 0], [5, 6], [6, 5]]\ny = [0, 0, 1, 1]\nrf = RandomForestClassifier(n_estimators=10, random_state=42).fit(X, y)\nprint("RF pred:", rf.predict([[5.5, 5.5]]), "| trees:", len(rf.estimators_), "| imp:", rf.feature_importances_.round(2))',
+                  exampleOutput:
+                        "RF pred: [1] | trees: 10 | imp: [0.57 0.43]",
+                  beginnerGotcha:
+                        "Thuộc tính `feature_importances_` dựa trên mức giảm độ lẫn khi tách nút nên có xu hướng **thiên vị các cột số liên tục hoặc cột có nhiều giá trị khác nhau**; không nên diễn giải nó như tác động nhân quả.",
+                  realWorldLink:
+                        "Mở khóa `RandomForestClassifier` và `feature_importances_` (`income` C30, C38, C39).",
             },
             {
                   id: "u-6-2-3b",
                   unitCode: "6.2.3b",
                   stageOrder: 6,
-                  lessonGroup: "6.2",
+                  lessonGroup: "6.2b",
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   term: "ColumnTransformer & Pipeline (make_pipeline)",
                   signature:
                         'ColumnTransformer([("num", scaler, num_cols), ("cat", ohe, cat_cols)]) | make_pipeline(StandardScaler(), SVC())',
-                  meaning: "Bảng dữ liệu thực tế có cả cột số lẫn cột chữ cần xử lý khác nhau, và bước xử lý lại phải nối tiếp với mô hình. **`ColumnTransformer`** chia luồng song song: áp dụng bộ biến đổi riêng cho từng nhóm cột (vd `StandardScaler` cho cột số, `OneHotEncoder` cho cột chữ) rồi ghép lại. **`Pipeline` / `make_pipeline`** xâu chuỗi các bước tiền xử lý và mô hình cuối thành **một `Estimator` duy nhất**.",
-                  why: "Gom tiền xử lý và mô hình vào một khối duy nhất giúp gọi `.fit(X_train, y_train)` và `.predict(X_test)` gọn gàng; khi đưa Pipeline vào Cross-Validation, mỗi bước tiền xử lý được fit riêng trên phần train của fold, giúp ngăn rò rỉ do tiền xử lý.",
+                  meaning: 'Bảng dữ liệu thực tế có cả cột số lẫn cột chữ cần biến đổi khác nhau, rồi mới đi vào mô hình. **`ColumnTransformer`** nhận danh sách các bộ 3 `("tên_bước", bộ_biến_đổi, danh_sách_cột)` để chạy **song song** trên từng nhóm cột rồi ghép thành một ma trận chung. **`Pipeline`** (hoặc hàm viết gọn **`make_pipeline`** tự sinh tên bước) nối **tuần tự** các bước tiền xử lý và mô hình cuối thành **một `Estimator` duy nhất**.',
+                  why: "Gom tiền xử lý và mô hình vào một khối duy nhất giúp gọi `.fit(X_train, y_train)` và `.predict(X_test)` gọn gàng; khi đưa `Pipeline` vào kiểm chứng chéo, mỗi bước tiền xử lý chỉ `.fit` trên phần train của từng fold nên ngăn rò rỉ dữ liệu.",
                   dataMechanism:
-                        "Khi gọi `pipe.fit(X_tr, y_tr)`, `Pipeline` tự gọi `.fit_transform(X_tr)` ở các bước đầu và `.fit()` ở mô hình cuối. Khi gọi `pipe.predict(X_val)`, nó tự gọi `.transform(X_val)` rồi `.predict()`.",
+                        "Khi gọi `pipe.fit(X_tr, y_tr)`, `Pipeline` tự chạy `.fit_transform(X_tr)` ở các bước trung gian và `.fit()` ở mô hình cuối. Khi gọi `pipe.predict(X_val)`, nó tự chạy `.transform(X_val)` rồi `.predict()`.",
                   exampleFromNotebook:
                         'from sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.linear_model import LogisticRegression\nimport pandas as pd\ndf = pd.DataFrame({"age": [20, 45, 25, 50], "city": ["HN", "HCM", "HN", "HCM"]})\ny = [0, 1, 0, 1]\nprep = ColumnTransformer([("num", StandardScaler(), ["age"]), ("cat", OneHotEncoder(handle_unknown="ignore"), ["city"])])\npipe = make_pipeline(prep, LogisticRegression()).fit(df, y)\nprint("Pred:", pipe.predict(pd.DataFrame({"age": [48], "city": ["HCM"]})))',
                   exampleOutput: "Pred: [1]",
@@ -392,22 +502,22 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-2-3c",
                   unitCode: "6.2.3c",
                   stageOrder: 6,
-                  lessonGroup: "6.2",
+                  lessonGroup: "6.2b",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   term: 'Máy Vector Hỗ trợ: SVC & SVR (Lề rộng nhất, kernel="rbf", C, gamma)',
                   signature:
                         'SVC(kernel="rbf", C=10.0, gamma="scale") | SVR(kernel="rbf", C=1.0)',
-                  meaning: '**SVM (`SVC` cho phân loại, `SVR` cho hồi quy)** không chỉ tìm một ranh giới phân tách bất kỳ, mà tìm **siêu phẳng có lề (margin) rộng nhất** giữa các lớp để an toàn hơn trước điểm mới. Khi dữ liệu không thể tách bằng đường thẳng, tham số **`kernel="rbf"`** ánh xạ dữ liệu sang không gian nhiều chiều hơn để uốn cong ranh giới. Hai nút chỉnh chính: **`C`** (nhỏ = lề rộng chấp nhận vài điểm sai, lớn = ép phân tách khít) và **`gamma`** (lớn = mỗi điểm chỉ ảnh hưởng vùng hẹp quanh nó, dễ overfit).',
-                  why: "RBF-SVM rất mạnh trên các vector đặc trưng liên tục kích thước vừa như đặc trưng âm thanh MFCC.",
+                  meaning: '**SVM (`SVC` cho phân loại, `SVR` cho hồi quy)** tìm **siêu phẳng** (đường thẳng ở 2D, mặt phẳng ở 3D, tổng quát cho nhiều chiều) sao cho **lề (margin — khoảng trống tới các điểm nằm sát ranh giới nhất)** rộng tối đa để phân tách an toàn. Khi dữ liệu không thể tách bằng mặt phẳng thẳng, tham số **`kernel="rbf"`** đo mức độ gần tương tự hình chuông quanh các điểm để uốn cong ranh giới. Hai nút chỉnh chính: **`C`** (nhỏ = chấp nhận vài điểm sai để giữ lề rộng mượt; lớn = ép phân tách khít) và **`gamma`** (`"scale"` tự điều chỉnh theo dữ liệu; `gamma` lớn = mỗi điểm chỉ ảnh hưởng vùng hẹp quanh nó, dễ overfit).',
+                  why: "RBF-SVM thường cho kết quả tốt trên các vector đặc trưng số liên tục kích thước vừa như đặc trưng âm thanh MFCC.",
                   dataMechanism:
-                        "Vì `SVC`/`SVR` tính khoảng cách giữa các vector, bắt buộc đặt sau `StandardScaler` trong `make_pipeline(StandardScaler(), SVC(...))`.",
+                        "Vì `SVC`/`SVR` tính khoảng cách giữa các vector đặc trưng, cần đặt sau `StandardScaler` trong `make_pipeline(StandardScaler(), SVC(...))` để mọi cột cùng thang đo.",
                   exampleFromNotebook:
                         'from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC, SVR\nimport numpy as np\nX = np.array([[0.0, 1.0], [1.0, 0.0], [5.0, 6.0], [6.0, 5.0]])\ny_cls = np.array([0, 0, 1, 1])\ny_reg = np.array([1.0, 1.2, 5.0, 5.2])\nsvc_pipe = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=10.0)).fit(X, y_cls)\nsvr_pipe = make_pipeline(StandardScaler(), SVR(kernel="rbf", C=10.0)).fit(X, y_reg)\nprint("SVC:", svc_pipe.predict([[5.5, 5.5]]), "SVR:", svr_pipe.predict([[5.5, 5.5]]).round(2))',
                   exampleOutput: "SVC: [1] SVR: [5.07]",
                   beginnerGotcha:
-                        "Đưa dữ liệu **chưa chuẩn hóa thang đo** vào `SVC`/`SVR` khiến cột có biên độ lớn bóp méo toàn bộ khoảng cách. Ngoài ra `SVC` mặc định không tính `.predict_proba()`, muốn dùng phải truyền `probability=True`.",
+                        "Đưa dữ liệu **chưa chuẩn hóa thang đo** vào `SVC`/`SVR` khiến cột có biên độ lớn bóp méo khoảng cách. Ngoài ra `SVC` mặc định không bật `.predict_proba()`, muốn dùng phải truyền `probability=True`.",
                   realWorldLink:
                         'Mở khóa `make_pipeline(StandardScaler(), SVC(kernel="rbf", C=10.0))` (`us` C20).',
             },
@@ -415,22 +525,22 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-2-4",
                   unitCode: "6.2.4",
                   stageOrder: 6,
-                  lessonGroup: "6.2",
+                  lessonGroup: "6.2b",
                   notebookId: "general",
                   difficulty: "advanced",
                   topic: "sklearn_ml",
                   term: "Gradient Boosting (GradientBoostingClassifier, XGBoost / LightGBM)",
                   signature:
                         "GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3)",
-                  meaning: "Khác với `RandomForest` xây nhiều cây độc lập rồi gộp kết quả, **Gradient Boosting** thêm từng cây nhỏ theo thứ tự. Mô hình ban đầu tạo dự đoán; sau đó thuật toán tính hướng cần điều chỉnh để làm giảm hàm mất mát (loss). Với squared-error regression, hướng này tương ứng với phần dư `giá trị thật - dự đoán`; với các loss khác, thuật toán dùng **pseudo-residual** (độ dốc âm của loss theo dự đoán), nên không phải lúc nào cũng là phép trừ sai số đơn giản. Cây tiếp theo học cách xấp xỉ hướng điều chỉnh đó, rồi được cộng vào mô hình với bước nhỏ do `learning_rate` điều tiết. Cách xây tuần tự này có thể hiệu quả trên nhiều bộ dữ liệu bảng, nhưng không có mô hình nào luôn chính xác nhất cho mọi dữ liệu.",
-                  why: "Xây cây theo từng bước để giảm loss có hệ thống là một lựa chọn mạnh cho nhiều bài toán dữ liệu bảng; cần so sánh trên tập validation để biết nó có phù hợp với dữ liệu cụ thể hay không.",
+                  meaning: "Khác với `RandomForest` xây nhiều cây độc lập rồi gộp kết quả, **Gradient Boosting** thêm từng cây nông theo **thứ tự tuần tự**. Mô hình ban đầu tạo dự đoán cơ sở; sau đó thuật toán tính hướng cần điều chỉnh để giảm hàm mất mát (loss): với squared-error regression đó là phần dư `giá trị thật - dự đoán`, còn với các loss khác (như phân loại) thuật toán dùng **pseudo-residual** (độ dốc âm của loss theo dự đoán). Cây mới học cách xấp xỉ hướng điều chỉnh đó rồi cộng vào mô hình với bước nhỏ `learning_rate` để tránh sửa quá đà. Ngoài `GradientBoostingClassifier` có sẵn trong `sklearn`, các thư viện ngoài như **`XGBoost`** và **`LightGBM`** cài đặt cùng nguyên lý nhưng tối ưu tốc độ trên dữ liệu lớn, hỗ trợ chạy song song và xử lý giá trị thiếu `NaN` tự nhiên.",
+                  why: "Xây cây tuần tự để giảm loss có hệ thống thường hiệu quả trên dữ liệu bảng; vẫn cần so sánh trên tập validation vì không có mô hình nào thắng trên mọi bài toán.",
                   dataMechanism:
-                        "Dự đoán cuối là tổng có trọng số: $F(x) = F_0(x) + \\text{lr} \\cdot \\text{cây}_1(x) + \\text{lr} \\cdot \\text{cây}_2(x) + \\dots$",
+                        "Dự đoán tổng hợp là chuỗi cộng dồn: $F(x) = F_0(x) + \\text{lr} \\cdot \\text{cây}_1(x) + \\text{lr} \\cdot \\text{cây}_2(x) + \\dots$",
                   exampleFromNotebook:
                         'from sklearn.ensemble import GradientBoostingClassifier\nimport numpy as np\nX = np.array([[0.0], [1.0], [2.0], [3.0], [4.0], [5.0]])\ny = np.array([0, 0, 0, 1, 1, 1])\ngb = GradientBoostingClassifier(n_estimators=20, learning_rate=0.1, max_depth=2, random_state=42).fit(X, y)\nprint("Pred [3.5]:", gb.predict([[3.5]]), "train_score:", round(gb.score(X, y), 2))',
                   exampleOutput: "Pred [3.5]: [1] train_score: 1.0",
                   beginnerGotcha:
-                        "Đặt `max_depth` quá sâu hoặc `n_estimators` quá lớn kèm `learning_rate` cao khiến Gradient Boosting học thuộc cả nhiễu (overfit nhanh hơn Random Forest).",
+                        "Đặt `max_depth` quá sâu hoặc `n_estimators` quá lớn kèm `learning_rate` cao khiến Gradient Boosting học thuộc cả nhiễu (dễ overfit hơn Random Forest).",
                   realWorldLink:
                         "Năng lực ML cổ điển Intermediate thực chiến ngoài 2 notebook.",
             },
@@ -438,24 +548,49 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-2-4b",
                   unitCode: "6.2.4b",
                   stageOrder: 6,
-                  lessonGroup: "6.2",
+                  lessonGroup: "6.2b",
                   notebookId: "general",
                   difficulty: "advanced",
                   topic: "sklearn_ml",
-                  term: "Kết hợp Mô hình Ensemble: VotingClassifier (hard vs soft) & StackingClassifier",
+                  term: "Kết hợp Mô hình bằng Bỏ phiếu: VotingClassifier (hard vs soft)",
                   signature:
-                        'VotingClassifier(estimators=..., voting="soft") | StackingClassifier(estimators=..., final_estimator=...)',
-                  meaning: 'Mỗi họ mô hình có điểm mù riêng (Linear chỉ cắt thẳng, Tree cắt bậc thang). Thay vì chọn một, **Ensemble** kết hợp nhiều mô hình khác họ: **`VotingClassifier`** lấy kết quả bằng **bỏ phiếu nhãn cứng (`voting="hard"`)** hoặc **trung bình xác suất (`voting="soft"`)**; **`StackingClassifier`** thông minh hơn bằng cách huấn luyện thêm một mô hình tầng 2 (`final_estimator`) học cách tin tưởng mô hình nền nào nhiều hơn.',
-                  why: "Kết hợp các mô hình có điểm mạnh và lỗi khác nhau đôi khi cải thiện độ ổn định hoặc chất lượng dự đoán; lợi ích phụ thuộc vào dữ liệu và cần được xác nhận trên validation.",
+                        'VotingClassifier(estimators=[("lr", lr), ("dt", dt)], voting="soft")',
+                  meaning: 'Mỗi họ mô hình có góc nhìn riêng (tuyến tính cắt thẳng, cây cắt bậc thang). Thay vì chỉ tin một mô hình, **`VotingClassifier`** huấn luyện nhiều mô hình nền khác họ trên cùng tập `Train` rồi gộp kết quả theo 2 kiểu: **`voting="hard"`** đếm số phiếu nhãn cứng từ `.predict()` của từng mô hình (nhãn nào nhiều phiếu nhất thắng); **`voting="soft"`** lấy **trung bình xác suất** từ `.predict_proba()` của các mô hình rồi chọn lớp có xác suất trung bình cao nhất.',
+                  why: "Kết hợp các mô hình có lỗi sai khác nhau đôi khi giúp dự đoán ổn định hơn; `soft` tận dụng được mức độ tự tin thay vì chỉ đếm phiếu ngang bằng.",
                   dataMechanism:
-                        "`StackingClassifier` dùng Cross-Validation nội bộ tạo dự đoán **out-of-fold** (trên phần dữ liệu mô hình nền chưa từng thấy) làm bảng đầu vào `(N, M)` cho `final_estimator`.",
+                        'Với `voting="soft"`, nếu `lr` dự đoán `[0.24, 0.76]` và `dt` dự đoán `[0.0, 1.0]`, trung bình là `[0.12, 0.88]` nên lớp `1` thắng.',
                   exampleFromNotebook:
-                        'from sklearn.ensemble import VotingClassifier, StackingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.tree import DecisionTreeClassifier\nimport numpy as np\nX = np.array([[0.0], [1.0], [2.0], [3.0], [4.0], [5.0]])\ny = np.array([0, 0, 0, 1, 1, 1])\nests = [("lr", LogisticRegression()), ("dt", DecisionTreeClassifier(max_depth=2, random_state=42))]\nvot = VotingClassifier(ests, voting="soft").fit(X, y)\nstk = StackingClassifier(ests, final_estimator=LogisticRegression(), cv=3).fit(X, y)\nprint("Voting:", vot.predict([[3.5]]), "Stacking:", stk.predict([[3.5]]))',
-                  exampleOutput: "Voting: [1] Stacking: [1]",
+                        'from sklearn.ensemble import VotingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.tree import DecisionTreeClassifier\nimport numpy as np\nX = np.array([[0.0], [1.0], [2.0], [3.0], [4.0], [5.0]])\ny = np.array([0, 0, 0, 1, 1, 1])\nests = [("lr", LogisticRegression()), ("dt", DecisionTreeClassifier(max_depth=2, random_state=42))]\nv_hard = VotingClassifier(ests, voting="hard").fit(X, y)\nv_soft = VotingClassifier(ests, voting="soft").fit(X, y)\nprint("Hard:", v_hard.predict([[3.5]]), "| Soft:", v_soft.predict([[3.5]]), "| Soft proba:", v_soft.predict_proba([[3.5]]).round(2))',
+                  exampleOutput:
+                        "Hard: [1] | Soft: [1] | Soft proba: [[0.12 0.88]]",
                   beginnerGotcha:
-                        'Tự huấn luyện mô hình nền và `final_estimator` của Stacking trên **cùng một tập train không qua CV out-of-fold** sẽ gây overfit nặng (`StackingClassifier` tự xử lý CV nội bộ an toàn). `VotingClassifier(voting="soft")` đòi mọi mô hình con phải hỗ trợ `.predict_proba()`.',
+                        '`VotingClassifier(voting="soft")` đòi mọi mô hình nền đều phải hỗ trợ `.predict_proba()` (nếu đưa `SVC()` vào, phải bật `probability=True`).',
                   realWorldLink:
-                        "Kỹ thuật kết hợp đa mô hình trong các bài toán bảng thi đấu và sản xuất.",
+                        "Kết hợp nhiều họ mô hình phân loại bằng bỏ phiếu nhãn hoặc xác suất.",
+            },
+            {
+                  id: "u-6-2-4c",
+                  unitCode: "6.2.4c",
+                  stageOrder: 6,
+                  lessonGroup: "6.2b",
+                  notebookId: "general",
+                  difficulty: "advanced",
+                  topic: "sklearn_ml",
+                  term: "Kết hợp Mô hình Phân tầng: StackingClassifier (final_estimator & out-of-fold)",
+                  signature:
+                        "StackingClassifier(estimators=..., final_estimator=LogisticRegression(), cv=3)",
+                  meaning: "Khác với `VotingClassifier` chia đều quyền biểu quyết, **`StackingClassifier`** huấn luyện thêm một **mô hình tầng 2 (`final_estimator`)** để tự học cách kết hợp (tin mô hình nền nào hơn). Để tránh mô hình tầng 2 tin mù quáng vào mô hình nền học vẹt trên tập train, `StackingClassifier` tự động chia tập train thành `cv` phần: mỗi lần giấu đi 1 phần, huấn luyện mô hình nền trên các phần còn lại rồi lấy dự đoán trên phần bị giấu đó (**dự đoán out-of-fold**, tức dự đoán trên dữ liệu mô hình nền chưa nhìn thấy khi fit).",
+                  why: "Học được trọng số kết hợp các mô hình nền khác họ một cách khách quan mà không làm rò rỉ dữ liệu train sang tầng 2.",
+                  dataMechanism:
+                        "Với `M` mô hình nền, các dự đoán out-of-fold ghép thành ma trận mới `(N, M)` (hoặc nhiều cột hơn nếu đa lớp) làm đầu vào cho `final_estimator`; sau đó các mô hình nền được fit lại trên toàn bộ `Train` để phục vụ `.predict()`.",
+                  exampleFromNotebook:
+                        'from sklearn.ensemble import StackingClassifier\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.tree import DecisionTreeClassifier\nimport numpy as np\nX = np.array([[0.0], [1.0], [2.0], [3.0], [4.0], [5.0]])\ny = np.array([0, 0, 0, 1, 1, 1])\nests = [("lr", LogisticRegression()), ("dt", DecisionTreeClassifier(max_depth=2, random_state=42))]\nstk = StackingClassifier(ests, final_estimator=LogisticRegression(), cv=3).fit(X, y)\nprint("Stacking pred:", stk.predict([[3.5]]), "| meta coef_:", stk.final_estimator_.coef_.round(2))',
+                  exampleOutput:
+                        "Stacking pred: [1] | meta coef_: [[0.54 0.68]]",
+                  beginnerGotcha:
+                        "Tự viết tay kiểu huấn luyện mô hình nền rồi lấy dự đoán của chúng **trên chính tập train đã học** để dạy `final_estimator` sẽ gây overfit nặng — đó là lý do nên dùng `StackingClassifier` với cơ chế out-of-fold CV tích hợp sẵn.",
+                  realWorldLink:
+                        "Kỹ thuật kết hợp đa mô hình phân tầng trong bài toán dữ liệu bảng.",
             },
             {
                   id: "u-6-3-1",
@@ -465,21 +600,45 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  term: "Phân cụm Tâm (K-Means: cluster_centers_, inertia_, Elbow) & silhouette_score",
+                  term: "Học Không Giám sát & Phân cụm K-Means (cluster_centers_, labels_, inertia_)",
                   signature:
-                        'KMeans(n_clusters=3, n_init="auto").fit(X) | km.inertia_ | silhouette_score(X, labels)',
-                  meaning: "**Học không giám sát (Unsupervised Learning)** chỉ có `X` mà **không có nhãn `y`**: thuật toán tự tìm cấu trúc nhóm ẩn. **`KMeans`** chia dữ liệu thành `k` cụm qua 2 bước lặp: gán mỗi điểm về **tâm cụm (`cluster_centers_`)** gần nhất, rồi dời tâm về trung bình các điểm trong cụm. **`inertia_`** là tổng bình phương khoảng cách từ các điểm tới tâm cụm của chúng (`inertia_` càng nhỏ cụm càng gọn). Để chọn `k` hợp lý, ta dùng **Elbow Method** (vẽ `inertia_` theo `k` và tìm điểm gập khuỷu tay) và **`silhouette_score`** (thuộc `[-1, 1]`, đo độ gắn kết nội cụm so với khoảng cách tới cụm lân cận; càng gần `1` càng tách rõ).",
-                  why: "Hoàn thiện trụ cột Clustering của Scikit-learn: phân khúc khách hàng, nhóm tài liệu hoặc dữ liệu chưa gán nhãn.",
+                        'KMeans(n_clusters=3, n_init="auto").fit(X) | km.labels_ | km.cluster_centers_ | km.inertia_',
+                  meaning: '**Học không giám sát (Unsupervised Learning)** chỉ có đầu vào `X` mà **không có nhãn đáp án `y`**: thuật toán tự tìm cấu trúc nhóm ẩn trong dữ liệu. **`KMeans`** chia dữ liệu thành `k` (`n_clusters`) cụm qua vòng lặp 2 bước: (1) gán mỗi điểm về **tâm cụm (`cluster_centers_`)** gần nhất theo khoảng cách Euclidean, (2) dời mỗi tâm về trung bình tọa độ các điểm thuộc cụm đó, lặp lại cho tới khi tâm ổn định. **`inertia_`** là tổng bình phương khoảng cách từ mọi điểm tới tâm cụm tương ứng (`inertia_` càng nhỏ các điểm càng tụ sát tâm). Tham số `n_init="auto"` quyết định số lần khởi tạo tâm ngẫu nhiên để chọn lần có `inertia_` nhỏ nhất.',
+                  why: "Giải quyết bài toán gom nhóm dữ liệu chưa có nhãn (như phân khúc khách hàng hay nhóm tài liệu tương đồng).",
                   dataMechanism:
                         "Sau `km.fit(X_scaled)`, `km.labels_` chứa chỉ số cụm `0..k-1`, `km.cluster_centers_` có shape `(k, D)`, và `km.inertia_` là một số thực `>= 0`.",
                   exampleFromNotebook:
-                        'from sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\nimport numpy as np\nX = np.array([[0, 0], [0.2, 0.1], [5, 5], [5.1, 4.9], [0, 5], [0.1, 4.8]])\nkm = KMeans(n_clusters=3, n_init="auto", random_state=42).fit(X)\nprint("labels:", km.labels_, "inertia:", round(km.inertia_, 3), "sil:", round(silhouette_score(X, km.labels_), 2))\nprint("centers shape:", km.cluster_centers_.shape)',
+                        'from sklearn.cluster import KMeans\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX = np.array([[0, 0], [0.2, 0.1], [5, 5], [5.1, 4.9], [0, 5], [0.1, 4.8]])\nX_s = StandardScaler().fit_transform(X)\nkm = KMeans(n_clusters=3, n_init="auto", random_state=42).fit(X_s)\nprint("labels:", km.labels_, "| inertia:", round(km.inertia_, 3))\nprint("centers shape:", km.cluster_centers_.shape)',
                   exampleOutput:
-                        "labels: [2 2 0 0 1 1] inertia: 0.06 sil: 0.96\ncenters shape: (3, 2)",
+                        "labels: [2 2 0 0 1 1] | inertia: 0.011\ncenters shape: (3, 2)",
                   beginnerGotcha:
-                        "Bắt buộc chuẩn hóa (`StandardScaler`) trước khi chạy K-Means vì thuật toán dựa hoàn toàn vào khoảng cách Euclidean! Ngoài ra, các số `0, 1, 2` trong `labels_` chỉ là tên nhóm bất kỳ, không mang ý nghĩa thứ tự.",
+                        "Cần chuẩn hóa (`StandardScaler`) trước khi chạy `KMeans` vì thuật toán đo khoảng cách Euclidean; nếu không, cột có số lớn sẽ áp đảo các cột khác. Ngoài ra, các số `0, 1, 2` trong `labels_` chỉ là mã định danh nhóm bất kỳ, không mang ý nghĩa lớn hơn hay nhỏ hơn.",
                   realWorldLink:
-                        "Hoàn thiện trụ cột thứ 3 (`Clustering`) theo tài liệu chính thức Scikit-learn.",
+                        "Khởi đầu trụ cột Clustering trong Học không giám sát của Scikit-learn.",
+            },
+            {
+                  id: "u-6-3-1b",
+                  unitCode: "6.3.1b",
+                  stageOrder: 6,
+                  lessonGroup: "6.3",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  term: "Chọn Số Cụm & Đánh giá Cụm (Elbow Method vs silhouette_score)",
+                  signature:
+                        "km.inertia_ (Elbow) | silhouette_score(X, labels)",
+                  meaning: "Không có nhãn `y` nên ta không dùng `Accuracy` để chọn số cụm `k`. Nếu chỉ nhìn `inertia_`, tăng `k` thì `inertia_` **luôn giảm** (khi `k = N`, mỗi điểm tự làm tâm nên `inertia_ = 0`), nên chọn `inertia_` nhỏ nhất sẽ sai. Hai công cụ giúp chọn `k`: **Elbow Method** vẽ `inertia_` theo `k` và tìm điểm gập \"khuỷu tay\" nơi tăng thêm cụm không còn giảm `inertia_` đáng kể; **`silhouette_score`** (thuộc `[-1, 1]`) tính cho từng điểm tỷ lệ `(b - a) / max(a, b)`, với `a` là khoảng cách trung bình tới các điểm **cùng cụm** và `b` tới cụm **gần kế bên** — điểm càng gần `1` cụm càng tách rõ, gần `0` là chồng lấn, âm là có dấu hiệu gán nhầm cụm.",
+                  why: "Có thước đo định lượng để chọn số cụm `k` hợp lý và so sánh chất lượng phân cụm giữa các thuật toán khác nhau.",
+                  dataMechanism:
+                        "Trên dữ liệu có 3 cụm tự nhiên: từ `k=2` sang `k=3`, `inertia` rơi mạnh từ `4.461` xuống `0.011` và `silhouette` đạt đỉnh `0.96`; tăng lên `k=4` làm `silhouette` tụt xuống `0.64` vì xé lẻ một cụm gọn sẵn.",
+                  exampleFromNotebook:
+                        'from sklearn.cluster import KMeans\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX = np.array([[0, 0], [0.2, 0.1], [5, 5], [5.1, 4.9], [0, 5], [0.1, 4.8]])\nX_s = StandardScaler().fit_transform(X)\nfor k in [2, 3, 4]:\n    km = KMeans(n_clusters=k, n_init="auto", random_state=42).fit(X_s)\n    sil = silhouette_score(X_s, km.labels_)\n    print(f"k={k} -> inertia={km.inertia_:.3f}, silhouette={sil:.2f}")',
+                  exampleOutput:
+                        "k=2 -> inertia=4.461, silhouette=0.61\nk=3 -> inertia=0.011, silhouette=0.96\nk=4 -> inertia=0.006, silhouette=0.64",
+                  beginnerGotcha:
+                        "Đừng nhầm `silhouette_score` là chỉ số của riêng `KMeans`: nó nhận mọi mảng `(X, labels)` nên dùng được cho cả `DBSCAN` và `AgglomerativeClustering` (lưu ý chỉ tính được khi có ít nhất 2 cụm và ít hơn `N` cụm).",
+                  realWorldLink:
+                        "Hoàn thiện đánh giá và chọn số cụm cho trụ cột Clustering.",
             },
             {
                   id: "u-6-3-2",
@@ -491,7 +650,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   term: "Phân cụm Mật độ DBSCAN (eps, min_samples & nhãn nhiễu -1)",
                   signature: "DBSCAN(eps=0.5, min_samples=3).fit_predict(X)",
-                  meaning: "`KMeans` luôn ép mọi điểm phải thuộc một cụm hình cầu và bắt chọn trước `k`. **`DBSCAN`** giải quyết bằng cách định nghĩa cụm theo **mật độ**: nếu trong bán kính **`eps`** quanh một điểm có ít nhất **`min_samples`** điểm láng giềng, vùng đó nối thành cụm với hình dạng uốn lượn tự do; những điểm đứng cô lập thưa thớt không đủ mật độ sẽ tự động bị gắn nhãn **`-1` (nhiễu / outlier)**.",
+                  meaning: "`KMeans` luôn ép mọi điểm phải thuộc một cụm hình cầu và bắt chọn trước `k`. **`DBSCAN`** định nghĩa cụm theo **mật độ**: nếu trong bán kính **`eps`** quanh một điểm có ít nhất **`min_samples`** điểm (tính cả chính nó), điểm đó trở thành **điểm lõi (core point)** và kết nối các điểm láng giềng thành cụm có hình dạng uốn lượn tự do. Những điểm đứng cô lập ở vùng thưa không nối được với cụm lõi nào sẽ tự động nhận nhãn **`-1` (nhiễu / outlier)**.",
                   why: "Phát hiện các cụm hình dạng bất kỳ (như hình lưỡi liềm) và tự động tách riêng các điểm nhiễu mà không cần đoán trước số cụm.",
                   dataMechanism:
                         "`DBSCAN(...).fit_predict(X_scaled)` trả về mảng nhãn: `0, 1, ...` cho các cụm đặc và `-1` cho toàn bộ điểm nhiễu.",
@@ -514,7 +673,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Phân cụm Phân cấp AgglomerativeClustering",
                   signature:
                         'AgglomerativeClustering(n_clusters=3, linkage="ward").fit_predict(X)',
-                  meaning: '**`AgglomerativeClustering`** (phân cụm phân cấp từ dưới lên) bắt đầu bằng việc coi **mỗi điểm là một cụm riêng**, sau đó lặp đi lặp lại việc **gộp 2 cụm gần nhau nhất** lại thành một cụm lớn hơn cho đến khi còn đúng `n_clusters` cụm (hoặc đạt ngưỡng khoảng cách). Tham số `linkage` (`"ward"`, `"complete"`, `"average"`) quy định cách đo khoảng cách giữa hai cụm.',
+                  meaning: '**`AgglomerativeClustering`** (phân cụm phân cấp từ dưới lên) bắt đầu bằng việc coi **mỗi điểm là một cụm riêng**, sau đó lặp đi lặp lại việc **gộp 2 cụm gần nhau nhất** lại thành một cụm lớn hơn cho đến khi còn đúng `n_clusters` cụm (hoặc đạt ngưỡng khoảng cách). Tham số `linkage` quy định cách đo độ gần giữa hai cụm: **`"ward"`** (mặc định, gộp cặp làm tổng phương sai nội cụm tăng ít nhất), **`"complete"`** (lấy khoảng cách giữa 2 điểm xa nhất của 2 cụm), và **`"average"`** (khoảng cách trung bình giữa các cặp điểm của 2 cụm).',
                   why: "Tạo cấu trúc cây phân cấp tự nhiên, phù hợp khi muốn nhìn mối quan hệ lồng nhau giữa các nhóm hoặc cụm có kích thước không đều.",
                   dataMechanism:
                         "Chỉ chạy trên dữ liệu hiện có qua `.fit_predict(X)` và trả về mảng nhãn cụm `0..n_clusters-1`.",
@@ -537,10 +696,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Giảm chiều Tuyến tính: PCA & TruncatedSVD (explained_variance_ratio_)",
                   signature:
                         "PCA(n_components=0.95) | pca.explained_variance_ratio_ | TruncatedSVD(n_components=2)",
-                  meaning: "Khi dữ liệu có hàng trăm cột trùng lặp thông tin, mô hình vừa chậm vừa dễ nhiễu. **`PCA` (Principal Component Analysis)** xoay hệ trục tọa độ sang các trục mới vuông góc nhau (thành phần chính) sao cho các trục đầu giữ lại nhiều thông tin (phương sai) nhất — đọc tỷ lệ thông tin giữ được từng trục qua **`explained_variance_ratio_`**. Khi làm việc với ma trận thưa (chứa toàn số `0`, như bảng đếm từ văn bản), việc trừ trung bình ở `PCA` sẽ làm nổ bộ nhớ, nên ta dùng **`TruncatedSVD`** chạy trực tiếp trên ma trận thưa.",
+                  meaning: "Khi dữ liệu có hàng trăm cột trùng lặp thông tin, mô hình vừa chậm vừa dễ nhiễu. **`PCA` (Principal Component Analysis)** xoay hệ trục tọa độ sang các trục mới vuông góc nhau (thành phần chính) sao cho các trục đầu giữ lại nhiều **phương sai (độ phân tán của dữ liệu)** nhất — đọc tỷ lệ thông tin giữ được từng trục qua **`explained_variance_ratio_`**. Khi làm việc với **ma trận thưa** (chứa phần lớn giá trị bằng `0`, như bảng đếm từ văn bản), bước trừ trung bình của `PCA` biến các số `0` thành số khác `0` làm tràn RAM, nên ta dùng **`TruncatedSVD`** chạy trực tiếp trên ma trận thưa.",
                   why: "Nén đặc trưng nhiều chiều xuống ít chiều hơn để tăng tốc mô hình, giảm nhiễu mà vẫn giữ phần lớn thông tin gốc.",
                   dataMechanism:
-                        "Truyền số nguyên `n_components=2` lấy đúng 2 trục; truyền số thực `0.95` khiến `PCA` tự chọn số trục ít nhất có tổng `explained_variance_ratio_ >= 95%`. Cả hai đều có `.transform(X_test)`.",
+                        "Truyền số nguyên `n_components=2` lấy đúng 2 trục; truyền số thực `0.95` khiến `PCA` tự chọn số trục ít nhất có tổng `explained_variance_ratio_ >= 95%`. Trong ví dụ, cột 2 bằng `2 × cột 1` và cột 3 xấp xỉ `10 × cột 1`, nên gần như 100% phương sai nằm trên trục thứ nhất (`[1. 0.]`). Cả hai đều có `.transform(X_test)`.",
                   exampleFromNotebook:
                         'from sklearn.decomposition import PCA, TruncatedSVD\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX = np.array([[1, 2, 10], [2, 4, 20], [3, 6, 30], [4, 8, 39]], dtype=float)\nX_s = StandardScaler().fit_transform(X)\npca = PCA(n_components=2).fit(X_s)\nsvd = TruncatedSVD(n_components=2).fit(X)\nprint("PCA var ratio:", pca.explained_variance_ratio_.round(3))\nprint("SVD shape:", svd.transform(X).shape)',
                   exampleOutput: "PCA var ratio: [1. 0.]\nSVD shape: (4, 2)",
@@ -560,10 +719,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Trực quan hóa Phi tuyến với t-SNE (TSNE)",
                   signature:
                         "TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X)",
-                  meaning: "`PCA` chỉ chiếu thẳng nên nhiều cụm cong phức tạp bị chồng lên nhau khi hạ xuống 2D. **`TSNE` (t-SNE)** là thuật toán giảm chiều **phi tuyến** tính xác suất láng giềng để giữ các điểm gần nhau ở không gian gốc tiếp tục tụ cạnh nhau trên bản đồ `2D`/`3D`, giúp mắt người dễ quan sát độ tách cụm của embedding.",
+                  meaning: "`PCA` chỉ chiếu thẳng nên nhiều cụm cong phức tạp bị chồng lên nhau khi hạ xuống 2D. **`TSNE` (t-SNE)** là thuật toán giảm chiều **phi tuyến** tính xác suất láng giềng để giữ các điểm gần nhau ở không gian gốc tiếp tục tụ cạnh nhau trên bản đồ `2D`/`3D`, giúp mắt người dễ quan sát độ tách cụm của embedding. Tham số **`perplexity`** cân bằng giữa giữ láng giềng rất gần và cấu trúc rộng hơn (mặc định `30`, và **bắt buộc nhỏ hơn số mẫu `N`**).",
                   why: "Kiểm tra trực quan xem các vector đặc trưng (như embedding từ mạng nơ-ron hay MFCC) có gom cụm tốt theo từng lớp hay không.",
                   dataMechanism:
-                        "`TSNE(n_components=2, perplexity=2, random_state=42).fit_transform(X)` trả về tọa độ `(N, 2)` chỉ dùng để vẽ biểu đồ phân tán.",
+                        "`TSNE(n_components=2, perplexity=2, random_state=42).fit_transform(X)` đặt `perplexity=2 < 4` mẫu, trả về tọa độ `(4, 2)` dùng để vẽ biểu đồ phân tán.",
                   exampleFromNotebook:
                         'from sklearn.manifold import TSNE\nimport numpy as np\nX = np.array([[0, 0, 0], [0.1, 0.1, 0], [5, 5, 5], [5.1, 5.2, 5.0]], dtype=float)\nemb_2d = TSNE(n_components=2, perplexity=2, random_state=42).fit_transform(X)\nprint("t-SNE shape:", emb_2d.shape)',
                   exampleOutput: "t-SNE shape: (4, 2)",
@@ -586,7 +745,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   meaning: "Khi muốn tìm giao dịch gian lận hay dữ liệu cảm biến hỏng mà không có đủ nhãn lỗi để phân loại, **`IsolationForest`** dựng một rừng cây cắt ngẫu nhiên không gian dữ liệu. Trực giác rất tự nhiên: một **điểm bất thường (outlier)** đứng tách biệt ngoài rìa nên chỉ cần **rất ít nhát cắt ngẫu nhiên** là bị cô lập một mình (đường đi trên cây ngắn), trong khi điểm bình thường nằm giữa đám đông cần nhiều nhát cắt sâu hơn.",
                   why: "Phát hiện ngoại lệ / bất thường tự động trên dữ liệu chưa gán nhãn.",
                   dataMechanism:
-                        "`.predict(X)` hoặc `.fit_predict(X)` trả về **`1`** (inlier — bình thường) và **`-1`** (outlier — bất thường) dựa theo tỷ lệ ước lượng `contamination`.",
+                        "`.predict(X)` hoặc `.fit_predict(X)` trả về **`1`** (inlier — bình thường) và **`-1`** (outlier — bất thường). Với `5` điểm và `contamination=0.2` (`20%`), khoảng `1` điểm tách biệt nhất (`[9.5, 9.5]`) nhận nhãn `-1`.",
                   exampleFromNotebook:
                         'from sklearn.ensemble import IsolationForest\nimport numpy as np\nX = np.array([[0, 0], [0.1, -0.1], [-0.1, 0.2], [0.2, 0.1], [9.5, 9.5]])\npreds = IsolationForest(contamination=0.2, random_state=42).fit_predict(X)\nprint("Preds:", preds)',
                   exampleOutput: "Preds: [ 1  1  1  1 -1]",
@@ -606,10 +765,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Cross-Validation: KFold, StratifiedKFold & GroupKFold",
                   signature:
                         "KFold(n_splits=5) | StratifiedKFold(n_splits=5) | GroupKFold(n_splits=3).split(X, y, groups)",
-                  meaning: "Đánh giá trên chỉ một lần chia Train/Val có thể phụ thuộc vào những mẫu tình cờ rơi vào tập Val. **Cross-Validation (CV)** chia dữ liệu thành `k` phần (**fold**), lần lượt dùng `k-1` phần để huấn luyện và 1 phần để chấm điểm, rồi tổng hợp `k` kết quả. **`KFold(n_splits=5)`** chia thành các fold liên tiếp theo thứ tự dữ liệu và mặc định `shuffle=False` (không xáo trộn); chỉ xáo trộn khi đặt `shuffle=True`. **`StratifiedKFold`** cố giữ tỷ lệ nhãn `y` gần giống nhau giữa các fold, hữu ích cho phân loại, nhất là khi lớp mất cân bằng. **`GroupKFold`** giữ toàn bộ mẫu cùng một nhóm `groups` (ví dụ các đoạn cắt từ cùng một file âm thanh hoặc cùng bệnh nhân) trong một fold để nhóm đó không xuất hiện đồng thời ở train và validation.",
+                  meaning: "Đánh giá trên chỉ một lần chia Train/Val có thể phụ thuộc vào những mẫu tình cờ rơi vào tập Val. **Cross-Validation (CV)** chia dữ liệu thành `k` phần (**fold**), lần lượt dùng `k-1` phần để huấn luyện và 1 phần để chấm điểm, rồi tổng hợp `k` kết quả. **`KFold(n_splits=5)`** chia thành các fold liên tiếp theo thứ tự dữ liệu (mặc định `shuffle=False`, chỉ xáo trộn khi đặt `shuffle=True`). **`StratifiedKFold`** (cũng mặc định `shuffle=False`) cố giữ tỷ lệ nhãn `y` gần giống nhau giữa các fold, hữu ích cho phân loại, nhất là khi lớp mất cân bằng. **`GroupKFold`** giữ toàn bộ mẫu cùng một nhóm `groups` (ví dụ các đoạn cắt từ cùng một file âm thanh hoặc cùng bệnh nhân) trong một fold để nhóm đó không xuất hiện đồng thời ở train và validation.",
                   why: "Đánh giá độ ổn định của mô hình công bằng hơn và ngăn rò rỉ khi nhiều dòng dữ liệu bắt nguồn từ cùng một đối tượng gốc.",
                   dataMechanism:
-                        "`StratifiedKFold(5)` trên 100 mẫu (80 lớp 0, 20 lớp 1) chia mỗi fold 20 mẫu luôn đúng tỷ lệ `16:4`. `GroupKFold` không bao giờ xé lẻ cùng một `group_id` sang cả Train lẫn Val.",
+                        "`StratifiedKFold(3)` trên `6` mẫu chia đều mỗi fold `2` mẫu giữ nguyên tỷ lệ `[0, 1]`. `GroupKFold(3)` chia trọn vẹn từng `group_id` (`30`, `20`, `10`) vào riêng từng fold, không bao giờ xé lẻ cùng một nhóm sang cả Train lẫn Val.",
                   exampleFromNotebook:
                         'from sklearn.model_selection import StratifiedKFold, GroupKFold\nimport numpy as np\nX = np.zeros((6, 2))\ny = np.array([0, 0, 0, 1, 1, 1])\ngroups = np.array([10, 10, 20, 20, 30, 30])\nfor _, va in StratifiedKFold(n_splits=3).split(X, y):\n    print("Stratified Val y:", y[va])\nfor _, va in GroupKFold(n_splits=3).split(X, y, groups):\n    print("Group Val groups:", groups[va])',
                   exampleOutput:
@@ -630,10 +789,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Chẩn đoán Underfitting vs Overfitting (learning_curve & validation_curve)",
                   signature:
                         "learning_curve(est, X, y, cv=3) | validation_curve(est, X, y, param_name=..., param_range=...)",
-                  meaning: "Khi mô hình cho điểm Val kém, ta cần biết lý do để sửa đúng chỗ: **Underfitting (High Bias)** là mô hình quá đơn giản nên điểm **cả Train lẫn Val cùng thấp**; **Overfitting (High Variance)** là mô hình học vẹt nên điểm **Train rất cao nhưng Val tụt mạnh**. **`learning_curve`** vẽ điểm Train/Val khi tăng dần số lượng mẫu huấn luyện (giúp biết thêm dữ liệu có cứu được không), còn **`validation_curve`** vẽ điểm Train/Val theo từng giá trị của một siêu tham số (như `max_depth`) để chọn điểm cân bằng trước khi overfit.",
+                  meaning: "Khi mô hình cho điểm Val kém, ta cần biết lý do để sửa đúng chỗ: **Underfitting (High Bias — mô hình quá đơn giản nên sai lệch hệ thống)** làm điểm **cả Train lẫn Val cùng thấp**; **Overfitting (High Variance — mô hình quá nhạy với nhiễu của tập train cụ thể)** làm điểm **Train rất cao nhưng Val tụt mạnh**. **`learning_curve`** vẽ điểm Train/Val khi tăng dần tỷ lệ số lượng mẫu huấn luyện (giúp biết thêm dữ liệu có cải thiện được không), còn **`validation_curve`** vẽ điểm Train/Val theo từng giá trị của một siêu tham số (như `max_depth`) để chọn điểm cân bằng trước khi overfit.",
                   why: "Tránh đoán mò: biết khi nào cần thêm dữ liệu/tăng độ phức tạp (Underfit) vs khi nào cần giảm độ sâu/tăng regularization (Overfit).",
                   dataMechanism:
-                        "Cả hai hàm trả về `(train_scores, val_scores)` trên từng fold CV để lấy trung bình theo từng mốc.",
+                        "Cả hai hàm trả về điểm `(train_scores, val_scores)` trên từng fold CV để lấy trung bình theo từng mốc. `train_sizes=[0.5, 1.0]` chạy tại 50% và 100% số mẫu train của mỗi fold; `param_range=[1, 6]` thử lần lượt `max_depth=1` và `6`.",
                   exampleFromNotebook:
                         'from sklearn.model_selection import validation_curve, learning_curve\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.datasets import make_classification\nX, y = make_classification(n_samples=60, random_state=42)\n_, tr_lc, va_lc = learning_curve(DecisionTreeClassifier(max_depth=3, random_state=42), X, y, train_sizes=[0.5, 1.0], cv=3)\ntr_vc, va_vc = validation_curve(DecisionTreeClassifier(random_state=42), X, y, param_name="max_depth", param_range=[1, 6], cv=3)\nprint("LC val means:", va_lc.mean(axis=1).round(2), "| VC val means:", va_vc.mean(axis=1).round(2))',
                   exampleOutput:
@@ -654,7 +813,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Tìm Siêu tham số (GridSearchCV vs RandomizedSearchCV, .best_*, n_jobs)",
                   signature:
                         'GridSearchCV(est, grid, cv=skf, scoring="f1_macro", n_jobs=-1) | RandomizedSearchCV(..., n_iter=20)',
-                  meaning: "**Siêu tham số (Hyperparameter)** là các nút cấu hình bạn phải chọn *trước* khi `.fit()` (như `max_depth`, `C`). Thay vì thử tay từng cặp, **`GridSearchCV`** thử **vét cạn mọi tổ hợp** trên lưới tham số qua `k` fold CV; còn khi lưới quá lớn, **`RandomizedSearchCV`** chỉ bốc ngẫu nhiên **`n_iter`** tổ hợp giúp chạy nhanh hơn nhiều. Sau khi tìm xong cấu hình CV cao nhất, cả hai mặc định tự động `refit` trên toàn bộ Train để tạo **`.best_estimator_`** và lưu cấu hình/điểm CV tốt nhất tại **`.best_params_`** và **`.best_score_`**. Tham số `n_jobs=-1` huy động tất cả nhân CPU chạy song song.",
+                  meaning: "**Siêu tham số (Hyperparameter)** là các nút cấu hình bạn phải chọn *trước* khi `.fit()` (như `max_depth`, `C`). Thay vì thử tay từng cặp, **`GridSearchCV`** thử **vét cạn mọi tổ hợp** trên lưới tham số qua `k` fold CV; còn khi lưới quá lớn, **`RandomizedSearchCV`** chỉ bốc ngẫu nhiên **`n_iter`** tổ hợp giúp chạy nhanh hơn nhiều. Sau khi tìm xong cấu hình CV cao nhất, mặc định `refit=True` tự động huấn luyện lại một mô hình trên toàn bộ dữ liệu truyền vào `.fit()` để tạo **`.best_estimator_`** và lưu cấu hình/điểm CV tốt nhất tại **`.best_params_`** và **`.best_score_`**. Tham số `n_jobs=-1` huy động tất cả nhân CPU chạy song song.",
                   why: "Tự động hóa tìm cấu hình tối ưu có kiểm chứng chéo thay vì đoán mò hoặc nhìn lén tập Test.",
                   dataMechanism:
                         "`3` giá trị `max_depth` × `2` giá trị `min_samples_leaf` với `cv=5` → chạy `3 × 2 × 5 = 30` lượt fit con, cộng thêm `1` lần refit cuối tạo `.best_estimator_`.",
@@ -678,7 +837,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Thước đo Đánh giá Hồi quy (MAE, MSE, RMSE, R²)",
                   signature:
                         "mean_absolute_error | mean_squared_error | root_mean_squared_error | r2_score",
-                  meaning: "Để đo mô hình dự đoán số liên tục tốt đến đâu, ta so sánh giá trị thật `y` và dự đoán $\\hat{y}$: **`MAE`** (`mean_absolute_error`) là trung bình $|y - \\hat{y}|$, giữ nguyên đơn vị gốc và không quá nhạy ngoại lệ; **`MSE`** (`mean_squared_error`) bình phương sai số nên phóng đại rất mạnh các ca đoán lệch lớn; **`RMSE`** (`root_mean_squared_error`) lấy căn bậc hai của `MSE` để vừa phạt nặng lỗi lớn vừa quay lại đơn vị gốc; **`R²`** (`r2_score`) đo tỷ lệ biến thiên của `y` mà mô hình giải thích được (`1.0` hoàn hảo, `0.0` bằng đoán trung bình).",
+                  meaning: "Để đo mô hình dự đoán số liên tục tốt đến đâu, ta so sánh giá trị thật `y` và dự đoán $\\hat{y}$: **`MAE`** (`mean_absolute_error`) là trung bình $|y - \\hat{y}|$, giữ nguyên đơn vị gốc và không quá nhạy ngoại lệ; **`MSE`** (`mean_squared_error`) bình phương sai số nên phóng đại rất mạnh các ca đoán lệch lớn; **`RMSE`** (`root_mean_squared_error`) lấy căn bậc hai của `MSE` để vừa phạt nặng lỗi lớn vừa quay lại đơn vị gốc; **`R²`** (`r2_score`) bằng $1 - \\frac{\\sum (y - \\hat{y})^2}{\\sum (y - \\bar{y})^2}$, so sánh tổng sai số bình phương của mô hình với việc luôn đoán bằng trung bình $\\bar{y}$ (`1.0` hoàn hảo, `0.0` bằng đoán trung bình, âm nếu tệ hơn đoán trung bình).",
                   why: "Chọn thước đo khớp với rủi ro bài toán: cần phạt nặng sai số cực đoan dùng `RMSE`, cần ổn định với ngoại lệ dùng `MAE`.",
                   dataMechanism:
                         "Với sai số `[1, 1, 10]`: `MAE = (1+1+10)/3 = 4.0`; `MSE = (1+1+100)/3 = 34.0`; `RMSE = sqrt(34.0) ≈ 5.83` (vọt lên vì lỗi `10` bị bình phương).",
@@ -698,34 +857,58 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  term: "Thước đo Phân loại (Confusion Matrix, Precision/Recall/F1/Macro-F1, ROC-AUC)",
+                  term: "Thước đo Phân loại (Confusion Matrix, Precision, Recall, F1 & Macro-F1)",
                   signature:
-                        'confusion_matrix | classification_report(output_dict=True, zero_division=0) | roc_auc_score | class_weight="balanced"',
-                  meaning: 'Khi 98% mẫu thuộc lớp 0, một mô hình đoán bừa toàn 0 vẫn đạt `Accuracy = 98%` nhưng vô dụng hoàn toàn với lớp 1. Ta phải nhìn sâu hơn bằng: **`Confusion Matrix`** (bảng đếm số ca đoán đúng/nhầm từng cặp lớp); **`Precision`** (trong các ca mô hình báo Dương, có bao nhiêu % là Dương thật — độ chuẩn); **`Recall`** (trong tất cả ca Dương thật, mô hình bắt được bao nhiêu % — độ phủ); **`F1`** (cân bằng Precision & Recall) và **`Macro-F1`** (trung bình cộng đều F1 của mọi lớp, không bị lớp đông áp đảo); **`ROC-AUC`** (đo khả năng xếp hạng xác suất ca Dương cao hơn ca Âm). Đặt `class_weight="balanced"` tự tăng trọng số phạt khi sai trên lớp hiếm.',
-                  why: "Đánh giá công bằng bài toán lệch lớp và xuất báo cáo ra bảng `DataFrame` để so sánh nhiều mô hình.",
+                        "confusion_matrix(y_true, y_pred) | classification_report(y_true, y_pred, output_dict=True, zero_division=0)",
+                  meaning: "Khi 98% mẫu thuộc lớp 0, một mô hình đoán bừa toàn 0 vẫn đạt `Accuracy = 98%` nhưng vô dụng hoàn toàn với lớp 1. Để nhìn rõ từng lỗi sai: **`Confusion Matrix`** là bảng đếm số ca đúng/nhầm từng cặp `(thực tế, dự đoán)` gồm `TN` (đúng Âm), `FP` (báo nhầm Dương), `FN` (bỏ sót Dương) và `TP` (đúng Dương). Từ bảng đó: **`Precision`** $= \\frac{TP}{TP + FP}$ (trong các ca báo Dương, bao nhiêu % đúng thật — độ chuẩn); **`Recall`** $= \\frac{TP}{TP + FN}$ (trong các ca Dương thật, bắt được bao nhiêu % — độ phủ); **`F1`** $= \\frac{2 \\cdot P \\cdot R}{P + R}$ (trung bình điều hòa, chỉ cao khi cả Precision lẫn Recall đều cao); và **`Macro-F1`** (trung bình cộng đều F1 của mọi lớp, không bị lớp đông che lấp).",
+                  why: "Đánh giá công bằng bài toán lệch lớp và xuất báo cáo `classification_report` ra bảng `DataFrame` để so sánh nhiều mô hình.",
                   dataMechanism:
-                        "`classification_report(..., output_dict=True)` trả về `dict` lồng nhau đọc thẳng được vào `pd.DataFrame(report).T`.",
+                        "`classification_report(..., output_dict=True, zero_division=0)` trả về `dict` lồng nhau đọc thẳng được vào `pd.DataFrame(report).T`. Trong ví dụ, lớp 1 có `TP=2, FP=1, FN=1` nên `Precision = 2/3 ≈ 0.67`, `Recall = 2/3 ≈ 0.67`, `F1 = 0.67`, còn `Macro F1 = (0.5 + 0.67)/2 ≈ 0.58`.",
                   exampleFromNotebook:
-                        'from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score\ny_true = [0, 0, 1, 1]\ny_prob = [0.1, 0.4, 0.65, 0.9]\ny_pred = [1 if p >= 0.5 else 0 for p in y_prob]\nprint("CM:\\n", confusion_matrix(y_true, y_pred))\nprint("AUC:", roc_auc_score(y_true, y_prob))\nprint("Macro:", classification_report(y_true, y_pred, output_dict=True, zero_division=0)["macro avg"])',
+                        'from sklearn.metrics import confusion_matrix, classification_report\ny_true = [0, 0, 1, 1, 1]\ny_pred = [0, 1, 1, 1, 0]\nprint("CM:\\n", confusion_matrix(y_true, y_pred))\nrep = classification_report(y_true, y_pred, output_dict=True, zero_division=0)\nprint("Class 1 F1:", round(rep["1"]["f1-score"], 2), "| Macro F1:", round(rep["macro avg"]["f1-score"], 2))',
                   exampleOutput:
-                        "CM:\n [[2 0]\n [0 2]]\nAUC: 1.0\nMacro: {'precision': 1.0, 'recall': 1.0, 'f1-score': 1.0, 'support': 4.0}",
+                        "CM:\n [[1 1]\n [1 2]]\nClass 1 F1: 0.67 | Macro F1: 0.58",
                   beginnerGotcha:
-                        "Quên `zero_division=0` trong `classification_report` sẽ gây cảnh báo chia cho 0 khi có lớp không được dự đoán lần nào. Truyền nhãn cứng `y_pred` thay vì xác suất `y_prob` vào `roc_auc_score` sẽ cho đường cong AUC bị cắt gãy thiếu chính xác.",
+                        "Quên `zero_division=0` trong `classification_report` sẽ gây cảnh báo chia cho 0 khi có lớp không được dự đoán lần nào.",
                   realWorldLink:
                         "Mở khóa `classification_report`, `ConfusionMatrixDisplay` (`income` C31, C36, C37) và `accuracy_score`, `confusion_matrix` (`us` C20, C40, C41).",
+            },
+            {
+                  id: "u-6-4-4d",
+                  unitCode: "6.4.4d",
+                  stageOrder: 6,
+                  lessonGroup: "6.4",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  term: 'Xếp hạng Xác suất (ROC-AUC) & Xử lý Lệch lớp (class_weight="balanced")',
+                  signature:
+                        'roc_auc_score(y_true, y_prob) | LogisticRegression(class_weight="balanced")',
+                  meaning: '**`ROC-AUC`** không phụ thuộc một ngưỡng cắt cố định (như `0.5`): nó quét mọi ngưỡng trên xác suất dự đoán lớp dương (`y_prob`) để vẽ đường cong giữa tỷ lệ bắt đúng ca dương (`TPR`) và tỷ lệ báo nhầm trên ca âm (`FPR`). Diện tích dưới đường cong (`AUC`) đo khả năng mô hình **xếp xác suất của một ca Dương cao hơn một ca Âm** (`0.5` tương đương đoán ngẫu nhiên, `1.0` là xếp hạng tách biệt hoàn toàn). Còn khi huấn luyện trên dữ liệu lệch lớp, đặt **`class_weight="balanced"`** tự động tăng trọng số phạt khi đoán sai lớp hiếm theo tỉ lệ nghịch tần suất lớp.',
+                  why: "Đánh giá chất lượng xếp hạng xác suất tổng thể qua `ROC-AUC` và giúp mô hình không bỏ mặc lớp thiểu số khi `.fit()`.",
+                  dataMechanism:
+                        "Trên tập lệch `5:1`, đặt `class_weight=\"balanced\"` làm mô hình phạt nặng lỗi trên lớp `1` hơn lớp `0`, đẩy xác suất dự đoán cho lớp `1` tại `x=5` lên `0.31` (cao hơn đáng kể so với mô hình không cân bằng trọng số).",
+                  exampleFromNotebook:
+                        'from sklearn.metrics import roc_auc_score\nfrom sklearn.linear_model import LogisticRegression\nimport numpy as np\ny_true = [0, 0, 1, 1]\ny_prob = [0.1, 0.4, 0.65, 0.9]\nprint("ROC-AUC:", roc_auc_score(y_true, y_prob))\nX = np.array([[0], [1], [2], [3], [4], [9]])\ny = np.array([0, 0, 0, 0, 0, 1])  # Lệch lớp 5:1\nclf_bal = LogisticRegression(class_weight="balanced").fit(X, y)\nprint("Balanced pred [5]:", clf_bal.predict([[5]]), "proba:", clf_bal.predict_proba([[5]]).round(2))',
+                  exampleOutput:
+                        "ROC-AUC: 1.0\nBalanced pred [5]: [0] proba: [[0.69 0.31]]",
+                  beginnerGotcha:
+                        "Truyền nhãn cứng `y_pred` (`0/1`) thay vì xác suất `y_prob` vào `roc_auc_score` làm mất toàn bộ thông tin xếp hạng theo ngưỡng.",
+                  realWorldLink:
+                        "Đo khả năng xếp hạng xác suất với `roc_auc_score` và xử lý mất cân bằng lớp lúc huấn luyện.",
             },
             {
                   id: "u-6-4-4b",
                   unitCode: "6.4.4b",
                   stageOrder: 6,
-                  lessonGroup: "6.4",
+                  lessonGroup: "6.4b",
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   term: "Hiệu chỉnh Xác suất (CalibratedClassifierCV) & Tinh chỉnh Ngưỡng (Threshold Tuning)",
                   signature:
                         "CalibratedClassifierCV(est, cv=3) | y_pred = (probs[:, 1] >= 0.3).astype(int)",
-                  meaning: "Con số `.predict_proba()` từ một số mô hình (như cây hoặc `SVC`) đôi khi quá tự tin hoặc chưa đúng tỷ lệ xác suất thực tế (vd báo `0.8` nhưng thực tế chỉ đúng 60%). **`CalibratedClassifierCV`** bọc ngoài mô hình để hiệu chỉnh lại xác suất đầu ra cho tin cậy. Sau đó, thay vì giữ cứng ngưỡng mặc định `0.5`, **Threshold Tuning** hạ ngưỡng xuống (vd `0.3`) để tăng `Recall` khi sợ bỏ sót (bệnh/gian lận), hoặc nâng lên (vd `0.7`) để tăng `Precision` khi sợ báo nhầm.",
+                  meaning: "Con số `.predict_proba()` từ một số mô hình chưa được hiệu chỉnh chuẩn xác suất: chẳng hạn `DecisionTree` chỉ lấy tỷ lệ lớp ở lá (hay ra `0.0`/`1.0`), còn `SVC` tối ưu khoảng cách lề chứ không tối ưu xác suất. **`CalibratedClassifierCV`** bọc ngoài mô hình và dùng Cross-Validation để học một phép ánh xạ giúp xác suất đầu ra sát với tần suất đúng thực tế (vd mức `0.8` thực sự đúng khoảng `80%`). Sau đó, thay vì giữ cứng ngưỡng mặc định `0.5`, **Threshold Tuning** hạ ngưỡng xuống (vd `0.3`) để tăng `Recall` khi sợ bỏ sót (bệnh/gian lận), hoặc nâng lên (vd `0.7`) để tăng `Precision` khi sợ báo nhầm.",
                   why: "Điều chỉnh quyết định mô hình theo đúng chi phí sai lầm ngoài thực tế.",
                   dataMechanism:
                         "`(probs[:, 1] >= 0.3)` biến mọi xác suất từ `0.3` trở lên thành lớp `1`, giúp bắt được nhiều ca dương hơn.",
@@ -742,7 +925,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-4-4c",
                   unitCode: "6.4.4c",
                   stageOrder: 6,
-                  lessonGroup: "6.4",
+                  lessonGroup: "6.4b",
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
@@ -754,7 +937,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`joblib.dump(pipe, buffer)` tuần tự hóa đối tượng Python/NumPy; `joblib.load(buffer)` khôi phục lại đúng đối tượng `Pipeline` đã fit.",
                   exampleFromNotebook:
-                        'import io, joblib\nfrom sklearn.linear_model import LogisticRegression\nclf = LogisticRegression().fit([[0], [1], [5], [6]], [0, 0, 1, 1])\nbuf = io.BytesIO()\njoblib.dump(clf, buf)\nbuf.seek(0)\nloaded = joblib.load(buf)\nprint("Loaded pred:", loaded.predict([[5.5]]))',
+                        'import io, joblib\nfrom sklearn.linear_model import LogisticRegression\nclf = LogisticRegression().fit([[0], [1], [5], [6]], [0, 0, 1, 1])\nbuf = io.BytesIO()  # Dùng bộ đệm trong RAM thay cho đường dẫn file để chạy thử an toàn\njoblib.dump(clf, buf)\nbuf.seek(0)\nloaded = joblib.load(buf)\nprint("Loaded pred:", loaded.predict([[5.5]]))',
                   exampleOutput: "Loaded pred: [1]",
                   beginnerGotcha:
                         "Chỉ lưu mô hình cuối mà quên lưu bộ `StandardScaler` / `OneHotEncoder` đi kèm sẽ khiến dữ liệu mới không được chuẩn hóa đúng như lúc học — giải pháp tốt nhất là bọc tất cả vào một `Pipeline` rồi `joblib.dump(pipe, ...)` cả khối.",
@@ -764,47 +947,67 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   id: "u-6-4-5",
                   unitCode: "6.4.5",
                   stageOrder: 6,
-                  lessonGroup: "6.4",
+                  lessonGroup: "6.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  term: "Kiểm định Giả thuyết (p-value, ttest_ind, chi2_contingency) & Tương quan (pearsonr vs spearmanr)",
-                  signature:
-                        "stats.ttest_ind(a, b) | stats.chi2_contingency(table) | stats.pearsonr vs stats.spearmanr",
-                  meaning: 'Khi mô hình A hơn mô hình B `1.5%`, làm sao biết đó là hơn thật hay chỉ do ngẫu nhiên? **Kiểm định giả thuyết** đặt giả thuyết rỗng $H_0$ ("không có khác biệt/liên hệ nào") rồi tính **`p-value`** (xác suất nhận được kết quả ít nhất cực đoan như quan sát, nếu $H_0$ và các giả định của phép kiểm định đúng; nếu nhỏ hơn ngưỡng đã chọn, chẳng hạn `0.05`, ta có bằng chứng để bác bỏ $H_0$, nhưng `p-value` không phải xác suất $H_0$ đúng). **`ttest_ind`** so sánh trung bình 2 nhóm số độc lập; **`chi2_contingency`** kiểm tra liên hệ giữa 2 biến phân loại trên bảng tần suất `crosstab`. Về đo tương quan 2 biến số: **`pearsonr`** đo độ thẳng **tuyến tính** (dễ bị outlier kéo lệch), còn **`spearmanr`** đo xu hướng tăng/giảm **đơn điệu theo thứ tự hạng** (kháng outlier mạnh).',
-                  why: "Tránh kết luận vội vàng từ chênh lệch ngẫu nhiên trên cỡ mẫu nhỏ và đo đúng tương quan khi dữ liệu phi tuyến hoặc có ngoại lệ.",
+                  term: "Kiểm định Giả thuyết Thống kê (p-value, ttest_ind & chi2_contingency)",
+                  signature: "stats.ttest_ind(a, b) | stats.chi2_contingency(table)",
+                  meaning: 'Khi mô hình A hơn mô hình B `1.5%` trên vài lần chạy, làm sao biết đó là khác biệt thật hay chỉ do dao động ngẫu nhiên? **Kiểm định giả thuyết** đặt giả thuyết rỗng $H_0$ ("không có khác biệt hay liên hệ nào") rồi tính **`p-value`** — xác suất quan sát được kết quả cực đoan ít nhất như mẫu hiện tại nếu $H_0$ và các giả định kiểm định đúng (lưu ý `p-value` **không phải** xác suất $H_0$ đúng). Nếu `p-value` nhỏ hơn ngưỡng chọn trước (thường `0.05`), ta bác bỏ $H_0$. **`ttest_ind(a, b)`** so sánh trung bình 2 nhóm số độc lập; **`chi2_contingency(table)`** kiểm tra xem 2 biến phân loại có liên hệ với nhau không trên bảng tần suất chéo (`pd.crosstab`).',
+                  why: "Tránh kết luận vội vàng từ chênh lệch ngẫu nhiên trên cỡ mẫu nhỏ và kiểm định liên hệ giữa các biến phân loại khi khám phá dữ liệu.",
                   dataMechanism:
-                        "Mỗi hàm trả về cặp `(statistic, p_value)`: nếu `p_value < 0.05`, kết quả có ý nghĩa thống kê ở mức 5%.",
+                        "`ttest_ind` trả về `(t_stat, p_value)`; `chi2_contingency` trả về 4 giá trị `(chi2_stat, p_value, dof, expected)`. Trong ví dụ, cả hai `p-value` (`0.0018` và `2.2e-05`) đều nhỏ hơn `0.05`.",
                   exampleFromNotebook:
-                        'from scipy import stats\nimport numpy as np\n_, p_t = stats.ttest_ind([0.81, 0.82, 0.80], [0.75, 0.74, 0.76])\nchi2, p_c, _, _ = stats.chi2_contingency([[30, 10], [10, 30]])\nr_p, _ = stats.pearsonr([1, 2, 3, 4, 100], [2, 4, 6, 8, 9])\nr_s, _ = stats.spearmanr([1, 2, 3, 4, 100], [2, 4, 6, 8, 9])\nprint("p_ttest:", round(p_t, 4), "p_chi2:", round(p_c, 6))\nprint("Pearson:", round(r_p, 2), "Spearman:", round(r_s, 2))',
-                  exampleOutput:
-                        "p_ttest: 0.0018 p_chi2: 2.2e-05\nPearson: 0.64 Spearman: 1.0",
+                        'from scipy import stats\n_, p_t = stats.ttest_ind([0.81, 0.82, 0.80], [0.75, 0.74, 0.76])\nchi2, p_c, _, _ = stats.chi2_contingency([[30, 10], [10, 30]])\nprint("p_ttest:", round(p_t, 4), "| p_chi2:", round(p_c, 6))',
+                  exampleOutput: "p_ttest: 0.0018 | p_chi2: 2.2e-05",
                   beginnerGotcha:
-                        "Đừng thần thánh hóa `p < 0.05`: với bảng hàng trăm nghìn dòng, một khác biệt cực nhỏ vô nghĩa thực tế cũng cho `p < 1e-10`! Ngoài ra `pearsonr` bị điểm ngoại lệ `100` kéo tụt xuống `0.64` trong khi `spearmanr` vẫn nhận ra xu hướng tăng tuyệt đối `1.0`.",
+                        'Đừng đồng nhất `p < 0.05` với "khác biệt lớn có ích thực tế": với bảng hàng trăm nghìn dòng, một chênh lệch cực nhỏ vô nghĩa ngoài đời cũng cho `p < 1e-10`.',
                   realWorldLink:
-                        'Giải thích cơ sở khoa học cho lưu ý *"chênh 1–3% có thể là nhiễu"* (`us` C35) và kiểm định EDA bảng (`income`).',
+                        'Giải thích cơ sở khoa học cho lưu ý *"chênh 1–3% có thể là nhiễu"* (`us` C35) và kiểm định biến phân loại (`income`).',
+            },
+            {
+                  id: "u-6-4-5c",
+                  unitCode: "6.4.5c",
+                  stageOrder: 6,
+                  lessonGroup: "6.4b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  term: "Đo Tương quan Tuyến tính vs Đơn điệu (pearsonr vs spearmanr)",
+                  signature: "stats.pearsonr(x, y) | stats.spearmanr(x, y)",
+                  meaning: "Để đo mức độ đi cùng nhau giữa 2 cột số (hệ số tương quan `r` trong `[-1, 1]`, gần `+1` là cùng tăng, gần `-1` là nghịch chiều, gần `0` là không có xu hướng), `scipy.stats` cung cấp hai phép đo: **`pearsonr`** đo mức độ dữ liệu bám theo một **đường thẳng tuyến tính** (rất nhạy với điểm ngoại lệ); còn **`spearmanr`** đổi các giá trị thành **thứ tự hạng (rank)** trước rồi mới đo tương quan, nên đo được **xu hướng tăng/giảm đơn điệu** (kể cả đường cong) và kháng ngoại lệ rất mạnh.",
+                  why: "Chọn đúng hệ số tương quan giúp không bỏ sót mối liên hệ phi tuyến hoặc bị vài điểm ngoại lệ bóp méo kết luận.",
+                  dataMechanism:
+                        "Cả hai hàm trả về cặp `(r, p_value)`. Trong ví dụ `[1, 2, 3, 4, 100]` vs `[2, 4, 6, 8, 9]`, điểm ngoại lệ `100` kéo `pearsonr` tụt xuống `0.64` vì lệch khỏi đường thẳng, còn `spearmanr` thấy thứ tự hạng tăng khớp hoàn toàn nên đạt `1.0`.",
+                  exampleFromNotebook:
+                        'from scipy import stats\nx = [1, 2, 3, 4, 100]\ny = [2, 4, 6, 8, 9]\nr_p, p_p = stats.pearsonr(x, y)\nr_s, p_s = stats.spearmanr(x, y)\nprint("Pearson:", round(r_p, 2), "| Spearman:", round(r_s, 2))',
+                  exampleOutput: "Pearson: 0.64 | Spearman: 1.0",
+                  beginnerGotcha:
+                        "**Tương quan cao (`r ≈ 0.9`) không chứng minh quan hệ nhân quả** (hai biến có thể cùng chịu ảnh hưởng bởi một biến thứ 3). Ngoài ra `pearsonr = 0` chỉ có nghĩa là không có quan hệ *đường thẳng*, vẫn có thể có quan hệ chữ U đối xứng.",
+                  realWorldLink:
+                        "Đo tương quan đặc trưng số khi phân tích dữ liệu (EDA) có điểm ngoại lệ hoặc quan hệ phi tuyến.",
             },
             {
                   id: "u-6-4-5b",
                   unitCode: "6.4.5b",
                   stageOrder: 6,
-                  lessonGroup: "6.4",
+                  lessonGroup: "6.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   term: "Phân phối Xác suất với scipy.stats (norm, binom: pdf, cdf, ppf)",
                   signature:
                         "stats.norm(loc=0, scale=1).cdf(1.96) | .ppf(0.975) | stats.binom(n=10, p=0.5).pmf(5)",
-                  meaning: "Để tính xác suất hay tìm ngưỡng phân vị lý thuyết thay vì đếm thủ công, `scipy.stats` cung cấp các đối tượng phân phối như **`norm`** (phân phối chuẩn hình chuông cho số liên tục) và **`binom`** (phân phối nhị thức đếm số lần thành công trong `n` lần tung). Cả hai dùng chung bộ phương thức chuẩn: **`.pdf(x)`** / **`.pmf(k)`** (mật độ / xác suất tại đúng giá trị đó), **`.cdf(x)`** (xác suất tích lũy $P(X \\le x)$), và **`.ppf(q)`** (hàm ngược: cho xác suất `q` để tìm lại ngưỡng giá trị $x$).",
+                  meaning: "Để tính xác suất hay tìm ngưỡng phân vị lý thuyết thay vì đếm thủ công, `scipy.stats` cung cấp các đối tượng phân phối như **`norm`** (phân phối chuẩn hình chuông cho số liên tục với trung bình `loc` và độ lệch chuẩn `scale`) và **`binom`** (phân phối nhị thức đếm số lần thành công trong `n` lần thử độc lập, xác suất mỗi lần là `p`). Cả hai dùng chung bộ phương thức chuẩn: **`.pdf(x)`** / **`.pmf(k)`** (mật độ tại `x` / xác suất tại đúng số nguyên `k`), **`.cdf(x)`** (xác suất tích lũy $P(X \\le x)$), và **`.ppf(q)`** (hàm ngược: cho xác suất tích lũy `q` để tìm lại ngưỡng giá trị $x$).",
                   why: "Tính nhanh khoảng tin cậy, ngưỡng phân vị chuẩn hóa (`z-score`) và kiểm tra xác suất lý thuyết.",
                   dataMechanism:
-                        "Với chuẩn tắc `norm(0, 1)`: `cdf(1.96) ≈ 0.975` (97.5% diện tích nằm bên trái `1.96`), và hàm ngược `ppf(0.975) ≈ 1.96`.",
+                        "Với chuẩn tắc `norm(0, 1)`: `cdf(1.96) ≈ 0.975` (97.5% diện tích nằm bên trái `1.96`), và hàm ngược `ppf(0.975) ≈ 1.96`. Với `binom(10, 0.5)`: xác suất ra đúng `5` mặt ngửa trong `10` lần tung là `pmf(5) ≈ 0.246`.",
                   exampleFromNotebook:
                         'from scipy import stats\ndist_n = stats.norm(loc=0, scale=1)\ndist_b = stats.binom(n=10, p=0.5)\nprint("norm cdf(1.96):", round(dist_n.cdf(1.96), 3), "ppf(0.975):", round(dist_n.ppf(0.975), 2))\nprint("binom pmf(5):", round(dist_b.pmf(5), 3))',
                   exampleOutput:
                         "norm cdf(1.96): 0.975 ppf(0.975): 1.96\nbinom pmf(5): 0.246",
                   beginnerGotcha:
-                        "Phân phối liên tục như `norm` dùng `.pdf()` (mật độ xác suất — có thể lớn hơn `1`!), còn phân phối rời rạc như `binom` mới dùng `.pmf()` (xác suất đúng bằng `k`).",
+                        "Phân phối liên tục như `norm` dùng `.pdf()` (**chiều cao hàm mật độ** — có thể lớn hơn `1` vì xác suất là diện tích dưới đường cong, không phải chiều cao tại một điểm!), còn phân phối rời rạc như `binom` mới dùng `.pmf()` (xác suất đúng bằng `k`, luôn nằm trong `[0, 1]`).",
                   realWorldLink:
                         "Tính khoảng tin cậy và xác suất trong phân tích thống kê dữ liệu.",
             },
@@ -820,13 +1023,13 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prompt: "Trong `scikit-learn`, quy ước đặt dấu gạch dưới ở cuối tên thuộc tính (như `mean_`, `classes_`, `best_score_`) biểu thị điều gì?",
                   options: [
                         "Thuộc tính riêng tư cấm người dùng đọc từ bên ngoài lớp",
-                        "Thuộc tính chứa tham số/thống kê được học ra sau khi chạy `.fit()`",
-                        "Siêu tham số do người dùng truyền vào lúc khởi tạo mô hình",
-                        "Phương thức nội bộ chuẩn bị bị xóa bỏ ở phiên bản sau",
+                        "Thuộc tính chứa giá trị học được sau khi chạy hàm `.fit()`",
+                        "Siêu tham số truyền vào lúc khởi tạo lớp với `.fit()`",
+                        "Phương thức nội bộ chuẩn bị bị xóa bỏ ở bản cập nhật sau",
                   ],
                   correctIndex: 1,
                   explanation:
-                        "Mọi thuộc tính sinh ra trong quá trình học từ dữ liệu sau `.fit()` đều kết thúc bằng một dấu `_` (còn siêu tham số truyền lúc khởi tạo không có `_`).",
+                        "Các thuộc tính được sinh ra từ dữ liệu sau khi gọi `.fit()` trong `scikit-learn` theo quy ước kết thúc bằng một dấu `_` (khác với siêu tham số truyền lúc khởi tạo).",
             },
             {
                   id: "q-6-1-1-b",
@@ -857,8 +1060,8 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   options: [
                         "load_iris",
                         "make_classification",
-                        "train_test_split",
-                        "StandardScaler",
+                        "load_wine",
+                        "load_digits",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -874,10 +1077,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-1-2"],
                   prompt: "Khi phân loại mức thu nhập `INCOME_CLASS` (tạo ra từ cột thu nhập `PERNP`), điều gì xảy ra nếu quên bỏ cột `PERNP` ra khỏi ma trận đầu vào `X`?",
                   options: [
-                        "Tốc độ huấn luyện chậm đi đáng kể do dư thêm một cột số thực lớn",
-                        "Cột `PERNP` tự động bị loại bỏ khi gọi hàm `train_test_split`",
-                        "Độ chính xác gần 100% giả tạo vì đã học thẳng từ biến đáp án (Target Leakage)",
-                        "Scikit-learn báo `ValueError` vì `X` và `y` không được trùng đơn vị",
+                        "Tốc độ huấn luyện chậm hơn do dư thêm một cột số thực có giá trị lớn",
+                        "Cột `PERNP` tự động bị loại bỏ khi gọi phương thức `.fit(X, y)`",
+                        "Điểm kiểm tra tăng cao giả tạo vì mô hình học thẳng từ biến đáp án",
+                        "Scikit-learn báo lỗi `ValueError` vì `X` và `y` không được cùng đơn vị",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -909,14 +1112,14 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-1-3", "u-6-1-3b"],
-                  prompt: "Chuỗi thao tác nào dưới đây gây ra lỗi **Data Leakage** nghiêm trọng?",
+                  prompt: "Trong đoạn code chuẩn hóa dưới đây, thao tác nào gây lỗi **Data Leakage** nghiêm trọng?",
                   codeSnippet:
                         "scaler = StandardScaler()\nX_train_s = scaler.fit_transform(X_train)\nX_test_s = scaler.fit_transform(X_test)",
                   options: [
-                        "Khởi tạo `StandardScaler()` mà không truyền tham số `with_mean=True`",
-                        "Chạy `fit_transform(X_train)` trước khi tách cột nhãn phân loại",
-                        "Truyền `X_train` dưới dạng mảng NumPy 2D thay vì Pandas DataFrame",
-                        "Gọi `.fit_transform(X_test)` khiến scaler học lại `mean/std` của chính tập test",
+                        "Khởi tạo `StandardScaler()` mà không truyền tham số trước khi chuẩn hóa",
+                        "Chạy `.fit_transform(X_train)` trước khi tách riêng các cột nhãn phân loại",
+                        "Truyền `X_train` dưới dạng mảng NumPy 2D thay vì bảng Pandas DataFrame",
+                        "Gọi `.fit_transform(X_test)` làm scaler học lại thống kê trên tập test",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -932,10 +1135,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-1-3"],
                   prompt: "Vì sao phải gọi `train_test_split` **trước** khi tính các ngưỡng chia nhóm thu nhập `.quantile(1/3)`?",
                   options: [
-                        "Để tránh thông tin phân bố của tập `Test` rò rỉ vào ngưỡng chia nhãn của tập `Train`",
-                        "Vì hàm `.quantile()` của Pandas không chạy được trên toàn bộ DataFrame",
-                        "Để hàm `train_test_split` tự động chuyển cột số thành kiểu `int64`",
-                        "Vì `stratify=y` chỉ hoạt động khi chưa có bất kỳ cột số thực nào",
+                        "Tránh rò rỉ phân bố tập `Test` vào ngưỡng chia nhãn tập `Train`",
+                        "Vì hàm `.quantile()` của Pandas không chạy trên cả bảng dữ liệu",
+                        "Để `train_test_split` tự động chuyển cột số sang kiểu `int64`",
+                        "Vì `stratify=y` chỉ chạy khi chưa có các cột số thực liên tục",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -953,7 +1156,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                         "`RobustScaler`",
                         "`StandardScaler`",
                         "`MinMaxScaler`",
-                        "`PolynomialFeatures`",
+                        "`SimpleImputer`",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -968,10 +1171,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-1-4b"],
                   prompt: 'Khi dùng `OneHotEncoder()`, quên truyền tham số `handle_unknown="ignore"` sẽ gây ra lỗi gì khi dự đoán trên tập `Test`?',
                   options: [
-                        "Mọi cột chữ tự động bị xóa sạch khỏi bảng dữ liệu",
-                        "Chương trình báo lỗi crash nếu tập `Test` xuất hiện một nhãn chữ mới chưa từng có ở `Train`",
-                        "Tất cả các dòng ở tập `Test` bị gộp chung thành một cột duy nhất",
-                        "Mô hình tự động chuyển sang dùng `OrdinalEncoder` thay thế",
+                        "Mọi cột dạng chuỗi bị tự động xóa sạch khỏi bảng dữ liệu đầu vào",
+                        "Chương trình ném `ValueError` nếu `Test` có nhãn mới chưa gặp ở `Train`",
+                        "Mọi dòng lạ ở tập `Test` bị gộp chung thành một cột danh mục duy nhất",
+                        "Bộ biến đổi tự động chuyển sang dùng `OrdinalEncoder` để thay thế",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -1014,7 +1217,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "sklearn_ml",
                   questionType: "confusable",
-                  prerequisites: ["u-6-1-5b"],
+                  prerequisites: ["u-6-1-5b", "u-6-1-5c"],
                   prompt: "Phương pháp tuyển chọn đặc trưng nào thuộc nhóm **Wrapper** (huấn luyện mô hình lặp lại để loại dần các cột yếu nhất)?",
                   options: [
                         "`SelectKBest`",
@@ -1054,10 +1257,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-2-1b"],
                   prompt: "Điểm khác biệt đặc trưng giữa phạt `L1` (`Lasso`) và phạt `L2` (`Ridge`) trên vector trọng số `w` là gì?",
                   options: [
-                        "`L1` luôn làm trọng số tăng lớn hơn để tối đa hóa độ chính xác",
-                        "`L1` có xu hướng đẩy các trọng số kém quan trọng về đúng `0`; `L2` co nhỏ đều trọng số gần `0`",
-                        "`L2` chỉ chạy được cho bài toán phân loại, còn `L1` chỉ dùng cho hồi quy",
-                        "`L1` không có siêu tham số điều chỉnh độ mạnh của hình phạt",
+                        "`L1` làm tăng biên độ mọi trọng số để tối đa hóa độ chính xác",
+                        "`L1` đẩy trọng số yếu về đúng `0`; `L2` co đều trọng số gần `0`",
+                        "`L2` chỉ chạy cho bài toán phân loại, còn `L1` chỉ dùng hồi quy",
+                        "`L1` không có siêu tham số `alpha` để chỉnh độ mạnh hình phạt",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -1072,10 +1275,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-2-1"],
                   prompt: "Dù tên có chữ `Regression`, mô hình `LogisticRegression` thực chất giải quyết loại bài toán nào?",
                   options: [
-                        "Bài toán Phân loại (Classification) dự đoán xác suất và nhãn lớp rời rạc",
+                        "Bài toán Phân loại dự đoán xác suất và nhãn lớp rời rạc",
                         "Bài toán Hồi quy dự đoán giá nhà liên tục không giới hạn",
-                        "Bài toán Phân cụm không cần nhãn `y`",
-                        "Bài toán Giảm chiều dữ liệu thay thế cho `PCA`",
+                        "Bài toán Phân cụm gom nhóm dữ liệu không cần cột nhãn `y`",
+                        "Bài toán Học không giám sát chỉ tìm mẫu ngoại lai bất thường",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -1087,7 +1290,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
-                  prerequisites: ["u-6-2-2"],
+                  prerequisites: ["u-6-2-2b"],
                   prompt: "Vì sao dữ liệu sau khi qua `StandardScaler` không đưa thẳng được vào `MultinomialNB`?",
                   options: [
                         "Mô hình `MultinomialNB` chỉ hỗ trợ bài toán hồi quy biến số liên tục",
@@ -1101,23 +1304,22 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
             },
             {
                   id: "q-6-2-3-a",
-                  notebookId: "income_prediction",
-                  cellIndex: 29,
+                  notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "concept",
-                  prerequisites: ["u-6-2-3", "u-6-2-3b", "u-6-2-3c"],
+                  prerequisites: ["u-6-2-3", "u-6-2-3d", "u-6-2-3b", "u-6-2-3c"],
                   prompt: "Chọn tất cả phát biểu đúng về `DecisionTree`, `RandomForest`, `SVC` và `Pipeline`:",
                   options: [
                         "`RandomForest` huấn luyện nhiều cây trên các mẫu ngẫu nhiên rồi tổng hợp để giảm phương sai",
-                        "`make_pipeline(StandardScaler(), SVC())` tự động tránh Data Leakage khi đánh giá trên từng tập",
+                        "Khi fit riêng trên tập train/từng fold CV, `make_pipeline(StandardScaler(), SVC())` tránh rò rỉ dữ liệu tiền xử lý",
                         '`SVC` với `kernel="rbf"` không bị ảnh hưởng khi các cột đặc trưng lệch thang đo `10^5` lần',
                         "`DecisionTree` không giới hạn `max_depth` dễ học vẹt sát từng điểm dữ liệu train",
                   ],
                   correctIndex: 0,
                   correctIndices: [0, 1, 3],
                   explanation:
-                        "`SVC` dựa vào khoảng cách nên cực kỳ nhạy với thang đo (bắt buộc phải scale trước khi đưa vào `SVC`).",
+                        "`SVC` dựa vào khoảng cách nên nhạy cảm với thang đo (cần scale trước); đặt `StandardScaler` trong `Pipeline` giúp chỉ học thống kê từ phần train khi chạy đánh giá hoặc CV.",
             },
             {
                   id: "q-6-2-3-b",
@@ -1125,12 +1327,12 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "confusable",
-                  prerequisites: ["u-6-2-3", "u-6-2-3c"],
+                  prerequisites: ["u-6-2-3", "u-6-2-3d", "u-6-2-3c"],
                   prompt: "Mô hình nào dưới đây dựa vào **khoảng cách / biên hình học** trong không gian đặc trưng nên rất nhạy cảm nếu quên chuẩn hóa thang đo (`StandardScaler`)?",
                   options: [
                         "`DecisionTreeClassifier`",
                         "`RandomForestClassifier`",
-                        "`GradientBoostingClassifier`",
+                        "`DecisionTreeRegressor`",
                         "`SVC`",
                   ],
                   correctIndex: 3,
@@ -1147,9 +1349,9 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prompt: "Lợi ích chính của việc ghép `StandardScaler()` và `SVC()` vào cùng một `make_pipeline(...)` là gì?",
                   options: [
                         "Tự động chuyển mọi cột văn bản sang số nguyên không cần mã hóa",
-                        "Giúp `SVC` chạy trực tiếp trên GPU CUDA mà không cần CPU",
-                        "Tự động tách biệt `fit_transform` trên tập train và `transform` trên tập val/test",
-                        "Loại bỏ hoàn toàn nhu cầu chia dữ liệu thành tập train và tập test",
+                        "Giúp `SVC` tự động dò lưới siêu tham số mà không cần tạo `Grid`",
+                        "Tự động tách biệt `fit_transform` ở train và `transform` ở test",
+                        "Loại bỏ hoàn toàn nhu cầu tách dữ liệu thành tập train và tập test",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -1161,17 +1363,17 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "sklearn_ml",
                   questionType: "confusable",
-                  prerequisites: ["u-6-2-4", "u-6-2-3"],
+                  prerequisites: ["u-6-2-4", "u-6-2-3d"],
                   prompt: "Điểm khác biệt kiến trúc giữa `RandomForest` và `GradientBoosting` là gì?",
                   options: [
-                        "`RandomForest` xây cây độc lập song song; `GradientBoosting` xây tuần tự sửa sai số",
+                        "`RandomForest` xây cây độc lập song song; `GradientBoosting` xây tuần tự sửa pseudo-residual theo độ dốc âm của loss",
                         "`GradientBoosting` chỉ chạy được phân loại nhị phân, còn `RandomForest` chạy đa lớp",
                         "`RandomForest` bắt buộc chuẩn hóa mọi đặc trưng về `[0, 1]` trước khi chia cây",
                         "Mọi cây thành phần trong `GradientBoosting` luôn giữ mặc định `max_depth=None`",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`RandomForest` là Bagging (song song giảm variance), còn `GradientBoosting` là Boosting (tuần tự giảm bias theo phần dư).",
+                        "`RandomForest` là Bagging (song song giảm variance), còn `GradientBoosting` là Boosting (xây cây tuần tự giảm bias dựa trên pseudo-residual / độ dốc âm của hàm mất mát).",
             },
             {
                   id: "q-6-2-4b-a",
@@ -1179,13 +1381,13 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
-                  prerequisites: ["u-6-2-4b"],
+                  prerequisites: ["u-6-2-4c"],
                   prompt: "Vì sao `StackingClassifier` sử dụng Cross-Validation out-of-fold nội bộ để tạo đầu vào cho `final_estimator`?",
                   options: [
-                        "Để chuyển toàn bộ nhãn lớp thành số âm",
-                        "Để `final_estimator` học trên dự đoán trung thực chưa từng thấy, tránh overfit nặng",
-                        "Vì `final_estimator` chỉ chấp nhận dữ liệu chưa chuẩn hóa",
-                        "Để giảm số lượng mô hình nền xuống còn 1 mô hình",
+                        "Chuyển toàn bộ các nhãn lớp đầu vào thành các số âm liên tiếp",
+                        "Cho `final_estimator` học trên dự đoán out-of-fold, tránh overfit",
+                        "Bắt buộc `final_estimator` chỉ nhận các đặc trưng chưa chuẩn hóa",
+                        "Giảm số lượng mô hình nền xuống còn đúng 1 mô hình duy nhất",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -1220,7 +1422,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   options: [
                         "Nhóm đặc biệt chứa các dòng có giá trị bị thiếu `NaN`",
                         "Cụm lớn nhất tìm thấy trong toàn bộ tập dữ liệu",
-                        "Các điểm cô lập được gán nhãn nhiễu (`noise`/`outlier`)",
+                        "Các điểm cô lập không đủ mật độ được gán nhãn nhiễu",
                         "Tâm hình học trung bình của toàn bộ tập dữ liệu",
                   ],
                   correctIndex: 2,
@@ -1254,10 +1456,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-3-3b"],
                   prompt: "Cách sử dụng nào dưới đây là **sai nguyên tắc** đối với `t-SNE`?",
                   options: [
-                        "Chạy `PCA` giảm từ 256 xuống 50 chiều trước khi chạy `t-SNE` để tăng tốc độ tính",
-                        "Kiểm tra trực quan xem các điểm dữ liệu cùng nhãn có tụ gần nhau cục bộ không",
-                        "Chiếu embedding 256 chiều xuống 2D để vẽ biểu đồ phân tán quan sát độ tách cụm",
-                        "Đưa `TSNE(n_components=2)` vào `Pipeline` rồi gọi `.transform(X_test)` để dự đoán",
+                        "Chiếu dữ liệu nhiều chiều xuống 2D để quan sát cụm điểm gần nhau",
+                        "Kiểm tra trực quan xem các điểm cùng nhãn có tụ gần nhau hay không",
+                        "Vẽ biểu đồ phân tán 2D nhằm khảo sát mức độ tách cụm cục bộ",
+                        "Dùng `TSNE` trong `Pipeline` để gọi `.transform(X_test)` khi suy luận",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -1270,7 +1472,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-3-3", "u-6-3-3b"],
-                  prompt: "Khi cần giảm chiều trên ma trận thưa (sparse matrix từ văn bản TF-IDF) hoặc chỉ muốn vẽ trực quan 2D cụm lân cận, cặp lựa chọn tương ứng là gì?",
+                  prompt: "Khi cần giảm chiều trên ma trận thưa (chứa nhiều số `0`, như bảng đếm từ văn bản) hoặc chỉ muốn vẽ trực quan 2D cụm lân cận, cặp lựa chọn tương ứng là gì?",
                   options: [
                         "`TruncatedSVD` cho ma trận thưa; `TSNE` để vẽ trực quan `2D`/`3D`",
                         "`TSNE` cho ma trận thưa; `PCA` để sinh nhãn lớp giả",
@@ -1368,18 +1570,18 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
-                  questionType: "concept",
+                  questionType: "confusable",
                   prerequisites: ["u-6-4-3"],
-                  prompt: "Khi đánh giá mô hình hồi quy, giá trị `r2_score(y_true, y_pred) < 0` (âm) có ý nghĩa gì?",
+                  prompt: "So với `MAE`, vì sao `RMSE` nhạy cảm hơn nhiều khi tập test có vài mẫu dự đoán sai lệch cực lớn?",
                   options: [
-                        "Mô hình đạt độ chính xác tuyệt đối không có sai số",
-                        "Mô hình dự đoán còn **tệ hơn** cả đường cơ sở đoán hằng số trung bình `mean(y_true)`",
-                        "Toàn bộ giá trị nhãn `y_true` đều là số âm",
-                        "Hàm `r2_score` gặp lỗi chia cho 0 do dữ liệu có giá trị `NaN`",
+                        "Vì `RMSE` bình phương từng sai số trước khi lấy trung bình và khai căn",
+                        "Vì `RMSE` luôn cộng thêm giá trị tuyệt đối lớn nhất vào tổng sai số",
+                        "Vì `RMSE` bỏ qua toàn bộ các sai số nhỏ hơn `1.0` khi đánh giá",
+                        "Vì `RMSE` chỉ tính trên 10% mẫu có sai số lớn nhất trong tập test",
                   ],
-                  correctIndex: 1,
+                  correctIndex: 0,
                   explanation:
-                        "`R² = 1` là hoàn hảo, `R² = 0` tương đương đoán bằng trung bình `mean(y_true)`, và `R² < 0` nghĩa là mô hình dự đoán kém hơn cả đường cơ sở đơn giản đó.",
+                        "Do bình phương sai số `(y - y_hat)^2` trước khi tính trung bình và lấy căn bậc hai, một sai lệch lớn bị khuếch đại mạnh trên `RMSE` so với `MAE`.",
             },
             {
                   id: "q-6-4-4-a",
@@ -1393,7 +1595,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                         "Chọn ngẫu nhiên giá trị `0.25` cố định mà không cần đánh giá độ đo nào",
                         "Chỉ tìm trên tập `Train` nơi mô hình thường cho xác suất dự đoán sát `1.0`",
                         "Tìm trực tiếp trên tập `Test` sau khi đã huấn luyện xong mô hình cuối cùng",
-                        "Tìm trên tập `Validation` hoặc OOF CV trước khi khóa ngưỡng áp lên `Test`",
+                        "Tìm trên tập `Validation` hoặc kiểm chứng chéo trước khi áp lên `Test`",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -1423,7 +1625,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "confusable",
-                  prerequisites: ["u-6-4-5"],
+                  prerequisites: ["u-6-4-5c"],
                   prompt: "Khi dữ liệu tăng đều theo đường cong phi tuyến và có một vài điểm ngoại lệ rất lớn, hệ số nào đo đúng xu hướng đơn điệu hơn?",
                   options: [
                         "`scipy.stats.spearmanr`",
@@ -1537,7 +1739,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-1-3", "u-6-1-3b"],
                   prompt: "Chia chỉ số dòng thành tập train và test sao cho giữ đúng tỷ lệ nhãn `y`, sau đó áp dụng chuẩn hóa lên tập test bằng `scaler` đã fit:",
                   codeTemplate:
-                        "tr, te = train_test_split(idx, test_size=0.3, ___BLANK___=y, random_state=42)\nX_te_s = scaler.___BLANK___(X_te)",
+                        "# Đã có sẵn bộ chỉ số idx, tập test X_te và scaler đã fit trên train\ntr, te = train_test_split(idx, test_size=0.3, ___BLANK___=y, random_state=42)\nX_te_s = scaler.___BLANK___(X_te)",
                   answer: "stratify",
                   blanks: [
                         {
@@ -1582,7 +1784,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   ],
                   hint: "Tham số tắt cột toàn số `1` mặc định của `PolynomialFeatures`.",
                   explanation:
-                        "`include_bias=False` bỏ cột hằng số `1` vì mô hình tuyến tính đã tự có tham số `intercept_`.",
+                        "`include_bias=False` bỏ cột hằng số `1` vì mô hình tuyến tính đã tự quản lý hằng số chặn riêng.",
             },
             {
                   id: "fb-6-1-5",
@@ -1701,7 +1903,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-2-3"],
                   prompt: "Vẽ sơ đồ cây quyết định `dt_model` với độ sâu tối đa `3` và tô màu theo lớp:",
                   codeTemplate:
-                        "from sklearn.tree import ___BLANK___\n___BLANK___(dt_model, max_depth=3, filled=True, ax=ax)",
+                        "from sklearn.tree import ___BLANK___\n___BLANK___(dt_model, max_depth=3, filled=True)",
                   answer: "plot_tree",
                   blanks: [
                         {
@@ -1770,7 +1972,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "concept",
-                  prerequisites: ["u-6-3-1"],
+                  prerequisites: ["u-6-3-1", "u-6-3-1b"],
                   prompt: "Đọc tổng bình phương khoảng cách từ các điểm tới tâm cụm (dùng để vẽ biểu đồ Elbow chọn số cụm `k`):",
                   codeTemplate:
                         'km = KMeans(n_clusters=k, n_init="auto").fit(X_scaled)\nelbow_vals.append(km.___BLANK___)',
@@ -1879,9 +2081,9 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-1"],
-                  prompt: "Chia `5` fold kiểm chứng chéo có xáo trộn và bảo toàn đúng tỷ lệ 3 mức thu nhập trong mỗi fold:",
+                  prompt: "Chia `5` fold kiểm chứng chéo có xáo trộn và cố giữ tỷ lệ 3 mức thu nhập gần giống nhau giữa các fold:",
                   codeTemplate:
-                        "skf = ___BLANK___(n_splits=5, shuffle=True, random_state=42)",
+                        "cv_splitter = ___BLANK___(n_splits=5, shuffle=True, random_state=42)",
                   answer: "StratifiedKFold",
                   choices: [
                         "StratifiedKFold",
@@ -1889,9 +2091,9 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                         "GroupKFold",
                         "GridSearchCV",
                   ],
-                  hint: "Bộ chia CV bảo toàn phân bố tỷ lệ các lớp qua từng fold.",
+                  hint: "Bộ chia CV cố giữ phân bố tỷ lệ các lớp gần giống nhau qua từng fold.",
                   explanation:
-                        "`StratifiedKFold` giữ nguyên tỷ lệ từng lớp mục tiêu ở mọi fold.",
+                        "`StratifiedKFold` cố gắng giữ tỷ lệ từng lớp mục tiêu gần giống nhau ở các fold (không lệch phân bố dù tổng số mẫu không chia hết).",
             },
             {
                   id: "fb-6-4-2",
@@ -2024,9 +2226,9 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   inputMode: "token-bank",
                   choices: [
                         "CalibratedClassifierCV",
-                        "GridSearchCV",
-                        "StratifiedKFold",
-                        "ColumnTransformer",
+                        "CalibrationDisplay",
+                        "IsotonicRegression",
+                        "LogisticRegression",
                   ],
                   hint: "Lớp hiệu chỉnh xác suất (calibration) trong `sklearn.calibration`.",
                   explanation:
@@ -2038,45 +2240,44 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "concept",
-                  prerequisites: ["u-6-4-4"],
-                  prompt: "Xuất báo cáo phân loại dạng từ điển Python và tránh cảnh báo chia 0 khi lớp nào đó không được dự đoán:",
+                  prerequisites: ["u-6-4-4d"],
+                  prompt: "Tính điểm `ROC-AUC` trên bài toán phân loại nhị phân từ xác suất dự đoán lớp dương `y_prob`:",
                   codeTemplate:
-                        "rep = classification_report(y_true, y_pred, output_dict=___BLANK___, ___BLANK___=0)",
-                  answer: "True",
+                        "from sklearn.metrics import ___BLANK___\nauc = ___BLANK___(y_true, y_prob)",
+                  answer: "roc_auc_score",
                   blanks: [
                         {
                               id: "b1",
-                              answer: "True",
-                              hint: "Giá trị bool để trả về dict thay vì chuỗi",
+                              answer: "roc_auc_score",
+                              hint: "Tên hàm tính diện tích dưới đường cong ROC trong sklearn.metrics",
                         },
                         {
                               id: "b2",
-                              answer: "zero_division",
-                              hint: "Tham số gán giá trị khi mẫu số bằng 0",
+                              answer: "roc_auc_score",
+                              hint: "Gọi hàm vừa import với nhãn thật và xác suất dự đoán",
                         },
                   ],
                   inputMode: "token-bank",
                   choices: [
-                        "True",
-                        "zero_division",
-                        "False",
-                        "class_weight",
-                        "balanced",
+                        "roc_auc_score",
+                        "accuracy_score",
+                        "f1_score",
+                        "classification_report",
                   ],
-                  hint: "Bật trả về dict và tham số chống cảnh báo chia cho 0.",
+                  hint: "Hàm trong `sklearn.metrics` đo chất lượng phân tách theo mọi ngưỡng xác suất.",
                   explanation:
-                        "`output_dict=True` trả về `dict` dễ đưa vào `pd.DataFrame(rep).T`, còn `zero_division=0` tránh cảnh báo khi precision/recall chia cho 0.",
+                        "`roc_auc_score(y_true, y_prob)` nhận xác suất dự đoán (không dùng nhãn cứng `0/1`) để đánh giá khả năng phân tách hai lớp.",
             },
             {
                   id: "fb-6-4-5",
-                  notebookId: "general",
+                  notebookId: "income_prediction",
                   difficulty: "intermediate",
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-5"],
-                  prompt: "Chạy kiểm định Chi-bình phương trên bảng chéo hai biến phân loại `SEX` và `INCOME`:",
+                  prompt: "Chạy kiểm định Chi-bình phương trên bảng chéo hai biến phân loại `SEX` và `INCOME` từ bảng `df`:",
                   codeTemplate:
-                        'from scipy import stats\nct = pd.crosstab(df["SEX"], df["INCOME"])\nchi2, p_val, _, _ = stats.___BLANK___(ct)',
+                        'from scipy import stats\n# Giả sử df có cột "SEX" và "INCOME"\nct = pd.crosstab(df["SEX"], df["INCOME"])\nstat, p_val, _, _ = stats.___BLANK___(ct)',
                   answer: "chi2_contingency",
                   choices: [
                         "chi2_contingency",
@@ -2100,12 +2301,20 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-1-3", "u-6-1-3b"],
                   prompt: "Sắp xếp 4 bước sau theo đúng thứ tự chống Data Leakage khi chuẩn hóa và đánh giá mô hình:",
                   correctLines: [
-                        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y)",
+                        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)",
                         "scaler = StandardScaler()",
                         "X_train_scaled = scaler.fit_transform(X_train)",
                         "X_test_scaled = scaler.transform(X_test)",
                   ],
-                  hint: "Chia tập trước khi đụng tới `StandardScaler`, rồi chỉ `fit_transform` trên train và `transform` trên test.",
+                  acceptedLineOrders: [
+                        [
+                              "scaler = StandardScaler()",
+                              "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)",
+                              "X_train_scaled = scaler.fit_transform(X_train)",
+                              "X_test_scaled = scaler.transform(X_test)",
+                        ],
+                  ],
+                  hint: "Phải có `X_train`/`X_test` và `scaler` trước khi `fit_transform(X_train)`, rồi mới `transform(X_test)`.",
                   explanation:
                         "Phải tách `train`/`test` trước rồi mới `fit_transform` duy nhất trên `train` và áp lại `.transform` lên `test`.",
             },

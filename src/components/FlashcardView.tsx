@@ -253,16 +253,31 @@ export function FlashcardView({
                   </div>
                 </div>
 
-                {activeCard.realWorldLink && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-                    <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                      5. Liên hệ thực tế
+                {activeCard.realWorldLink && (() => {
+                  const { cleanText, refs } = parseRealWorldLink(activeCard.realWorldLink);
+                  if (refs.length > 0) {
+                    return (
+                      <details className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                        <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                          5. Liên hệ Notebook (mở rộng tùy chọn)
+                        </summary>
+                        <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
+                          {renderInlinePrompt(cleanText)}
+                        </p>
+                      </details>
+                    );
+                  }
+                  return (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                      <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        5. Liên hệ thực tế
+                      </div>
+                      <p className="text-sm leading-relaxed text-emerald-950">
+                        {renderInlinePrompt(cleanText)}
+                      </p>
                     </div>
-                    <p className="text-sm leading-relaxed text-emerald-950">
-                      {renderInlinePrompt(parseRealWorldLink(activeCard.realWorldLink).cleanText)}
-                    </p>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
             )}
           </div>

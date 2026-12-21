@@ -401,7 +401,7 @@ function attachModuleQuizAndSpiralReview(
     const stageQuizSteps = lessonBuckets.flat();
     const stageTarget = Math.min(
       stageQuizSteps.length,
-      Math.max(8, Math.min(20, Math.ceil(stageQuizSteps.length * 0.45)))
+      Math.max(6, Math.min(11, Math.ceil(stageQuizSteps.length * 0.3)))
     );
 
     const pickedStageSteps: LessonStep[] = [];
@@ -430,7 +430,7 @@ function attachModuleQuizAndSpiralReview(
     const spiralSteps: LessonStep[] = [];
     let updatedLessons = stage.lessons;
     if (stageIdx > 0 && priorQuizPools.length > 0) {
-      const moduleSpiralTarget = stageIdx <= 2 ? 2 : Math.min(4, priorQuizPools.length);
+      const moduleSpiralTarget = stageIdx <= 2 ? 2 : Math.min(3, priorQuizPools.length);
       const totalSpiralNeeded = moduleSpiralTarget + 1;
       const priorOffsets = priorQuizPools.map((pool, pIdx) =>
         pool.steps.length > 0 ? (stageIdx * 3 + quizRound * 2 + pIdx) % pool.steps.length : 0

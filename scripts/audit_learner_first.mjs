@@ -42,7 +42,7 @@ const CONCEPT_DETECTORS = [
     key: 'int_float_str_bool',
     label: 'Kiểu cơ bản & ép kiểu (int/float/str/bool)',
     regex: /\b(int|float|str|bool)\s*\(/,
-    taughtByCardIds: ['u-0-1-1'],
+    taughtByCardIds: ['u-0-1-1', 'u-0-1-1b'],
   },
   {
     key: 'len_type_isinstance',
@@ -78,13 +78,13 @@ const CONCEPT_DETECTORS = [
     key: 'while_loop',
     label: 'Vòng lặp while',
     regex: /^\s*while\b/m,
-    taughtByCardIds: ['u-0-2-2', 'u-0-2-2b'],
+    taughtByCardIds: ['u-0-2-2', 'u-0-2-2b', 'u-0-2-2c'],
   },
   {
     key: 'list_append_extend',
     label: 'list .append() / .extend()',
     regex: /\.(append|extend)\s*\(/,
-    taughtByCardIds: ['u-0-3-1'],
+    taughtByCardIds: ['u-0-3-1', 'u-0-3-1e'],
   },
   {
     key: 'sort_sorted',
@@ -102,7 +102,7 @@ const CONCEPT_DETECTORS = [
     key: 'split_join',
     label: '.split() / .join()',
     regex: /\.(split|join)\s*\(/,
-    taughtByCardIds: ['u-0-3-1d', 'u-0-1-4'],
+    taughtByCardIds: ['u-0-3-1d'],
   },
   {
     key: 'enumerate_zip',
@@ -150,7 +150,7 @@ const CONCEPT_DETECTORS = [
     key: 'try_except',
     label: 'try / except / raise',
     regex: /^\s*(try:|except\b|raise\b)/m,
-    taughtByCardIds: ['u-0-4-4', 'u-0-4-4c'],
+    taughtByCardIds: ['u-0-4-4', 'u-0-4-4c', 'u-0-4-4d'],
   },
   {
     key: 'with_open',
@@ -168,7 +168,7 @@ const CONCEPT_DETECTORS = [
     key: 'pathlib_os',
     label: 'Path(...) / os.path',
     regex: /(\bPath\s*\(|\bos\.path\.|\bos\.environ\.get)/,
-    taughtByCardIds: ['u-0-4-5', 'u-0-4-5b'],
+    taughtByCardIds: ['u-0-4-5', 'u-0-4-5b', 'u-0-4-5d'],
   },
   {
     key: 'lambda_expr',
@@ -192,19 +192,19 @@ const CONCEPT_DETECTORS = [
     key: 'map_filter',
     label: 'map() / filter()',
     regex: /\b(map|filter)\s*\(/,
-    taughtByCardIds: ['u-1-2-1b', 'u-1-2-1c'],
+    taughtByCardIds: ['u-1-2-2'],
   },
   {
     key: 'functools_contextlib',
     label: 'functools / contextlib',
     regex: /\b(lru_cache|partial|contextmanager|wraps)\b/,
-    taughtByCardIds: ['u-1-2-3', 'u-1-2-4'],
+    taughtByCardIds: ['u-1-2-4', 'u-1-2-5', 'u-1-2-5b', 'u-1-2-6'],
   },
   {
     key: 'dataclass_decorator',
     label: '@dataclass',
     regex: /@dataclass\b/,
-    taughtByCardIds: ['u-1-3-3'],
+    taughtByCardIds: ['u-1-3-4'],
   },
   {
     key: 'class_def',
@@ -222,7 +222,7 @@ const CONCEPT_DETECTORS = [
     key: 'classmethod_staticmethod_property',
     label: '@classmethod / @staticmethod / @property',
     regex: /@(classmethod|staticmethod|property)\b/,
-    taughtByCardIds: ['u-1-4-4', 'u-1-4-4b', 'u-1-4-4c'],
+    taughtByCardIds: ['u-1-4-4', 'u-1-4-5', 'u-1-4-6'],
   },
 ];
 

@@ -107,10 +107,10 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
   },
   {
     templateId: 'var-py-scinot',
-    topic: 'numpy_math',
+    topic: 'python_core',
     notebookId: 'shared',
     difficulty: 'basic',
-    prerequisites: ['u-2-4-4'],
+    prerequisites: ['u-0-1-4b'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -257,11 +257,11 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
       const d3 = `\`(${cols}, ${mels})\``;
       const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v + 2);
       return {
-        prompt: `[Biến thể Trace] Đoạn audio ${dur} giây ở \`sr=${sr}\` (${totalSamples} mẫu) đi qua \`melspectrogram(..., n_mels=${mels}, hop_length=${hop})\`. Shape mảng NumPy trả về xấp xỉ là gì?`,
+        prompt: `[Biến thể Trace] Đoạn audio ${dur} giây ở \`sr=${sr}\` (${totalSamples} mẫu) đi qua \`melspectrogram(..., n_mels=${mels}, hop_length=${hop})\` (với \`center=True\` mặc định). Shape mảng NumPy trả về là gì?`,
         codeSnippet: `mels = librosa.feature.melspectrogram(y=waveform, sr=${sr}, n_mels=${mels}, hop_length=${hop})`,
         options,
         correctIndex,
-        explanation: `Chiều 0 bằng n_mels (${mels}), chiều 1 là số khung thời gian xấp xỉ (${totalSamples} // ${hop}) + 1 = ${cols}.`,
+        explanation: `Chiều 0 bằng n_mels (${mels}), chiều 1 (khi center=True) là số khung thời gian (${totalSamples} // ${hop}) + 1 = ${cols}.`,
       };
     },
   },
@@ -270,7 +270,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'librosa_audio',
     notebookId: 'urbansound8k',
     difficulty: 'intermediate',
-    prerequisites: ['u-7-1-1'],
+    prerequisites: ['u-7-1-1', 'u-7-1-1b'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -309,7 +309,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'librosa_audio',
     notebookId: 'urbansound8k',
     difficulty: 'intermediate',
-    prerequisites: ['u-7-1-2', 'u-2-4-1'],
+    prerequisites: ['u-7-1-2', 'u-7-1-2b', 'u-2-4-1'],
     variantCount: 6,
     build: (v) => {
       const nMfccs = [13, 20, 32, 40, 48, 64];
@@ -369,7 +369,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'sklearn_ml',
     notebookId: 'income_prediction',
     difficulty: 'intermediate',
-    prerequisites: ['u-6-4-1'],
+    prerequisites: ['u-6-1-3'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -406,16 +406,16 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     variantCount: 6,
     build: (v) => {
       const cases = [
-        { c: ['C=1', 'C=10', 'C=50'], tr: [0.72, 0.91, 0.99], va: [0.68, 0.76, 0.71], best: 1 },
-        { c: ['depth=5', 'depth=12', 'depth=30'], tr: [0.70, 0.85, 0.98], va: [0.69, 0.78, 0.72], best: 1 },
-        { c: ['lr=1e-4', 'lr=3e-4', 'lr=3e-3'], tr: [0.80, 0.88, 0.94], va: [0.75, 0.83, 0.77], best: 1 },
-        { c: ['C=0.5', 'C=5', 'C=100'], tr: [0.74, 0.86, 0.99], va: [0.73, 0.81, 0.74], best: 1 },
-        { c: ['depth=4', 'depth=8', 'depth=25'], tr: [0.79, 0.84, 0.97], va: [0.77, 0.79, 0.71], best: 1 },
-        { c: ['n=50', 'n=200', 'n=500'], tr: [0.82, 0.92, 0.96], va: [0.78, 0.84, 0.80], best: 1 },
+        { c: ['C=1', 'C=10', 'C=50'], tr: [0.72, 0.91, 0.99], va: [0.68, 0.76, 0.71], best: 1, over: 2, under: 0 },
+        { c: ['depth=5', 'depth=12', 'depth=30'], tr: [0.81, 0.89, 0.98], va: [0.79, 0.75, 0.70], best: 0, over: 2, under: 1 },
+        { c: ['lr=1e-4', 'lr=3e-4', 'lr=3e-3'], tr: [0.74, 0.88, 0.93], va: [0.71, 0.79, 0.84], best: 2, over: 1, under: 0 },
+        { c: ['C=0.5', 'C=5', 'C=100'], tr: [0.74, 0.86, 0.99], va: [0.73, 0.81, 0.74], best: 1, over: 2, under: 0 },
+        { c: ['depth=4', 'depth=8', 'depth=25'], tr: [0.82, 0.87, 0.97], va: [0.80, 0.78, 0.71], best: 0, over: 2, under: 1 },
+        { c: ['n=50', 'n=200', 'n=500'], tr: [0.78, 0.88, 0.93], va: [0.75, 0.81, 0.85], best: 2, over: 1, under: 0 },
       ];
       const item = cases[v % cases.length];
-      const overfitIdx = 2;
-      const underIdx = 0;
+      const overfitIdx = item.over;
+      const underIdx = item.under;
       const correct = `\`${item.c[item.best]}\``;
       const d1 = `\`${item.c[overfitIdx]}\``;
       const d2 = `\`${item.c[underIdx]}\``;
@@ -425,7 +425,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
         prompt: `[Biến thể] Thử 3 cấu hình cho ra cặp (Train, Val) lần lượt là ${item.c.map((n, i) => `${n}: (${item.tr[i]}, ${item.va[i]})`).join('; ')}. Nên chọn cấu hình nào?`,
         options,
         correctIndex,
-        explanation: `Luôn chọn theo điểm Validation cao nhất (${item.va[item.best]}); cấu hình đạt Train ${item.tr[overfitIdx]} nhưng Val tụt xuống ${item.va[overfitIdx]} đang bị overfit.`,
+        explanation: `Trong các cấu hình thử nghiệm, chọn cấu hình có điểm Validation cao nhất (${item.va[item.best]}); tránh dùng điểm Train (${item.tr[overfitIdx]}) khi Val thấp hơn (${item.va[overfitIdx]}) vì đó là dấu hiệu overfit.`,
       };
     },
   },
@@ -436,7 +436,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'pandas_dm',
     notebookId: 'income_prediction',
     difficulty: 'intermediate',
-    prerequisites: ['u-4-2-4', 'u-4-3-2'],
+    prerequisites: ['u-4-2-4'],
     variantCount: 6,
     build: (v) => {
       const cases = [

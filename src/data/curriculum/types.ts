@@ -73,6 +73,8 @@ export interface ReorderQuestion {
   prompt: string;
   /** Correct top-to-bottom order of code lines */
   correctLines: string[];
+  /** Optional additional valid orders when independent lines can be swapped */
+  acceptedLineOrders?: string[][];
   hint: string;
   explanation: string;
 }

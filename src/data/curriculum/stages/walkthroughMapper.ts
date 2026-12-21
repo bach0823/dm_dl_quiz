@@ -23,7 +23,7 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
     stageOrder: 1,
     lessonGroup: '1.1',
     topic: 'python_intermediate',
-    prerequisites: ['u-1-1-1', 'u-0-4-5', 'u-0-3-4', 'u-0-3-1'],
+    prerequisites: ['u-1-1-1', 'u-1-1-1b', 'u-0-4-4b', 'u-0-4-6b', 'u-0-3-4', 'u-0-3-1'],
   },
   'wt-inc-cell4': {
     stageOrder: 4,
@@ -41,7 +41,7 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
     stageOrder: 4,
     lessonGroup: '4.3',
     topic: 'pandas_dm',
-    prerequisites: ['u-4-3-1', 'u-0-3-2', 'u-4-3-2'],
+    prerequisites: ['u-4-3-1', 'u-0-3-2', 'u-4-3-2', 'u-0-4-5', 'u-4-1-2'],
   },
   'wt-us-cell6': {
     stageOrder: 5,
@@ -71,7 +71,7 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
     stageOrder: 6,
     lessonGroup: '6.4',
     topic: 'sklearn_ml',
-    prerequisites: ['u-6-4-2', 'u-6-4-4', 'u-0-4-5'],
+    prerequisites: ['u-6-4-2', 'u-6-4-4', 'u-0-4-6c'],
   },
   'wt-inc-cell35-38': {
     stageOrder: 6,
@@ -87,15 +87,15 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
   },
   'wt-us-cell10': {
     stageOrder: 7,
-    lessonGroup: '7.1',
+    lessonGroup: '7.1b',
     topic: 'librosa_audio',
     prerequisites: ['u-1-1-3', 'u-2-2-3', 'u-7-1-3'],
   },
   'wt-us-cell12': {
-    stageOrder: 7,
-    lessonGroup: '7.1',
-    topic: 'librosa_audio',
-    prerequisites: ['u-4-3-4', 'u-7-1-2', 'u-7-1-3'],
+    stageOrder: 8,
+    lessonGroup: '8.3',
+    topic: 'pytorch_cnn',
+    prerequisites: ['u-4-3-4', 'u-7-1-2', 'u-7-1-3', 'u-8-1-2'],
   },
   'wt-us-cell19': {
     stageOrder: 7,
@@ -107,7 +107,7 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
     stageOrder: 8,
     lessonGroup: '8.1',
     topic: 'pytorch_cnn',
-    prerequisites: ['u-0-4-5', 'u-1-3-1', 'u-8-1-2'],
+    prerequisites: ['u-1-3-1', 'u-8-1-2'],
   },
   'wt-us-cell21': {
     stageOrder: 8,

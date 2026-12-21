@@ -573,6 +573,7 @@ export function App() {
             <LessonPlayer
               lesson={activeLesson}
               nextLesson={nextAfterActiveLesson}
+              roadmapScope={state.path.roadmapScope}
               initialStepIndex={state.path.stepIndexByLesson[activeLesson.id] ?? 0}
               mcqAnswers={state.mcq.answersById}
               fillAnswers={state.fillBlank.answersById}

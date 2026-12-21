@@ -6,37 +6,55 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
       topic: "python_intermediate",
       title: "Giai đoạn 1: Python Intermediate, OOP & Concurrency",
       description:
-            "Comprehension, lambda, *args/**kwargs, Iterator/Generator, map/filter, Enclosing & Closures, Decorator, functools, contextlib, Enum, itertools, dataclass, logging, pytest, argparse/tqdm, OOP đầy đủ và Concurrency.",
-      outcome: "Đọc vững mọi kỹ thuật Python Intermediate, lớp Dataset/Module OOP và xử lý song song thực chiến.",
+            "Comprehension, lambda, *args/**kwargs, Iterator/Generator, map/filter, Enclosing & Closures, Decorator, functools, contextlib, OOP đầy đủ & Magic Methods, stdlib, dataclass/logging/pytest/argparse và Concurrency.",
+      outcome: "Đọc vững mọi kỹ thuật Python Intermediate, lớp OOP, giao thức dunder và xử lý đồng thời thực chiến.",
       lessons: [
             {
                   groupCode: "1.1",
                   title: "Comprehension, lambda & Đóng/Bung Tham số (*args, **kwargs)",
-                  subtitle: "Biểu thức comprehension & scope cục bộ, hàm lambda, sorted(key=...) và * / **.",
+                  subtitle: "Biểu thức comprehension & scope cục bộ, hàm lambda, sorted(key=...) và đóng gói/bung đối số.",
                   difficulty: "basic",
             },
             {
                   groupCode: "1.2",
-                  title: "Iterator, Generator, Closures, Decorator, functools & contextlib",
-                  subtitle: "iter/next/yield, map/filter, Enclosing/nonlocal/late-binding, @decorator, partial/lru_cache và @contextmanager.",
+                  title: "Iterator, Generator & Xử lý lười",
+                  subtitle: "iter/next/StopIteration, hàm generator yield, generator expression và map/filter.",
+                  difficulty: "intermediate",
+            },
+            {
+                  groupCode: "1.2b",
+                  title: "Scope LEGB, Closures, Decorator & Công cụ Hàm",
+                  subtitle: "LEGB/Closure, nonlocal, late-binding, @decorator/@wraps, partial, lru_cache & @contextmanager.",
                   difficulty: "intermediate",
             },
             {
                   groupCode: "1.3",
-                  title: "OOP Đầy đủ: Từ class & Kế thừa đến Magic Methods",
-                  subtitle: "__init__/self, attr vs method, super().__init__(), __len__/__getitem__, @classmethod/@property.",
+                  title: "OOP Cốt lõi: class, Kế thừa, Đóng gói & Phương thức",
+                  subtitle: "__init__/self, attr vs method/chaining, super(), _internal/__name, @property, @classmethod & @staticmethod.",
+                  difficulty: "intermediate",
+            },
+            {
+                  groupCode: "1.3b",
+                  title: "OOP Nâng cao: Magic Methods (Giao thức Dunder)",
+                  subtitle: "__len__/__getitem__, __str__/__repr__, __call__ và __enter__/__exit__.",
                   difficulty: "intermediate",
             },
             {
                   groupCode: "1.4",
-                  title: "Mô-đun, Thư viện Chuẩn, Enum, dataclass, Logging, Kiểm thử & CLI",
-                  subtitle: "__main__, collections, random/re, itertools, Enum, Type Hints/@dataclass, logging, pytest & argparse.",
+                  title: "Mô-đun & Thư viện Chuẩn Cốt lõi",
+                  subtitle: "import/__main__, collections, random, time/warnings, re & itertools.",
+                  difficulty: "intermediate",
+            },
+            {
+                  groupCode: "1.4b",
+                  title: "Kỹ thuật Phần mềm: Enum, Type Hints, dataclass, Logging, Test & CLI",
+                  subtitle: "Enum, Type Hints, @dataclass, logging, pytest/unittest & argparse.",
                   difficulty: "intermediate",
             },
             {
                   groupCode: "1.5",
                   title: "[Mở rộng] Đồng thời & Bất đồng bộ (Thread, Process & Async)",
-                  subtitle: "Phần mở rộng nâng cao: GIL, threading vs multiprocessing, concurrent.futures và asyncio.",
+                  subtitle: "Phần mở rộng nâng cao: GIL & ThreadPoolExecutor, ProcessPoolExecutor và asyncio.",
                   difficulty: "advanced",
             },
       ],
@@ -49,21 +67,45 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_intermediate",
-                  term: "List, Dict, Set Comprehension & Phạm vi cục bộ",
+                  term: "List Comprehension & Phạm vi cục bộ",
                   signature:
-                        "[expr for x in xs if cond] | {k: v for k in ks} | {expr for x in xs}",
-                  meaning: "**Vấn đề:** Muốn tạo một `list`, `dict` hoặc `set` mới từ dữ liệu có sẵn, cách viết thông thường phải khởi tạo biến rỗng (`res = []`), viết vòng `for`, rồi gọi `.append()` nhiều dòng.\n**Comprehension** là cú pháp viết gọn việc **lặp + lọc + biến đổi** thành **1 biểu thức duy nhất**:\n- **List comprehension** `[expr for x in xs]`: tạo `list` mới.\n- **Dict comprehension** `{k: v for x in xs}`: tạo `dict` với cặp `key: value`.\n- **Set comprehension** `{expr for x in xs}`: dùng ngoặc nhọn `{...}` nhưng **không có dấu `:`**, tự loại bỏ phần tử trùng lặp.\n\n**Hai vị trí của `if`:**\n- `if cond` đặt **cuối** (sau `for`): dùng để **lọc** — phần tử nào sai điều kiện bị bỏ qua.\n- `A if cond else B` đặt **trước `for`** (biểu thức 3 ngôi): giữ **mọi** phần tử, nhưng chọn `A` nếu đúng hoặc `B` nếu sai.",
-                  why: "Giúp code khởi tạo, lọc và biến đổi dữ liệu ngắn gọn, đọc một lượt thấy ngay cấu trúc kết quả mà không cần biến tạm trung gian.",
+                        "[expr for x in xs if cond] | [A if cond else B for x in xs]",
+                  meaning: "**Vấn đề:** Muốn tạo một `list` mới từ dữ liệu có sẵn, cách viết thông thường phải tạo `res = []`, mở vòng `for`, rồi gọi `.append()` nhiều dòng.\n**List comprehension** là cú pháp gom việc **lặp + biến đổi (+ lọc)** thành **1 biểu thức duy nhất** trong ngoặc vuông `[...]`, tương ứng trực tiếp với vòng `for` + `.append()`.\n**Hai vị trí của `if`:**\n- `if cond` đặt **cuối** (sau `for`): dùng để **lọc** — phần tử làm `cond` sai bị bỏ qua.\n- `A if cond else B` đặt **trước `for`** (biểu thức 3 ngôi): giữ **mọi** phần tử, nhưng chọn `A` nếu đúng hoặc `B` nếu sai.\n**Phạm vi cục bộ riêng:** Biến lặp bên trong comprehension (như `x` trong `[x * 10 for x in nums]`) nằm trong một **scope riêng** nên không ghi đè biến `x` cùng tên ở bên ngoài (khác với vòng `for` thường vốn làm rò rỉ biến lặp ra ngoài).",
+                  why: "Khởi tạo, lọc và biến đổi `list` trong 1 biểu thức gọn rõ mà không cần biến tạm trung gian hay làm đổi biến cùng tên bên ngoài.",
                   dataMechanism:
-                        "Python duyệt từng phần tử `x` trong `xs` từ trái sang phải trong một **phạm vi cục bộ (scope) riêng** của comprehension: biến `x` bên trong không ghi đè biến `x` cùng tên ở bên ngoài (khác với vòng `for` thường vốn làm rò rỉ `x` ra ngoài).",
+                        "1. `[x * 10 for x in nums if x > 0]` duyệt từng `x` trong `[-2, 3, 5, 3]` bên trong scope cục bộ riêng (giữ nguyên `x = 99` ở ngoài), lọc giữ `3, 5, 3` rồi nhân `10` thành `[30, 50, 30]`.\n2. `[x if x > 0 else 0 for x in nums]` giữ cả 4 phần tử và biến `-2` thành `0` → `[0, 3, 5, 3]`.",
                   exampleFromNotebook:
-                        'x = 99\ncols = ["SEX", "MAR"]\ndict_values = {c: {} for c in cols}\nnums = [-2, 3, 5, 3]\npositive = [n * 10 for n in nums if n > 0]\nclamped = [n if n > 0 else 0 for n in nums]\nunique_pos = {n for n in nums if n > 0}\nprint(x, dict_values, positive, clamped, sorted(unique_pos))',
+                        'x = 99\nnums = [-2, 3, 5, 3]\npositive = [x * 10 for x in nums if x > 0]\nclamped = [x if x > 0 else 0 for x in nums]\nprint(x, positive, clamped)',
                   exampleOutput:
-                        "99 {'SEX': {}, 'MAR': {}} [30, 50, 30] [0, 3, 5, 3] [3, 5]",
+                        "99 [30, 50, 30] [0, 3, 5, 3]",
                   beginnerGotcha:
-                        "1) Viết `{}` một mình là `dict` rỗng, không phải `set` rỗng (phải viết `set()`).\n2) Đặt `if` lọc ở cuối không đi kèm `else`, còn `A if cond else B` phải đặt **trước `for`** — đặt ngược vị trí sẽ báo `SyntaxError`.\n3) Không nên lồng quá 2 vòng `for` trong một comprehension vì rất khó đọc.",
+                        "Đặt `if` lọc ở cuối không đi kèm `else`, còn `A if cond else B` phải đặt **trước `for`** — đặt ngược vị trí sẽ báo `SyntaxError`. Không nên lồng quá 2 vòng `for` trong một comprehension vì rất khó đọc.",
                   realWorldLink:
-                        "Mở khóa `dict_values = {column: {} for column in CODE_COLUMNS}` (`income` C8), `[kind for kind in kinds if not os.path.exists(...)]` (`us` C13) và `ablation_labels` (`us` C35).",
+                        "Mở khóa `[kind for kind in kinds if not os.path.exists(...)]` (`us` C13) và `ablation_labels` (`us` C35).",
+            },
+            {
+                  id: "u-1-1-1b",
+                  unitCode: "1.1.1b",
+                  stageOrder: 1,
+                  lessonGroup: "1.1",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "python_intermediate",
+                  term: "Dict & Set Comprehension ({k: v for ...} & {expr for ...})",
+                  signature:
+                        "{k: v for k in ks} | {expr for x in xs if cond}",
+                  meaning: "Tương tự List Comprehension nhưng dùng ngoặc nhọn `{...}` để dựng nhanh `dict` hoặc `set` trong một biểu thức:\n- **Dict Comprehension** `{k: v for x in xs}`: có dấu hai chấm `:` giữa khóa `k` và giá trị `v` để tạo `dict` mới (nếu trùng khóa `k`, giá trị sau ghi đè giá trị trước).\n- **Set Comprehension** `{expr for x in xs}`: cũng dùng `{...}` nhưng **không có dấu `:`**, tự động khử các phần tử trùng lặp thành `set`.\nCả hai đều có phạm vi cục bộ riêng cho biến lặp như List Comprehension.",
+                  why: "Tạo nhanh từ điển ánh xạ hoặc tập các giá trị duy nhất chỉ trong 1 dòng biểu thức mà không cần vòng lặp thủ công.",
+                  dataMechanism:
+                        "1. `{c: {} for c in cols}` lặp từng cột `c` và tạo cặp `c: {}` với một dict con `{}` mới độc lập cho mỗi khóa.\n2. `{n for n in nums if n > 0}` chỉ giữ số dương và khử số `3` bị lặp thành `{3, 5}`.",
+                  exampleFromNotebook:
+                        'cols = ["SEX", "MAR"]\ndict_values = {c: {} for c in cols}\nnums = [-2, 3, 5, 3]\nunique_pos = {n for n in nums if n > 0}\nprint(dict_values, sorted(unique_pos))',
+                  exampleOutput:
+                        "{'SEX': {}, 'MAR': {}} [3, 5]",
+                  beginnerGotcha:
+                        "Viết `{}` một mình tạo ra `dict` rỗng, **không phải** `set` rỗng (muốn tạo `set` rỗng phải viết `set()`). Nếu quên dấu `:` khi muốn tạo `dict`, biểu thức trở thành `set`!",
+                  realWorldLink:
+                        "Mở khóa `dict_values = {column: {} for column in CODE_COLUMNS}` (`income` C8).",
             },
             {
                   id: "u-1-1-2",
@@ -76,16 +118,16 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Hàm vô danh lambda & sorted(..., key=lambda ...)",
                   signature:
                         "lambda item: item[1] | sorted(rows, key=lambda r: r[1], reverse=True)",
-                  meaning: '**Vấn đề:** Khi sắp xếp danh sách các cặp như `[("siren", 0.74), ("dog_bark", 0.91)]`, `sorted(rows)` mặc định chỉ so sánh phần tử đầu (`"siren"` vs `"dog_bark"`). Muốn sắp xếp theo điểm số ở vị trí `item[1]`, ta cần truyền một **hàm quy tắc** vào tham số `key=` của `sorted()`.\n**Hàm vô danh (`lambda`)** là hàm ngắn 1 dòng không cần đặt tên bằng `def`: cú pháp `lambda tham_số: biểu_thức` nhận đầu vào, tính **duy nhất 1 biểu thức** và **tự động `return`** giá trị đó.',
-                  why: "Truyền nhanh tiêu chí trích xuất khóa sắp xếp vào `sorted(..., key=...)` hoặc quy tắc ngắn cho các hàm nhận hàm khác làm tham số mà không phải tách `def` rườm rà.",
+                  meaning: '**Vấn đề:** Khi sắp xếp danh sách các cặp như `[("siren", 0.74), ("dog_bark", 0.91)]`, `sorted(rows)` mặc định chỉ so sánh phần tử đầu (`"siren"` vs `"dog_bark"`). Muốn sắp xếp theo điểm số ở chỉ số `1`, hàm `sorted()` có tham số `key=` nhận vào **một hàm** (truyền tên hàm **không có `()`**, ví dụ `def get_score(item): return item[1]` rồi gọi `sorted(rows, key=get_score)`).\nViết riêng cả một hàm `def` chỉ để trả về `item[1]` rồi dùng đúng 1 lần khá rườm rà. **Hàm vô danh (`lambda`)** giải quyết việc này bằng cách viết hàm ngắn 1 dòng không cần đặt tên: cú pháp `lambda tham_số: biểu_thức` nhận đầu vào, tính **duy nhất 1 biểu thức** và **tự động `return`** giá trị đó.',
+                  why: "Truyền nhanh quy tắc trích xuất khóa sắp xếp vào `sorted(..., key=...)` hoặc callback ngắn mà không phải tách hàm `def` riêng lẻ.",
                   dataMechanism:
-                        "Khi chạy `sorted(rows, key=fn)`: Python đi qua từng phần tử `item` trong `rows`, gọi `fn(item)` để lấy giá trị khóa đại diện, so sánh các khóa đó (tăng dần, hoặc giảm dần nếu `reverse=True`), rồi trả về một `list` mới gồm các phần tử gốc đã sắp xếp.",
+                        "Khi chạy `sorted(f1_rows, key=lambda item: item[1], reverse=True)`: Python duyệt từng phần tử `item` trong `f1_rows`, gọi hàm `lambda` truyền `item` vào để lấy số điểm `item[1]` (`0.74`, `0.91`, `0.82`) làm khóa so sánh giảm dần (`reverse=True`), rồi trả về một `list` mới gồm các cặp tuple gốc đã sắp xếp.",
                   exampleFromNotebook:
                         'f1_rows = [("siren", 0.74), ("dog_bark", 0.91), ("horn", 0.82)]\nranked = sorted(f1_rows, key=lambda item: item[1], reverse=True)\nprint(ranked)',
                   exampleOutput:
                         "[('dog_bark', 0.91), ('horn', 0.82), ('siren', 0.74)]",
                   beginnerGotcha:
-                        "Thân `lambda` chỉ được phép chứa **1 biểu thức đơn**, tuyệt đối không đặt được câu lệnh như gán `=`, `for`, `try` hoặc từ khóa `return` bên trong (Python tự trả về kết quả biểu thức).",
+                        "Thân `lambda` chỉ được phép chứa **1 biểu thức đơn**, không viết được câu lệnh gán `=`, vòng `for`, `try` hay từ khóa `return` bên trong (Python tự trả về kết quả biểu thức).",
                   realWorldLink:
                         "Mở khóa `sorted(class_rows, key=lambda item: item[1])` vẽ F1 từng lớp (`us` C40) và `.apply(lambda ...)` (`income` C21).",
             },
@@ -97,18 +139,41 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "*args & **kwargs (lúc Định nghĩa vs lúc Gọi hàm)",
+                  term: "Đóng gói Tham số khi Định nghĩa Hàm (*args & **kwargs)",
                   signature:
-                        "def f(*args, **kwargs): ... | f(*pair_tuple) | plot(**cm_args)",
-                  meaning: 'Trong Python có 2 cách truyền đối số vào hàm: **positional argument** (truyền theo thứ tự vị trí, vd `span(0.85, 1.15)`) và **keyword argument** (truyền theo tên `tên=giá_trị`, vd `draw(cmap="Blues")`).\n**Vấn đề:** Đôi khi bạn viết hàm nhận số lượng đối số tùy ý, hoặc đang có sẵn một `tuple`/`dict` chứa cấu hình và muốn đổ toàn bộ vào hàm khác.\nDấu `*` và `**` hoạt động theo **2 chiều ngược nhau**:\n- **Lúc định nghĩa (`def f(*args, **kwargs):`):** `*` **gom** mọi đối số vị trí thừa thành một `tuple` tên `args`; `**` **gom** mọi đối số có tên thừa thành một `dict` tên `kwargs`.\n- **Lúc gọi hàm (`f(*tup, **d)`):** `*` **bung** phần tử trong `tuple`/`list` thành các đối số vị trí rời; `**` **bung** từng cặp `key: value` trong `dict` thành các đối số `key=value`.',
-                  why: "Giúp viết hàm bọc linh hoạt nhận mọi tham số và tái sử dụng một `dict` cấu hình dùng chung (`**cm_args`) hoặc cặp biên `tuple` (`*RANGE`) cho nhiều lần gọi hàm.",
+                        "def f(tag, *args, **kwargs): ...",
+                  meaning: '**Vấn đề:** Khi viết một hàm tiện ích (như hàm ghi log hoặc hàm bọc lại hàm khác), bạn không biết trước người gọi sẽ truyền bao nhiêu đối số vị trí (positional argument) hay đối số có tên (keyword argument).\nKhi đặt dấu `*` và `**` ngay ở dòng **`def`**:\n- **`*args`:** **gom** mọi đối số vị trí thừa từ vị trí đó trở đi thành một **`tuple`** tên `args` (nếu không truyền gì thêm thì `args == ()`).\n- **`**kwargs`:** **gom** mọi đối số dạng `tên=giá_trị` chưa khớp tham số nào thành một **`dict`** tên `kwargs` (nếu không truyền gì thêm thì `kwargs == {}`).\n*(Lưu ý: `args` và `kwargs` chỉ là tên đặt theo quy ước phổ biến; thứ tự khai báo trong `def` bắt buộc là: tham số thường → `*args` → `**kwargs`.)*',
+                  why: "Giúp viết các hàm nhận số lượng đầu vào linh hoạt và dễ truyền tiếp toàn bộ tham số vào hàm khác.",
                   dataMechanism:
-                        'Với `bounds = (0.85, 1.15)`, `span(*bounds)` được Python bung thành `span(0.85, 1.15)` → `0.3` (làm tròn `round(..., 2)`). Với `cfg = {"cmap": "Blues"}`, `collect(1, 2, **cfg)` nhận `1, 2` vào `args = (1, 2)` và `"cmap": "Blues"` vào `kwargs = {"cmap": "Blues"}`.',
+                        'Khi gọi `record("train", 10, 20, lr=0.01)`: `"train"` khớp tham số `tag`; hai số `10, 20` bị `*args` gom thành `tuple` `(10, 20)`; còn `lr=0.01` bị `**kwargs` gom thành `dict` `{"lr": 0.01}`. Khi gọi `record("eval")`, không có đối số thừa nên `args` là `()` và `kwargs` là `{}`.',
                   exampleFromNotebook:
-                        'def span(low, high):\n    return high - low\nbounds = (0.85, 1.15)\ncfg = {"cmap": "Blues"}\ndef collect(*args, **kwargs): return args, kwargs\nprint(round(span(*bounds), 2), collect(1, 2, **cfg))',
-                  exampleOutput: "0.3 ((1, 2), {'cmap': 'Blues'})",
+                        'def record(tag, *args, **kwargs):\n    return tag, args, kwargs\nprint(record("train", 10, 20, lr=0.01))\nprint(record("eval"))',
+                  exampleOutput:
+                        "('train', (10, 20), {'lr': 0.01})\n('eval', (), {})",
                   beginnerGotcha:
-                        'Nếu bung `**cfg` trong lời gọi mà lại truyền trùng một khóa ở ngoài (vd `draw(cmap="Reds", **cfg)` khi `cfg` cũng có `"cmap"`), Python lập tức báo `TypeError: got multiple values for keyword argument`.',
+                        "Đặt `**kwargs` trước `*args` hoặc đặt tham số vị trí thường sau `**kwargs` ở dòng `def` sẽ gây `SyntaxError`. Trong thân hàm, `args` là `tuple` (không gọi `.append()` được) còn `kwargs` là `dict`.",
+                  realWorldLink:
+                        "Nền tảng để viết hàm bọc `wrapper(*args, **kwargs)` trong Decorator ở cụm `1.2b`.",
+            },
+            {
+                  id: "u-1-1-3b",
+                  unitCode: "1.1.3b",
+                  stageOrder: 1,
+                  lessonGroup: "1.1",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Bung Đối số khi Gọi Hàm (*seq & **cfg)",
+                  signature: "span(*bounds) | plot(**cfg)",
+                  meaning: '**Vấn đề:** Ngược với lúc định nghĩa hàm, đôi khi bạn đã có sẵn một `tuple`/`list` chứa cặp biên `(0.85, 1.15)` hoặc một `dict` cấu hình `{"sep": "-", "end": "!"}`, và muốn đổ các giá trị bên trong vào một hàm nhận từng tham số rời như `def span(low, high):`.\nKhi đặt dấu `*` và `**` ngay trong **lời gọi hàm**, chúng thực hiện chiều ngược lại (**bung / unpacking**):\n- **`*seq`:** bung từng phần tử trong `tuple`/`list` `seq` thành các **đối số vị trí** rời theo đúng thứ tự.\n- **`**cfg`:** bung từng cặp `key: value` trong `dict` `cfg` thành các **đối số có tên** `key=value`.',
+                  why: "Tái sử dụng một `dict` cấu hình dùng chung (`**cm_args`) hoặc cặp biên đóng gói sẵn (`*RANGE`) cho nhiều lần gọi hàm mà không phải tách tay từng phần tử.",
+                  dataMechanism:
+                        'Với `bounds = (0.85, 1.15)`, Python bung `span(*bounds)` thành `span(0.85, 1.15)` → `0.3`. Với `cfg = {"sep": "-", "end": "!"}`, `print("A", "B", **cfg)` tương đương `print("A", "B", sep="-", end="!")`.',
+                  exampleFromNotebook:
+                        'def span(low, high):\n    return round(high - low, 2)\nbounds = (0.85, 1.15)\ncfg = {"sep": "-", "end": "!"}\nprint(span(*bounds))\nprint("A", "B", **cfg)',
+                  exampleOutput: "0.3\nA-B!",
+                  beginnerGotcha:
+                        'Nếu bung `**cfg` trong lời gọi mà lại truyền trùng một khóa ở ngoài (vd `plot_cm(cmap="Reds", **cm_args)` khi `cm_args` cũng có `"cmap"`), Python lập tức báo `TypeError: got multiple values for keyword argument`. Số phần tử bung từ `*seq` cũng phải khớp số tham số của hàm.',
                   realWorldLink:
                         "Mở khóa `random.uniform(*STRETCH_RATE_RANGE)` (`us` C11) và `ConfusionMatrixDisplay.from_predictions(..., **cm_args)` (`income` C36).",
             },
@@ -123,15 +188,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Iterator (iter / next / StopIteration)",
                   signature:
                         "it = iter(xs) | next(it) | next(it, default) → StopIteration",
-                  meaning: "**Khái niệm nền:**\n- **Iterable** là đối tượng có thể cung cấp một iterator, thường để duyệt các phần tử bằng `for`.\n- **Iterator** là đối tượng giữ vị trí hiện tại và cung cấp từng phần tử một.\n\n**Cơ chế:** `iter(xs)` yêu cầu iterator từ `xs`; với đối tượng tùy chỉnh (sẽ học chi tiết ở bài `1.3.3` về class và phương thức đặc biệt có hai dấu gạch dưới `__`), giao thức thông thường là `__iter__()` trả về iterator, còn iterator cung cấp phần tử qua `__next__()`. Mỗi `next(it)` gọi `__next__()` để lấy phần tử tiếp theo. Khi hết, `__next__()` báo bằng `StopIteration`; `next(it, default)` thay lỗi đó bằng `default`.",
-                  why: "Vòng `for` của Python thực chất ngầm gọi `iter()` rồi lặp `next()` cho tới khi gặp `StopIteration`. Hiểu cơ chế này giúp bạn biết vì sao `enumerate`, `zip` hay luồng đọc file chỉ duyệt được 1 lần và giúp xử lý dữ liệu lớn mà không nạp hết vào RAM.",
+                  meaning: "**Vấn đề:** Khi cần đọc từng phần tử từ luồng dữ liệu lớn mà không muốn nạp hết vào RAM cùng lúc, vòng `for` cần một cơ chế lấy từng mục một.\n**Hai khái niệm cốt lõi:**\n- **Iterable:** đối tượng có thể đem đi duyệt nhiều lượt (như `list`, `str`, `tuple`, `dict`).\n- **Iterator:** đối tượng giữ **con trỏ vị trí hiện tại** và chỉ cung cấp từng phần tử một theo chiều tiến tới.\n\n**Cơ chế `iter()` và `next()`:**\n- `iter(xs)` yêu cầu một iterator mới từ iterable `xs`.\n- `next(it)` lấy phần tử tiếp theo và dịch con trỏ tiến lên 1 bước.\n- Khi đã hết phần tử, `next(it)` báo hiệu kết thúc bằng ngoại lệ `StopIteration`; nếu muốn trả giá trị thay thế thay vì văng lỗi, viết `next(it, default)`.\nVòng `for` của Python thực chất ngầm gọi `iter()` một lần rồi lặp `next()` cho tới khi gặp `StopIteration` (cách tự cài giao thức này cho `class` sẽ học ở cụm `1.3b`).",
+                  why: "Hiểu vì sao `enumerate`, `zip` hay luồng đọc file chỉ duyệt được 1 lượt và nắm cơ chế kéo từng phần tử mà không nạp hết dữ liệu vào RAM.",
                   dataMechanism:
-                        'Với `it = iter([10, 20])`: `next(it)` lần 1 trả `10`; `next(it)` lần 2 trả `20`; `next(it, "done")` lần 3 thấy đã cạn nên trả `"done"` thay vì văng `StopIteration`.',
+                        'Với `it = iter([10, 20])`: `next(it)` lần 1 trả `10` và dịch con trỏ sang `20`; `next(it)` lần 2 trả `20` và chạm cuối dãy; `next(it, "done")` lần 3 thấy đã cạn nên trả `"done"` thay vì ném `StopIteration`.',
                   exampleFromNotebook:
                         'it = iter([10, 20])\nprint(next(it))\nprint(next(it))\nprint(next(it, "done"))',
                   exampleOutput: "10\n20\ndone",
                   beginnerGotcha:
-                        "Mọi iterator chỉ chạy được **đúng 1 lượt**: duyệt hết 1 vòng `for` thì lần duyệt thứ 2 trên cùng `it` sẽ cho kết quả rỗng (`[]`).",
+                        "Mọi iterator chỉ chạy được **đúng 1 lượt** và không tự quay lại đầu: sau khi đã duyệt hết, lần gọi `list(it)` tiếp theo trả về `[]` và vòng `for` thứ hai trên cùng `it` sẽ không chạy lượt nào.",
                   realWorldLink:
                         "Nền tảng của `enumerate`, `zip` (`income` C8) và cơ chế lấy batch trong `DataLoader` (`us` C16).",
             },
@@ -143,20 +208,43 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Generator (yield) & Generator Expression",
+                  term: "Generator Function (yield — Tạm dừng & Giữ trạng thái)",
                   signature:
-                        "def gen(): yield val | (expr for x in xs if cond)",
-                  meaning: "**Vấn đề:** Tự viết một lớp iterator hoàn chỉnh rất dài dòng. Python cung cấp **Generator** — hàm tự động tạo iterator chỉ bằng từ khóa `yield`.\n**Cơ chế `yield`:** Khác với `return` (trả giá trị và hủy toàn bộ hàm), khi gặp `yield`, hàm **tạm dừng**, trả ra 1 giá trị và **đóng băng toàn bộ biến cục bộ** tại dòng đó. Lần gọi `next()` tiếp theo, hàm chạy tiếp ngay sau `yield`.\n**Generator Expression:** Dùng ngoặc tròn `(...)` thay cho `[...]` (vd `(x for x in xs if x > 0)`) để tạo generator 1 dòng theo kiểu **tính lười (lazy)** — chỉ tính từng phần tử khi cần, không tạo `list` trung gian trong RAM.",
-                  why: "Tính tổng điều kiện trên hàng triệu phần tử hoặc sinh dữ liệu theo lô (streaming) mà gần như không tốn thêm RAM.",
+                        "def count_up(n): for i in range(1, n + 1): yield i * 10",
+                  meaning: "**Vấn đề:** Muốn tự tạo một luồng sinh từng phần tử theo nhu cầu (streaming) thay vì dồn hết vào `return [ ... ]` tốn RAM.\n**Generator function** là hàm có chứa từ khóa **`yield`** thay cho `return`:\n- **Khác biệt `return` vs `yield`:** `return` trả kết quả và **hủy** luôn trạng thái hàm; khi gặp `yield`, hàm **tạm dừng**, trả ra 1 giá trị và **đóng băng toàn bộ biến cục bộ cùng dòng code đang đứng**. Lần gọi `next()` tiếp theo, hàm chạy tiếp ngay từ dòng sau `yield`.\n- **Khi mới gọi `gen = count_up(3)`:** Thân hàm **chưa chạy dòng nào**; Python chỉ trả về một đối tượng generator (là một iterator) đang sẵn sàng chờ lệnh `next(gen)`.",
+                  why: "Sinh chuỗi giá trị hoặc đọc dữ liệu lớn từng phần theo yêu cầu mà không phải tạo danh sách khổng lồ trong RAM.",
                   dataMechanism:
-                        "Gọi `gen = count_up(3)` chưa chạy vòng `for` ngay mà chỉ trả về đối tượng generator đang chờ. `next(gen)` lần 1 chạy đến `yield 10` rồi dừng; `next(gen)` lần 2 chạy tiếp đến `yield 20` rồi dừng. Ở dòng 2, `sum(x for x in [-1, 4, 6] if x > 0)` lần lượt nhận `4` và `6` từ generator expression rồi cộng thành `10`.",
+                        "`gen = count_up(3)` tạo generator đang tạm chờ trước vòng `for`. `next(gen)` lần 1 chạy `i = 1`, gặp `yield 10` rồi đóng băng; `next(gen)` lần 2 tiếp tục vòng `for` tới `i = 2`, gặp `yield 20` rồi đóng băng; `list(gen)` kéo nốt phần còn lại (`30`) rồi dừng ở `StopIteration`.",
                   exampleFromNotebook:
-                        "def count_up(n):\n    for i in range(1, n + 1):\n        yield i * 10\ngen = count_up(3)\nprint(next(gen), next(gen))\nprint(sum(x for x in [-1, 4, 6] if x > 0))",
-                  exampleOutput: "10 20\n10",
+                        "def count_up(n):\n    for i in range(1, n + 1):\n        yield i * 10\ngen = count_up(3)\nprint(next(gen), next(gen), list(gen))",
+                  exampleOutput: "10 20 [30]",
                   beginnerGotcha:
-                        "Cũng giống mọi iterator, generator chỉ tiêu thụ được **1 lần**; muốn duyệt lại từ đầu phải gọi lại hàm `count_up(3)`.",
+                        "Gọi `count_up(3)` không hề chạy lệnh bên trong ngay (nếu quên dùng `next()` hoặc `for` thì code trong hàm chưa thực thi). Giống mọi iterator, generator chỉ duyệt được **1 lần**; muốn lặp lại phải gọi lại `count_up(3)`.",
                   realWorldLink:
-                        "Mở khóa `sum(p.numel() for p in ... if p.requires_grad)` (`us` C23) và `model.parameters()` (`us` C26).",
+                        "Nền tảng cho cơ chế sinh batch tuần tự và `model.parameters()` (`us` C26).",
+            },
+            {
+                  id: "u-1-2-1c",
+                  unitCode: "1.2.1c",
+                  stageOrder: 1,
+                  lessonGroup: "1.2",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Generator Expression ((expr for ... if ...) — Tính lười)",
+                  signature:
+                        "(expr for x in xs if cond) | sum(x for x in xs if x > 0)",
+                  meaning: "**Vấn đề:** Khi viết `sum([x for x in range(1_000_000) if x > 0])`, dấu `[...]` ép Python phải tạo sẵn một `list` chứa cả triệu phần tử trong RAM rồi mới tính tổng.\n**Generator Expression** dùng **ngoặc tròn `(...)`** thay cho ngoặc vuông `[...]` để viết nhanh một generator trong 1 dòng theo kiểu **tính lười (lazy)**: không cấp phát `list` trung gian, mà chỉ tính từng phần tử một khi `next()`, `for`, hoặc `sum()` yêu cầu.\n*(Mẹo cú pháp: Khi truyền generator expression làm đối số duy nhất vào hàm như `sum(...)`, `any(...)`, `all(...)`, bạn có thể bỏ cặp ngoặc bao ngoài để viết gọn thành `sum(x for x in xs if x > 0)`.)*",
+                  why: "Tính tổng, kiểm tra điều kiện hoặc trích đặc trưng trên tập dữ liệu lớn với lượng RAM gần như bằng không.",
+                  dataMechanism:
+                        "`g = (x * 2 for x in [1, 2, 3])` chưa tính toán ngay mà chỉ tạo đối tượng generator. Ở dòng 2, `sum(x for x in [-1, 4, 6] if x > 0)` kéo lần lượt `4` và `6` từ generator expression rồi cộng thành `10` mà không tạo `list` `[4, 6]` nào.",
+                  exampleFromNotebook:
+                        "g = (x * 2 for x in [1, 2, 3])\nprint(next(g), list(g))\nprint(sum(x for x in [-1, 4, 6] if x > 0))",
+                  exampleOutput: "2 [4, 6]\n10",
+                  beginnerGotcha:
+                        "Dùng `(...)` tạo ra **generator**, **không phải** `tuple` (không có khái niệm tuple comprehension!). Vì generator dùng 1 lần, nếu gọi `list(g)` lần thứ hai trên cùng `g` sẽ chỉ nhận được `[]`.",
+                  realWorldLink:
+                        "Mở khóa `sum(p.numel() for p in ... if p.requires_grad)` (`us` C23).",
             },
             {
                   id: "u-1-2-2",
@@ -168,10 +256,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "map() & filter() (Biến đổi & Lọc lười trên Iterator)",
                   signature: "map(fn, xs) | filter(pred, xs)",
-                  meaning: "Thay vì tạo sẵn cả danh sách kết quả, `map` và `filter` trả về **iterator** xử lý từng phần tử theo yêu cầu:\n- `map(fn, xs)`: áp dụng hàm biến đổi `fn(x)` lên từng phần tử `x` của `xs`.\n- `filter(pred, xs)`: nhận một **predicate (`pred`)** — tức hàm kiểm tra trả về `True`/`False` — và chỉ giữ lại các phần tử khiến `pred(x)` đúng.",
-                  why: "Kết nối nhiều bước biến đổi và lọc trên luồng dữ liệu lớn theo kiểu lười mà không cấp phát hàng loạt `list` trung gian.",
+                  meaning: "**Vấn đề:** Khi muốn áp dụng sẵn một hàm biến đổi hoặc hàm kiểm tra lên từng phần tử của luồng dữ liệu lớn theo kiểu lười (không tạo ngay `list` trung gian), Python cung cấp hai hàm dựng sẵn trả về **iterator**:\n- **`map(fn, xs)`:** áp dụng hàm `fn(x)` lên từng phần tử `x` của `xs` (có thể truyền tên hàm `def` có sẵn như `int`, `str.strip` hoặc hàm `lambda`).\n- **`filter(pred, xs)`:** nhận một **predicate (`pred`)** — tức hàm kiểm tra trả về `True`/`False` — và chỉ giữ lại các phần tử khiến `pred(x)` đúng.",
+                  why: "Kết nối nhiều bước biến đổi và lọc trên luồng dữ liệu lớn theo kiểu lười hoặc tái sử dụng gọn hàm có sẵn như `map(int, tokens)`.",
                   dataMechanism:
-                        'Ở ví dụ dưới, `cleaned = map(...)` chưa chạy ngay; chỉ khi `list(filter(..., cleaned))` kéo từng phần tử thì `map` mới `.strip()` từng chuỗi (`" 2 "` → `"2"`), rồi `filter` kiểm tra `.isdigit()` để giữ `"1"`, `"2"`, `"4"` và loại `"bad"`.',
+                        'Ở ví dụ dưới, `cleaned = map(...)` chưa chạy ngay; chỉ khi `list(filter(..., cleaned))` kéo từng phần tử thì `map` mới gọi `.strip()` trên từng chuỗi (`" 2 "` → `"2"`), rồi `filter` kiểm tra `.isdigit()` để giữ `"1"`, `"2"`, `"4"` và loại `"bad"`.',
                   exampleFromNotebook:
                         'raw_nums = ["1", " 2 ", "bad", "4"]\ncleaned = map(lambda s: s.strip(), raw_nums)\ndigits_only = list(filter(lambda s: s.isdigit(), cleaned))\nprint(digits_only)',
                   exampleOutput: "['1', '2', '4']",
@@ -184,44 +272,90 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   id: "u-1-2-3",
                   unitCode: "1.2.3",
                   stageOrder: 1,
-                  lessonGroup: "1.2",
+                  lessonGroup: "1.2b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Tầng Enclosing (LEGB), Closures (nonlocal) & Bẫy Late-Binding",
+                  term: "Quy tắc LEGB & Closure (Hàm con nhớ biến Hàm cha)",
                   signature:
-                        "LEGB | nonlocal count | [lambda i=i: i for i in range(3)]",
-                  meaning: '**Phạm vi (Scope)** là vùng code nơi một tên biến tồn tại. Khi bạn dùng một tên biến trong hàm, Python tìm nó theo thứ tự **`LEGB`**: **L**ocal (trong hàm hiện tại) → **E**nclosing (trong hàm cha bao quanh) → **G**lobal (cấp file/module) → **B**uilt-in (có sẵn của Python như `len`, `print`).\n\n**Closure:** Khi hàm cha trả về hàm con rồi kết thúc, hàm con vẫn **nhớ và dùng được biến ở tầng Enclosing** của hàm cha.\n**`nonlocal`:** Nếu hàm con chỉ *đọc* biến cha thì được, nhưng nếu *gán lại* (`count += 1`), Python mặc định tưởng `count` là biến Local mới chưa khởi tạo và báo `UnboundLocalError`. Thêm `nonlocal count` để báo Python: *"Hãy sửa biến `count` của hàm cha"*.\n**Late-Binding:** Hàm con tìm giá trị biến ở tầng Enclosing vào **lúc được gọi**, không phải lúc được tạo.',
-                  why: "Cho phép tạo bộ đếm trạng thái riêng tư hoặc hàm cấu hình động không cần biến toàn cục, đồng thời giải thích đúng nguyên lý để xây dựng Decorator ở bài kế tiếp.",
+                        "L(ocal) → E(nclosing) → G(lobal) → B(uilt-in) | def outer(k): def inner(x): ...",
+                  meaning: "**Vấn đề:** Bạn muốn tạo nhiều hàm chuyên biệt (như hàm nhân `3`, hàm nhân `10`) mà mỗi hàm tự nhớ hệ số riêng của nó, không phải truyền lại hệ số ở mỗi lần gọi và cũng không dùng biến toàn cục dễ xung đột.\n**Quy tắc tra cứu biến `LEGB`:** Ở GĐ 0 bạn đã biết Local và Global; khi có hàm lồng trong hàm, Python tìm tên biến theo đúng 4 tầng: **L**ocal (trong hàm hiện tại) → **E**nclosing (trong hàm cha bao quanh) → **G**lobal (cấp file/module) → **B**uilt-in (tên dựng sẵn như `len`, `print`).\n**Closure (Bao đóng):** Khi hàm cha `make_multiplier(k)` trả về hàm con `mul` rồi kết thúc, đáng lẽ biến cục bộ `k` bị hủy — nhưng vì `mul` vẫn tham chiếu tới `k`, Python **giữ sống biến `k` ở tầng Enclosing** gắn kèm theo `mul`.",
+                  why: "Tạo các hàm cấu hình sẵn (function factory) đóng gói dữ liệu riêng tư mà không làm bẩn không gian tên toàn cục, đồng thời là nền tảng của Decorator.",
                   dataMechanism:
-                        "`c = make_counter()` tạo `count = 0` riêng cho `c`; hai lần gọi `c()` tăng `count` lên `1` rồi `2`. Còn `[lambda: i for i in range(3)]` tạo 3 hàm cùng tra cứu chung biến `i` sau khi vòng `for` đã kết thúc ở `i = 2`, nên cả 3 đều trả `2`; thêm `i=i` (tham số mặc định) sẽ chụp cứng giá trị `0, 1, 2` ngay lúc tạo hàm.",
+                        "`triple = make_multiplier(3)` chạy `make_multiplier` với `k = 3`, tạo hàm `mul(x)` nhớ `k = 3` rồi trả về `mul`. Khi gọi `triple(5)`, hàm cha đã kết thúc nhưng `mul` tra tầng Enclosing tìm thấy `k = 3` nên tính `5 * 3 = 15`; tương tự `times10` giữ riêng `k = 10`.",
                   exampleFromNotebook:
-                        "def make_counter():\n    count = 0\n    def step():\n        nonlocal count\n        count += 1\n        return count\n    return step\nc = make_counter()\nlate = [lambda: i for i in range(3)]\nfixed = [lambda i=i: i for i in range(3)]\nprint(c(), c(), [f() for f in late], [f() for f in fixed])",
-                  exampleOutput: "1 2 [2, 2, 2] [0, 1, 2]",
+                        "def make_multiplier(k):\n    def mul(x):\n        return x * k\n    return mul\ntriple = make_multiplier(3)\ntimes10 = make_multiplier(10)\nprint(triple(5), times10(5))",
+                  exampleOutput: "15 50",
                   beginnerGotcha:
-                        "**Bẫy late-binding closure trong vòng lặp:** `[lambda: i for i in range(3)]` tạo 3 hàm cùng trỏ vào biến `i` ở scope ngoài, nên gọi hàm nào cũng trả `2`! Sửa bằng cách khóa giá trị tức thời qua tham số mặc định: `[lambda i=i: i for i in range(3)]`.",
+                        "Nhớ phân biệt `return mul` (trả về **chính đối tượng hàm** để gọi sau) với `return mul()` (chạy ngay hàm con và trả kết quả). Mỗi lần gọi `make_multiplier(...)` tạo ra một Closure với biến `k` độc lập.",
                   realWorldLink:
-                        "Mở khóa cơ chế hoạt động bên trong Decorator, callback huấn luyện và các hàm factory.",
+                        "Nền tảng trực tiếp cho Decorator và các hàm factory cấu hình callback.",
+            },
+            {
+                  id: "u-1-2-3b",
+                  unitCode: "1.2.3b",
+                  stageOrder: 1,
+                  lessonGroup: "1.2b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Sửa biến Enclosing trong Closure với nonlocal",
+                  signature:
+                        "def outer(): count = 0; def step(): nonlocal count; count += 1",
+                  meaning: "**Vấn đề:** Ở bài trước, hàm con chỉ *đọc* biến `k` của hàm cha thì chạy bình thường. Nhưng nếu hàm con viết phép gán như `count += 1`, Python mặc định coi `count` là biến **Local mới** của hàm con (chưa từng được gán ở Local) và lập tức báo lỗi **`UnboundLocalError`** (tương tự bẫy đã học với biến Global ở GĐ 0).\n**Cơ chế `nonlocal`:** Khai báo `nonlocal count` ở đầu hàm con để báo với Python: *\"Đừng tạo biến Local mới — hãy đọc và cập nhật trực tiếp biến `count` ở tầng Enclosing (hàm cha gần nhất)\"*.\n*(Khác với `global`: `nonlocal` chỉ tìm lên các hàm cha bao quanh chứ không nhảy ra cấp file Global.)*",
+                  why: "Cho phép hàm con lưu và cập nhật trạng thái riêng tư (như bộ đếm, bộ tích lũy) qua nhiều lần gọi mà mỗi Closure vẫn giữ trạng thái độc lập.",
+                  dataMechanism:
+                        "`c1 = make_counter()` tạo một ô `count = 0` riêng cho `c1`; hai lần gọi `c1()` sửa chính ô đó thành `1` rồi `2`. Gọi `c2 = make_counter()` tạo một ô `count = 0` hoàn toàn mới nên `c2()` bắt đầu lại từ `1`.",
+                  exampleFromNotebook:
+                        "def make_counter():\n    count = 0\n    def step():\n        nonlocal count\n        count += 1\n        return count\n    return step\nc1 = make_counter()\nc2 = make_counter()\nprint(c1(), c1(), c2())",
+                  exampleOutput: "1 2 1",
+                  beginnerGotcha:
+                        "Dùng `nonlocal` khi hàm cha không có biến cùng tên sẽ báo `SyntaxError: no binding for nonlocal ... found` (`nonlocal` không tự tạo biến ở cấp Global như `global`).",
+                  realWorldLink:
+                        "Giải thích cách các hàm wrapper giữ bộ đếm lượt gọi hoặc bộ nhớ trạng thái cục bộ an toàn.",
+            },
+            {
+                  id: "u-1-2-3c",
+                  unitCode: "1.2.3c",
+                  stageOrder: 1,
+                  lessonGroup: "1.2b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Bẫy Late-Binding trong Closure & Cách khóa giá trị (i=i)",
+                  signature:
+                        "late = [lambda: i for i in range(3)] | fixed = [lambda i=i: i for i in range(3)]",
+                  meaning: "**Vấn đề:** Khi tạo nhiều hàm bên trong một vòng `for` (ví dụ `[lambda: i for i in range(3)]`), người mới thường kỳ vọng gọi từng hàm sẽ in `[0, 1, 2]` — nhưng thực tế lại ra `[2, 2, 2]`!\n**Cơ chế Late-Binding (Gắn kết muộn):** Closure không sao chép *giá trị* của biến `i` lúc tạo hàm, mà chỉ giữ *liên kết tới tên biến `i`* ở phạm vi ngoài và **chỉ đi đọc giá trị của `i` vào lúc hàm thực sự được gọi**. Khi vòng `for` đã chạy xong, biến `i` mang giá trị cuối là `2`, nên cả 3 hàm đều trả về `2`.\n**Cách sửa (`i=i`):** Tham số mặc định của hàm được Python tính **ngay tại thời điểm định nghĩa hàm**. Viết `lambda i=i: i` sẽ chụp cứng giá trị tức thời `0`, `1`, `2` vào tham số Local `i` của từng hàm riêng biệt.",
+                  why: "Tránh lỗi kinh điển khi sinh nhiều callback, lambda hoặc hàm xử lý trong vòng lặp `for`.",
+                  dataMechanism:
+                        "Trong `late`, cả 3 `lambda` cùng trỏ tới một biến `i` duy nhất (kết thúc vòng lặp ở `2`), nên `[f() for f in late]` trả `[2, 2, 2]`. Trong `fixed`, vòng lặp lần lượt tạo 3 hàm với giá trị mặc định khóa sẵn `i=0`, `i=1`, `i=2`, nên `[f() for f in fixed]` trả `[0, 1, 2]`.",
+                  exampleFromNotebook:
+                        "late = [lambda: i for i in range(3)]\nfixed = [lambda i=i: i for i in range(3)]\nprint([f() for f in late], [f() for f in fixed])",
+                  exampleOutput: "[2, 2, 2] [0, 1, 2]",
+                  beginnerGotcha:
+                        "Bẫy này xảy ra với **mọi** hàm tạo trong vòng `for` (cả `def` lồng bên trong lẫn `lambda`), không chỉ riêng list comprehension.",
+                  realWorldLink:
+                        "Tránh sai lệch âm thầm khi tạo danh sách callback huấn luyện hoặc nút bấm giao diện trong vòng lặp.",
             },
             {
                   id: "u-1-2-4",
                   unitCode: "1.2.4",
                   stageOrder: 1,
-                  lessonGroup: "1.2",
+                  lessonGroup: "1.2b",
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   term: "Decorator (@, @functools.wraps)",
                   signature: "@decorator_fn | @functools.wraps(fn)",
-                  meaning: "**Vấn đề:** Bạn có 10 hàm và muốn mọi hàm đều in log hoặc đo thời gian chạy trước khi thực thi. Sao chép `print(...)` vào cả 10 hàm rất rối và khó sửa.\n**Decorator** là một hàm nhận vào hàm gốc `fn`, tạo một hàm bọc `wrapper(*args, **kwargs)` bên trong (nhờ cơ chế closure nhớ `fn`), thêm logic trước/sau khi gọi `fn(*args, **kwargs)`, rồi trả về `wrapper`.\nCú pháp `@trace_call` đặt ngay trên `def square(x):` chỉ là cách viết gọn của lệnh: `square = trace_call(square)`.\n**`@functools.wraps(fn)`:** Vì `square` đã bị tráo thành `wrapper`, gắn `@functools.wraps(fn)` lên `wrapper` giúp sao chép lại `__name__` (tên hàm) và `__doc__` (docstring — chuỗi mô tả đặt ngay đầu hàm) của hàm gốc.",
-                  why: "Gắn thêm hành vi dùng chung (ghi log, đo thời gian, tắt cơ chế tự động tính đạo hàm quanh hàm đánh giá) mà không làm rối code logic chính bên trong hàm.",
+                  meaning: "**Vấn đề:** Bạn có nhiều hàm và muốn hàm nào cũng tự in log hoặc đo thời gian chạy mà không sao chép `print(...)` vào từng hàm.\n**Decorator** là một hàm nhận vào hàm gốc `fn`, dùng Closure để tạo hàm bọc `wrapper(*args, **kwargs)` bên trong (nhận mọi kiểu tham số qua `*args, **kwargs`), thêm logic trước/sau khi gọi `fn(*args, **kwargs)`, rồi trả về `wrapper`.\nCú pháp `@trace_call` đặt ngay trên `def square(x):` chỉ là cách viết gọn của lệnh: `square = trace_call(square)` (chạy ngay lúc định nghĩa hàm).\n**`@functools.wraps(fn)`:** Vì tên `square` đã trỏ sang `wrapper`, các thông tin mô tả (**metadata**) như tên hàm `__name__` và chuỗi tài liệu `__doc__` (docstring) sẽ bị biến thành của `wrapper`. Gắn `@functools.wraps(fn)` lên `wrapper` để sao chép nguyên metadata của `fn` sang `wrapper`.",
+                  why: "Gắn thêm hành vi dùng chung (ghi log, đo thời gian, tắt tự động tính đạo hàm quanh hàm đánh giá) mà không làm rối logic chính bên trong hàm.",
                   dataMechanism:
-                        'Ngay lúc định nghĩa `def square(x):`, Python tự chạy `square = trace_call(square)`. Khi gọi `square(4)`, thực chất bạn đang gọi `wrapper(4)`: hàm in `"Calling: square"`, gọi `fn(4)` trả `16`, và nhờ `@functools.wraps(fn)` nên `square.__name__` vẫn là `"square"`.',
+                        '1. Ngay lúc định nghĩa `def square(x):`, Python chạy `square = trace_call(square)`.\n2. Khi gọi `square(4)`, thực chất bạn gọi `wrapper(4)`: hàm in `"Calling: square"`, gọi `fn(4)` trả `16`, và nhờ `@functools.wraps(fn)` nên `square.__name__` vẫn là `"square"`.',
                   exampleFromNotebook:
                         'import functools\ndef trace_call(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        print("Calling:", fn.__name__)\n        return fn(*args, **kwargs)\n    return wrapper\n@trace_call\ndef square(x): return x * x\nprint(square(4), square.__name__)',
                   exampleOutput: "Calling: square\n16 square",
                   beginnerGotcha:
-                        'Quên `@functools.wraps(fn)` làm `square.__name__` biến thành `"wrapper"` và mất docstring gốc. Nếu decorator tự nhận đối số cấu hình (dạng `@repeat(3)`), bắt buộc viết **3 tầng hàm** lồng nhau.',
+                        'Quên `@functools.wraps(fn)` làm `square.__name__` biến thành `"wrapper"` và mất docstring gốc. Nếu muốn viết decorator tự nhận đối số cấu hình (như `@repeat(3)`), phải thêm một hàm bọc ngoài trả về decorator (thành 3 tầng `def` lồng nhau).',
                   realWorldLink:
                         "Mở khóa trực tiếp `@torch.no_grad()` gắn trên hàm đánh giá mô hình (`us` C25).",
             },
@@ -229,45 +363,68 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   id: "u-1-2-5",
                   unitCode: "1.2.5",
                   stageOrder: 1,
-                  lessonGroup: "1.2",
+                  lessonGroup: "1.2b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "functools (partial & lru_cache)",
+                  term: "functools.partial (Khóa trước một phần đối số)",
                   signature:
-                        "functools.partial(fn, arg=val) | @functools.lru_cache(maxsize=128)",
-                  meaning: "Module chuẩn `functools` cung cấp các công cụ nâng cao cho hàm:\n- **`partial(fn, ...)`:** Đóng băng sẵn một phần đối số của hàm `fn` để tạo ra hàm mới gọn hơn (vd cố định `base=16` cho `int`).\n- **`@lru_cache(maxsize=...)`:** Tự động **lưu bộ nhớ đệm (memoization/cache)** kết quả trả về ứng với từng bộ đối số đầu vào vào một bảng tra cứu nội bộ. Khi hàm được gọi lại với cùng đối số, Python trả ngay kết quả đã lưu thay vì tính lại (`LRU` = Least Recently Used, tự xóa mục cũ nhất khi đầy `maxsize`).",
-                  why: "Tái sử dụng hàm tổng quát với bộ cấu hình mặc định cố định và tăng tốc hàng nghìn lần các hàm đệ quy hoặc tính toán lặp lại trùng đầu vào.",
+                        "from functools import partial | fn2 = partial(fn, arg=val)",
+                  meaning: "**Vấn đề:** Đôi khi bạn có một hàm tổng quát nhiều tham số như `int(s, base=10)` hoặc `power(base, exp)`, và muốn tạo nhanh một biến thể đã cố định sẵn một vài đối số (vd luôn chuyển hệ cơ số `16`) hoặc cần truyền vào nơi chỉ nhận hàm 1 tham số.\n**`functools.partial(fn, ...)`** nhận vào hàm gốc `fn` cùng các đối số muốn **đóng băng sẵn**, rồi trả về một hàm mới gọn hơn: khi gọi hàm mới, nó tự gộp các đối số đã khóa với phần đối số bạn truyền thêm và gọi `fn`.",
+                  why: "Tái sử dụng hàm tổng quát với cấu hình mặc định cố định mà không cần viết thêm các hàm bọc `def` rườm rà.",
                   dataMechanism:
-                        '`parse_hex = partial(int, base=16)` tạo hàm mới gọi `int(s, base=16)`, nên `parse_hex("ff")` → `255`. Còn `@lru_cache(maxsize=64)` trên `fib(n)` giúp mỗi giá trị `fib(0)..fib(20)` chỉ tính đúng 1 lần thay vì tính lặp lại theo cấp số mũ, trả về `6765` tức thì.',
+                        '`parse_hex = partial(int, base=16)` đóng băng `base=16`; khi gọi `parse_hex("ff")`, Python thực thi `int("ff", base=16)` → `255`. Tương tự `square = partial(power, exp=2)` biến `square(5)` thành `power(5, exp=2)` → `25`.',
                   exampleFromNotebook:
-                        'from functools import partial, lru_cache\nparse_hex = partial(int, base=16)\n@lru_cache(maxsize=64)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nprint(parse_hex("ff"), fib(20))',
-                  exampleOutput: "255 6765",
+                        'from functools import partial\nparse_hex = partial(int, base=16)\ndef power(base, exp): return base ** exp\nsquare = partial(power, exp=2)\nprint(parse_hex("ff"), square(5))',
+                  exampleOutput: "255 25",
                   beginnerGotcha:
-                        "Mọi tham số truyền vào hàm gắn `@lru_cache` **bắt buộc phải hashable** (`list` hoặc `dict` sẽ văng `TypeError: unhashable type`). Đặt `maxsize=None` trên luồng đầu vào luôn mới sẽ làm RAM tăng dần không giải phóng.",
+                        "Nếu bạn khóa một tham số theo **vị trí** (`partial(power, 2)`), giá trị `2` luôn điền vào tham số đầu tiên (`base=2`); muốn khóa tham số phía sau (`exp=2`) thì phải ghi rõ tên `exp=2`.",
                   realWorldLink:
-                        "Chuẩn Python Intermediate dùng cho callback cấu hình sẵn và tối ưu hàm tiện ích.",
+                        "Chuẩn Python Intermediate để cấu hình sẵn callback tiền xử lý hoặc hàm biến đổi có tham số cố định.",
+            },
+            {
+                  id: "u-1-2-5b",
+                  unitCode: "1.2.5b",
+                  stageOrder: 1,
+                  lessonGroup: "1.2b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "@functools.lru_cache (Lưu đệm kết quả hàm)",
+                  signature:
+                        "@functools.lru_cache(maxsize=128)",
+                  meaning: "**Vấn đề:** Một hàm tính toán hoặc đệ quy (như tính số Fibonacci `fib(n)`) bị gọi lặp đi lặp lại với cùng bộ đầu vào giống hệt nhau, khiến chương trình tính đi tính lại rất chậm.\n**`@functools.lru_cache(maxsize=...)`** (viết gọn `@lru_cache(maxsize=...)` từ module `functools`) tự động bọc hàm bằng một **bộ nhớ đệm (memoization/cache)** nội bộ (hoạt động như một `dict` lấy bộ đối số đầu vào làm khóa):\n- Nếu gặp bộ đối số **đã từng tính** (cache hit), Python trả ngay kết quả lưu sẵn mà không chạy lại thân hàm.\n- Nếu chưa có (cache miss), hàm chạy bình thường rồi lưu kết quả vào cache.\n- **`LRU` (Least Recently Used):** khi số mục lưu vượt `maxsize`, mục lâu nhất chưa dùng sẽ bị xóa bớt để tiết kiệm RAM.",
+                  why: "Tăng tốc hàng nghìn lần các hàm đệ quy hoặc tra cứu/tính toán thuần túy lặp lại cùng đầu vào.",
+                  dataMechanism:
+                        "Khi gắn `@lru_cache(maxsize=64)` lên `fib(n)`, lời gọi `fib(20)` chỉ tính mỗi giá trị `fib(0)..fib(20)` đúng **1 lần** rồi đọc lại từ bộ đệm (21 mục lưu trong `fib.cache_info().currsize`), cho `6765` tức thì thay vì bùng nổ hàng chục nghìn lời gọi đệ quy.",
+                  exampleFromNotebook:
+                        "from functools import lru_cache\n@lru_cache(maxsize=64)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nprint(fib(20), fib.cache_info().currsize)",
+                  exampleOutput: "6765 21",
+                  beginnerGotcha:
+                        "Vì cache dùng bảng tra kiểu `dict`, mọi đối số truyền vào hàm gắn `@lru_cache` **bắt buộc phải hashable** (`list` hoặc `dict` sẽ văng `TypeError: unhashable type`). Đặt `maxsize=None` trên luồng đầu vào luôn mới sẽ làm RAM tăng dần không giải phóng.",
+                  realWorldLink:
+                        "Tối ưu các hàm tra cứu/biến đổi lặp lại trên cùng đầu vào trong pipeline Python.",
             },
             {
                   id: "u-1-2-6",
                   unitCode: "1.2.6",
                   stageOrder: 1,
-                  lessonGroup: "1.2",
+                  lessonGroup: "1.2b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   term: "contextlib (@contextmanager)",
                   signature:
                         "@contextmanager def ctx(): try: yield resource finally: cleanup()",
-                  meaning: "**Khái niệm nền:** Khối `with ...:` dùng **Context Manager** (trình quản lý ngữ cảnh) để đảm bảo bước thiết lập luôn chạy khi vào khối và bước dọn dẹp (đóng file, nhả khóa) **luôn chạy khi thoát khối**, kể cả khi code bên trong gặp lỗi.\n**Vấn đề:** Viết một class có cặp hàm đặc biệt `__enter__` (chạy lúc vào `with`) và `__exit__` (chạy lúc thoát `with`, sẽ học ở bài `1.3.3b`) để làm context manager khá dài.\n**`@contextmanager`** (từ module `contextlib`) biến một hàm generator chứa **đúng 1 lệnh `yield`** thành context manager: phần code **trước `yield`** chạy lúc vào `with`, và phần trong **`finally:` sau `yield`** chạy lúc thoát `with`. Trong ví dụ, `time.time()` trả số giây từ mốc Unix; lấy hiệu giữa hai lần gọi để ước lượng thời gian đã trôi qua.",
-                  why: "Viết nhanh công cụ đo thời gian khối lệnh hoặc đổi cấu hình tạm thời bằng vài dòng hàm thay vì phải tạo một class cài đủ `__enter__` / `__exit__`.",
+                  meaning: "**Vấn đề:** Ở GĐ 0 bạn đã dùng `with open(...)` — một **Context Manager** (trình quản lý ngữ cảnh) đảm bảo bước thiết lập luôn chạy khi vào khối `with` và bước dọn dẹp (đóng file, nhả tài nguyên) **luôn chạy khi thoát khối**, kể cả khi code bên trong gặp lỗi. Nhưng để tự tạo một Context Manager bằng `class` (sẽ học ở bài `1.3b.4`) khá dài dòng.\n**`@contextmanager`** (từ module `contextlib`) biến một hàm generator chứa **đúng 1 lệnh `yield`** thành Context Manager:\n- Phần code **trước `yield`** chạy lúc vào khối `with`; giá trị sau `yield` (nếu có) được gán cho biến sau `as`.\n- Phần trong **`finally:` sau `yield`** luôn chạy lúc thoát khối `with`, dù bên trong có văng lỗi hay không.",
+                  why: "Viết nhanh khối quản lý tài nguyên hoặc trạng thái tạm thời chỉ bằng vài dòng hàm thay vì phải định nghĩa cả một lớp.",
                   dataMechanism:
-                        'Khi vào `with measure("loop"):`, Python chạy phần trước `yield` để ghi mốc `t0 = time.time()`, tới `yield` thì tạm dừng giao quyền cho khối `sum(range(10000))` chạy; khi khối đó xong (hoặc văng lỗi), Python chạy vào `finally:` để in thời gian đã trôi qua.',
+                        'Khi vào `with session("train") as s:`, Python chạy phần trước `yield` để in `"open train"` và giao `s = {"name": "train"}` cho thân `with` in `"work train"`; khi thân `with` chạy xong (hoặc văng lỗi), Python quay lại chạy khối `finally:` sau `yield` để in `"close train"`.',
                   exampleFromNotebook:
-                        'from contextlib import contextmanager\nimport time\n@contextmanager\ndef measure(label):\n    t0 = time.time()\n    try:\n        yield\n    finally:\n        print(f"{label}: {time.time() - t0:.4f}s")\nwith measure("loop"):\n    _ = sum(range(10000))',
-                  exampleOutput: "loop: 0.0002s  # Số giây thực tế thay đổi tùy tốc độ máy",
+                        'from contextlib import contextmanager\n@contextmanager\ndef session(name):\n    print("open", name)\n    try:\n        yield {"name": name}\n    finally:\n        print("close", name)\nwith session("train") as s:\n    print("work", s["name"])',
+                  exampleOutput: "open train\nwork train\nclose train",
                   beginnerGotcha:
-                        "Quên bọc `yield` trong `try ... finally` khiến phần dọn dẹp bị bỏ qua khi khối `with` bên trong phát sinh lỗi! Nếu hàm `@contextmanager` không `yield` hoặc `yield` quá 1 lần sẽ báo `RuntimeError`.",
+                        "Quên bọc `yield` trong `try ... finally` khiến bước dọn dẹp bị bỏ qua nếu khối `with` bên trong phát sinh lỗi! Hàm gắn `@contextmanager` bắt buộc phải có **đúng 1 lần `yield`** (0 lần hoặc >1 lần đều báo `RuntimeError`).",
                   realWorldLink:
                         "Giải thích cơ chế gọn nhẹ đằng sau các block ngữ cảnh như `with torch.no_grad():` và timer đo hiệu năng.",
             },
@@ -279,20 +436,43 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_intermediate",
-                  term: "class, object, __init__, self, attr vs method & Method Chaining",
+                  term: "class, object, __init__ & self (Nền tảng OOP)",
                   signature:
-                        "class Box: def __init__(self, n): self.n = n | obj.attr vs obj.method()",
-                  meaning: "**Vấn đề:** Khi một thực thể có nhiều dữ liệu đi kèm nhiều thao tác (như một đường ống xử lý có danh sách `items` và hàm `add`), để biến rời rạc rất dễ nhầm lẫn.\n**Khái niệm cốt lõi:**\n- **`class`** là bản thiết kế (khuôn mẫu) mô tả dữ liệu và hành vi.\n- **`object` (instance)** là thể hiện cụ thể được đúc ra từ bản thiết kế đó.\n- **`__init__(self, ...)`** là phương thức khởi tạo tự chạy ngay khi bạn tạo đối tượng (`PipelineBox()`).\n- **`self`** là tham số bắt buộc đứng đầu mọi phương thức thường, đại diện cho **chính đối tượng đang được gọi**.\n- **Thuộc tính (`obj.attr`)** là biến dữ liệu gắn trên `self` (đọc **không có `()`**), còn **Phương thức (`obj.method()`)** là hàm gắn trên lớp (gọi **có `()`**).\n- **Method Chaining (`a.b().c()`):** Khi một phương thức kết thúc bằng `return self`, ta có thể gọi nối tiếp phương thức tiếp theo theo thứ tự **trái → phải**.",
-                  why: "Gom dữ liệu và hành vi liên quan vào một khối rõ ràng, phân biệt dứt điểm giữa thuộc tính (không ngoặc) với phương thức (có ngoặc) và đọc hiểu chuỗi gọi nối tiếp.",
+                        "class Sample: def __init__(self, name): self.name = name",
+                  meaning: '**Vấn đề:** Khi một thực thể vừa có dữ liệu riêng (như tên file âm thanh, tần số lấy mẫu) vừa có các thao tác đi kèm, việc để các biến và hàm rời rạc trong `dict` rất dễ rối và dễ sai tên khóa.\n**Lập trình hướng đối tượng (OOP)** gom dữ liệu và hàm xử lý liên quan vào một cấu trúc thống nhất:\n- **`class`:** bản thiết kế (khuôn mẫu) mô tả đối tượng sẽ có dữ liệu và hành vi gì.\n- **`object` (instance):** một thực thể cụ thể được đúc ra từ bản thiết kế đó (gọi `Sample("dog", 22050)`).\n- **`__init__(self, ...)`:** phương thức khởi tạo tự động chạy ngay khi bạn tạo đối tượng mới để gán dữ liệu ban đầu.\n- **`self`:** tham số bắt buộc đứng đầu mọi phương thức thường, đại diện cho **chính đối tượng đang được tạo hoặc gọi** (Python tự truyền ngầm đối tượng vào `self`).',
+                  why: "Đóng gói dữ liệu và hành vi của một thực thể vào một khuôn mẫu rõ ràng, tái sử dụng để tạo nhiều đối tượng độc lập.",
                   dataMechanism:
-                        "Khi chạy `PipelineBox().add(10).add(20)`: 1) `PipelineBox()` tạo đối tượng mới và gọi `__init__` gán `self.items = []`; 2) `.add(10)` được Python dịch thành `PipelineBox.add(box, 10)`, thêm `10` và `return self`; 3) `.add(20)` tiếp tục chạy trên chính `self` đó, nên `box.items` là `[10, 20]`.",
+                        'Khi chạy `s = Sample("dog", 22050)`: Python cấp phát một đối tượng `Sample` mới rồi tự gọi `Sample.__init__(s, "dog", 22050)`, gán `s.name = "dog"` và `s.sr = 22050`. Khi gọi `s.describe()`, Python tự truyền `s` vào `self` để đọc `self.name` và `self.sr` → `"dog@22050"`.',
+                  exampleFromNotebook:
+                        'class Sample:\n    def __init__(self, name, sr):\n        self.name = name\n        self.sr = sr\n    def describe(self):\n        return f"{self.name}@{self.sr}"\ns = Sample("dog", 22050)\nprint(s.name, s.describe())',
+                  exampleOutput: "dog dog@22050",
+                  beginnerGotcha:
+                        "Quên viết `self` ở tham số đầu tiên của phương thức trong `class` gây `TypeError: takes 1 positional argument but 2 were given`. Trong `__init__`, nếu gán `name = name` mà quên `self.name = name`, biến đó sẽ biến mất ngay khi `__init__` kết thúc!",
+                  realWorldLink:
+                        "Nền tảng để hiểu `ACSDataSource(...)` (`income` C5) và các lớp `Dataset`, `Module` ở GĐ 8.",
+            },
+            {
+                  id: "u-1-4-1b",
+                  unitCode: "1.3.1b",
+                  stageOrder: 1,
+                  lessonGroup: "1.3",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "python_intermediate",
+                  term: "Thuộc tính (obj.attr) vs Phương thức (obj.method()) & Method Chaining",
+                  signature:
+                        "obj.attr vs obj.method() | obj.step1().step2()",
+                  meaning: "**Phân biệt 2 thành phần trên một đối tượng:**\n- **Thuộc tính (`obj.attr`):** biến dữ liệu gắn trên `self` (như `box.items`). Khi đọc **không có dấu ngoặc tròn `()`**.\n- **Phương thức (`obj.method()`):** hàm định nghĩa bên trong `class`. Khi gọi **bắt buộc có `()`**; Python tự truyền `obj` vào tham số đầu `self`.\n\n**Method Chaining (`a.step1().step2()`):** Thông thường phương thức thay đổi tại chỗ (như `list.append()`) trả về `None` nên không nối chuỗi tiếp được. Nếu ở cuối phương thức ta viết **`return self`** (hoặc trả về một đối tượng mới), giá trị trả về của `step1()` vẫn là đối tượng để gọi nối tiếp `.step2()` theo thứ tự **trái → phải**.",
+                  why: "Phân biệt dứt điểm lúc nào viết `()` và lúc nào không, đồng thời đọc thông thạo các chuỗi biến đổi dữ liệu liên hoàn trong thư viện ML/DL.",
+                  dataMechanism:
+                        "Khi chạy `PipelineBox().add(10).add(20)`: 1) `PipelineBox()` tạo đối tượng mới với `self.items = []`; 2) `.add(10)` thêm `10` và `return self` (chính đối tượng `box` đó); 3) `.add(20)` tiếp tục chạy trên `self` đó theo chiều trái → phải, nên `box.items` trở thành `[10, 20]`.",
                   exampleFromNotebook:
                         "class PipelineBox:\n    def __init__(self):\n        self.items = []\n    def add(self, x):\n        self.items.append(x)\n        return self\nbox = PipelineBox().add(10).add(20)\nprint(box.items)",
                   exampleOutput: "[10, 20]",
                   beginnerGotcha:
-                        "Quên tham số `self` đầu tiên trong khai báo method gây `TypeError: takes 1 positional argument but 2 were given`. Gắn nhầm ngoặc `()` vào sau thuộc tính dữ liệu gây `TypeError: 'list' object is not callable`.",
+                        "Gắn nhầm ngoặc `()` sau thuộc tính dữ liệu (như `box.items()`) gây `TypeError: 'list' object is not callable`. Ngược lại, quên `()` sau phương thức (như `box.add`) chỉ trả về tham chiếu hàm chứ không chạy phương thức!",
                   realWorldLink:
-                        "Mở khóa đọc chuỗi `df.groupby(...).agg(...).reset_index()` (`income` C15), `torch.tensor(...).unsqueeze(0)` (`us` C9) và `ACSDataSource(...)` (`income` C5).",
+                        "Mở khóa đọc chuỗi `df.groupby(...).agg(...).reset_index()` (`income` C15) và `torch.tensor(...).unsqueeze(0)` (`us` C9).",
             },
             {
                   id: "u-1-4-2",
@@ -302,66 +482,43 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Kế thừa (Inheritance), super().__init__() & Overriding (bool ← int)",
+                  term: "Kế thừa (Inheritance), super().__init__() & Overriding",
                   signature:
                         "class Child(Parent): def __init__(self): super().__init__()",
-                  meaning: "**Vấn đề:** Nhiều lớp chia sẻ chung phần khung (thuộc tính, phương thức nền) và chỉ khác một phần logic riêng; chép lại code giữa các lớp sẽ rất khó bảo trì.\n- **Kế thừa (`class Child(Parent):`):** Lớp con (`Child`) tự động thừa hưởng toàn bộ thuộc tính và phương thức của lớp cha (`Parent`).\n- **`super().__init__(...)`:** Trong `__init__` của lớp con, lệnh này gọi lại `__init__` của lớp cha để khởi tạo phần dữ liệu nền trước khi lớp con thêm thuộc tính riêng.\n- **Ghi đè (Overriding):** Lớp con định nghĩa lại một phương thức trùng tên với lớp cha để thay thế hoặc mở rộng hành vi (có thể gọi `super().ten_method()` để kế thừa kết quả cũ rồi bổ sung thêm).\n*(Lưu ý thú vị: trong Python, kiểu `bool` thực chất là lớp con kế thừa từ `int`!)*",
-                  why: "Tái sử dụng trọn vẹn phần khung có sẵn từ lớp nền của thư viện mà chỉ cần viết lại phần logic riêng biệt của bài toán.",
+                  meaning: "**Vấn đề:** Nhiều lớp chia sẻ chung phần khung (thuộc tính, phương thức nền) và chỉ khác một phần logic riêng; chép lại code giữa các lớp sẽ rất khó sửa.\n- **Kế thừa (`class Child(Parent):`):** Lớp con (`Child`) tự động thừa hưởng toàn bộ thuộc tính và phương thức của lớp cha (`Parent`).\n- **`super().__init__(...)`:** Nếu lớp con tự viết `__init__` mới, nó sẽ che mất `__init__` của lớp cha. Gọi `super().__init__(...)` để chạy phần khởi tạo nền của lớp cha trước khi lớp con gán thêm thuộc tính riêng.\n- **Ghi đè (Overriding):** Lớp con viết lại một phương thức trùng tên với lớp cha để thay thế hoặc mở rộng hành vi (có thể gọi `super().ten_method()` để lấy kết quả từ lớp cha rồi bổ sung thêm).",
+                  why: "Tái sử dụng trọn vẹn phần khung có sẵn từ lớp nền của thư viện (`Dataset`, `nn.Module`) mà chỉ cần viết phần logic riêng của bài toán.",
                   dataMechanism:
-                        'Khi tạo `ScaleStep("norm", 2)`: `ScaleStep.__init__` gọi `super().__init__("norm")` để gán `self.name = "norm"`, rồi gán thêm `self.factor = 2`. Khi gọi `.run()`, Python chạy `ScaleStep.run`, trong đó `super().run()` trả `"Base:norm"` rồi ghép thêm `"*2"` thành `"Base:norm*2"`. Vì `bool` kế thừa `int`, `isinstance(True, int)` là `True`.',
+                        'Khi tạo `ScaleStep("norm", 2)`: Python chạy `ScaleStep.__init__` → gọi `super().__init__("norm")` để `BaseStep.__init__` gán `self.name = "norm"` → quay lại `ScaleStep.__init__` gán thêm `self.factor = 2`. Khi gọi `.run()`, `ScaleStep.run` gọi `super().run()` nhận `"Base:norm"` rồi ghép thêm `"*2"` thành `"Base:norm*2"`.',
                   exampleFromNotebook:
-                        'class BaseStep:\n    def __init__(self, name):\n        self.name = name\n    def run(self): return f"Base:{self.name}"\nclass ScaleStep(BaseStep):\n    def __init__(self, name, factor):\n        super().__init__(name)\n        self.factor = factor\n    def run(self): return f"{super().run()}*{self.factor}"\nprint(ScaleStep("norm", 2).run(), isinstance(True, int))',
-                  exampleOutput: "Base:norm*2 True",
+                        'class BaseStep:\n    def __init__(self, name):\n        self.name = name\n    def run(self): return f"Base:{self.name}"\nclass ScaleStep(BaseStep):\n    def __init__(self, name, factor):\n        super().__init__(name)\n        self.factor = factor\n    def run(self): return f"{super().run()}*{self.factor}"\nprint(ScaleStep("norm", 2).run())',
+                  exampleOutput: "Base:norm*2",
                   beginnerGotcha:
-                        "Ghi đè method ở lớp con sẽ che hoàn toàn method cùng tên của lớp cha trừ khi bạn chủ động gọi `super().ten_method()`. Cũng vì `bool` kế thừa từ `int` nên `True + True == 2`.",
+                        "Quên gọi `super().__init__()` khi viết `__init__` ở lớp con khiến mọi thuộc tính của lớp cha chưa từng được tạo và gây `AttributeError` lúc sử dụng. *(Lưu ý thú vị: ngay trong Python chuẩn, kiểu `bool` cũng kế thừa từ `int`, nên `isinstance(True, int)` là `True` và `True + True == 2`.)*",
                   realWorldLink:
                         "Mở khóa bắt buộc `super().__init__()` trong `CachedUrbanSoundDataset(Dataset)`, `ConvBlock(nn.Module)` và `UrbanSoundCNN(nn.Module)` (`us` C16, C22).",
             },
             {
-                  id: "u-1-4-3",
+                  id: "u-1-4-4b",
                   unitCode: "1.3.3",
-                  stageOrder: 1,
-                  lessonGroup: "1.3",
-                  notebookId: "shared",
-                  difficulty: "intermediate",
-                  topic: "python_intermediate",
-                  term: "Magic Methods cho Tập hợp (__len__ & __getitem__)",
-                  signature:
-                        "len(obj) → __len__(self) | obj[i] → __getitem__(self, idx)",
-                  meaning: "**Magic Methods (dunder methods)** là các phương thức tên dạng `__ten__` mà Python tự gọi khi dùng cú pháp chuẩn:\n- `len(obj)` gọi `obj.__len__()`; `obj[idx]` gọi `obj.__getitem__(idx)`.\n- `for x in obj:` thường lấy iterator qua `obj.__iter__()` rồi gọi `__next__()` lặp lại. Chỉ khi không có `__iter__`, Python còn hỗ trợ giao thức dãy cũ: gọi `obj.__getitem__(0)`, `obj.__getitem__(1)`... đến khi gặp `IndexError`.",
-                  why: "`__len__` cung cấp kích thước và `__getitem__` cung cấp truy cập theo chỉ số; cặp này cũng hỗ trợ cách lặp kiểu dãy cũ. Với lớp iterable mới, nên cài giao thức `__iter__`/`__next__` thay vì dựa vào fallback đó.",
-                  dataMechanism:
-                        'Với `seq = MiniSequence(["a", "b"])`, `len(seq)` gọi `__len__()` và `seq[1]` gọi `__getitem__(1)` → `("b", 1)`. Vì lớp này không có `__iter__`, `list(seq)` minh họa fallback cũ: Python lần lượt gọi `__getitem__(0)`, `__getitem__(1)` rồi dừng ở `IndexError`.',
-                  exampleFromNotebook:
-                        'class MiniSequence:\n    def __init__(self, data): self.data = data\n    def __len__(self): return len(self.data)\n    def __getitem__(self, idx): return (self.data[idx], idx)\nseq = MiniSequence(["a", "b"])\nprint(len(seq), seq[1], list(seq))',
-                  exampleOutput: "2 ('b', 1) [('a', 0), ('b', 1)]",
-                  beginnerGotcha:
-                        "Cài `__getitem__` nhưng quên `__len__` khiến `len(obj)` hoặc các trình tải dữ liệu cần tổng kích thước báo lỗi `TypeError`.",
-                  realWorldLink:
-                        "Mở khóa cài đặt `CachedUrbanSoundDataset.__len__` & `__getitem__` cho `DataLoader` (`us` C16).",
-            },
-            {
-                  id: "u-1-4-3b",
-                  unitCode: "1.3.3b",
                   stageOrder: 1,
                   lessonGroup: "1.3",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Magic Methods Hiển thị, Gọi hàm & Ngữ cảnh (__str__, __repr__, __call__, __enter__/__exit__)",
+                  term: "Quy ước Đóng gói (_internal & Name Mangling __name)",
                   signature:
-                        "str(obj) → __str__ | repr(obj) → __repr__ | obj(x) → __call__ | with obj: → __enter__/__exit__",
-                  meaning: "Ngoài tập hợp, Python còn dùng các magic method sau cho hành vi hiển thị, gọi hàm và khối `with`:\n- `__str__(self)`: trả về chuỗi dễ đọc cho người dùng cuối khi gọi `print(obj)` hoặc `str(obj)`.\n- `__repr__(self)`: trả về chuỗi mô tả kỹ thuật rõ ràng cho lập trình viên khi gọi `repr(obj)` (nếu lớp thiếu `__str__`, `print(obj)` tự dùng `__repr__`).\n- `__call__(self, x)`: biến đối tượng thành **callable** (gọi được như hàm), nên `obj(x)` chạy `obj.__call__(x)`.\n- `__enter__(self)` & `__exit__(self, exc_type, exc_val, exc_tb)`: giao thức gốc đằng sau khối `with obj:` — `__enter__` chạy lúc vào khối, `__exit__` luôn chạy lúc thoát khối.",
-                  why: "Giúp đối tượng tự in thông tin dễ đọc khi debug, biến lớp cấu hình/biến đổi thành hàm gọi được (`obj(x)`), và quản lý tài nguyên an toàn qua `with`.",
+                        "self._x (quy ước nội bộ) | self.__x → _TenClass__x",
+                  meaning: "**Vấn đề:** Khi viết một lớp dùng chung, bạn muốn phân biệt đâu là dữ liệu giao diện bên ngoài được phép đọc/sửa và đâu là chi tiết nội bộ không nên đụng trực tiếp (hoặc tránh trùng tên với lớp con).\n**Đóng gói (encapsulation) trong Python dựa trên quy ước (không có khóa bảo mật chặn truy cập tuyệt đối):**\n- **`_x` (1 gạch dưới):** Quy ước báo rằng tên này là **chi tiết nội bộ** (người dùng bên ngoài nên tránh sửa trực tiếp), dù Python vẫn cho phép đọc/ghi bình thường.\n- **`__x` (2 gạch dưới ở đầu, không có `__` ở cuối):** Kích hoạt **name mangling** — bên trong lớp `Box`, Python tự đổi tên thuộc tính thành `self._Box__x` để tránh vô tình đụng tên khi lớp con kế thừa định nghĩa lại cùng tên biến.",
+                  why: "Làm rõ phần dữ liệu nội bộ của lớp và tránh xung đột tên thuộc tính giữa lớp cha và lớp con khi kế thừa.",
                   dataMechanism:
-                        '`print(s)` gọi `s.__str__()` → `"x3"`; `repr(s)` gọi `s.__repr__()` → `"Scaler(k=3)"`; `s(5)` gọi `s.__call__(5)` → `15`; khối `with s:` gọi `__enter__()` lúc vào và `__exit__(...)` lúc thoát.',
+                        'Trong `Box`, `self._items` giữ nguyên tên `b._items`, còn `self.__tag` được Python đổi tên thành `b._Box__tag`. Truy cập thẳng `b.__tag` từ ngoài sẽ báo `AttributeError`, nhưng đọc qua tên đã đổi `b._Box__tag` vẫn trả về `"v1"` (chứng minh đây là cơ chế tránh đụng tên, không phải khóa bảo mật).',
                   exampleFromNotebook:
-                        'class Scaler:\n    def __init__(self, k): self.k = k\n    def __str__(self): return f"x{self.k}"\n    def __repr__(self): return f"Scaler(k={self.k})"\n    def __call__(self, x): return x * self.k\n    def __enter__(self):\n        print("enter")\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print("exit")\nwith Scaler(3) as s:\n    print(str(s), repr(s), s(5))',
-                  exampleOutput: "enter\nx3 Scaler(k=3) 15\nexit",
+                        'class Box:\n    def __init__(self, items):\n        self._items = items\n        self.__tag = "v1"\nb = Box([1, 2, 3])\nprint(b._items, b._Box__tag)',
+                  exampleOutput: "[1, 2, 3] v1",
                   beginnerGotcha:
-                        "Trong `__exit__(self, exc_type, exc_val, exc_tb)`, trả về `True` sẽ vô tình **nuốt mất ngoại lệ** xảy ra bên trong khối `with`. Nếu thiếu `__str__`, Python tự fallback sang `__repr__`.",
+                        "Đừng nhầm `__x` là bảo mật tuyệt đối như `private` ở một số ngôn ngữ khác: nó chỉ đổi tên thành `_TenClass__x`. Cũng không nhầm `__x` với magic methods (có cả `__` ở đầu lẫn cuối như `__init__`).",
                   realWorldLink:
-                        "Nền tảng cho các lớp Transform/Module gọi được như hàm (`transform(x)`, `model(x)`) ở GĐ 8.",
+                        "Hiểu quy ước `_` trước thuộc tính nội bộ trong mã nguồn thư viện Pandas, Scikit-learn và PyTorch.",
             },
             {
                   id: "u-1-4-4",
@@ -371,18 +528,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Đóng gói (quy ước _internal, name mangling __name) & @property",
+                  term: "Thuộc tính tính toán & chỉ đọc với @property",
                   signature:
-                        "self._x | self.__x → _TenClass__x | @property def size(self):",
-                  meaning: "**Đóng gói (encapsulation)** giúp biểu đạt giao diện dự định và giảm va chạm tên; dấu gạch dưới không tạo cơ chế bảo mật hay chặn truy cập.\n- **`_x` (1 gạch dưới):** Quy ước báo rằng tên này là chi tiết nội bộ; Python vẫn cho phép truy cập hoặc sửa nó.\n- **`__x` (2 gạch dưới):** Kích hoạt **name mangling** — trong lớp `TenClass`, Python đổi tên thành `self._TenClass__x` để giảm nguy cơ vô tình va chạm với tên ở lớp con, không phải để tạo thuộc tính riêng tư tuyệt đối.\n- **`@property`:** Cho phép đọc kết quả của một phương thức như thuộc tính (`b.count`, không có `()`). Thuộc tính chỉ đọc khi không có setter; có thể cho phép gán bằng cách định nghĩa `@count.setter`.",
-                  why: "Làm rõ quy ước về dữ liệu nội bộ, giảm va chạm tên giữa lớp cha/con và tạo giao diện thuộc tính gọn gàng.",
+                        "@property def count(self): ... | @count.setter",
+                  meaning: "**Vấn đề:** Bạn muốn `box.count` luôn phản ánh đúng độ dài hiện tại của `self._items` (không bị lỗi thời khi `_items` thay đổi), nhưng lại muốn người dùng đọc gọn như thuộc tính `box.count` (không ngoặc `()`) và không gán đè tùy tiện từ bên ngoài.\n**`@property`** biến một phương thức tính toán thành **thuộc tính ảo**:\n- Khi đọc `b.count`, Python tự động chạy hàm `count(self)` ở bên dưới và trả kết quả về.\n- Nếu chỉ có `@property` mà không khai báo thêm `@count.setter`, thuộc tính ở trạng thái **chỉ đọc** (gán `b.count = 5` sẽ báo `AttributeError`). Nếu cần cho phép gán có kiểm tra điều kiện, có thể bổ sung `@count.setter`.",
+                  why: "Tạo giao diện đọc thuộc tính gọn gàng, luôn đồng bộ theo trạng thái nội bộ và kiểm soát được việc gán giá trị.",
                   dataMechanism:
-                        "Khi đọc `b.count`, Python chạy phương thức property và trả về `len(self._items)` = `3`. Thuộc tính `self.__tag` bên trong lớp `Box` bị Python đổi tên thành `b._Box__tag` (name mangling). Ví dụ này không khai báo setter nên `b.count = 5` gây `AttributeError`; một property có `@count.setter` thì có thể nhận phép gán đó.",
+                        "Khi đọc `b.count`, Python ngầm gọi phương thức `count(b)` và trả `len(self._items)` = `3`. Sau khi thêm phần tử vào `b._items`, lần đọc `b.count` tiếp theo tự tính lại thành `4`.",
                   exampleFromNotebook:
-                        'class Box:\n    def __init__(self, items):\n        self._items = items\n        self.__tag = "v1"\n    @property\n    def count(self): return len(self._items)\nb = Box([1, 2, 3])\nprint(b.count, b._Box__tag)',
-                  exampleOutput: "3 v1",
+                        "class Box:\n    def __init__(self, items):\n        self._items = items\n    @property\n    def count(self): return len(self._items)\nb = Box([1, 2, 3])\nprint(b.count)",
+                  exampleOutput: "3",
                   beginnerGotcha:
-                        "Gọi `b.count()` có dấu ngoặc tròn sẽ báo `TypeError: 'int' object is not callable` vì `@property` đã tự gọi hàm và trả thẳng giá trị.",
+                        "Gọi `b.count()` có dấu ngoặc tròn sẽ báo `TypeError: 'int' object is not callable` vì `@property` đã tự gọi hàm và trả thẳng giá trị `3` rồi.",
                   realWorldLink:
                         "Xuất hiện liên tục khi đọc thuộc tính chỉ đọc của đối tượng trong Pandas, Scikit-learn và PyTorch.",
             },
@@ -397,15 +554,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Class Method (@classmethod) & Factory Method",
                   signature:
                         "@classmethod def from_dict(cls, d): return cls(**d)",
-                  meaning: "Các phương thức bình thường bạn vừa học được gọi từ **một đối tượng cụ thể** (`box.add()`), và Python truyền đối tượng đó vào tham số `self`. **Class method** thì khác: nó được gọi trực tiếp từ **chính lớp** (`Box.empty()`), và Python truyền chính lớp đó vào tham số `cls`. Công dụng phổ biến nhất là làm **factory method** — tạo ra một đối tượng mới của lớp từ bộ tham số khác với `__init__` (bằng `return cls(...)`). Class method được đánh dấu bằng decorator `@classmethod`.",
-                  why: "Giúp khởi tạo đối tượng linh hoạt theo nhiều nguồn đầu vào (từ `dict`, từ file JSON, hoặc cấu hình rỗng mặc định) mà không làm rối `__init__`.",
+                  meaning: "Các phương thức thường được gọi từ **một đối tượng cụ thể** (`cfg.run()`) và nhận `self`. Ngược lại, **Class Method** được gọi trực tiếp từ **chính tên lớp** (như `Config.from_dict(...)`), và Python truyền tự động **chính lớp đó** vào tham số đầu **`cls`**.\nCông dụng phổ biến nhất của `@classmethod` là viết **Factory Method** — hàm phụ giúp tạo đối tượng mới của lớp từ nhiều nguồn dữ liệu khác với `__init__` (như từ `dict`, chuỗi, hoặc giá trị mặc định) bằng lệnh `return cls(...)`.",
+                  why: "Giúp khởi tạo đối tượng linh hoạt theo nhiều định dạng đầu vào mà không phải nhồi nhiều nhánh `if` vào bên trong `__init__`.",
                   dataMechanism:
-                        'Gọi `Config.from_dict({"lr": 0.001, "epochs": 30})` → Python truyền `cls = Config` → `cls(0.001, 30)` thực thi đúng bằng `Config(0.001, 30)` → trả về một thể hiện `Config` mới.',
+                        'Gọi `Config.from_dict({"lr": 0.001, "epochs": 30})` → Python truyền `cls = Config` vào tham số đầu → `cls(0.001, 30)` thực thi tương đương `Config(0.001, 30)` → trả về một đối tượng `Config` mới.',
                   exampleFromNotebook:
                         'class Config:\n    def __init__(self, lr, epochs):\n        self.lr, self.epochs = lr, epochs\n    @classmethod\n    def from_dict(cls, d):\n        return cls(d["lr"], d["epochs"])\ncfg = Config.from_dict({"lr": 0.001, "epochs": 30})\nprint(cfg.lr, cfg.epochs)',
                   exampleOutput: "0.001 30",
                   beginnerGotcha:
-                        "Quên tham số đầu `cls` hoặc gọi `self` bên trong `@classmethod` sẽ gây `TypeError` lệch số đối số; đồng thời trong factory method nên gọi `cls(...)` thay vì gõ cứng tên lớp để lớp con kế thừa vẫn trả đúng kiểu lớp con.",
+                        "Quên tham số đầu `cls` hoặc gọi `self` bên trong `@classmethod` sẽ gây `TypeError` lệch số đối số. Trong factory method nên gọi `cls(...)` thay vì gõ cứng tên lớp `Config(...)` để lớp con kế thừa gọi lại vẫn tạo đúng kiểu lớp con.",
                   realWorldLink:
                         "Mẫu thiết kế phổ biến trong `pd.DataFrame.from_dict(...)` và các lớp `Config.from_pretrained(...)` trong hệ sinh thái ML/DL.",
             },
@@ -419,8 +576,8 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "Static Method (@staticmethod) vs Class Method",
                   signature: "@staticmethod def is_valid(x): return x >= 0",
-                  meaning: "So sánh cả **3 loại phương thức** trong một `class`:\n1. **Phương thức thường:** nhận `self` (đối tượng cụ thể), dùng khi cần đọc/sửa dữ liệu của đối tượng.\n2. **`@classmethod`:** nhận `cls` (chính lớp đó), dùng khi cần tạo đối tượng mới hoặc thao tác cấp lớp.\n3. **`@staticmethod`:** là một hàm tiện ích bình thường đặt gọn bên trong lớp — nó **không nhận `self`** và cũng **không nhận `cls`**. Có thể gọi qua tên lớp (`Sample.is_valid_sr(22050)`) hoặc qua đối tượng với cùng kết quả.",
-                  why: "Gom các hàm kiểm tra/tính toán liên quan trực tiếp đến lớp vào cùng một chỗ cho gọn cấu trúc, thay vì để trôi nổi ngoài module.",
+                  meaning: "So sánh cả **3 loại phương thức** trong một `class`:\n1. **Phương thức thường:** nhận `self` (đối tượng cụ thể), dùng khi cần đọc/sửa dữ liệu riêng của đối tượng.\n2. **`@classmethod`:** nhận `cls` (chính lớp đó), dùng khi cần tạo đối tượng mới (factory method) hoặc thao tác cấp lớp.\n3. **`@staticmethod`:** là một hàm tiện ích bình thường đặt gọn bên trong `class` — nó **không nhận `self`** và cũng **không nhận `cls`**. Có thể gọi qua tên lớp (`Sample.is_valid_sr(22050)`) hoặc qua đối tượng với cùng kết quả.",
+                  why: "Gom các hàm kiểm tra/tính toán liên quan trực tiếp đến khái niệm của lớp vào cùng một chỗ cho gọn cấu trúc, thay vì để trôi nổi ngoài module.",
                   dataMechanism:
                         "Khi gọi `Sample.is_valid_sr(22050)`, Python truyền trực tiếp `22050` vào tham số `sr` (không chèn thêm `self` hay `cls` nào ở đầu), kiểm tra `22050 > 0` và trả về `True`.",
                   exampleFromNotebook:
@@ -432,6 +589,98 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "Phân biệt rõ `self` vs `cls` vs `@staticmethod` khi đọc mã nguồn thư viện Scikit-learn và PyTorch.",
             },
             {
+                  id: "u-1-4-3",
+                  unitCode: "1.3b.1",
+                  stageOrder: 1,
+                  lessonGroup: "1.3b",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Magic Methods cho Tập hợp (__len__ & __getitem__)",
+                  signature:
+                        "len(obj) → __len__(self) | obj[i] → __getitem__(self, idx)",
+                  meaning: "**Vấn đề:** Khi bạn tạo lớp dữ liệu riêng `seq = MiniSequence(...)`, gọi `len(seq)` hay `seq[1]` mặc định sẽ báo `TypeError` vì Python chưa biết cách đo kích thước hay lấy phần tử theo chỉ số của lớp này.\n**Magic Methods (dunder methods)** là các phương thức có tên dạng hai dấu gạch dưới `__tên__` mà Python **tự động gọi** khi bạn dùng cú pháp chuẩn:\n- `len(obj)` tự gọi `obj.__len__()`; `obj[idx]` tự gọi `obj.__getitem__(idx)`.\n- `for x in obj:` thường lấy iterator qua `__iter__()`/`__next__()`; khi lớp chưa có `__iter__`, Python còn hỗ trợ giao thức dãy cũ: gọi lần lượt `obj.__getitem__(0)`, `obj.__getitem__(1)`... cho đến khi gặp `IndexError`.",
+                  why: "`__len__` cung cấp tổng số mẫu và `__getitem__` cung cấp phép truy xuất từng mẫu theo chỉ số — giao thức cốt lõi của `Dataset` trong PyTorch.",
+                  dataMechanism:
+                        'Với `seq = MiniSequence(["a", "b"])`: `len(seq)` gọi `__len__()` trả `2`; `seq[1]` gọi `__getitem__(1)` trả `("b", 1)`. Vì lớp chưa cài `__iter__`, `list(seq)` gọi `__getitem__(0)` → `("a", 0)`, `__getitem__(1)` → `("b", 1)`, rồi dừng ở `IndexError`.',
+                  exampleFromNotebook:
+                        'class MiniSequence:\n    def __init__(self, data): self.data = data\n    def __len__(self): return len(self.data)\n    def __getitem__(self, idx): return (self.data[idx], idx)\nseq = MiniSequence(["a", "b"])\nprint(len(seq), seq[1], list(seq))',
+                  exampleOutput: "2 ('b', 1) [('a', 0), ('b', 1)]",
+                  beginnerGotcha:
+                        "Cài `__getitem__` nhưng quên `__len__` khiến `len(obj)` hoặc các trình tải dữ liệu cần tổng kích thước báo lỗi `TypeError`.",
+                  realWorldLink:
+                        "Mở khóa cài đặt `CachedUrbanSoundDataset.__len__` & `__getitem__` cho `DataLoader` (`us` C16).",
+            },
+            {
+                  id: "u-1-4-3b",
+                  unitCode: "1.3b.2",
+                  stageOrder: 1,
+                  lessonGroup: "1.3b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Magic Methods Hiển thị (__str__ vs __repr__)",
+                  signature:
+                        "str(obj) → __str__ | repr(obj) → __repr__",
+                  meaning: "**Vấn đề:** Mặc định khi `print(obj)` một đối tượng tự định nghĩa, Python chỉ in chuỗi khó đọc kiểu `<__main__.Sample object at 0x...>`, không thấy được giá trị bên trong.\nHai magic method sau quyết định cách hiển thị đối tượng thành chuỗi:\n- **`__str__(self)`:** trả về chuỗi **dễ đọc cho người dùng cuối** khi gọi `print(obj)` hoặc `str(obj)`.\n- **`__repr__(self)`:** trả về chuỗi **mô tả kỹ thuật rõ ràng cho lập trình viên** khi gọi `repr(obj)`, in đối tượng nằm bên trong `list`/`dict`, hoặc gõ trực tiếp tên biến trong Jupyter/Python shell.\n*(Nếu lớp chỉ cài `__repr__` mà thiếu `__str__`, cả `print(obj)` lẫn `str(obj)` sẽ tự dùng lại `__repr__`.)*",
+                  why: "Giúp in log, debug và xem nhanh cấu trúc đối tượng trong danh sách hoặc notebook mà không thấy địa chỉ bộ nhớ khó hiểu.",
+                  dataMechanism:
+                        '`str(s)` và `print(s)` gọi `s.__str__()` → `"x3"`; còn `repr(s)` (và `print([s])`) gọi `s.__repr__()` → `"Scaler(k=3)"`.',
+                  exampleFromNotebook:
+                        'class Scaler:\n    def __init__(self, k): self.k = k\n    def __str__(self): return f"x{self.k}"\n    def __repr__(self): return f"Scaler(k={self.k})"\ns = Scaler(3)\nprint(str(s), repr(s), [s])',
+                  exampleOutput: "x3 Scaler(k=3) [Scaler(k=3)]",
+                  beginnerGotcha:
+                        "Cài `__str__` mà quên `__repr__` khiến khi in `[s]` (list chứa đối tượng) vẫn hiện `<Scaler object at 0x...>`. Nếu chỉ muốn viết 1 hàm hiển thị, hãy ưu tiên viết `__repr__` vì `str()` có thể fallback sang `__repr__`.",
+                  realWorldLink:
+                        "Giúp mọi lớp cấu hình và mô hình tự in bản tóm tắt rõ ràng khi debug hoặc ghi log.",
+            },
+            {
+                  id: "u-1-4-3c",
+                  unitCode: "1.3b.3",
+                  stageOrder: 1,
+                  lessonGroup: "1.3b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Đối tượng gọi được như hàm (__call__)",
+                  signature:
+                        "class Scaler: def __call__(self, x): ... | s(5)",
+                  meaning: "**Vấn đề:** Đôi khi bạn có một đối tượng lưu sẵn tham số cấu hình (như hệ số nhân `k = 3`, hoặc trọng số của một lớp mạng nơ-ron), và muốn gọi thẳng đối tượng đó như một hàm `scaler(5)` thay vì phải viết `scaler.apply(5)`.\n**`__call__(self, ...)`** biến một thể hiện (instance) thành **callable** (đối tượng gọi được bằng dấu ngoặc tròn `(...)`): khi viết `s(5)`, Python ngầm dịch thành `s.__call__(5)`.",
+                  why: "Cho phép đối tượng vừa lưu giữ trạng thái/trọng số lâu dài bên trong `self`, vừa có cú pháp gọi gọn tự nhiên như một hàm (`transform(x)`, `model(x)`).",
+                  dataMechanism:
+                        "`s = Scaler(3)` tạo đối tượng lưu `self.k = 3`. Khi gọi `s(5)`, Python kiểm tra thấy lớp `Scaler` có cài `__call__`, liền chạy `s.__call__(5)` trả về `5 * 3 = 15`. Hàm `callable(s)` trả `True`.",
+                  exampleFromNotebook:
+                        "class Scaler:\n    def __init__(self, k): self.k = k\n    def __call__(self, x): return x * self.k\ns = Scaler(3)\nprint(callable(s), s(5), s(10))",
+                  exampleOutput: "True 15 30",
+                  beginnerGotcha:
+                        "Đừng nhầm `__init__` (chạy khi khởi tạo `Scaler(3)` từ tên lớp) với `__call__` (chạy khi gọi `s(5)` trên đối tượng đã tạo). Nếu chưa cài `__call__`, viết `s(5)` sẽ gây `TypeError: 'Scaler' object is not callable`.",
+                  realWorldLink:
+                        "Cơ chế đứng sau mọi phép gọi trực tiếp tầng mạng và mô hình như `model(xb)` trong PyTorch ở GĐ 8.",
+            },
+            {
+                  id: "u-1-4-3d",
+                  unitCode: "1.3b.4",
+                  stageOrder: 1,
+                  lessonGroup: "1.3b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Giao thức Ngữ cảnh cho with (__enter__ & __exit__)",
+                  signature:
+                        "def __enter__(self): ... | def __exit__(self, exc_type, exc_val, exc_tb): ...",
+                  meaning: "**Vấn đề:** Ở bài `1.2b` bạn đã dùng `@contextmanager` cho hàm đơn giản. Khi một lớp đối tượng cần tự hoạt động được trong khối `with obj as x:` (như `open(...)` hay kết nối cơ sở dữ liệu), Python đòi hỏi lớp đó cài cặp magic method:\n- **`__enter__(self)`:** chạy khi bắt đầu vào khối `with`; giá trị `return` của nó được gán cho biến đứng sau `as`.\n- **`__exit__(self, exc_type, exc_val, exc_tb)`:** **luôn chạy khi thoát khối `with`** (cả khi chạy bình thường lẫn khi có ngoại lệ — khi đó 3 tham số nhận thông tin lỗi; nếu không có lỗi, cả 3 là `None`).",
+                  why: "Hiểu trọn vẹn giao thức gốc của Python đằng sau câu lệnh `with` để viết các lớp quản lý tài nguyên phức tạp hoặc đọc hiểu các context manager trong thư viện.",
+                  dataMechanism:
+                        'Khi vào `with Guard("db") as g:`, `__enter__` in `"enter db"` và trả `self` gán vào `g`; thân khối chạy in `"use db"`; khi thoát khối, `__exit__` tự chạy in `"exit db"`.',
+                  exampleFromNotebook:
+                        'class Guard:\n    def __init__(self, name): self.name = name\n    def __enter__(self):\n        print("enter", self.name)\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb):\n        print("exit", self.name)\nwith Guard("db") as g:\n    print("use", g.name)',
+                  exampleOutput: "enter db\nuse db\nexit db",
+                  beginnerGotcha:
+                        "Trong `__exit__(self, exc_type, exc_val, exc_tb)`, nếu bạn vô tình `return True`, Python sẽ hiểu là *\"lỗi đã được xử lý\"* và **nuốt mất ngoại lệ** xảy ra bên trong khối `with` (thông thường hãy để mặc định trả `None` / `False`).",
+                  realWorldLink:
+                        "Cơ chế lớp gốc của `open(...)` và các đối tượng ngữ cảnh như `torch.no_grad()`.",
+            },
+            {
                   id: "u-1-3-1",
                   unitCode: "1.4.1",
                   stageOrder: 1,
@@ -439,20 +688,20 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: 'Module, import & if __name__ == "__main__":',
+                  term: 'Module, Các dạng import & if __name__ == "__main__":',
                   signature:
                         'import pkg as alias | from mod import fn | if __name__ == "__main__":',
-                  meaning: 'Mỗi file `.py` là một **module**. Khi file `A.py` chạy lệnh `import helper`, Python **thực thi toàn bộ file `helper.py` từ trên xuống dưới một lần** để tạo các hàm/class bên trong.\n**Vấn đề:** Nếu trong `helper.py` bạn có viết đoạn code chạy thử ở cấp ngoài cùng (như `print(...)` hoặc chạy huấn luyện), nó sẽ bị tự động chạy luôn lúc bị `import`!\n**Cơ chế `__name__`:** Python tự gán biến đặc biệt `__name__` cho mỗi file: khi file bị `import` bởi file khác, `__name__` bằng tên file (`"helper"`); **chỉ khi bạn chạy trực tiếp** `python helper.py` thì `__name__` mới bằng chuỗi `"__main__"`. Nhờ `if __name__ == "__main__":`, phần code chạy thử chỉ kích hoạt khi chạy trực tiếp.',
-                  why: "Cho phép tách hàm dùng chung sang file khác mà không tự động kích hoạt chạy phần mã thử nghiệm khi được `import`.",
+                  meaning: 'Mỗi file `.py` là một **module**. Bạn có thể đưa code từ module khác vào theo 3 cách:\n- `import mod`: nạp cả module, gọi hàm qua `mod.fn()`.\n- `import mod as alias`: đặt tên viết tắt ngắn hơn cho module (`alias.fn()`).\n- `from mod import fn`: lấy riêng `fn` vào file hiện tại để gọi thẳng `fn()`.\n**Vấn đề:** Khi bạn `import helper`, Python **thực thi toàn bộ file `helper.py` từ trên xuống dưới một lần**. Nếu trong `helper.py` có code chạy thử ở cấp ngoài cùng, nó sẽ chạy luôn lúc bị `import`!\n**Cơ chế `__name__`:** Python tự gán biến `__name__` cho mỗi file: khi bị `import`, `__name__` bằng tên module (`"helper"`); **chỉ khi chạy trực tiếp** `python helper.py` thì `__name__` mới bằng `"__main__"`. Nhờ khối `if __name__ == "__main__":`, phần code chạy thử chỉ kích hoạt khi bạn chạy trực tiếp file đó.',
+                  why: "Tổ chức mã thành nhiều file dùng chung mà không vô tình kích hoạt phần mã chạy thử nghiệm hoặc huấn luyện khi `import`.",
                   dataMechanism:
                         'Chạy `python train.py` → trong `train.py`: `__name__ == "__main__"` (khối `if` được chạy); trong `helper.py` được `train.py` import: `__name__ == "helper"` (khối `if` bị bỏ qua).',
                   exampleFromNotebook:
                         'def helper():\n    return "ok"\nif __name__ == "__main__":\n    print(helper())',
                   exampleOutput: "ok",
                   beginnerGotcha:
-                        "Tránh để hai file import vòng nhau (`A` import `B` và `B` lại import `A`) vì dễ gây `ImportError` do module chưa khởi tạo xong.",
+                        "Tránh để hai file import vòng nhau (`A` import `B` và `B` lại import `A`) vì dễ gây `ImportError` hoặc `AttributeError` do module chưa chạy xong phần định nghĩa.",
                   realWorldLink:
-                        "Cấu trúc chuẩn của mọi script Python thực chiến và lệnh `import ... as ...` ở đầu 2 notebook.",
+                        "Cấu trúc chuẩn của mọi script Python thực chiến và các lệnh `import ... as ...` ở đầu 2 notebook.",
             },
             {
                   id: "u-1-3-1b",
@@ -464,15 +713,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "collections (Counter & defaultdict)",
                   signature: "Counter(labels) | defaultdict(list)",
-                  meaning: "**Vấn đề:** Với `dict` thường, khi đếm tần suất hoặc gom nhóm phần tử vào danh sách theo khóa (`groups[k].append(x)`), bạn luôn phải viết `if k not in groups: groups[k] = []` trước để tránh lỗi `KeyError`.\nModule chuẩn `collections` giải quyết gọn hai bài toán này:\n- **`Counter(iterable)`:** Tạo bảng đếm tự động dạng `phần_tử → số_lần_xuất_hiện`.\n- **`defaultdict(hàm_tạo)`:** Nhận vào một **hàm tạo giá trị mặc định** (như `list`, `int`, `set` — truyền tên hàm không ngoặc `()`). Khi bạn truy cập khóa chưa tồn tại, nó tự gọi `hàm_tạo()` (vd `list()` → `[]`) để tạo giá trị mặc định thay vì báo `KeyError`.",
-                  why: "Đếm nhanh phân phối nhãn lớp và gom nhóm dữ liệu theo khóa mà không phải kiểm tra `if key not in d:` thủ công.",
+                  meaning: "**Vấn đề:** Với `dict` thường, khi đếm tần suất hoặc gom nhóm phần tử vào danh sách theo khóa (`groups[k].append(x)`), bạn luôn phải kiểm tra `if k not in groups: groups[k] = []` trước để tránh lỗi `KeyError`.\nModule chuẩn `collections` giải quyết gọn hai bài toán này:\n- **`Counter(iterable)`:** Tạo bảng đếm tự động dạng `phần_tử → số_lần_xuất_hiện`; truy cập khóa chưa từng có trả về `0` (không tự chèn khóa mới).\n- **`defaultdict(hàm_tạo)`:** Nhận vào một **hàm tạo giá trị mặc định** (như `list`, `int`, `set` — truyền tên hàm không ngoặc `()`). Khi truy cập khóa chưa có, nó tự gọi `hàm_tạo()` (vd `list()` → `[]`) rồi gán sẵn vào khóa đó.",
+                  why: "Đếm nhanh phân phối nhãn lớp và gom nhóm dữ liệu theo khóa mà không phải viết `if key not in d:` thủ công.",
                   dataMechanism:
                         '`Counter(["dog", "siren", "dog"])` duyệt dãy và đếm `"dog": 2, "siren": 1`. Với `groups = defaultdict(list)`, `groups["fold1"]` chưa có nên tự gọi `list()` tạo `[]`, sau đó `.append("a.wav")` cho `{"fold1": ["a.wav"]}`.',
                   exampleFromNotebook:
-                        'from collections import Counter, defaultdict\ncounts = Counter(["dog", "siren", "dog"])\ngroups = defaultdict(list)\ngroups["fold1"].append("a.wav")\nprint(counts["dog"], dict(groups))',
-                  exampleOutput: "2 {'fold1': ['a.wav']}",
+                        'from collections import Counter, defaultdict\ncounts = Counter(["dog", "siren", "dog"])\ngroups = defaultdict(list)\ngroups["fold1"].append("a.wav")\nprint(counts["dog"], counts["missing"], dict(groups))',
+                  exampleOutput: "2 0 {'fold1': ['a.wav']}",
                   beginnerGotcha:
-                        'Truy cập đọc thử `d["missing"]` trên `defaultdict(list)` cũng sẽ **tự động chèn thêm khóa `"missing": []`** vào bên trong từ điển (nếu chỉ muốn kiểm tra không chèn, dùng `.get("missing")`).',
+                        'Truy cập đọc thử `d["missing"]` trên `defaultdict(list)` cũng sẽ **tự động chèn thêm khóa `"missing": []`** vào từ điển (nếu chỉ muốn kiểm tra mà không chèn, dùng `.get("missing")`).',
                   realWorldLink:
                         "Gom nhóm mẫu theo fold và thống kê tần suất nhãn ở các bước khám phá dữ liệu.",
             },
@@ -484,24 +733,70 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "random, time & warnings (Tái lập ngẫu nhiên, Đo thời gian & Lọc cảnh báo)",
+                  term: "Mô-đun random & random.seed() (Ngẫu nhiên có tái lập)",
                   signature:
-                        'random.seed(42) | random.uniform(a, b) | random.shuffle(xs) | time.time() | warnings.filterwarnings("ignore")',
-                  meaning: '- **`random`:** Bộ sinh số giả ngẫu nhiên (`uniform(a, b)` trả số thực trong `[a, b]`, `randint(a, b)` trả số nguyên trong `[a, b]`, `shuffle(xs)` xáo trộn danh sách **tại chỗ** — sửa trực tiếp `xs` và trả về `None`).\n- **`random.seed(42)`:** Đặt **hạt giống (seed)** khởi đầu cho bộ sinh ngẫu nhiên; cùng một `seed`, mọi lần chạy lại đều sinh ra đúng chuỗi số giống hệt nhau.\n- **`time.time()`:** Trả về số giây tính từ mốc thời gian chuẩn (Unix epoch), dùng trừ `time.time() - t0` để đo thời lượng chạy.\n- **`warnings.filterwarnings("ignore")`:** Tắt các thông báo cảnh báo phụ không làm dừng chương trình.',
-                  why: "Bảo đảm thí nghiệm chạy lại ra đúng kết quả cũ (reproducibility), đo tốc độ từng bước xử lý và giữ màn hình log gọn gàng.",
+                        "random.seed(42) | random.uniform(a, b) | random.randint(a, b) | random.shuffle(xs)",
+                  meaning: "**Vấn đề:** Khi xáo trộn dữ liệu hoặc tạo nhiễu ngẫu nhiên trong thí nghiệm, nếu mỗi lần chạy ra một dãy số khác nhau thì rất khó so sánh hoặc tái hiện lại kết quả cũ.\nModule chuẩn `random` dùng bộ sinh số giả ngẫu nhiên:\n- **`random.seed(42)`:** Đặt **hạt giống (seed)** khởi đầu; cùng một giá trị `seed`, mọi lần chạy lại đều sinh ra đúng chuỗi kết quả giống hệt nhau.\n- **`random.uniform(a, b)`:** trả về số thực ngẫu nhiên trong `[a, b]`.\n- **`random.randint(a, b)`:** trả về số nguyên ngẫu nhiên trong `[a, b]` (**gồm cả hai đầu mút `a` và `b`**).\n- **`random.shuffle(xs)`:** xáo trộn danh sách **tại chỗ** (sửa trực tiếp `xs` và trả về `None`).",
+                  why: "Bảo đảm thí nghiệm chạy lại ra đúng kết quả cũ (reproducibility) khi xáo trộn dữ liệu hoặc tăng cường mẫu ngẫu nhiên.",
                   dataMechanism:
-                        "`random.seed(42)` cố định trạng thái ban đầu của bộ sinh số; `random.shuffle(xs)` hoán đổi thứ tự `[1, 2, 3]` thành `[2, 1, 3]` ngay trên `xs`, và `round(random.uniform(0.8, 1.2), 2)` luôn cho `0.81`.",
+                        "`random.seed(42)` cố định trạng thái khởi đầu của bộ sinh số; `random.shuffle(xs)` hoán đổi thứ tự `[1, 2, 3]` tại chỗ thành `[2, 1, 3]`, và `round(random.uniform(0.8, 1.2), 2)` luôn cho `0.81`.",
                   exampleFromNotebook:
-                        'import random, time, warnings\nwarnings.filterwarnings("ignore")\nrandom.seed(42)\nt0 = time.time()\nxs = [1, 2, 3]\nrandom.shuffle(xs)\nprint(round(random.uniform(0.8, 1.2), 2), xs, time.time() >= t0)',
-                  exampleOutput: "0.81 [2, 1, 3] True",
+                        'import random\nrandom.seed(42)\nxs = [1, 2, 3]\nrandom.shuffle(xs)\nprint(round(random.uniform(0.8, 1.2), 2), xs)',
+                  exampleOutput: "0.81 [2, 1, 3]",
                   beginnerGotcha:
                         "`random.shuffle(xs)` sửa trực tiếp tại chỗ và trả về **`None`** (viết `xs = random.shuffle(xs)` sẽ mất hết dữ liệu!). `random.randint(0, 10)` **bao gồm cả `10`**, khác với `range(0, 10)`.",
                   realWorldLink:
-                        "Mở khóa `warnings.filterwarnings(...)`, `random.seed/uniform/randint`, `time.time()` (`us` C4, C11, C13, C26).",
+                        "Mở khóa `random.seed`, `random.uniform`, `random.randint` (`us` C4, C11, C13).",
+            },
+            {
+                  id: "u-1-3-1e",
+                  unitCode: "1.4.1d",
+                  stageOrder: 1,
+                  lessonGroup: "1.4",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Đo thời gian thực thi với mô-đun time",
+                  signature:
+                        "t0 = time.perf_counter() | elapsed = time.perf_counter() - t0",
+                  meaning: "**Vấn đề:** Khi tối ưu hóa một đoạn code hoặc vòng lặp huấn luyện, cảm giác \"nhanh hay chậm\" rất dễ sai; bạn cần đo chính xác đoạn code tốn bao nhiêu giây.\nModule chuẩn **`time`** cung cấp mốc thời gian:\n- **`time.perf_counter()`:** trả về bộ đếm thời gian độ phân giải cao (tính bằng giây), phù hợp nhất để **đo hiệu năng** một đoạn code qua phép hiệu `t1 - t0`.\n- **`time.time()`:** trả về thời gian đồng hồ hệ thống (số giây tính từ mốc 1970-01-01 UTC), thường dùng ghi dấu mốc thời điểm (`timestamp`), nhưng không ổn định bằng `perf_counter()` khi đo khoảng thời gian ngắn.",
+                  why: "Đo thời lượng từng bước tiền xử lý hoặc từng epoch để phát hiện đoạn code nào đang làm chậm toàn chương trình.",
+                  dataMechanism:
+                        "Lưu mốc bắt đầu `t0 = time.perf_counter()`, chạy phép tính `sum(range(1000))`, rồi gọi `time.perf_counter() - t0` để lấy số giây đã trôi qua (`elapsed >= 0`).",
+                  exampleFromNotebook:
+                        'import time\nt0 = time.perf_counter()\n_ = sum(range(1000))\nelapsed = time.perf_counter() - t0\nprint("valid:", elapsed >= 0)',
+                  exampleOutput: "valid: True",
+                  beginnerGotcha:
+                        "Không nên viết `time.sleep(...)` (dừng chờ) bên trong vòng lặp huấn luyện hay hàm `async` nếu không thực sự cần tạm dừng tiến trình; khi đo tốc độ code hãy ưu tiên `time.perf_counter()` thay vì `time.time()`.",
+                  realWorldLink:
+                        "Mở khóa `time.time()` đo thời lượng từng epoch trong vòng lặp huấn luyện (`us` C26).",
+            },
+            {
+                  id: "u-1-3-1f",
+                  unitCode: "1.4.1e",
+                  stageOrder: 1,
+                  lessonGroup: "1.4",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Kiểm soát cảnh báo với mô-đun warnings",
+                  signature:
+                        'warnings.warn("...") | warnings.filterwarnings("ignore")',
+                  meaning: '**Vấn đề:** Một số thư viện in ra hàng loạt dòng cảnh báo phụ (ví dụ báo hàm sắp đổi tên ở phiên bản sau) mà không làm dừng chương trình, làm trôi mất kết quả cần xem trên màn hình.\nModule chuẩn **`warnings`** quản lý luồng cảnh báo:\n- `warnings.warn("...")`: phát ra cảnh báo mà không dừng code như `raise`.\n- `warnings.filterwarnings("ignore")`: tắt hiển thị cảnh báo toàn cục.\n- `with warnings.catch_warnings(record=True):`: chỉ chặn hoặc ghi lại cảnh báo **tạm thời bên trong khối `with`**, thoát ra là tự khôi phục như cũ.',
+                  why: "Giữ bảng kết quả sạch sẽ khi chạy thử nghiệm nhiều lần nhưng vẫn không che mất cảnh báo ở phần code khác.",
+                  dataMechanism:
+                        'Trong khối `with warnings.catch_warnings(record=True) as caught:`, lệnh `warnings.simplefilter("ignore")` chặn cảnh báo `"deprecated"` nên danh sách `caught` rỗng (`0`).',
+                  exampleFromNotebook:
+                        'import warnings\nwith warnings.catch_warnings(record=True) as caught:\n    warnings.simplefilter("ignore")\n    warnings.warn("deprecated")\nprint("caught:", len(caught))',
+                  exampleOutput: "caught: 0",
+                  beginnerGotcha:
+                        'Đừng lạm dụng `warnings.filterwarnings("ignore")` toàn cục ngay từ lúc đang viết code mới, vì nó có thể che mất cảnh báo quan trọng (như `SettingWithCopyWarning` của Pandas hoặc cảnh báo mất hội tụ của mô hình).',
+                  realWorldLink:
+                        "Mở khóa `warnings.filterwarnings(...)` ở đầu notebook thực nghiệm (`us` C4).",
             },
             {
                   id: "u-1-3-1d",
-                  unitCode: "1.4.1d",
+                  unitCode: "1.4.1f",
                   stageOrder: 1,
                   lessonGroup: "1.4",
                   notebookId: "general",
@@ -509,16 +804,16 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   term: "Biểu thức chính quy cơ bản với re (search, findall, sub)",
                   signature:
-                        "re.search(pattern, s) | re.findall(pattern, s) | re.sub(pattern, repl, s)",
-                  meaning: "**Biểu thức chính quy (Regex)** là ngôn ngữ mô tả **mẫu (pattern)** của chuỗi bằng ký hiệu đặc biệt (vd `\\d` khớp 1 chữ số `0-9`, `+` nghĩa là lặp 1 lần trở lên nên `\\d+` khớp cả cụm số; `\\s+` khớp một hoặc nhiều khoảng trắng).\nModule chuẩn `re` cung cấp 3 hàm chính:\n- `re.search(pattern, s)`: tìm vị trí khớp **đầu tiên** (trả về đối tượng Match có `.group()`, hoặc `None` nếu không thấy).\n- `re.findall(pattern, s)`: trả về `list` chứa **mọi đoạn khớp**.\n- `re.sub(pattern, repl, s)`: thay thế mọi đoạn khớp bằng chuỗi `repl`.",
+                        're.search(r"\\d+", s) | re.findall(r"\\d+", s) | re.sub(r"\\d+", "X", s)',
+                  meaning: '**Vấn đề:** Khi tên file hay chuỗi văn bản có cấu trúc phức tạp (như `"fold3_sample42.wav"`), `.split("_")` thường bất tiện nếu định dạng thay đổi.\n**Biểu thức chính quy (Regex)** là ngôn ngữ mô tả **mẫu (pattern)** của chuỗi bằng ký hiệu đặc biệt (vd `\\d` khớp 1 chữ số `0-9`, `+` là lặp 1 lần trở lên nên `\\d+` khớp cả cụm số; `\\s+` khớp một hay nhiều khoảng trắng). Luôn viết chuỗi mẫu dạng **raw string `r"\\d+"`** để Python giữ nguyên dấu `\\` cho regex.\nModule chuẩn `re` có 3 hàm chính:\n- `re.search(pattern, s)`: tìm vị trí khớp **đầu tiên** (trả về đối tượng Match có `.group()`, hoặc `None` nếu không thấy).\n- `re.findall(pattern, s)`: trả về `list` chứa **mọi đoạn khớp**.\n- `re.sub(pattern, repl, s)`: thay thế mọi đoạn khớp bằng chuỗi `repl`.',
                   why: "Trích xuất số phiên bản, ID từ tên file phức tạp hoặc làm sạch ký tự nhiễu hàng loạt mà `.split()` thông thường khó xử lý.",
                   dataMechanism:
-                        'Với `name = "fold3_sample42.wav"`: `re.search(r"\\d+", name).group()` lấy cụm đầu tiên `"3"`; `re.findall(r"\\d+", name)` trả `["3", "42"]`. `re.sub(r"\\d+", "X", name)` thay từng cụm chữ số bằng `"X"`, tạo `"foldX_sampleX.wav"`.',
+                        'Với `name = "fold3_sample42.wav"`: `m = re.search(r"\\d+", name)` tìm thấy cụm số đầu tiên nên `m.group()` trả `"3"`; `re.findall(r"\\d+", name)` trả `["3", "42"]`; `re.sub(r"\\d+", "X", name)` thay từng cụm chữ số bằng `"X"` tạo `"foldX_sampleX.wav"`.',
                   exampleFromNotebook:
-                        'import re\nname = "fold3_sample42.wav"\nfirst = re.search(r"\\d+", name).group()\nnums = re.findall(r"\\d+", name)\nclean = re.sub(r"\\d+", "X", name)\nprint(first, nums, clean)',
+                        'import re\nname = "fold3_sample42.wav"\nm = re.search(r"\\d+", name)\nfirst = m.group() if m is not None else ""\nnums = re.findall(r"\\d+", name)\nclean = re.sub(r"\\d+", "X", name)\nprint(first, nums, clean)',
                   exampleOutput: "3 ['3', '42'] foldX_sampleX.wav",
                   beginnerGotcha:
-                        'Luôn viết raw string `r"\\d+"` thay vì `"\\d+"` để Python không hiểu nhầm dấu `\\` thành ký tự thoát chuỗi. Nếu `re.search(...)` không tìm thấy khớp nào, nó trả về `None` nên gọi thẳng `.group()` sẽ báo `AttributeError` — luôn kiểm tra `if m is not None:` trước khi gọi `m.group()`.',
+                        'Quên tiền tố raw string `r"..."` khiến Python hiểu nhầm dấu `\\` thành ký tự thoát chuỗi. Nếu `re.search(...)` không tìm thấy khớp nào, nó trả về `None` nên gọi thẳng `.group()` sẽ báo `AttributeError` — luôn kiểm tra `if m is not None:` trước.',
                   realWorldLink:
                         "Tách metadata từ tên file dữ liệu và làm sạch chuỗi văn bản thô trong pipeline thực chiến.",
             },
@@ -533,8 +828,8 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "itertools (chain, product, islice)",
                   signature:
                         "itertools.chain(a, b) | itertools.product(lrs, bsz) | itertools.islice(gen, 5)",
-                  meaning: "Module `itertools` chứa các công cụ thao tác trên **iterator** theo kiểu **lười** (tính từng phần tử một khi duyệt, dùng xong 1 lượt là cạn):\n- `chain(a, b)`: nối đuôi nhiều iterable thành **1 luồng liên tiếp** (không tạo `list` ghép `a + b` tốn RAM).\n- `product(a, b)`: sinh **tích Đề-các** (mọi cặp tổ hợp ghép từng phần tử của `a` với từng phần tử của `b`).\n- `islice(it, k)`: cắt lấy `k` phần tử đầu tiên của một iterator/generator bất kỳ (vì iterator không dùng được cú pháp `it[:k]`).",
-                  why: "Sinh lưới tổ hợp tham số hoặc lấy `k` phần tử đầu của một generator lớn mà không phải chuyển toàn bộ sang `list` làm tràn RAM.",
+                  meaning: "Module chuẩn `itertools` chứa các công cụ ghép nối và cắt lọc trên **iterator** theo kiểu **lười** (tính từng phần tử một khi duyệt, dùng xong 1 lượt là cạn):\n- `chain(a, b)`: nối đuôi nhiều iterable thành **1 luồng liên tiếp** (không tạo `list` ghép `a + b` tốn RAM).\n- `product(a, b)`: sinh **tích Đề-các** (mọi cặp tổ hợp ghép từng phần tử của `a` với từng phần tử của `b`).\n- `islice(it, k)`: cắt lấy `k` phần tử đầu tiên của một iterator/generator bất kỳ (vì iterator không dùng được cú pháp cắt lát `it[:k]`).",
+                  why: "Sinh lưới tổ hợp siêu tham số hoặc lấy `k` phần tử đầu của một generator lớn mà không phải chuyển toàn bộ sang `list` làm tràn RAM.",
                   dataMechanism:
                         "`product([0.01, 0.001], [16, 32])` sinh `2 × 2 = 4` cặp; `chain([1, 2], [3, 4])` nối thành `1, 2, 3, 4`; `islice(range(1000), 3)` chỉ lấy `0, 1, 2` rồi dừng ngay không duyệt 997 số còn lại.",
                   exampleFromNotebook:
@@ -549,14 +844,14 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   id: "u-1-3-3",
                   unitCode: "1.4.3",
                   stageOrder: 1,
-                  lessonGroup: "1.4",
+                  lessonGroup: "1.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   term: "enum.Enum (Tập hằng số định danh an toàn)",
                   signature:
                         'class Split(Enum): TRAIN = "train"; VAL = "val" | Split.TRAIN.value',
-                  meaning: '**Vấn đề:** Nếu dùng chuỗi rời rạc (gọi là *magic string*, vd `if mode == "train":`), chỉ cần gõ nhầm `"trian"` thì Python không báo lỗi cú pháp mà nhánh `if` bị sai âm thầm.\n**`enum.Enum`** định nghĩa một tập **hữu hạn, cố định** các hằng số có tên gọi rõ ràng. Mỗi thành viên (vd `Split.TRAIN`) có hai thuộc tính: `.name` (`"TRAIN"`) và `.value` (`"train"`). Gọi `Split("train")` sẽ tra cứu theo giá trị và trả về đúng hằng số `Split.TRAIN` (nếu truyền `"trian"` sẽ báo `ValueError` ngay lập tức!).',
+                  meaning: '**Vấn đề:** Nếu dùng chuỗi rời rạc (gọi là *magic string*, vd `if mode == "train":`), chỉ cần gõ nhầm `"trian"` thì Python không báo lỗi cú pháp mà nhánh `if` bị sai âm thầm.\n**`enum.Enum`** định nghĩa một tập **hữu hạn, cố định** các hằng số có tên gọi rõ ràng. Mỗi thành viên (vd `Split.TRAIN`) có hai thuộc tính: `.name` (`"TRAIN"`) và `.value` (`"train"`). Gọi `Split("train")` tra cứu theo giá trị và trả về đúng đối tượng duy nhất `Split.TRAIN` (`mode is Split.TRAIN` là `True`; nếu truyền `"trian"` sẽ báo `ValueError` ngay lập tức!).',
                   why: "Ngăn lỗi gõ nhầm chuỗi rời rạc gây sai lệch âm thầm bằng cách bắt lỗi ngay khi giá trị không nằm trong tập hợp lệ.",
                   dataMechanism:
                         '`Split("train")` tra bảng giá trị hợp lệ và trả về chính đối tượng duy nhất `Split.TRAIN` (`mode is Split.TRAIN` là `True`), với `mode.name == "TRAIN"` và `mode.value == "train"`.',
@@ -564,49 +859,72 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         'from enum import Enum\nclass Split(Enum):\n    TRAIN = "train"\n    VAL = "val"\n    TEST = "test"\nmode = Split("train")\nprint(mode is Split.TRAIN, mode.name, mode.value)',
                   exampleOutput: "True TRAIN train",
                   beginnerGotcha:
-                        'Ở `Enum` thường, phép so sánh `Split.TRAIN == "train"` trả về **`False`** vì khác kiểu (chỉ khi kế thừa `IntEnum` hoặc `StrEnum` mới so sánh bằng trực tiếp với `int`/`str` gốc). Không được phép gán lại giá trị cho thành viên `Enum` lúc chạy.',
+                        'Ở `Enum` thường, phép so sánh `Split.TRAIN == "train"` trả về **`False`** vì khác kiểu (muốn so sánh với chuỗi gốc hãy đọc `Split.TRAIN.value`, hoặc dùng `IntEnum` / `StrEnum`). Không được phép gán lại giá trị cho thành viên `Enum` lúc chạy.',
                   realWorldLink:
                         "Chuẩn hóa trạng thái/tập chia dữ liệu và nhãn lớp theo chuẩn Python Intermediate.",
+            },
+            {
+                  id: "u-1-3-3b",
+                  unitCode: "1.4.3b",
+                  stageOrder: 1,
+                  lessonGroup: "1.4b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Type Hints (Chú thích kiểu dữ liệu)",
+                  signature:
+                        "def scale(vals: list[float], factor: int = 2) -> list[float]:",
+                  meaning: "**Vấn đề:** Khi đọc dòng `def process(items, limit=10):`, người đọc không biết `items` là `list[str]` hay `dict`, còn hàm trả về kiểu gì nếu không đọc hết toàn bộ thân hàm.\n**Type Hints** là cú pháp ghi chú kiểu dữ liệu dự kiến cho biến (`x: int = 5`), tham số (`vals: list[float]`) và giá trị trả về (`-> list[float]`).\n**Cơ chế thực thi:** Python **không kiểm tra hay ép kiểu** theo Type Hints lúc chạy (nếu truyền chuỗi vào tham số ghi `int`, Python vẫn chạy bình thường miễn phép toán bên trong không lỗi). Type Hints chủ yếu phục vụ người đọc, IDE gợi ý code, công cụ kiểm tra tĩnh và là cơ sở để `@dataclass` ở bài kế tiếp nhận diện các trường dữ liệu.",
+                  why: "Đọc chữ ký hàm phức tạp biết ngay cấu trúc đầu vào/đầu ra kỳ vọng và làm nền tảng cho cú pháp khai báo trường của `@dataclass`.",
+                  dataMechanism:
+                        "`def greet(name: str, times: int = 1) -> str:` ghi chú nhận `str` và `int`, trả `str`. Khi gọi bình thường `greet('An', 2)` trả `'AnAn'`; kể cả gọi `greet('Hi', True)` Python không cản trở ở bước kiểm tra kiểu gợi ý (vì `True` nhân chuỗi hoạt động như `1`).",
+                  exampleFromNotebook:
+                        'def repeat_tag(tag: str, times: int = 2) -> str:\n    return tag * times\nlabels: list[str] = ["cat", "dog"]\nprint(repeat_tag(labels[0], 2))',
+                  exampleOutput: "catcat",
+                  beginnerGotcha:
+                        "Đừng lầm tưởng Type Hints tự động chặn dữ liệu sai kiểu lúc chạy (`f(\"abc\")` vẫn chạy dù ghi `x: int`). Cần phân biệt `list[str]` (kiểu dữ liệu lồng nhau từ Python 3.9+) với `list` thông thường.",
+                  realWorldLink:
+                        "Đọc hiểu chữ ký API của mọi thư viện Python hiện đại và chuẩn bị cho `@dataclass` ở bài sau.",
             },
             {
                   id: "u-1-3-4",
                   unitCode: "1.4.4",
                   stageOrder: 1,
-                  lessonGroup: "1.4",
+                  lessonGroup: "1.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Type Hints & @dataclass (field(default_factory=...))",
+                  term: "@dataclass & field(default_factory=...)",
                   signature:
-                        "def f(x: int) -> list[str]: | @dataclass class Config: tags: list[str] = field(default_factory=list)",
-                  meaning: "- **Type hints** (`x: int`, `-> list[str]`) ghi chú kiểu dự kiến để người đọc và công cụ hiểu chữ ký; Python không tự kiểm tra chúng khi chạy.\n- **`@dataclass`** tự sinh các phương thức thông dụng như `__init__`, `__repr__` và `__eq__` cho lớp lưu dữ liệu.\n- **Mặc định mutable khác nhau ở hàm và dataclass:** `def f(tags=[])` hợp lệ nhưng dùng lại cùng list mặc định ở mọi lần gọi. Từ Python 3.11, `@dataclass` từ chối giá trị mặc định không hashable như `[]` ngay khi tạo lớp (`ValueError`), thay vì chia sẻ list. `field(default_factory=list)` gọi `list()` riêng cho mỗi instance.",
-                  why: "Đọc chữ ký hàm phức tạp biết ngay cấu trúc kỳ vọng mà không phải đọc hết thân hàm, đồng thời viết lớp cấu hình cực gọn và tránh lỗi dùng chung bộ nhớ.",
+                        "@dataclass class Config: tags: list[str] = field(default_factory=list)",
+                  meaning: "**Vấn đề:** Khi viết một lớp chỉ để giữ vài thông số cấu hình, việc tự gõ lại `def __init__`, `def __repr__`, `def __eq__` rất dài và lặp lại.\n**`@dataclass`** (từ module `dataclasses`) đọc các trường có Type Hint bên trong `class` và **tự động sinh** `__init__`, `__repr__` và `__eq__`.\n**Mặc định mutable trong dataclass:** Khác với hàm thường (`def f(tags=[])` vốn hợp lệ nhưng dùng chung một `list` cho mọi lần gọi), `@dataclass` hiện đại **từ chối giá trị mặc định không hashable như `= []`** ngay lúc tạo lớp (báo `ValueError`) để chặn lỗi dùng chung bộ nhớ giữa các đối tượng. Phải dùng **`field(default_factory=list)`** để mỗi đối tượng mới gọi `list()` tạo một danh sách riêng.",
+                  why: "Viết các lớp chứa dữ liệu/cấu hình cực gọn, dễ in log, dễ so sánh bằng `==` và tránh lỗi dùng chung danh sách mặc định.",
                   dataMechanism:
-                        "`@dataclass` tạo `__init__` và `__repr__` từ các trường đã khai báo. Mỗi lần khởi tạo `TrainConfig()`, `default_factory=list` gọi `list()` để tạo list mới; thêm phần tử vào `first.folds` không làm đổi `second.folds`.",
+                        "`@dataclass` đọc `lr: float` và `folds: list[int]` rồi tự sinh `__init__` và `__repr__`. Mỗi lần gọi `TrainConfig()`, `default_factory=list` gọi `list()` tạo một list mới; nên `first.folds.append(1)` chỉ sửa `first`, không ảnh hưởng `second.folds`.",
                   exampleFromNotebook:
                         "from dataclasses import dataclass, field\n@dataclass\nclass TrainConfig:\n    lr: float = 1e-3\n    folds: list[int] = field(default_factory=list)\nfirst = TrainConfig()\nsecond = TrainConfig()\nfirst.folds.append(1)\nprint(first, second)",
                   exampleOutput:
                         "TrainConfig(lr=0.001, folds=[1]) TrainConfig(lr=0.001, folds=[])",
                   beginnerGotcha:
-                        'Type hints không ép kiểu hay tự xác thực dữ liệu lúc chạy (`f("abc")` vẫn có thể được gọi dù `x: int`). Với dataclass hiện đại, giá trị mặc định không hashable như `[]` bị từ chối; đây khác với tham số mặc định mutable của hàm, vốn được tái sử dụng. Dùng `field(default_factory=list)` cho mỗi instance một list mới.',
+                        "Viết trực tiếp `tags: list[str] = []` bên trong `@dataclass` sẽ văng `ValueError: mutable default ... is not allowed` ngay khi khai báo lớp — luôn bọc bằng `field(default_factory=list)` (hoặc `dict`, `set`).",
                   realWorldLink:
-                        "Đọc hiểu chữ ký API thư viện chuẩn và quản lý cấu hình `TrainConfig` sạch sẽ trong dự án ML/DL.",
+                        "Quản lý cấu hình `TrainConfig` sạch sẽ trong các dự án ML/DL thực chiến.",
             },
             {
                   id: "u-1-3-5",
                   unitCode: "1.4.5",
                   stageOrder: 1,
-                  lessonGroup: "1.4",
+                  lessonGroup: "1.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   term: "logging (Ghi nhật ký phân cấp độ thay cho print)",
                   signature:
                         "logging.basicConfig(level=logging.INFO, format=...) | logging.info(...) | logging.warning(...)",
-                  meaning: "**Vấn đề:** Dùng `print()` để theo dõi chương trình chạy lâu khiến bạn không tắt bớt thông tin chi tiết khi chạy thật, cũng không tự gắn mức độ nghiêm trọng.\nModule **`logging`** cung cấp hệ thống ghi nhật ký với **5 cấp mức độ tăng dần**: `DEBUG < INFO < WARNING < ERROR < CRITICAL`.\n**Cơ chế ngưỡng lọc (`level`):** Bạn đặt một ngưỡng tối thiểu qua `logging.basicConfig(level=...)`. Mọi thông báo có mức **từ ngưỡng đó trở lên** sẽ được in ra; mọi thông báo **thấp hơn ngưỡng** sẽ bị bỏ qua lặng lẽ.",
-                  why: "Trong các script chạy nền hoặc pipeline huấn luyện nhiều giờ, `logging` giúp lọc mức độ chi tiết theo môi trường và dễ dàng chuyển hướng ghi ra file.",
+                  meaning: "**Vấn đề:** Dùng `print()` để theo dõi chương trình chạy lâu khiến bạn không tắt bớt thông tin chi tiết khi chạy thật, cũng không gắn được mức độ nghiêm trọng.\nModule **`logging`** cung cấp hệ thống ghi nhật ký với **5 cấp mức độ tăng dần**: `DEBUG < INFO < WARNING < ERROR < CRITICAL`.\n**Cơ chế ngưỡng lọc (`level`) & định dạng (`format`):** Bạn đặt ngưỡng tối thiểu qua `logging.basicConfig(level=...)`. Mọi thông báo có mức **từ ngưỡng đó trở lên** sẽ được định dạng theo mẫu (như `%(levelname)s:%(message)s` để in tên mức kèm nội dung) và ghi ra luồng `stderr`; mọi thông báo **thấp hơn ngưỡng** bị bỏ qua lặng lẽ.",
+                  why: "Trong các script chạy nền hoặc pipeline huấn luyện nhiều giờ, `logging` giúp lọc mức độ chi tiết theo môi trường và dễ chuyển hướng ghi ra file.",
                   dataMechanism:
-                        'Khi đặt `level=logging.INFO`, `logging.debug("Hidden detail")` (mức `DEBUG < INFO`) bị lọc bỏ không in; `logging.info("Training started")` (mức `INFO >= INFO`) được xuất theo mẫu `"%(levelname)s:%(message)s"` ra luồng `stderr` (luồng thông báo lỗi/nhật ký, tách với `stdout` của `print()`) thành `INFO:Training started`.',
+                        'Khi đặt `level=logging.INFO`, `logging.debug("Hidden detail")` (mức `DEBUG < INFO`) bị lọc bỏ không in; `logging.info("Training started")` (mức `INFO >= INFO`) được định dạng theo `"%(levelname)s:%(message)s"` và ghi ra luồng `stderr` (tách với `stdout` của `print()`) thành `INFO:Training started`.',
                   exampleFromNotebook:
                         'import logging\nlogging.basicConfig(level=logging.INFO, format="%(levelname)s:%(message)s")\nlogging.debug("Hidden detail")\nlogging.info("Training started")',
                   exampleOutput: "INFO:Training started  # Mặc định ghi ra stderr",
@@ -619,22 +937,22 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   id: "u-1-3-6",
                   unitCode: "1.4.6",
                   stageOrder: 1,
-                  lessonGroup: "1.4",
+                  lessonGroup: "1.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   term: "Kiểm thử Tự động (unittest / pytest)",
                   signature:
                         'def test_fn(): assert clean(" a ") == "a" | pytest.approx(0.3)',
-                  meaning: "**Vấn đề:** Một thay đổi có thể vô tình làm hỏng tính năng khác (lỗi hồi quy), còn kiểm tra bằng mắt dễ sót.\n**Kiểm thử tự động:** Viết các hàm kiểm tra bằng `assert`: điều kiện đúng thì đi tiếp, sai thì phát sinh `AssertionError`. Mặc định, `pytest` tìm các hàm `test_*` trong các file `test_*.py`. `unittest` discovery thường tìm các lớp con của `unittest.TestCase` và chạy những method `test_*` trong đó; hai trình chạy không tìm cùng một kiểu hàm.",
+                  meaning: "**Vấn đề:** Một thay đổi nhỏ có thể vô tình làm hỏng tính năng khác (lỗi hồi quy), còn kiểm tra bằng mắt rất dễ sót.\n**Kiểm thử tự động:** Viết các hàm kiểm tra bằng `assert` (đã học ở GĐ 0): điều kiện đúng thì đi tiếp, sai thì phát sinh `AssertionError`. Mặc định, `pytest` tìm các hàm `test_*` trong các file `test_*.py`, còn `unittest` discovery tìm các lớp con của `unittest.TestCase` và chạy các method `test_*` bên trong.\n*(Lưu ý số thực: trong nhị phân máy tính, `0.1 + 0.2` bằng `0.30000000000000004` chứ không đúng khít `0.3`, nên test số thực cần so sánh có dung sai như `pytest.approx(0.3)` hoặc `self.assertAlmostEqual(...)`.)*",
                   why: "Bảo đảm khi sửa hoặc tối ưu code ở một phần sẽ không vô tình phá hỏng chức năng đang chạy đúng ở phần khác.",
                   dataMechanism:
-                        "Đoạn ví dụ gọi trực tiếp hàm pytest-style `test_parse_prefix()` để chạy độc lập và in kết quả; nếu lưu trong file `test_*.py`, pytest sẽ tự tìm hàm đó. `unittest` discovery cần một lớp `TestCase` với method `test_*`.",
+                        "Đoạn ví dụ gọi trực tiếp hàm `test_parse_prefix()` theo phong cách `pytest` để chạy độc lập: hai lệnh `assert` đều đúng nên đi tiếp tới dòng `print(\"Tests passed\")` (nếu một `assert` sai, Python lập tức dừng ở `AssertionError`).",
                   exampleFromNotebook:
                         'def parse_prefix(raw):\n    return raw.split("-")[0].strip()\ndef test_parse_prefix():\n    assert parse_prefix(" MGR - Chief ") == "MGR"\n    assert parse_prefix("ENG") == "ENG"\ntest_parse_prefix()\nprint("Tests passed")',
                   exampleOutput: "Tests passed",
                   beginnerGotcha:
-                        'So sánh số thực bằng `==` dễ trượt vì sai số dấu phẩy động (`0.1 + 0.2 == 0.3` là `False`!), bắt buộc dùng `pytest.approx(0.3)` hoặc `assertAlmostEqual`. Nếu chỉ test ca "đẹp" mà bỏ qua đầu vào rỗng/sai kiểu, lỗi sẽ vẫn lọt vào sản phẩm.',
+                        'So sánh số thực bằng `==` dễ trượt vì sai số dấu phẩy động (`0.1 + 0.2 == 0.3` là `False`), cần dùng `pytest.approx(0.3)` hoặc `assertAlmostEqual`. Nếu chỉ test ca "đẹp" mà bỏ qua đầu vào rỗng/sai kiểu, lỗi sẽ vẫn lọt vào sản phẩm.',
                   realWorldLink:
                         "Kiểm định tự động các hàm tiền xử lý dữ liệu và mô hình trong quy trình kỹ thuật phần mềm ML.",
             },
@@ -642,15 +960,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   id: "u-1-3-7",
                   unitCode: "1.4.7",
                   stageOrder: 1,
-                  lessonGroup: "1.4",
+                  lessonGroup: "1.4b",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   term: "CLI Script với argparse (Tham số dòng lệnh)",
                   signature:
                         'parser.add_argument("--lr", type=float) | args = parser.parse_args()',
-                  meaning: '**CLI (Command-Line Interface)** là cách chạy chương trình từ terminal kèm các **cờ (flag)** cấu hình như `python train.py --epochs 25 --eval-only`.\n`argparse.ArgumentParser()` là bộ phân tích dòng lệnh dựng sẵn của Python:\n- `add_argument("--epochs", type=int, default=10)`: khai báo cờ nhận giá trị và tự ép kiểu sang `int` (mặc định `10` nếu không truyền).\n- `add_argument("--eval-only", action="store_true")`: khai báo cờ dạng công tắc bật/tắt (có cờ thì `True`, vắng cờ thì `False`).\n- `parse_args()`: đọc danh sách chuỗi từ dòng lệnh (hoặc truyền thẳng list `["--epochs", "25", ...]` để thử nghiệm) và gói vào đối tượng `args`.\n*(Ghi chú script `.py`: thư viện ngoài `tqdm(iterable, desc=...)` thường được bọc quanh vòng `for` để hiện thanh tiến độ mà vẫn trả về từng phần tử gốc.)*',
-                  why: "Thử nhiều cấu hình huấn luyện từ dòng lệnh mà không phải mở file sửa code cứng, đồng thời theo dõi tiến độ chạy vòng lặp dài.",
+                  meaning: '**Vấn đề:** Nếu giá trị `epochs = 25` được viết cứng trong code, mỗi lần muốn thử cấu hình mới bạn đều phải mở file sửa code.\n**CLI (Command-Line Interface)** là cách chạy file từ terminal kèm các **cờ (flag)** cấu hình như `python train.py --epochs 25 --eval-only`. Bộ phân tích dựng sẵn `argparse.ArgumentParser()` giúp đọc các cờ này:\n- `add_argument("--epochs", type=int, default=10)`: khai báo cờ nhận giá trị và tự ép kiểu sang `int` (lấy `10` nếu không truyền).\n- `add_argument("--eval-only", action="store_true")`: khai báo cờ dạng công tắc bật/tắt (có cờ thành `True`, vắng cờ là `False`).\n- `parse_args()`: đọc danh sách chuỗi từ dòng lệnh (hoặc truyền thẳng list giả lập `["--epochs", "25", ...]` khi thử nghiệm) và gói vào đối tượng `args`.\n*(Ghi chú thực tế: trong các script `.py` chạy vòng lặp dài ngoài notebook, thư viện ngoài `tqdm` thường được bọc quanh iterable `for item in tqdm(items, desc="Extract"):` để hiện thanh tiến độ mà vẫn trả về nguyên từng phần tử gốc.)*',
+                  why: "Thử nhiều cấu hình huấn luyện từ dòng lệnh mà không phải sửa code nguồn bên trong script.",
                   dataMechanism:
                         'Khi truyền `["--epochs", "25", "--eval-only"]`, `parse_args` ép `"25"` qua `type=int` thành số `25` gán vào `args.epochs`, và thấy cờ `--eval-only` nên đặt `args.eval_only = True`.',
                   exampleFromNotebook:
@@ -669,20 +987,43 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "advanced",
                   topic: "python_intermediate",
-                  term: "Đồng thời I/O vs CPU (GIL, threading, multiprocessing, concurrent.futures)",
+                  term: "Thread vs Process, GIL & ThreadPoolExecutor (Tác vụ chờ I/O)",
                   signature:
-                        "with ThreadPoolExecutor(max_workers=4) as ex: ex.map(fn, items) | ProcessPoolExecutor",
-                  meaning: "**Khái niệm nền:**\n- **Thread (Luồng):** nhiều luồng chạy chung 1 bộ nhớ RAM trong cùng 1 chương trình (tạo rất nhẹ, chia sẻ biến trực tiếp).\n- **Process (Tiến trình):** mỗi tiến trình là một chương trình Python độc lập có bộ nhớ RAM riêng.\n- **GIL (Global Interpreter Lock):** khóa bảo vệ của `CPython` (trình thông dịch Python chuẩn phổ biến nhất) chỉ cho phép **tối đa 1 thread chạy mã Python** tại cùng một thời điểm.\n\n**Chọn công cụ đúng loại tác vụ:**\n- **Tác vụ chờ I/O** (đọc file, gọi mạng): khi một thread đang chờ ổ cứng/mạng, nó nhả GIL cho thread khác chạy → dùng **`ThreadPoolExecutor`** (`threading`) rất hiệu quả.\n- **Tác vụ nặng CPU thuần Python** (tính toán liên tục): các thread tranh nhau 1 GIL nên không nhanh hơn → dùng **`ProcessPoolExecutor`** (`multiprocessing`) để mỗi nhân CPU chạy một tiến trình có GIL riêng (trừ các thư viện C như NumPy/PyTorch tự nhả GIL).",
-                  why: "Đọc hàng nghìn file hoặc chạy nhiều tác vụ song song trên nhiều nhân CPU giúp giảm thời gian chuẩn bị dữ liệu nhiều lần.",
+                        "with ThreadPoolExecutor(max_workers=4) as ex: ex.map(fn, items)",
+                  meaning: "**Vấn đề:** Nếu chương trình cần đọc 1.000 file hoặc gọi 100 API mạng mà làm tuần tự từng cái một, CPU phần lớn thời gian chỉ ngồi chờ đĩa/mạng phản hồi.\n**Khái niệm nền tảng:**\n- **Thread (Luồng):** nhiều luồng chạy **chung 1 vùng nhớ RAM** trong cùng 1 chương trình (tạo rất nhẹ).\n- **Process (Tiến trình):** mỗi tiến trình là một chương trình Python độc lập có vùng nhớ RAM riêng.\n- **GIL (Global Interpreter Lock):** khóa bảo vệ của `CPython` (trình thông dịch Python chuẩn) chỉ cho phép **tối đa 1 thread chạy mã Python** tại cùng một thời điểm.\n**Vì sao `ThreadPoolExecutor` vẫn nhanh với tác vụ chờ I/O (I/O-bound)?** Khi một thread đang chờ đọc đĩa hoặc chờ mạng, nó **tạm nhả GIL** cho thread khác tranh thủ chạy. `ThreadPoolExecutor` (trong `concurrent.futures`) quản lý sẵn một nhóm luồng và thu kết quả gọn theo thứ tự.",
+                  why: "Tăng tốc đáng kể các tác vụ phải chờ đọc/ghi file hoặc gọi mạng đồng thời mà ít tốn RAM.",
                   dataMechanism:
-                        "`with ThreadPoolExecutor(max_workers=2) as ex:` tạo nhóm 2 luồng; `ex.map(double, [1, 2, 3, 4])` phân phát 4 số cho 2 luồng tính song song và gom kết quả đúng theo thứ tự đầu vào `[2, 4, 6, 8]`, sau đó khối `with` tự động dọn dẹp luồng.",
+                        "`with ThreadPoolExecutor(max_workers=2) as ex:` tạo nhóm 2 luồng; `ex.map(double, [1, 2, 3, 4])` phân phát 4 số cho 2 luồng xử lý và gom kết quả đúng theo thứ tự đầu vào `[2, 4, 6, 8]`, sau đó khối `with` tự động chờ xong và dọn dẹp luồng.",
                   exampleFromNotebook:
-                        'from concurrent.futures import ThreadPoolExecutor\ndef double(x): return x * 2\nif __name__ == "__main__":\n    with ThreadPoolExecutor(max_workers=2) as ex:\n        res = list(ex.map(double, [1, 2, 3, 4]))\n    print(res)',
+                        'from concurrent.futures import ThreadPoolExecutor\ndef double(x): return x * 2\nwith ThreadPoolExecutor(max_workers=2) as ex:\n    res = list(ex.map(double, [1, 2, 3, 4]))\nprint(res)',
                   exampleOutput: "[2, 4, 6, 8]",
                   beginnerGotcha:
-                        'Khi dùng `multiprocessing` / `ProcessPoolExecutor` trên Windows, **bắt buộc đặt mã gọi bên trong `if __name__ == "__main__":`**, nếu không mỗi tiến trình con lại import chạy lại từ đầu và tự đẻ tiến trình vô hạn (`RuntimeError`). Chia sẻ biến mutable trong `threading` thiếu `Lock` (khóa tránh 2 luồng sửa cùng lúc) dễ gây **race condition** (lỗi kết quả sai do hai luồng tranh nhau đọc/ghi cùng biến).',
+                        "Vì các thread dùng chung một bộ nhớ RAM, nếu nhiều thread cùng đọc và sửa một biến `list`/`dict` chung mà không có khóa đồng bộ (`threading.Lock`), chương trình rất dễ bị **race condition** (kết quả sai lệch ngẫu nhiên do hai luồng đè lên nhau).",
                   realWorldLink:
-                        "Mở khóa hiểu tham số `num_workers` song song hóa đọc batch trong `DataLoader` (`GĐ 8`) và pipeline file lớn.",
+                        "Phù hợp cho bài toán tải nhiều file, gọi API hoặc đọc dữ liệu I/O đồng thời.",
+            },
+            {
+                  id: "u-1-5-1b",
+                  unitCode: "1.5.1b",
+                  stageOrder: 1,
+                  lessonGroup: "1.5",
+                  notebookId: "general",
+                  difficulty: "advanced",
+                  topic: "python_intermediate",
+                  term: "ProcessPoolExecutor (multiprocessing) & Vượt GIL cho Tác vụ CPU",
+                  signature:
+                        'if __name__ == "__main__": with ProcessPoolExecutor(max_workers=2) as ex: ex.map(fn, items)',
+                  meaning: "**Vấn đề:** Nếu tác vụ là **tính toán nặng thuần Python trên CPU** (CPU-bound, ví dụ vòng lặp tính toán liên tục không chờ đĩa/mạng), dùng `ThreadPoolExecutor` không nhanh hơn vì các thread phải xếp hàng tranh nhau 1 khóa GIL duy nhất.\n**`ProcessPoolExecutor` (`multiprocessing`):** Khởi tạo nhiều **tiến trình (process)** Python tách biệt, mỗi tiến trình có trình thông dịch và **GIL riêng**, nên chạy song song thực sự trên nhiều nhân CPU (trừ các thư viện viết bằng C như NumPy/PyTorch vốn tự nhả GIL).\n*(Đổi lại, khởi tạo process nặng hơn thread và dữ liệu truyền qua lại phải được tuần tự hóa/sao chép giữa các tiến trình.)*",
+                  why: "Tận dụng nhiều nhân CPU cho các phép biến đổi hoặc tính toán nặng thuần Python mà không bị GIL bóp cổ chai.",
+                  dataMechanism:
+                        'Khi chạy file có `if __name__ == "__main__":`, tiến trình chính tạo bể 2 tiến trình con qua `ProcessPoolExecutor(max_workers=2)`; `ex.map(math.isqrt, [4, 9, 16])` giao các phần tử cho các nhân CPU tính căn nguyên song song rồi gom về đúng thứ tự `[2, 3, 4]`.',
+                  exampleFromNotebook:
+                        'from concurrent.futures import ProcessPoolExecutor\nimport math\nif __name__ == "__main__":\n    with ProcessPoolExecutor(max_workers=2) as ex:\n        res = list(ex.map(math.isqrt, [4, 9, 16]))\n    print(res)',
+                  exampleOutput: "[2, 3, 4]",
+                  beginnerGotcha:
+                        'Trên Windows (và macOS), **bắt buộc bọc code gọi `ProcessPoolExecutor` / `multiprocessing` trong `if __name__ == "__main__":`**, nếu không mỗi tiến trình con khi khởi động lại `import` chính file hiện tại và tự đẻ tiến trình vô hạn (`RuntimeError`). Hàm truyền vào cũng phải định nghĩa ở cấp module (không dùng `lambda`).',
+                  realWorldLink:
+                        "Mở khóa hiểu tham số `num_workers` song song hóa xử lý batch trong `DataLoader` (`GĐ 8`) và tiền xử lý dữ liệu đa nhân.",
             },
             {
                   id: "u-1-5-2",
@@ -695,10 +1036,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Lập trình Bất đồng bộ cơ bản (asyncio: async def, await, asyncio.gather)",
                   signature:
                         "async def fetch(): await asyncio.sleep(0.1) | asyncio.gather(t1, t2) | asyncio.run(...)",
-                  meaning: "**Vấn đề:** Tạo hàng trăm thread để chờ hàng trăm kết nối mạng vẫn tốn nhiều RAM và chi phí chuyển đổi ngữ cảnh.\n**Lập trình bất đồng bộ (`asyncio`)** chạy xen kẽ nhiều tác vụ chờ I/O trên **chỉ 1 luồng** nhờ:\n- **Coroutine (`async def`):** Hàm có khả năng tạm dừng giữa chừng và tiếp tục lại sau (gọi `task(1)` chỉ tạo ra đối tượng coroutine, chưa chạy ngay).\n- **Event Loop (Vòng lặp sự kiện):** Bộ điều phối duy nhất (khởi động bằng `asyncio.run(...)`) luân phiên cho các coroutine chạy.\n- **`await`:** Điểm tạm dừng — khi một coroutine gặp `await` (vd chờ mạng hoặc `await asyncio.sleep(...)`), nó chủ động **nhường quyền** cho event loop chạy coroutine khác thay vì đứng im chờ.\n- **`asyncio.gather(c1, c2)`:** Gom nhiều coroutine để chạy xen kẽ đồng thời và trả về danh sách kết quả theo đúng thứ tự.",
-                  why: "Phục vụ gọi đồng thời hàng trăm yêu cầu mạng/API hoặc triển khai dịch vụ suy luận mô hình với lượng RAM cực nhỏ.",
+                  meaning: "**Vấn đề:** Tạo hàng trăm thread để chờ hàng trăm kết nối mạng vẫn tốn nhiều RAM và chi phí chuyển đổi giữa các luồng.\n**Lập trình bất đồng bộ (`asyncio`)** chạy xen kẽ nhiều tác vụ chờ I/O trên **chỉ 1 luồng** nhờ 4 thành phần:\n- **Coroutine (`async def`):** Hàm có khả năng tạm dừng giữa chừng và tiếp tục lại sau (gọi `task(1)` chỉ tạo ra đối tượng coroutine, chưa chạy ngay).\n- **Event Loop (Vòng lặp sự kiện):** Bộ điều phối duy nhất (khởi động bằng `asyncio.run(...)`) luân phiên cho các coroutine chạy.\n- **`await`:** Điểm nhường quyền — khi gặp `await` (vd `await asyncio.sleep(...)` hoặc chờ mạng), coroutine hiện tại tạm nghỉ để event loop lập tức chuyển sang chạy coroutine khác.\n- **`asyncio.gather(c1, c2)`:** Gom nhiều coroutine để chạy xen kẽ đồng thời và trả về danh sách kết quả theo đúng thứ tự.",
+                  why: "Phục vụ đồng thời hàng trăm yêu cầu mạng/API hoặc dịch vụ suy luận mô hình với mức tiêu tốn RAM cực nhỏ.",
                   dataMechanism:
-                        "`asyncio.run(main())` khởi động event loop chạy `main()`. `asyncio.gather(task(1), task(2))` bắt đầu `task(1)`; khi `task(1)` chạm `await asyncio.sleep(0.01)` và nhường quyền, event loop lập tức chạy `task(2)` tới `await`, rồi nhận kết quả `[10, 20]` khi cả hai xong.",
+                        "`asyncio.run(main())` khởi động event loop chạy `main()`. `asyncio.gather(task(1), task(2))` bắt đầu `task(1)`; vừa chạm `await asyncio.sleep(0.01)` và nhường quyền, event loop chạy ngay `task(2)` tới `await`; khi cả hai ngủ xong 0.01s, chúng chạy nốt phần `n * 10` và trả về `[10, 20]`.",
                   exampleFromNotebook:
                         "import asyncio\nasync def task(n):\n    await asyncio.sleep(0.01)\n    return n * 10\nasync def main():\n    return await asyncio.gather(task(1), task(2))\nprint(asyncio.run(main()))",
                   exampleOutput: "[10, 20]",
@@ -777,7 +1118,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "spot_bug",
-                  prerequisites: ["u-1-1-3"],
+                  prerequisites: ["u-1-1-3b"],
                   prompt: "Lời gọi hàm dưới đây sẽ ném ra ngoại lệ gì khi chạy?",
                   codeSnippet:
                         'cm_args = {"cmap": "Blues", "values_format": "d"}\ndef plot_cm(cmap="Greens", values_format="d"): pass\nplot_cm(cmap="Reds", **cm_args)',
@@ -837,7 +1178,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "trace",
-                  prerequisites: ["u-1-2-3"],
+                  prerequisites: ["u-1-2-3c"],
                   prompt: "Kết quả in ra từ bẫy vòng lặp closure bên dưới là gì?",
                   codeSnippet:
                         "fns = [lambda: i for i in range(3)]\nprint([fn() for fn in fns])",
@@ -852,7 +1193,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "spot_bug",
-                  prerequisites: ["u-1-2-3"],
+                  prerequisites: ["u-1-2-3b"],
                   prompt: "Đoạn closure dưới đây lỗi `UnboundLocalError` vì lý do nào?",
                   codeSnippet:
                         "def make():\n    n = 0\n    def inc():\n        n += 1\n        return n\n    return inc\nmake()()",
@@ -890,7 +1231,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "spot_bug",
-                  prerequisites: ["u-1-2-5"],
+                  prerequisites: ["u-1-2-5b"],
                   prompt: "Lời gọi nào dưới đây sẽ gây lỗi `TypeError: unhashable type` với `@lru_cache`?",
                   codeSnippet:
                         "from functools import lru_cache\n@lru_cache(maxsize=32)\ndef total(seq): return sum(seq)",
@@ -1052,7 +1393,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_intermediate",
                   questionType: "confusable",
-                  prerequisites: ["u-1-4-1"],
+                  prerequisites: ["u-1-4-1b"],
                   prompt: "Chọn tất cả phát biểu đúng về `obj.attr`, `obj.method()` và Method Chaining:",
                   options: [
                         "`obj.attr` đọc giá trị thuộc tính có sẵn nên không kèm dấu `()`",
@@ -1124,7 +1465,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "python_intermediate",
                   questionType: "confusable",
-                  prerequisites: ["u-1-5-1"],
+                  prerequisites: ["u-1-5-1", "u-1-5-1b"],
                   prompt: "Tình huống nào cần dùng `ProcessPoolExecutor` (`multiprocessing`) thay vì `ThreadPoolExecutor` (`threading`) trong Python thuần?",
                   options: [
                         "Đọc ghi tuần tự một tệp văn bản nhỏ kích thước 2 KB trên ổ SSD",
@@ -1162,7 +1503,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "trace",
-                  prerequisites: ["u-1-2-1b"],
+                  prerequisites: ["u-1-2-1c"],
                   prompt: "Kết quả in ra của hai dòng `list(g)` liên tiếp trên cùng một Generator Expression `g` là gì?",
                   codeSnippet:
                         "g = (x * 2 for x in [1, 2, 3])\nprint(list(g))\nprint(list(g))",
@@ -1336,7 +1677,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "confusable",
-                  prerequisites: ["u-1-4-3b"],
+                  prerequisites: ["u-1-4-3c"],
                   prompt: "Phương thức dunder nào cho phép gọi một **đối tượng** `obj = Transform()` như một hàm `obj(x)`?",
                   options: [
                         "`__init__`",
@@ -1354,7 +1695,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "confusable",
-                  prerequisites: ["u-1-5-1"],
+                  prerequisites: ["u-1-5-1b"],
                   prompt: "Khi cần xử lý song song tác vụ **tính toán nặng thuần CPU** trên nhiều nhân (không phải chờ đọc file/mạng), lựa chọn nào tránh được giới hạn GIL của Python?",
                   options: [
                         "`threading.Thread`",
@@ -1375,7 +1716,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_intermediate",
                   questionType: "concept",
-                  prerequisites: ["u-1-1-1"],
+                  prerequisites: ["u-1-1-1b"],
                   prompt: "Khởi tạo sẵn từ điển rỗng lồng nhau cho mọi cột trong `CODE_COLUMNS` bằng dict comprehension:",
                   codeTemplate:
                         "dict_values = {col: ___BLANK___ ___BLANK___ col in CODE_COLUMNS}",
@@ -1422,7 +1763,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "concept",
-                  prerequisites: ["u-1-1-3"],
+                  prerequisites: ["u-1-1-3b"],
                   prompt: "Bung cặp biên trong tuple `RATE_RANGE` thành 2 đối số rời và bung từ điển `cm_args` thành keyword args:",
                   codeTemplate:
                         "val = random.uniform(___BLANK___RATE_RANGE)\nplot_cm(y_true, y_pred, ___BLANK___cm_args)",
@@ -1496,7 +1837,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "spot_bug",
-                  prerequisites: ["u-1-2-3"],
+                  prerequisites: ["u-1-2-3b"],
                   prompt: "Cho phép hàm con `tick` cập nhật lại biến `step` nằm trong hàm bao quanh `make_tracker`:",
                   codeTemplate:
                         "def make_tracker():\n    step = 0\n    def tick():\n        ___BLANK___ step\n        step += 1\n        return step\n    return tick",
@@ -1787,7 +2128,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "__str__",
                         "__call__",
                   ],
-                  hint: "Cặp giao thức dãy cơ bản mà `Dataset` bắt buộc phải cài.",
+                  hint: "Cặp giao thức dãy cơ bản thường cài cho map-style `Dataset`.",
                   explanation:
                         "Cài `__len__` và `__getitem__` giúp mọi bộ tải batch biết kích thước tập và rút từng mẫu theo chỉ số.",
             },
@@ -1818,7 +2159,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "python_intermediate",
                   questionType: "concept",
-                  prerequisites: ["u-1-5-1"],
+                  prerequisites: ["u-1-5-1b"],
                   prompt: "Chạy song song tác vụ nặng CPU trên nhiều tiến trình riêng qua `concurrent.futures` trên Windows an toàn:",
                   codeTemplate:
                         'from concurrent.futures import ___BLANK___\nif __name__ == "__main__":\n    with ___BLANK___(max_workers=4) as pool:\n        out = list(pool.map(heavy_cpu_fn, items))',
@@ -1987,7 +2328,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_intermediate",
                   questionType: "concept",
-                  prerequisites: ["u-1-4-4"],
+                  prerequisites: ["u-1-4-4b", "u-1-4-4"],
                   prompt: "Đặt thuộc tính nội bộ ở dạng private name-mangling và định nghĩa thuộc tính chỉ đọc:",
                   codeTemplate:
                         "class Model:\n    def __init__(self, w): self.__w = w\n    @___BLANK___\n    def weights(self): return self.___BLANK___",
