@@ -8,8 +8,7 @@ tsconfig.tsbuildinfo
 android/
 capacitor.config.ts
 
-# Local workspace / agent metadata
-.agents/
+# Local workspace metadata
 notes.txt
 .env
 .env.*
