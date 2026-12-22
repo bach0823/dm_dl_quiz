@@ -188,7 +188,9 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Iterator (iter / next / StopIteration)",
                   signature:
                         "it = iter(xs) | next(it) | next(it, default) → StopIteration",
-                  meaning: "**Vấn đề:** Khi cần đọc từng phần tử từ luồng dữ liệu lớn mà không muốn nạp hết vào RAM cùng lúc, vòng `for` cần một cơ chế lấy từng mục một.\n**Hai khái niệm cốt lõi:**\n- **Iterable:** bất kỳ đối tượng nào có thể đem truyền vào `iter(...)` để bắt đầu lặp (gồm các container duyệt được nhiều lượt như `list`, `str`, `tuple`, `dict`, lẫn các luồng chỉ duyệt được một lượt như generator hay file đang mở).\n- **Iterator:** đối tượng giữ **con trỏ vị trí hiện tại** và chỉ cung cấp từng phần tử một theo chiều tiến tới (bản thân mọi iterator cũng là một `Iterable`, nhưng chỉ duyệt được 1 lượt).\n\n**Cơ chế `iter()` và `next()`:**\n- `iter(xs)` yêu cầu một iterator từ `xs`.\n- `next(it)` lấy phần tử tiếp theo và dịch con trỏ tiến lên 1 bước.\n- Khi đã hết phần tử, `next(it)` báo hiệu kết thúc bằng ngoại lệ `StopIteration`; nếu muốn trả giá trị thay thế thay vì văng lỗi, viết `next(it, default)`.\nVòng `for` của Python thực chất ngầm gọi `iter()` một lần rồi lặp `next()` cho tới khi gặp `StopIteration` (cách hỗ trợ giao thức lặp theo chỉ số `__len__`/`__getitem__` cho `class` sẽ học ở cụm `1.3b`).",
+                  meaning: "**Vấn đề:** Khi đọc từng phần tử từ luồng dữ liệu lớn mà không muốn nạp hết vào RAM cùng lúc, vòng `for` dùng giao thức lấy từng mục:\n- **Iterable:** đối tượng truyền vào `iter(...)` được để lặp (như `list`, `str`, `dict`, hay file mở).\n- **Iterator:** đối tượng giữ **con trỏ vị trí hiện tại** và chỉ phát từng phần tử qua `next(...)` (chỉ duyệt được 1 lượt).\n\n**Cơ chế `iter()` & `next()`:** `iter(xs)` tạo iterator; `next(it)` trả phần tử tiếp theo và dịch con trỏ; khi cạn sẽ ném `StopIteration` (hoặc trả `default` nếu viết `next(it, default)`). Vòng `for` thực chất ngầm gọi `iter()` rồi lặp `next()` đến `StopIteration`.",
+                  advancedNote:
+                        "Cách cài đặt giao thức lặp trên `class` tùy biến (`__iter__`/`__next__` hoặc `__len__`/`__getitem__`) được trình bày chi tiết ở cụm `1.3b`.",
                   why: "Hiểu vì sao `enumerate`, `zip` hay luồng đọc file chỉ duyệt được 1 lượt và nắm cơ chế kéo từng phần tử mà không nạp hết dữ liệu vào RAM.",
                   dataMechanism:
                         'Với `it = iter([10, 20])`: `next(it)` lần 1 trả `10` và dịch con trỏ sang `20`; `next(it)` lần 2 trả `20` và chạm cuối dãy; `next(it, "done")` lần 3 thấy đã cạn nên trả `"done"` thay vì ném `StopIteration`.',
@@ -783,7 +785,9 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Package (__init__.py, Import tương đối), Môi trường ảo (venv) & sys.path",
                   signature:
                         "mypkg/__init__.py | from .core import greet | sys.path | python -m venv .venv | pip freeze",
-                  meaning: "Khi dự án có nhiều file `.py`, ta gom chúng vào một thư mục gọi là **Package**:\n- **`__init__.py`:** File đánh dấu thư mục là package và đóng vai trò cổng xuất API công khai (vd `from .core import greet` dùng **import tương đối** dấu chấm `.` nghĩa là \"cùng thư mục hiện tại\", giúp người ngoài chỉ cần `import mypkg` là dùng được `mypkg.greet()`).\n- **Cách Python tìm module (`sys.path`):** Khi chạy `import x`, Python dò tuần tự các thư mục trong danh sách `sys.path` (thư mục chứa script chạy đầu tiên → thư viện chuẩn → thư mục gói cài qua `pip`).\n- **Môi trường ảo (`python -m venv .venv`):** Cô lập bộ thư viện riêng cho từng dự án (kích hoạt xong mới chạy `pip install ...` và lưu danh sách phiên bản bằng `pip freeze > requirements.txt`), tránh xung đột phiên bản thư viện giữa các dự án.",
+                  meaning: "Khi dự án có nhiều file `.py`, ta gom vào thư mục gọi là **Package**:\n- **`__init__.py`:** File đánh dấu thư mục là package và làm cổng xuất API công khai (vd `from .core import greet` dùng **import tương đối** dấu chấm `.`, giúp bên ngoài chỉ cần `import mypkg` là dùng được `mypkg.greet()`).\n- **Cách Python tìm module (`sys.path`):** Python dò tuần tự các thư mục trong `sys.path` (thư mục chạy script hiện tại → thư viện chuẩn → gói cài bằng `pip`).",
+                  advancedNote:
+                        "**Môi trường ảo (`venv`):** Chạy `python -m venv .venv` để cô lập bộ thư viện riêng cho từng dự án, kích hoạt rồi `pip install ...` và lưu phiên bản qua `pip freeze > requirements.txt` để tránh xung đột giữa các dự án.",
                   why: "Tổ chức dự án Python chuyên nghiệp nhiều module mà không đụng lỗi `ModuleNotFoundError` hay xung đột thư viện toàn máy.",
                   dataMechanism:
                         "Ví dụ tạo thư mục tạm `mypkg/` chứa `__init__.py` (chứa `from .core import greet`) và `core.py`, đưa thư mục cha vào `sys.path` rồi `import mypkg`: Python nạp `__init__.py`, giải quyết import tương đối `.core` và trả `mypkg.greet() -> 'hello pkg'`.",
@@ -1012,7 +1016,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Type Hints Hiện đại (Optional / | None, Callable, TypedDict & Literal)",
                   signature:
                         "x: int | None | fn: Callable[[int], str] | class Row(TypedDict) | Literal['train', 'val']",
-                  meaning: "**Vấn đề:** Khi đọc dòng `def process(items, cb, split):`, người đọc không biết hàm có chấp nhận `None` không, hàm truyền vào nhận tham số gì, hay `dict` cấu hình có những khóa nào.\n**Type Hints** là cú pháp ghi chú kiểu dữ liệu dự kiến cho biến, tham số và giá trị trả về (`-> T`):\n- **`T | None` (hoặc `Optional[T]` ở Python < 3.10):** cho phép giá trị thuộc kiểu `T` hoặc `None`; **`A | B`** (`Union[A, B]`) nhận một trong hai kiểu.\n- **`Callable[[Arg1, ...], Ret]`:** chú thích kiểu cho một hàm/callback (nhận danh sách kiểu đối số và kiểu trả về).\n- **`TypedDict` & `Literal[...]`:** `TypedDict` mô tả cố định tên khóa + kiểu giá trị của một `dict` cấu hình; `Literal['train', 'val']` giới hạn giá trị chuỗi hợp lệ ngay lúc kiểm tra tĩnh.\n**Cơ chế thực thi:** Python **không chặn hay ép kiểu** theo Type Hints lúc chạy (chúng phục vụ người đọc, IDE, `@dataclass` và công cụ tĩnh như `mypy`/`pyright`).",
+                  meaning: "**Type Hints** ghi chú kiểu dữ liệu dự kiến cho biến, tham số và giá trị trả về (`-> T`) để người đọc và IDE hiểu rõ giao diện hàm:\n- **`T | None` / `A | B`:** cho phép giá trị thuộc kiểu `T` hoặc `None` (hoặc một trong hai kiểu `A`, `B`).\n- **`Callable[[Arg1, ...], Ret]`:** kiểu cho một hàm/callback truyền vào.\n- **`TypedDict` & `Literal[...]`:** `TypedDict` cố định tên khóa + kiểu giá trị của `dict`; `Literal['train', 'val']` giới hạn các giá trị hằng hợp lệ.",
                   why: "Đọc hiểu chữ ký hàm thực chiến của mọi thư viện hiện đại và chuẩn bị nền tảng khai báo trường cho `@dataclass`.",
                   dataMechanism:
                         "`repeat_tag(tag: str, times: int | None = None)` nhận `None` hoặc `int`; `apply_fn` có kiểu `Callable[[str], str]` kiểm chứng đúng cấu trúc callback; `Cfg` kế thừa `TypedDict` dùng như `dict` thường ở runtime (`mode='train'` khớp `Literal['train', 'val']`).",
@@ -1020,7 +1024,9 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         'from typing import Callable, Literal, TypedDict\nclass Cfg(TypedDict):\n    mode: Literal["train", "val"]\n    lr: float\ndef apply_fn(text: str, fn: Callable[[str], str], limit: int | None = None) -> str:\n    out = fn(text)\n    return out[:limit] if limit is not None else out\ncfg: Cfg = {"mode": "train", "lr": 1e-3}\nprint(apply_fn("audio_clip", str.upper, 5), cfg["mode"])',
                   exampleOutput: "AUDIO train",
                   beginnerGotcha:
-                        "Đừng lầm tưởng Type Hints tự động ném lỗi sai kiểu lúc chạy (`f(\"abc\")` vẫn chạy dù ghi `x: int`). Lưu ý thêm cú pháp gạch đứng `int | None` cần **Python 3.10+** (Python 3.9 trở xuống dùng `Optional[int]` từ `typing`).",
+                        "Python **không chặn hay ép kiểu** theo Type Hints lúc chạy (`f(\"abc\")` vẫn chạy dù ghi `x: int`). Chúng dùng để hỗ trợ IDE, `@dataclass` và công cụ kiểm tra tĩnh.",
+                  advancedNote:
+                        "Cú pháp gạch đứng `int | None` cần **Python 3.10+** (trên Python 3.9 trở xuống viết `Optional[int]` / `Union[A, B]` từ `typing`). Có thể kiểm tra Type Hints trước khi chạy bằng `mypy` hoặc `pyright`.",
                   realWorldLink:
                         "Đọc hiểu chữ ký API hiện đại (`typing`) và khai báo trường dữ liệu cho `@dataclass` ở bài sau.",
             },
@@ -1218,6 +1224,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-1-1"],
+                  assesses: ["u-1-1-1"],
                   prompt: "Đoạn code dưới đây in ra kết quả nào ở dòng cuối cùng?",
                   codeSnippet:
                         "x = 99\nvals = [x * 2 for x in range(3)]\nprint(x, vals)",
@@ -1238,6 +1245,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-1-1"],
+                  assesses: ["u-1-1-1"],
                   prompt: "Kết quả của comprehension kết hợp điều kiện trước `for` dưới đây là gì?",
                   codeSnippet:
                         "res = [v if v > 0 else 0 for v in [-3, 2, -1, 4]]\nprint(res)",
@@ -1259,6 +1267,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-1-2"],
+                  assesses: ["u-1-1-2"],
                   prompt: "Thứ tự danh sách sau khi gọi `sorted` với `key=lambda` là gì?",
                   codeSnippet:
                         'items = [("cat", 0.6), ("dog", 0.9), ("bird", 0.8)]\nout = sorted(items, key=lambda x: x[1])\nprint([name for name, _ in out])',
@@ -1280,6 +1289,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-1-3b"],
+                  assesses: ["u-1-1-3b"],
                   prompt: "Lời gọi hàm dưới đây sẽ ném ra ngoại lệ gì khi chạy?",
                   codeSnippet:
                         'cm_args = {"cmap": "Blues", "values_format": "d"}\ndef plot_cm(cmap="Greens", values_format="d"): pass\nplot_cm(cmap="Reds", **cm_args)',
@@ -1300,6 +1310,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-2-1"],
+                  assesses: ["u-1-2-1"],
                   prompt: "Kết quả in ra của đoạn code dùng `iter()` và `next()` dưới đây là gì?",
                   codeSnippet:
                         "it = iter([10, 20, 30])\nprint(next(it), list(it))",
@@ -1320,6 +1331,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-2-2"],
+                  assesses: ["u-1-2-2"],
                   prompt: "Kết quả của chuỗi `map` và `filter` dưới đây là gì?",
                   codeSnippet:
                         "nums = [1, 2, 3, 4]\nout = list(map(lambda x: x * 10, filter(lambda x: x % 2 == 0, nums)))\nprint(out)",
@@ -1340,6 +1352,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-2-3c"],
+                  assesses: ["u-1-2-3c"],
                   prompt: "Kết quả in ra từ bẫy vòng lặp closure bên dưới là gì?",
                   codeSnippet:
                         "fns = [lambda: i for i in range(3)]\nprint([fn() for fn in fns])",
@@ -1355,14 +1368,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-2-3b"],
+                  assesses: ["u-1-2-3b"],
                   prompt: "Đoạn closure dưới đây lỗi `UnboundLocalError` vì lý do nào?",
                   codeSnippet:
                         "def make():\n    n = 0\n    def inc():\n        n += 1\n        return n\n    return inc\nmake()()",
                   options: [
-                        "Toán tử `+=` không hoạt động trên biến số nguyên của Python",
-                        "Hàm con `inc` chưa khai báo `nonlocal n` trước khi gán lại `n += 1`",
-                        "Biến `n` phải đặt ở ngoài hàm `make` theo từ khóa `global`",
-                        "Không được phép trả về một hàm từ bên trong hàm khác",
+                        "Toán tử `+=` không hoạt động trên biến số nguyên của Python ở trong hàm",
+                        "Chưa khai báo `nonlocal n` trước khi gán `n += 1`",
+                        "Biến `n` phải đặt ở ngoài hàm `make` theo từ khóa `global` toàn cục",
+                        "Python không cho phép trả về một hàm từ bên trong hàm khác làm kết quả",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -1375,12 +1389,13 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-4"],
+                  assesses: ["u-1-2-4"],
                   prompt: "Tác dụng chính của `@functools.wraps(fn)` khi viết decorator là gì?",
                   options: [
-                        "Chuyển hàm được bọc thành hàm generator chạy lười qua từng phần tử",
-                        "Cho phép decorator tự động ghi kết quả hàm vào bộ nhớ cache",
-                        "Giữ nguyên `__name__` và docstring gốc của hàm được bọc sang hàm wrapper",
-                        "Tự động bắt mọi ngoại lệ bên trong hàm gốc và thử chạy lại",
+                        "Chuyển hàm được bọc thành một generator function chạy lười qua từng phần tử",
+                        "Cho phép decorator tự động ghi toàn bộ kết quả hàm vào bộ nhớ cache",
+                        "Giữ `__name__` và docstring gốc cho hàm wrapper",
+                        "Tự động bắt mọi ngoại lệ bên trong hàm gốc và thử chạy lại từ đầu",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -1393,6 +1408,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-2-5b"],
+                  assesses: ["u-1-2-5b"],
                   prompt: "Lời gọi nào dưới đây sẽ gây lỗi `TypeError: unhashable type` với `@lru_cache`?",
                   codeSnippet:
                         "from functools import lru_cache\n@lru_cache(maxsize=32)\ndef total(seq): return sum(seq)",
@@ -1413,14 +1429,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-2-6"],
+                  assesses: ["u-1-2-6"],
                   prompt: "Hàm `@contextmanager` dưới đây gặp rủi ro gì khi khối lệnh bên trong `with` ném ra ngoại lệ?",
                   codeSnippet:
                         "@contextmanager\ndef open_res():\n    res = acquire()\n    yield res\n    res.close()",
                   options: [
-                        "`res.close()` sẽ bị bỏ qua vì `yield` chưa bọc trong `try ... finally`",
-                        "Từ khóa `yield` không trả về được giá trị cho biến đứng sau `as`",
-                        "Hàm gắn `@contextmanager` bắt buộc phải chứa ít nhất hai lệnh `yield`",
-                        "Lệnh `yield res` sẽ tự động đóng tài nguyên `res` hai lần liên tiếp",
+                        "`res.close()` sẽ bị bỏ qua vì chưa bọc `try ... finally`",
+                        "Từ khóa `yield` không trả về được giá trị cho biến đứng sau `as` trong `with`",
+                        "Hàm gắn `@contextmanager` bắt buộc phải chứa ít nhất hai lệnh `yield` riêng",
+                        "Lệnh `yield res` sẽ tự động đóng tài nguyên `res` hai lần liên tiếp nhau",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -1433,6 +1450,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-3-1"],
+                  assesses: ["u-1-3-1"],
                   prompt: "Khi chạy file `main.py` có dòng `import helper`, giá trị của `__name__` bên trong `helper.py` là gì?",
                   options: ['"main"', '"helper"', "None", '"__main__"'],
                   correctIndex: 1,
@@ -1446,6 +1464,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-3-2"],
+                  assesses: ["u-1-3-2"],
                   prompt: 'Hàm `itertools.product(["a", "b"], [1, 2, 3])` sinh ra bao nhiêu cặp phần tử?',
                   options: ["2", "5", "6", "3"],
                   correctIndex: 2,
@@ -1459,6 +1478,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-3-3"],
+                  assesses: ["u-1-3-3"],
                   prompt: "Kết quả in ra của phép so sánh thành viên `Enum` thường dưới đây là gì?",
                   codeSnippet:
                         'from enum import Enum\nclass Split(Enum):\n    TRAIN = "train"\nprint(Split.TRAIN == "train", Split.TRAIN.value == "train")',
@@ -1479,14 +1499,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-4"],
+                  assesses: ["u-1-3-4"],
                   prompt: "Định nghĩa `@dataclass` dưới đây gây lỗi gì lúc khai báo class?",
                   codeSnippet:
                         "from dataclasses import dataclass\n@dataclass\nclass Exp:\n    tags: list[str] = []",
                   options: [
-                        "`ValueError`: thuộc tính mutable phải dùng `field(default_factory=list)`",
-                        "`TypeError`: Python không cho phép ghi type hint `list[str]` ở lớp",
-                        "`SyntaxError`: `@dataclass` không cho phép gán sẵn giá trị mặc định",
-                        "Không có lỗi nào xảy ra, mỗi thể hiện tự tạo một danh sách rỗng riêng",
+                        "`ValueError`: phải dùng `field(default_factory=list)`",
+                        "`TypeError`: Python không cho phép ghi type hint `list[str]` ngay ở thân lớp",
+                        "`SyntaxError`: `@dataclass` không cho phép gán sẵn bất kỳ giá trị mặc định nào",
+                        "Không có lỗi nào xảy ra, mỗi thể hiện tự động tạo một danh sách rỗng riêng biệt",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -1499,12 +1520,13 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-5"],
+                  assesses: ["u-1-3-5"],
                   prompt: 'Vì sao gọi `logging.info("Model saved")` sau `import logging` lại không in gì ra màn hình?',
                   options: [
-                        "Chuỗi truyền vào `logging.info` bắt buộc chứa ký tự format `%s`",
-                        "Mức ngưỡng mặc định của `logging` là `WARNING` nên bỏ qua `INFO`",
-                        "Hàm `logging.info` chỉ ghi vào file chứ không ghi ra console",
-                        "Phải gọi thêm `logging.flush()` sau mỗi lần log",
+                        "Chuỗi truyền vào `logging.info` bắt buộc chứa ký tự format phần trăm `%s`",
+                        "Ngưỡng mặc định là `WARNING` nên bỏ qua `INFO`",
+                        "Hàm `logging.info` chỉ ghi vào tệp tin chứ không bao giờ xuất ra màn hình",
+                        "Bắt buộc phải gọi thêm hàm `logging.flush()` ngay sau mỗi lần ghi log ra console",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -1517,6 +1539,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "confusable",
                   prerequisites: ["u-1-3-6"],
+                  assesses: ["u-1-3-6"],
                   prompt: "Cách viết assertion nào an toàn nhất trong `pytest` khi kiểm tra đầu ra số thực từ phép tính có sai số dấu phẩy động?",
                   options: [
                         "assert 0.1 + 0.2 == 0.3",
@@ -1535,14 +1558,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-7"],
+                  assesses: ["u-1-3-7"],
                   prompt: "Nếu chạy `python train.py --epochs 20` với khai báo bên dưới thì biến `args.epochs` có vấn đề gì?",
                   codeSnippet:
                         'parser.add_argument("--epochs", default=10)\nargs = parser.parse_args()',
                   options: [
-                        "`args.epochs` luôn giữ nguyên giá trị `10` vì `default` ghi đè tham số",
-                        '`argparse` báo `ValueError` do dòng khai báo bị thiếu `action="store"`',
-                        "Tên cờ `--epochs` bắt buộc phải viết dạng một gạch ngang `-epochs`",
-                        '`args.epochs` vẫn là chuỗi `"20"` thay vì số nguyên do thiếu `type=int`',
+                        "`args.epochs` luôn giữ nguyên giá trị `10` vì `default` ghi đè mọi tham số truyền vào",
+                        '`argparse` ném ngoại lệ `ValueError` do khai báo cờ bị thiếu `action="store"`',
+                        "Tên cờ nhiều ký tự `--epochs` bắt buộc phải viết dạng một dấu gạch `-epochs`",
+                        '`args.epochs` là chuỗi `"20"` do thiếu `type=int`',
                   ],
                   correctIndex: 3,
                   explanation:
@@ -1555,6 +1579,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "confusable",
                   prerequisites: ["u-1-4-1b"],
+                  assesses: ["u-1-4-1b"],
                   prompt: "Chọn tất cả phát biểu đúng về `obj.attr`, `obj.method()` và Method Chaining:",
                   options: [
                         "`obj.attr` đọc giá trị thuộc tính có sẵn nên không kèm dấu `()`",
@@ -1575,6 +1600,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-4-2"],
+                  assesses: ["u-1-4-2"],
                   prompt: "Nếu quên gọi `super().__init__()` ở lớp con dưới đây thì điều gì xảy ra?",
                   codeSnippet:
                         'class Base:\n    def __init__(self): self.registry = []\nclass Child(Base):\n    def __init__(self): self.name = "c"\nc = Child()\nprint(c.registry)',
@@ -1591,6 +1617,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-3"],
+                  assesses: ["u-1-4-3"],
                   prompt: "Khi một đối tượng `ds` định nghĩa `__len__` và `__getitem__`, cú pháp `ds[3]` thực chất gọi phương thức nào?",
                   options: [
                         "`ds.__len__(3)`",
@@ -1609,6 +1636,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "confusable",
                   prerequisites: ["u-1-4-5", "u-1-4-6"],
+                  assesses: ["u-1-4-5", "u-1-4-6"],
                   prompt: "Sự khác nhau cốt lõi giữa `@classmethod` và `@staticmethod` nằm ở đâu?",
                   options: [
                         "`@classmethod` không thể truy cập vào hàm khởi tạo của chính lớp đó",
@@ -1627,12 +1655,13 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "confusable",
                   prerequisites: ["u-1-5-1", "u-1-5-1b"],
+                  assesses: ["u-1-5-1", "u-1-5-1b"],
                   prompt: "Tình huống nào cần dùng `ProcessPoolExecutor` (`multiprocessing`) thay vì `ThreadPoolExecutor` (`threading`) trong Python thuần?",
                   options: [
-                        "Đọc ghi tuần tự một tệp văn bản nhỏ kích thước 2 KB trên ổ SSD",
-                        "Chờ tín hiệu phản hồi từ một kết nối cơ sở dữ liệu ở xa",
-                        "Tải đồng thời 200 tệp cấu hình từ các máy chủ web khác nhau",
-                        "Tính toán vòng lặp số học nặng trên CPU thuần Python bị giới hạn bởi GIL",
+                        "Đọc ghi tuần tự một tệp văn bản nhỏ kích thước chỉ khoảng 2 KB trên ổ SSD",
+                        "Chờ tín hiệu phản hồi từ một kết nối mạng hoặc cơ sở dữ liệu đặt ở máy chủ xa",
+                        "Tải đồng thời 200 tệp cấu hình JSON từ nhiều máy chủ web khác nhau qua mạng",
+                        "Tính toán vòng lặp số học nặng trên CPU bị vướng GIL",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -1645,6 +1674,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-5-2"],
+                  assesses: ["u-1-5-2"],
                   prompt: "Đoạn code bất đồng bộ dưới đây bị chậm gấp 3 lần kỳ vọng vì lỗi nào?",
                   codeSnippet:
                         "import asyncio, time\nasync def job():\n    time.sleep(1)\n    return 1\nasync def main():\n    return await asyncio.gather(job(), job(), job())",
@@ -1665,6 +1695,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-2-1c"],
+                  assesses: ["u-1-2-1c"],
                   prompt: "Kết quả in ra của hai dòng `list(g)` liên tiếp trên cùng một Generator Expression `g` là gì?",
                   codeSnippet:
                         "g = (x * 2 for x in [1, 2, 3])\nprint(list(g))\nprint(list(g))",
@@ -1685,6 +1716,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-1c"],
+                  assesses: ["u-1-3-1c"],
                   prompt: "Vì sao biến `shuffled` sau dòng lệnh dưới đây lại mang giá trị `None`?",
                   codeSnippet:
                         "import random\nxs = [1, 2, 3, 4]\nshuffled = random.shuffle(xs)",
@@ -1705,6 +1737,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-4-4"],
+                  assesses: ["u-1-4-4"],
                   prompt: "Gọi `b.count()` trên thuộc tính có gắn `@property` sẽ gặp lỗi gì?",
                   codeSnippet:
                         "class Box:\n    def __init__(self, items): self._items = items\n    @property\n    def count(self): return len(self._items)\nb = Box([1, 2])\nprint(b.count())",
@@ -1725,6 +1758,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-4-5"],
+                  assesses: ["u-1-4-5"],
                   prompt: 'Khi gọi `Config.from_dict({"lr": 0.01})`, giá trị được truyền tự động vào tham số `cls` là gì và kết quả trả về thuộc kiểu nào?',
                   codeSnippet:
                         'class Config:\n    def __init__(self, lr): self.lr = lr\n    @classmethod\n    def from_dict(cls, d):\n        return cls(d["lr"])\ncfg = Config.from_dict({"lr": 0.01})\nprint(type(cfg).__name__, cfg.lr)',
@@ -1745,6 +1779,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "confusable",
                   prerequisites: ["u-1-4-6"],
+                  assesses: ["u-1-4-6"],
                   prompt: "Decorator nào đánh dấu phương thức tiện ích nằm trong class nhưng **không** nhận `self` lẫn `cls`?",
                   options: [
                         "@classmethod",
@@ -1763,6 +1798,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-1-3"],
+                  assesses: ["u-1-1-3"],
                   prompt: "Đoạn code dùng `*args` và `**kwargs` dưới đây in ra kết quả nào?",
                   codeSnippet:
                         "def log_call(*args, **kwargs):\n    return len(args), sorted(kwargs.keys())\nprint(log_call(10, 20, lr=0.01))",
@@ -1783,6 +1819,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-3-1b"],
+                  assesses: ["u-1-3-1b"],
                   prompt: "Đoạn code dùng `defaultdict(list)` dưới đây in ra gì?",
                   codeSnippet:
                         'from collections import defaultdict\nbuckets = defaultdict(list)\nbuckets["fold1"].append("dog.wav")\nprint(dict(buckets))',
@@ -1803,6 +1840,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-3-2"],
+                  assesses: ["u-1-3-2"],
                   prompt: "Kết quả của `list(itertools.islice(itertools.chain([1, 2], [3, 4]), 3))` là gì?",
                   options: [
                         "`[[1, 2], [3]]`",
@@ -1821,6 +1859,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-7"],
+                  assesses: ["u-1-3-7"],
                   prompt: 'Khi bọc vòng lặp `for path in tqdm(files, desc="Extract"):` trong script huấn luyện, `tqdm` làm gì?',
                   options: [
                         "Tự động chạy song song nhiều luồng CPU để tăng tốc vòng lặp",
@@ -1839,6 +1878,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "confusable",
                   prerequisites: ["u-1-4-3c"],
+                  assesses: ["u-1-4-3c"],
                   prompt: "Phương thức dunder nào cho phép gọi một **đối tượng** `obj = Transform()` như một hàm `obj(x)`?",
                   options: [
                         "`__init__`",
@@ -1860,10 +1900,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-5-1", "u-1-5-1b"],
                   prompt: "Khi dùng `ProcessPoolExecutor` trên Windows để chạy song song hàm `heavy(n)` ở cấp mô-đun, vì sao bắt buộc đặt lời gọi trong khối `if __name__ == \"__main__\":` (và khi nào nên đổi sang `ThreadPoolExecutor`)?",
                   options: [
-                        "Vì tiến trình con mới import lại file nên thiếu guard sẽ đẻ tiến trình vô hạn; còn khi tác vụ chủ yếu chờ mạng/đĩa (I/O-bound) thì dùng `ThreadPoolExecutor` nhẹ hơn",
-                        "Vì `if __name__ == \"__main__\":` giúp `ThreadPoolExecutor` tắt hẳn GIL trên mọi nhân CPU",
-                        "Vì `ProcessPoolExecutor` chỉ chạy được hàm `lambda` vô danh nếu không có khối `__main__`",
-                        "Vì trên Windows, `ThreadPoolExecutor` cũng tự động nhân bản tiến trình giống hệt `ProcessPoolExecutor`",
+                        "Thiếu guard sẽ đẻ tiến trình vô hạn khi import lại; tác vụ chờ mạng/đĩa dùng `ThreadPoolExecutor` nhẹ hơn",
+                        "Vì `if __name__ == \"__main__\":` giúp `ThreadPoolExecutor` tắt hẳn khóa GIL trên mọi nhân CPU vật lý",
+                        "Vì `ProcessPoolExecutor` chỉ chạy được hàm `lambda` vô danh nếu người viết thiếu khối điều kiện `__main__`",
+                        "Vì trên hệ điều hành Windows, `ThreadPoolExecutor` cũng tự động nhân bản tiến trình mới giống `ProcessPoolExecutor`",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -1913,10 +1953,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-4-2b"],
                   prompt: "Điều gì xảy ra nếu `class Child(Base):` kế thừa lớp `abc.ABC` nhưng quên cài lại một phương thức gắn `@abstractmethod`?",
                   options: [
-                        "Lớp `Child` tự bỏ qua phương thức đó và khởi tạo bình thường",
-                        "Python phát sinh `SyntaxError` ngay khi chạy file",
-                        "Khởi tạo `Child()` sẽ báo `TypeError` vì vẫn còn phương thức trừu tượng chưa cài",
-                        "Python tự sinh ra thân hàm trả về `None` cho lớp con",
+                        "Lớp `Child` tự động bỏ qua toàn bộ phương thức đó và vẫn khởi tạo đối tượng bình thường",
+                        "Python phát sinh lỗi cú pháp `SyntaxError` ngay khi vừa nạp file định nghĩa lớp",
+                        "Khởi tạo `Child()` báo `TypeError` vì thiếu cài đặt",
+                        "Python tự sinh ra thân hàm mặc định trả về giá trị `None` cho mọi lớp con kế thừa",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -1971,10 +2011,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-1g"],
                   prompt: "Tại sao đặt tên một script trong dự án là `random.py` hoặc `logging.py` lại dễ gây lỗi `AttributeError` khi chạy `import random`?",
                   options: [
-                        "Vì tên file chuẩn của Python không được dài quá 6 ký tự",
-                        "Vì thư mục chứa script đứng đầu `sys.path`, khiến Python nạp nhầm file cục bộ thay vì thư viện chuẩn",
-                        "Vì module có tên trùng thư viện chuẩn bắt buộc phải đặt trong `requirements.txt`",
-                        "Vì Python luôn bỏ qua mọi thư viện trong môi trường ảo `venv`",
+                        "Vì tên tệp tin Python chuẩn không được phép dài quá 6 ký tự chữ cái thông thường",
+                        "Vì `sys.path` ưu tiên thư mục chứa script nên nạp nhầm file cục bộ",
+                        "Vì mọi module có tên trùng thư viện chuẩn bắt buộc phải khai báo trước trong `requirements.txt`",
+                        "Vì trình thông dịch Python luôn bỏ qua toàn bộ thư viện cài đặt bên trong môi trường ảo `venv`",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -2005,10 +2045,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-1e"],
                   prompt: "Vì sao chuẩn đo thời gian chạy code (benchmark) khuyến cáo dùng `time.perf_counter()` thay vì `time.time()`?",
                   options: [
-                        "`time.perf_counter()` tự động dừng chương trình nếu chạy quá 1 giây",
-                        "`time.time()` chỉ trả về số nguyên giây nên không đo được mili-giây",
-                        "`time.perf_counter()` tự động đổi đơn vị từ giây sang phút",
-                        "`time.perf_counter()` là đồng hồ đơn điệu độ phân giải cao, không bị nhảy ngược khi hệ thống đồng bộ giờ",
+                        "`time.perf_counter()` tự động ngắt dừng chương trình ngay nếu hàm chạy lâu quá 1 giây",
+                        "`time.time()` chỉ trả về số nguyên giây nên không thể đo thời gian cỡ mili-giây",
+                        "`time.perf_counter()` tự động quy đổi đơn vị đo từ giây sang phút cho báo cáo dài",
+                        "`time.perf_counter()` là đồng hồ đơn điệu độ phân giải cao",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -2024,10 +2064,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-1f"],
                   prompt: "Đoạn lệnh `warnings.filterwarnings(\"ignore\")` ở đầu notebook thực chất làm gì?",
                   options: [
-                        "Ẩn các thông báo `Warning` (không làm gián đoạn chạy) chứ không tắt các `Exception` lỗi thật",
+                        "Ẩn các thông báo `Warning` chứ không tắt các `Exception` lỗi thật",
                         "Chặn toàn bộ `ValueError` và `KeyError` giúp notebook không bao giờ dừng vì lỗi",
-                        "Biến mọi `print()` trong notebook thành log ghi xuống tệp",
-                        "Tự động nâng cấp mọi thư viện cũ lên phiên bản mới nhất",
+                        "Biến mọi `print()` trong notebook thành log ghi xuống tệp trên ổ đĩa",
+                        "Tự động nâng cấp mọi thư viện cũ lên phiên bản mới nhất khi nhập",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -2063,9 +2103,9 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prompt: "Cho hàm có Type Hint `def add_one(x: int) -> int: return x + 1`. Điều gì xảy ra lúc chạy khi gọi `add_one(2.5)` trong Python?",
                   options: [
                         "Python chặn lại và ném `TypeError` vì `2.5` là `float`, không phải `int`",
-                        "Python tự động ép `2.5` thành `2` theo Type Hint rồi trả `3`",
-                        "Python vẫn chạy bình thường và in ra `3.5` vì Type Hint không kiểm tra kiểu lúc chạy",
-                        "Python báo `SyntaxError` do thiếu `Optional[float]`",
+                        "Python tự động ép `2.5` thành `2` theo Type Hint rồi trả về `3`",
+                        "Python vẫn chạy bình thường và in ra `3.5` ở thời điểm runtime",
+                        "Python báo `SyntaxError` ngay lúc nạp file do thiếu `Optional[float]`",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -2081,10 +2121,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-1i"],
                   prompt: "Khi gọi `subprocess.run([\"git\", \"status\"], capture_output=True, text=True, check=True)`, hai tham số `text=True` và `check=True` có tác dụng gì?",
                   options: [
-                        "Gộp thư mục hiện tại vào file zip và chạy lệnh bên trong shell ẩn",
+                        "Gộp thư mục hiện tại vào file zip và chạy lệnh bên trong shell ẩn của hệ thống",
                         "Chạy lệnh ở chế độ nền và tự động bỏ qua mã thoát lỗi của hệ điều hành",
                         "Chỉ cho phép chạy các lệnh văn bản trên Windows, không chạy được trên Linux",
-                        "Giải mã output về chuỗi `str` (thay vì `bytes`) và ném `CalledProcessError` nếu lệnh thất bại",
+                        "Giải mã output về `str` và ném `CalledProcessError` nếu lệnh thất bại",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -2100,10 +2140,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-6b"],
                   prompt: "Trong `pytest` (hoặc `unittest`), khi muốn kiểm tra một hàm bắt buộc phải ném `ValueError` với đầu vào âm, cách viết nào đúng?",
                   options: [
-                        "Bọc lệnh gọi bên trong `with pytest.raises(ValueError):` (hoặc `with self.assertRaises(ValueError):`)",
-                        "Gọi thẳng `func(-1)` ở đầu hàm test rồi mới viết `assert True` bên dưới",
-                        "Dùng `try: func(-1) except Exception: pass` và bỏ qua toàn bộ kiểm tra",
-                        "Đặt `@pytest.fixture` ngay trên lệnh gọi `func(-1)`",
+                        "Dùng `with pytest.raises(ValueError):` hoặc `with self.assertRaises(ValueError):`",
+                        "Gọi thẳng `func(-1)` ở đầu hàm test rồi mới viết câu lệnh `assert True` bên dưới để đánh dấu",
+                        "Dùng `try: func(-1) except Exception: pass` và bỏ qua toàn bộ phần kiểm tra ngoại lệ",
+                        "Đặt decorator `@pytest.fixture` ngay phía trên lời gọi `func(-1)` trong thân hàm kiểm thử",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -2116,7 +2156,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "trace",
                   prerequisites: ["u-1-1-1b", "u-1-2-1", "u-1-3-1h", "u-1-3-4", "u-1-4-3e"],
-                  assesses: ["u-1-4-3e", "u-1-3-1h"],
+                  assesses: ["u-1-3-1h", "u-1-3-4", "u-1-4-3e"],
                   prompt: "Đọc đoạn chương trình Python Intermediate tổng hợp (không gắn notebook) bên dưới. Kết quả in ra màn hình là gì?",
                   codeSnippet:
                         "from collections import deque\nfrom dataclasses import dataclass\n\n@dataclass\nclass Job:\n    name: str\n    ms: int\n\nclass BatchStream:\n    def __init__(self, jobs):\n        self._q = deque(jobs, maxlen=2)\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if not self._q:\n            raise StopIteration\n        return self._q.popleft()\n\njobs = [Job(\"a\", 10), Job(\"b\", 25), Job(\"c\", 40)]\nstream = BatchStream(jobs)\ntotals = {j.name: j.ms for j in stream}\nprint(totals)",
@@ -2130,6 +2170,46 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   explanation:
                         "`deque(jobs, maxlen=2)` chỉ giữ lại **2 phần tử cuối** (`Job('b', 25)` và `Job('c', 40)`); vòng `for j in stream:` tự gọi `__iter__` và `__next__` lấy từng phần tử qua `.popleft()` cho tới khi `StopIteration` dừng lặp gọn gàng.",
             },
+            {
+                  id: "q-1-4-2b-mro",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-4-2b", "u-1-4-3e"],
+                  assesses: ["u-1-4-2b", "u-1-4-3e"],
+                  prompt: "Cho lớp `C(A, B)` kế thừa `A` trước `B` và lớp `Point` cài `__eq__`. Kết quả của `C.__mro__[1].__name__` và `Point(1, 2) == Point(1, 2)` là gì?",
+                  codeSnippet:
+                        'class Base:\n    pass\nclass A(Base): pass\nclass B(Base): pass\nclass C(A, B): pass\nclass Point:\n    def __init__(self, x, y): self.x, self.y = x, y\n    def __eq__(self, other): return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)\nprint(C.__mro__[1].__name__, Point(1, 2) == Point(1, 2))',
+                  options: [
+                        "`B False` (Python luôn ưu tiên lớp đứng cuối danh sách kế thừa)",
+                        "`A True`",
+                        "`Base False` (so sánh `==` luôn kiểm tra địa chỉ ô nhớ mặc định)",
+                        "`C True` vì `C.__mro__[1]` luôn trỏ ngược lại chính lớp con",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Theo thứ tự phân giải phương thức `__mro__` (C3 Linearization), `C.__mro__` là `(C, A, B, Base, object)` nên phần tử index `1` là `A`; và `__eq__` so sánh theo cặp giá trị `(x, y)` nên trả `True`.",
+            },
+            {
+                  id: "q-1-3-3b-types",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-3b"],
+                  assesses: ["u-1-3-3b"],
+                  prompt: "Khi viết Type Hint cho hàm nhận callback `fn`, cấu hình `dict` cố định khóa và biến chỉ nhận `'train'` hoặc `'val'`, nhóm công cụ `typing` nào khớp đúng?",
+                  options: [
+                        "`Callable[[int], str]`, `TypedDict` và `Literal['train', 'val']`",
+                        "`functools.partial`, `collections.Counter` và `typing.Union[int, float]`",
+                        "`dataclasses.field`, `collections.deque` và `enum.auto()` trong runtime",
+                        "`typing.Generator`, `collections.ChainMap` và `functools.lru_cache` tĩnh",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`Callable[[Arg], Ret]` mô tả chữ ký hàm/callback; `TypedDict` cố định tên khóa và kiểu giá trị của `dict`; `Literal[...]` giới hạn tập hằng hợp lệ.",
+            },
       ],
       fillBlanks: [
             {
@@ -2140,6 +2220,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-1-1b"],
+                  assesses: ["u-1-1-1b"],
                   prompt: "Khởi tạo sẵn từ điển rỗng lồng nhau cho mọi cột trong `CODE_COLUMNS` bằng dict comprehension:",
                   codeTemplate:
                         "dict_values = {col: ___BLANK___ ___BLANK___ col in CODE_COLUMNS}",
@@ -2170,6 +2251,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-1-2"],
+                  assesses: ["u-1-1-2"],
                   prompt: "Sắp xếp danh sách cặp `(tên_lớp, điểm_f1)` tăng dần theo điểm F1 ở vị trí chỉ số `1`:",
                   codeTemplate:
                         "ordered = sorted(rows, key=___BLANK___ item: item[1])",
@@ -2187,6 +2269,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-1-3b"],
+                  assesses: ["u-1-1-3b"],
                   prompt: "Bung cặp biên trong tuple `RATE_RANGE` thành 2 đối số rời và bung từ điển `cm_args` thành keyword args:",
                   codeTemplate:
                         "val = random.uniform(___BLANK___RATE_RANGE)\nplot_cm(y_true, y_pred, ___BLANK___cm_args)",
@@ -2216,6 +2299,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-1"],
+                  assesses: ["u-1-2-1"],
                   prompt: "Tạo iterator từ danh sách `ids` và lấy phần tử đầu tiên (trả về `-1` nếu cạn):",
                   codeTemplate:
                         "it = ___BLANK___(ids)\nfirst = ___BLANK___(it, -1)",
@@ -2245,6 +2329,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-2"],
+                  assesses: ["u-1-2-2"],
                   prompt: "Lọc các số lớn hơn `10` từ danh sách `scores` theo kiểu iterator lười rồi chuyển thành `list`:",
                   codeTemplate:
                         "passed = list(___BLANK___(lambda x: x > 10, scores))",
@@ -2261,6 +2346,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-2-3b"],
+                  assesses: ["u-1-2-3b"],
                   prompt: "Cho phép hàm con `tick` cập nhật lại biến `step` nằm trong hàm bao quanh `make_tracker`:",
                   codeTemplate:
                         "def make_tracker():\n    step = 0\n    def tick():\n        ___BLANK___ step\n        step += 1\n        return step\n    return tick",
@@ -2278,6 +2364,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-4"],
+                  assesses: ["u-1-2-4"],
                   prompt: "Gắn bộ bọc giữ lại metadata `__name__` và docstring của hàm gốc `fn` trong decorator:",
                   codeTemplate:
                         "def my_dec(fn):\n    @functools.___BLANK___(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n    return wrapper",
@@ -2294,6 +2381,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-5"],
+                  assesses: ["u-1-2-5"],
                   prompt: "Khóa sẵn tham số `base=2` cho hàm `int` để tạo hàm chuyển đổi nhị phân dùng lại nhiều lần:",
                   codeTemplate:
                         "from functools import ___BLANK___\nfrom_bin = ___BLANK___(int, base=2)",
@@ -2323,6 +2411,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-6"],
+                  assesses: ["u-1-2-6"],
                   prompt: "Hoàn thiện hàm tạo trình quản lý ngữ cảnh `with` bằng decorator của `contextlib`:",
                   codeTemplate:
                         "from contextlib import ___BLANK___\n@___BLANK___\ndef scoped_job():\n    setup()\n    try:\n        yield\n    finally:\n        teardown()",
@@ -2357,6 +2446,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-1"],
+                  assesses: ["u-1-3-1"],
                   prompt: "Chỉ thực thi hàm `main()` khi chạy trực tiếp file Python chứ không chạy khi bị `import`:",
                   codeTemplate: 'if ___BLANK___ == "___BLANK___":\n    main()',
                   answer: "__name__",
@@ -2385,6 +2475,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-2"],
+                  assesses: ["u-1-3-2"],
                   prompt: "Nối nhiều dãy lặp liên tiếp nhau thành một luồng duy nhất mà không tạo list ghép mới:",
                   codeTemplate:
                         "import itertools\nfor item in itertools.___BLANK___(list_a, list_b):\n    process(item)",
@@ -2401,6 +2492,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-3"],
+                  assesses: ["u-1-3-3"],
                   prompt: "Lấy giá trị chuỗi gốc được gán cho thành viên `Split.TRAIN`:",
                   codeTemplate: "name = Split.TRAIN.___BLANK___",
                   answer: "value",
@@ -2416,6 +2508,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-4"],
+                  assesses: ["u-1-3-4"],
                   prompt: "Khai báo đúng giá trị mặc định là danh sách rỗng độc lập cho mỗi đối tượng `@dataclass`:",
                   codeTemplate:
                         "from dataclasses import dataclass, field\n@dataclass\nclass Run:\n    ids: list[int] = field(___BLANK___=list)",
@@ -2432,6 +2525,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-5"],
+                  assesses: ["u-1-3-5"],
                   prompt: "Cấu hình mức log tối thiểu để hiện được các thông báo thông tin thường thay vì chỉ hiện cảnh báo:",
                   codeTemplate:
                         "import logging\nlogging.basicConfig(level=logging.___BLANK___)",
@@ -2448,6 +2542,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-6"],
+                  assesses: ["u-1-3-6"],
                   prompt: "So sánh giá trị số thực trong `pytest` có dung sai sai số dấu phẩy động:",
                   codeTemplate:
                         "assert mean_score == pytest.___BLANK___(0.75, abs=1e-4)",
@@ -2464,6 +2559,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-7"],
+                  assesses: ["u-1-3-7"],
                   prompt: "Khai báo cờ dòng lệnh dạng công tắc không cần truyền giá trị (`--debug` bật thành `True`):",
                   codeTemplate:
                         'parser.add_argument("--debug", ___BLANK___="store_true")',
@@ -2480,6 +2576,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-1"],
+                  assesses: ["u-1-4-1"],
                   prompt: "Hoàn thiện phương thức khởi tạo cho lớp `Sample` nhận vào tên tệp `path`:",
                   codeTemplate:
                         "class Sample:\n    def ___BLANK___(___BLANK___, path):\n        self.path = path",
@@ -2510,6 +2607,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-2"],
+                  assesses: ["u-1-4-2"],
                   prompt: "Gọi hàm khởi tạo của lớp cha từ bên trong hàm khởi tạo của lớp con:",
                   codeTemplate:
                         "class MyBlock(BaseBlock):\n    def __init__(self):\n        ___BLANK___().__init__()",
@@ -2527,6 +2625,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-3"],
+                  assesses: ["u-1-4-3"],
                   prompt: "Khai báo hai phương thức dunder để `len(ds)` và `ds[idx]` hoạt động trên tập dữ liệu tùy biến:",
                   codeTemplate:
                         "class MySet:\n    def ___BLANK___(self): return len(self.rows)\n    def ___BLANK___(self, idx): return self.rows[idx]",
@@ -2562,6 +2661,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-4"],
+                  assesses: ["u-1-4-4"],
                   prompt: "Cho phép gọi `box.total` như đọc thuộc tính (không ngoặc tròn) dựa trên phương thức tính toán:",
                   codeTemplate:
                         "class Box:\n    def __init__(self, items): self._items = items\n    @___BLANK___\n    def total(self): return len(self._items)",
@@ -2583,6 +2683,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-5-1b"],
+                  assesses: ["u-1-5-1b"],
                   prompt: "Chạy song song tác vụ nặng CPU trên nhiều tiến trình riêng qua `concurrent.futures` trên Windows an toàn:",
                   codeTemplate:
                         'from concurrent.futures import ___BLANK___\nif __name__ == "__main__":\n    with ___BLANK___(max_workers=4) as pool:\n        out = list(pool.map(heavy_cpu_fn, items))',
@@ -2617,6 +2718,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-5-2"],
+                  assesses: ["u-1-5-2"],
                   prompt: "Khai báo hàm bất đồng bộ và chờ chạy đồng thời hai coroutine `t1`, `t2`:",
                   codeTemplate:
                         "___BLANK___ def main():\n    res = ___BLANK___ asyncio.gather(t1(), t2())\n    return res",
@@ -2646,6 +2748,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-1b"],
+                  assesses: ["u-1-2-1b"],
                   prompt: "Viết hàm generator trả ra từng phần tử đã nhân đôi theo từng lượt duyệt mà không tạo list:",
                   codeTemplate:
                         "def double_stream(xs):\n    for x in xs:\n        ___BLANK___ x * 2",
@@ -2662,6 +2765,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-3-1b"],
+                  assesses: ["u-1-3-1b"],
                   prompt: "Đếm tần suất xuất hiện của từng nhãn trong danh sách `labels` bằng thư viện chuẩn `collections`:",
                   codeTemplate:
                         "from collections import ___BLANK___\ncounts = ___BLANK___(labels)",
@@ -2691,6 +2795,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-5"],
+                  assesses: ["u-1-4-5"],
                   prompt: "Hoàn thiện factory method `empty` gọi qua tên lớp `Box.empty()` để trả về một `Box` rỗng:",
                   codeTemplate:
                         "class Box:\n    def __init__(self, items): self._items = items\n    @___BLANK___\n    def empty(___BLANK___):\n        return ___BLANK___([])",
@@ -2731,6 +2836,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-6"],
+                  assesses: ["u-1-4-6"],
                   prompt: "Đánh dấu hàm kiểm tra `is_positive(x)` nằm trong class nhưng không nhận `self` hay `cls`:",
                   codeTemplate:
                         "class Validator:\n    @___BLANK___\n    def is_positive(x):\n        return x > 0",
@@ -2752,6 +2858,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-4-4b", "u-1-4-4"],
+                  assesses: ["u-1-4-4b", "u-1-4-4"],
                   prompt: "Đặt thuộc tính nội bộ ở dạng private name-mangling và định nghĩa thuộc tính chỉ đọc:",
                   codeTemplate:
                         "class Model:\n    def __init__(self, w): self.__w = w\n    @___BLANK___\n    def weights(self): return self.___BLANK___",
@@ -2893,6 +3000,41 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   explanation:
                         "`with self.assertRaises(ValueError):` đảm bảo test chỉ đạt khi khối bên trong ném ra `ValueError`.",
             },
+            {
+                  id: "fb-1-3-1g-pkg",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-1g", "u-1-3-1h", "u-1-3-1i"],
+                  assesses: ["u-1-3-1g", "u-1-3-1h", "u-1-3-1i"],
+                  prompt: "Hoàn thiện tên tệp đánh dấu package, hàm tạo kiểu tuple có tên trường và lệnh sao chép file sang thư mục sao lưu:",
+                  codeTemplate:
+                        '# package file: mypkg/___BLANK___\nfrom collections import ___BLANK___\nimport shutil\nSample = namedtuple("Sample", ["path", "sr"])\n___BLANK___("raw/a.wav", "bak/a.wav")',
+                  answer: "__init__.py",
+                  blanks: [
+                        {
+                              id: "b1",
+                              answer: "__init__.py",
+                              hint: "Tên tệp đánh dấu thư mục là một Python package",
+                        },
+                        {
+                              id: "b2",
+                              answer: "namedtuple",
+                              hint: "Tạo lớp tuple nhẹ truy cập phần tử bằng tên trường",
+                        },
+                        {
+                              id: "b3",
+                              answer: "shutil.copy",
+                              hint: "Hàm sao chép tệp từ đường dẫn nguồn sang đích",
+                        },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["__init__.py", "namedtuple", "shutil.copy", "defaultdict", "__main__.py"],
+                  hint: "Tên file khởi tạo gói trong thư mục package, cấu trúc tuple có tên trường trong collections, và hàm sao chép trong module shutil.",
+                  explanation:
+                        "`__init__.py` biến thư mục thành package; `namedtuple` giúp truy cập trường bằng `.path`/`.sr`; `shutil.copy(src, dst)` sao chép tệp giữ nguyên nội dung.",
+            },
       ],
       reorders: [
             {
@@ -2902,6 +3044,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   topic: "python_intermediate",
                   questionType: "concept",
                   prerequisites: ["u-1-2-4"],
+                  assesses: ["u-1-2-4"],
                   prompt: "Sắp xếp 5 dòng sau để viết đúng một decorator giữ nguyên metadata của hàm gốc `fn`:",
                   correctLines: [
                         "def log_step(fn):",
@@ -2970,6 +3113,132 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   hint: "Import từ `collections` và `datetime` trước khi gọi `deque(..., maxlen=2)` và `timedelta(days=1)`.",
                   explanation:
                         "`deque([10, 20, 30], maxlen=2)` tự đẩy `10` ra để giữ `[20, 30]`, còn `date(2026, 5, 1) + timedelta(days=1)` cộng thêm 1 ngày chuẩn lịch.",
+            },
+      ],
+      codePractices: [
+            {
+                  id: "cp-1-1-comp",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  prerequisites: ["u-1-1-1", "u-1-1-1b"],
+                  assesses: ["u-1-1-1b"],
+                  prompt: "Viết hàm `passing_map(records, threshold=50)` nhận danh sách cặp `(name, score)` và trả về `dict` chỉ chứa các cặp có `score >= threshold` bằng Dict Comprehension.",
+                  starterCode:
+                        "def passing_map(records, threshold=50):\n    # Trả về dict {name: score} cho các học viên đạt ngưỡng\n    pass\n",
+                  solutionCode:
+                        "def passing_map(records, threshold=50):\n    return {name: score for name, score in records if score >= threshold}\n",
+                  testCases: [
+                        { label: "Lọc ngưỡng mặc định 50", callCode: 'passing_map([("An", 80), ("Binh", 45), ("Chi", 50)])', expected: { An: 80, Chi: 50 } },
+                        { label: "Ngưỡng cao hơn", callCode: 'passing_map([("An", 80), ("Chi", 92)], 90)', expected: { Chi: 92 } },
+                        { label: "Không ai đạt", callCode: 'passing_map([("An", 30)], 50)', expected: {} },
+                  ],
+                  hint: "Cú pháp: `{name: score for name, score in records if score >= threshold}`.",
+                  explanation:
+                        "Dict Comprehension vừa giải nén từng cặp `(name, score)` vừa lọc điều kiện `if score >= threshold` trong một biểu thức gọn sạch.",
+            },
+            {
+                  id: "cp-1-1-args",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  prerequisites: ["u-1-1-1", "u-1-1-3"],
+                  assesses: ["u-1-1-3"],
+                  prompt: "Viết hàm `top_scaled(factor, *nums)` nhận hệ số `factor` và số lượng bất kỳ tham số vị trí `*nums`, nhân từng số với `factor` rồi trả về `list` đã sắp xếp giảm dần.",
+                  starterCode:
+                        "def top_scaled(factor, *nums):\n    # Nhân từng số trong nums với factor và sắp giảm dần\n    pass\n",
+                  solutionCode:
+                        "def top_scaled(factor, *nums):\n    return sorted([x * factor for x in nums], reverse=True)\n",
+                  testCases: [
+                        { label: "Nhiều đối số vị trí", callCode: "top_scaled(2, 3, 1, 5)", expected: [10, 6, 2] },
+                        { label: "Không truyền nums nào", callCode: "top_scaled(10)", expected: [] },
+                        { label: "Hệ số âm đảo thứ tự", callCode: "top_scaled(-1, 1, 4, 2)", expected: [-1, -2, -4] },
+                  ],
+                  hint: "`*nums` thu mọi đối số dư thành `tuple`; dùng list comprehension `[x * factor for x in nums]` rồi `sorted(..., reverse=True)`.",
+                  explanation:
+                        "`*nums` gom toàn bộ đối số sau `factor` thành tuple, sau đó `sorted(..., reverse=True)` tạo list mới theo thứ tự giảm dần.",
+            },
+            {
+                  id: "cp-1-2b-closure",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  prerequisites: ["u-1-2-3"],
+                  assesses: ["u-1-2-3"],
+                  prompt: "Viết hàm `make_affine(scale, bias=0)` trả về một **hàm con (closure)** `apply(x)` tính và trả về `x * scale + bias`.",
+                  starterCode:
+                        "def make_affine(scale, bias=0):\n    # Định nghĩa hàm con và return nó\n    pass\n",
+                  solutionCode:
+                        "def make_affine(scale, bias=0):\n    def apply(x):\n        return x * scale + bias\n    return apply\n",
+                  testCases: [
+                        { label: "Nhân đôi cộng 1", callCode: "fn = make_affine(2, 1); fn(5)", expected: 11 },
+                        { label: "Chỉ truyền scale", callCode: "fn = make_affine(3); fn(4)", expected: 12 },
+                        { label: "Hai closure độc lập", callCode: "f1 = make_affine(2, 0); f2 = make_affine(10, -5); [f1(3), f2(3)]", expected: [6, 25] },
+                  ],
+                  hint: "Bên trong `make_affine`, định nghĩa `def apply(x): return x * scale + bias` rồi `return apply` (không có `()`).",
+                  explanation:
+                        "Hàm con `apply` giữ tham chiếu tới `scale` và `bias` ở phạm vi Enclosing ngay cả sau khi `make_affine` đã trả về.",
+            },
+            {
+                  id: "cp-1-3-oop",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  prerequisites: ["u-1-4-1", "u-1-4-1b"],
+                  assesses: ["u-1-4-1", "u-1-4-1b"],
+                  prompt: "Tạo lớp `Tracker`: `__init__(self)` khởi tạo `self.values = []`; phương thức `add(self, v)` thêm `v` vào `self.values` rồi `return self` (để chuỗi gọi được); phương thức `mean(self)` trả về trung bình cộng hoặc `0.0` nếu rỗng.",
+                  starterCode:
+                        "class Tracker:\n    def __init__(self):\n        self.values = []\n\n    def add(self, v):\n        pass\n\n    def mean(self):\n        pass\n",
+                  solutionCode:
+                        "class Tracker:\n    def __init__(self):\n        self.values = []\n\n    def add(self, v):\n        self.values.append(v)\n        return self\n\n    def mean(self):\n        if not self.values:\n            return 0.0\n        return sum(self.values) / len(self.values)\n",
+                  testCases: [
+                        { label: "Method chaining .add().add().mean()", callCode: "t = Tracker(); t.add(10).add(20).add(30).mean()", expected: 20.0 },
+                        { label: "Tracker rỗng trả 0.0", callCode: "t = Tracker(); t.mean()", expected: 0.0 },
+                  ],
+                  hint: "Trong `add(self, v)`, gọi `self.values.append(v)` và `return self` để nối tiếp `.add(...).add(...)`.",
+                  explanation:
+                        "Trả về `self` từ phương thức sửa trạng thái cho phép Method Chaining; kiểm tra rỗng trong `mean()` tránh lỗi `ZeroDivisionError`.",
+            },
+            {
+                  id: "cp-1-3b-len",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  prerequisites: ["u-1-4-1", "u-1-4-3"],
+                  assesses: ["u-1-4-3"],
+                  prompt: "Viết lớp `Window` nhận `items` trong `__init__(self, items)` (lưu thành `list`) và cài giao thức dunder `__len__(self)` cùng `__getitem__(self, idx)` để gọi được `len(w)` và `w[idx]`.",
+                  starterCode:
+                        "class Window:\n    def __init__(self, items):\n        self.items = list(items)\n\n    # Cài __len__ và __getitem__\n",
+                  solutionCode:
+                        "class Window:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, idx):\n        return self.items[idx]\n",
+                  testCases: [
+                        { label: "Đo độ dài qua len(w)", callCode: "w = Window([10, 20, 30]); len(w)", expected: 3 },
+                        { label: "Lấy phần tử cuối qua w[-1]", callCode: "w = Window([10, 20, 30]); w[-1]", expected: 30 },
+                        { label: "Window rỗng", callCode: "w = Window([]); len(w)", expected: 0 },
+                  ],
+                  hint: "`def __len__(self): return len(self.items)` và `def __getitem__(self, idx): return self.items[idx]`.",
+                  explanation:
+                        "Cài `__len__` và `__getitem__` giúp đối tượng tùy biến dùng trực tiếp cú pháp chuẩn Python `len(w)` và `w[idx]`.",
+            },
+            {
+                  id: "cp-1-4-rank",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  prerequisites: ["u-1-1-1", "u-1-1-2"],
+                  assesses: ["u-1-1-2"],
+                  prompt: 'Viết hàm `rank_names(rows)` nhận danh sách các `dict` dạng `{"name": "An", "score": 80}` và trả về `list` tên được sắp xếp theo `score` giảm dần (dùng `sorted(..., key=lambda ..., reverse=True)`).',
+                  starterCode:
+                        "def rank_names(rows):\n    # Sắp xếp rows theo score giảm dần và lấy danh sách name\n    pass\n",
+                  solutionCode:
+                        'def rank_names(rows):\n    ordered = sorted(rows, key=lambda r: r["score"], reverse=True)\n    return [r["name"] for r in ordered]\n',
+                  testCases: [
+                        { label: "Xếp hạng 3 học viên", callCode: 'rank_names([{"name": "An", "score": 70}, {"name": "Binh", "score": 95}, {"name": "Chi", "score": 85}])', expected: ["Binh", "Chi", "An"] },
+                        { label: "Danh sách rỗng", callCode: "rank_names([])", expected: [] },
+                  ],
+                  hint: 'Dùng `sorted(rows, key=lambda r: r["score"], reverse=True)` rồi trích `[r["name"] for r in ordered]`.',
+                  explanation:
+                        "`lambda r: r[\"score\"]` chỉ định khóa sắp xếp cho từng dictionary trong danh sách mà không làm thay đổi list `rows` gốc.",
             },
       ],
 };

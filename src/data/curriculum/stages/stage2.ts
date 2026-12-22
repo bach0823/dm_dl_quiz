@@ -70,18 +70,16 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   term: "np.array vs list & Thuộc tính 1D–2D (.ndim, .shape, .size, .dtype)",
                   signature: "np.array(...) | arr.ndim | arr.shape | arr.size | arr.dtype",
                   meaning:
-                        "`list` của Python lưu từng phần tử như một đối tượng rời rạc nằm rải rác trong RAM (nên cộng trừ hàng triệu số bằng `for` rất chậm, còn `[1, 2] * 2` chỉ lặp lại danh sách thành `[1, 2, 1, 2]`). Ngược lại, `ndarray` (tạo bằng `np.array(...)`) xếp toàn bộ phần tử **cùng một kiểu dữ liệu (`dtype`)** nằm liền kề nhau trong RAM để CPU tính hàng loạt (nếu truyền lẫn `int` và `float` như `[1, 2.5]`, NumPy tự ép đồng nhất cả mảng sang `float64`).\n" +
-                        "Bốn thuộc tính giúp đọc cấu trúc một mảng `1D` (dãy số) hoặc `2D` (bảng hàng × cột):\n" +
-                        "• **`.ndim`**: số chiều (số trục) của mảng (`1` cho dãy số, `2` cho bảng).\n" +
-                        "• **`.shape`**: một `tuple` ghi độ dài từng chiều — vd `(2, 3)` nghĩa là `2` hàng, `3` cột.\n" +
-                        "• **`.size`**: tổng số phần tử trong mảng (= tích các số trong `.shape`).\n" +
-                        "• **`.dtype`**: kiểu dữ liệu đồng nhất của mọi ô (như `int64`, `float64`).",
-                  why: "Biết rõ `ndarray` lưu trữ đồng nhất khác `list` và đọc chuẩn `.shape` của vector `1D` vs bảng `2D` giúp tránh lỗi lệch chiều ngay từ bước nạp dữ liệu.",
+                        "Khác `list` Python lưu từng phần tử rời rạc (`[1, 2] * 2` nhân bản danh sách thành `[1, 2, 1, 2]`), `ndarray` (`np.array(...)`) xếp mọi phần tử **cùng một kiểu `dtype`** liền kề trong RAM để tính toán vector hóa cực nhanh (nếu trộn `int` và `float` như `[1, 2.5]`, NumPy tự ép cả mảng sang `float64`).\n" +
+                        "Bốn thuộc tính đọc cấu trúc mảng:\n" +
+                        "• **`.ndim`**: số chiều (`1` cho dãy số `1D`, `2` cho bảng `2D`).\n" +
+                        "• **`.shape`**: `tuple` kích thước từng chiều — vd `(2, 3)` là `2` hàng × `3` cột.\n" +
+                        "• **`.size`**: tổng số phần tử (= tích các số trong `.shape`).\n" +
+                        "• **`.dtype`**: kiểu dữ liệu đồng nhất của mọi ô (`int64`, `float64`...).",
+                  why: "Hiểu lưu trữ đồng nhất của `ndarray` và đọc chuẩn `.shape` `1D` vs `2D` giúp tránh lỗi lệch chiều.",
                   dataMechanism:
-                        "• `py_list * 2` lặp danh sách thành `[1, 2, 1, 2]`, còn `np_arr * 2` nhân từng phần tử thành `[2 4]`; `np.array([1, 2.5])` tự ép `1` thành `1.0` để toàn mảng mang `dtype=float64`.\n" +
-                        "• `np.array([10, 20, 30])`: 1 cặp ngoặc vuông → `1D` (`ndim=1`, `shape=(3,)`, `size=3`, `dtype=int64` trên hệ thống 64-bit NumPy 2.x).\n" +
-                        "• `np.array([[1, 2, 3], [4, 5, 6]])`: 2 lớp ngoặc vuông → `2D` (`ndim=2`, `shape=(2, 3)`, `size=6`).\n" +
-                        "• `np.array([[10], [20], [30]])`: vẫn có 3 số nhưng xếp thành 3 hàng × 1 cột → `2D` (`shape=(3, 1)`).",
+                        "• `py_list * 2 → [1, 2, 1, 2]`, còn `np_arr * 2 → [2 4]`; `[1, 2.5]` ép sang `float64`.\n" +
+                        "• `[10, 20, 30]` → `ndim=1, shape=(3,), size=3`; `[[1,2,3],[4,5,6]]` → `ndim=2, shape=(2,3), size=6`; `[[10],[20],[30]]` → `shape=(3, 1)`.",
                   exampleFromNotebook:
                         'import numpy as np\npy_list = [1, 2]\nnp_arr = np.array([1, 2])\nmixed = np.array([1, 2.5])\na1 = np.array([10, 20, 30])\na2 = np.array([[1, 2, 3], [4, 5, 6]])\na_col = np.array([[10], [20], [30]])\nprint("list*2:", py_list * 2, "arr*2:", np_arr * 2)\nprint("mixed:", mixed, mixed.dtype)\nprint(a1.ndim, a1.shape, a1.size, a1.dtype)\nprint(a2.ndim, a2.shape, a2.size)\nprint(a_col.ndim, a_col.shape)',
                   exampleOutput:
@@ -240,10 +238,10 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   signature:
                         "a[0] = 9.8 (truncation) | uint8(250) + uint8(10) → 4 (overflow)",
                   meaning:
-                        "Vì mọi ô trong `ndarray` chia sẻ chung một **độ rộng byte cố định** (vd `int64` chiếm `8` byte, `uint8` chiếm `1` byte chỉ chứa số nguyên không âm `0..255`), mảng **không tự đổi `dtype`** khi bạn gán hoặc cộng giá trị vượt khung:\n" +
-                        "• **Cắt cụt số nguyên (int truncation)**: gán số thực vào mảng `int64` sẽ bị ép kiểu về nguyên bằng cách cắt thẳng phần thập phân về phía `0` (không báo lỗi).\n" +
-                        "• **Tràn số (overflow)**: khi cộng trên `uint8` vượt `255`, giá trị quay vòng theo modulo `256` (`250 + 10 = 260 → 260 - 256 = 4`).\n" +
-                        "• **Ép kiểu hỗn hợp theo NEP 50 (NumPy 2.0+):** khi cộng một mảng với số Python thuần (scalar yếu), mảng giữ nguyên kiểu hẹp nếu cùng nhóm kiểu (`uint8 + 10 → uint8` nên vẫn tràn thành `4`), chỉ nâng lên `float` khi cộng với số thực như `10.0`.",
+                        "Vì mọi ô trong `ndarray` chia sẻ một **độ rộng byte cố định** (`int64` = `8` byte, `uint8` = `1` byte `0..255`), mảng **không tự đổi `dtype`** khi gán hay cộng vượt khung:\n" +
+                        "• **Cắt cụt (truncation):** Gán số thực vào mảng `int` sẽ chặt bỏ phần thập phân về phía `0` mà không báo lỗi.\n" +
+                        "• **Tràn số (overflow):** Cộng trên `uint8` vượt `255` sẽ quay vòng modulo `256` (`250 + 10 → 4`).\n" +
+                        "• **Quy tắc NEP 50 (NumPy 2.0+):** Cộng mảng với số nguyên Python thuần giữ nguyên `dtype` hẹp (`uint8 + 10 → uint8`), chỉ nâng lên `float` khi gặp số thực (`10.0`).",
                   why: "Nhận diện lỗi sai số âm thầm không hề ném exception trong tiền xử lý ảnh (`uint8`), gán chỉ số (`int`) và ép kiểu hỗn hợp ở NumPy 2.x.",
                   dataMechanism:
                         "`a = np.array([1, 2, 3])` có `dtype=int64`: gán `a[0] = 9.8` → giữ `9`; gán `a[1] = -2.7` → giữ `-2` (cắt về phía `0`). Với `u8 = np.array([250], dtype=np.uint8)`: theo quy tắc **NEP 50**, `u8 + 10` giữ `uint8` nên tràn vòng thành `[4]`, còn `u8 + 10.0` mới nâng thành `float64([260.])`.",
@@ -252,7 +250,9 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   exampleOutput:
                         "trunc: [ 9 -2  3] uint8: [4] nep50: [4] uint8 flt: [260.] float64",
                   beginnerGotcha:
-                        "NumPy **không ném exception** khi gán số thực vào mảng `int` hay khi tràn mảng `uint8` — dữ liệu bị biến dạng âm thầm ngay tại chỗ (còn nếu cộng 2 scalar rời `np.uint8(250) + np.uint8(10)` trên NumPy 2.x sẽ hiện `RuntimeWarning` cảnh báo tràn). Lưu ý thay đổi **NEP 50** từ NumPy 2.0: `np.array([250], dtype=np.uint8) + 10` giữ nguyên `uint8([4])` thay vì tự nâng lên `uint16([260])` như NumPy 1.x.",
+                        "NumPy **không ném exception** khi cắt cụt số thực hay khi tràn mảng `uint8` — dữ liệu sai âm thầm ngay tại chỗ!",
+                  advancedNote:
+                        "• Từ NumPy 2.0 (**NEP 50**), `np.array([250], dtype=np.uint8) + 10` giữ `uint8([4])` thay vì nâng lên `uint16([260])` như NumPy 1.x.\n• Khi cộng hai scalar rời như `np.uint8(250) + np.uint8(10)` trên NumPy 2.x, hệ thống phát `RuntimeWarning` cảnh báo tràn.",
                   realWorldLink:
                         "Tránh bẫy tràn pixel ảnh `uint8` và mất phần thập phân khi gán vào mảng số nguyên.",
             },
@@ -669,13 +669,13 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   signature:
                         "(2, 3) + scalar | (2, 3) + (3,) → (2, 3) | (3, 1) + (1, 2) → (3, 2) | (2, 3) + (2,) → ValueError",
                   meaning:
-                        '**Broadcasting** là cơ chế NumPy tự "co giãn ảo" các chiều có kích thước `1` để thực hiện phép toán giữa hai mảng khác shape (như 2 mảng `1D`/`2D`, hay batch 4D `(B, C, H, W)` cộng với vector trung bình từng kênh `(1, C, 1, 1)`) mà không nhân bản tốn thêm RAM. Máy kiểm tra hợp lệ theo **3 bước từ phải sang trái**:\n' +
-                        "1. **Bước 1 (Đệm số `1` bên trái):** Nếu hai mảng khác số chiều, thêm kích thước `1` vào **bên trái** shape ngắn hơn (vd số đơn `()` thành `(1, 1)`, vector `(3,)` thành `(1, 3)`).\n" +
-                        "2. **Bước 2 (Đối chiếu từng cặp từ phải sang trái):** Hai chiều khớp nhau nếu **bằng nhau** hoặc **một trong hai bằng `1`**. Cả hai vế đều có thể cùng co giãn ở các chiều khác nhau — ví dụ `(3, 1) + (1, 2) → (3, 2)`! Nếu khác nhau và không số nào là `1` → báo `ValueError`.\n" +
-                        "3. **Bước 3 (Co giãn ảo):** Chiều nào bằng `1` được lặp lại ảo cho khớp kích thước chiều kia.",
+                        '**Broadcasting** tự "co giãn ảo" các chiều bằng `1` để tính toán giữa hai mảng khác shape (không nhân bản tốn RAM) theo **3 bước từ phải sang trái**:\n' +
+                        "1. **Đệm `1` bên trái:** Shape ngắn hơn được thêm `1` vào bên trái (`(3,)` → `(1, 3)`).\n" +
+                        "2. **Đối chiếu từng cặp từ phải sang trái:** Khớp nếu **bằng nhau** hoặc **một bên bằng `1`** (vd `(3, 1) + (1, 2) → (3, 2)`); ngược lại báo `ValueError`.\n" +
+                        "3. **Co giãn ảo:** Chiều bằng `1` lặp ảo cho khớp chiều kia.",
                   why: "Giải thích vì sao có thể cộng 1 hằng số, tạo bảng tích/hiệu giữa vector cột và hàng `(m, 1) + (1, n)`, hoặc chuẩn hóa theo từng kênh `(B, C, H, W) - (1, C, 1, 1)` không cần vòng `for`.",
                   dataMechanism:
-                        "• `(2, 3) + 10`: số `10` đệm thành `(1, 1)` → cộng `10` vào mọi ô.\n• `(2, 3) + (3,)`: đệm `(1, 3)` → hợp lệ, cộng theo cột.\n• `(3, 1) + (1, 2)` (broadcast 2 phía): cột `(3, 1)` giãn sang 2 cột, hàng `(1, 2)` giãn xuống 3 hàng → cho ma trận `(3, 2)`.\n• `(2, 3) + (2,)`: đệm `(1, 2)` → chiều cuối `3 vs 2` xung đột → `ValueError`!",
+                        "• `(2, 3) + 10` (`(1, 1)`) → cộng `10` vào mọi ô.\n• `(2, 3) + (3,)` (`(1, 3)`) → cộng theo cột.\n• `(3, 1) + (1, 2)` → broadcast 2 phía thành `(3, 2)`.\n• `(2, 3) + (2,)` (`(1, 2)`) → chiều cuối `3 vs 2` → `ValueError`.",
                   exampleFromNotebook:
                         'import numpy as np\nmat = np.array([[1, 2, 3], [4, 5, 6]])\nrow_vec = np.array([10, 20, 30])\ncol_vec = np.array([[10], [100]])\nb2 = np.array([[1], [2], [3]]) + np.array([[10, 20]])\nprint("mat + 10:")\nprint(mat + 10)\nprint("mat + row_vec:")\nprint(mat + row_vec)\nprint("mat + col_vec:")\nprint(mat + col_vec)\nprint("2-sided (3,1)+(1,2):", b2.shape)\nprint(b2)\ntry:\n    mat + np.array([10, 20])\nexcept ValueError as err:\n    print("mismatch err:", type(err).__name__)',
                   exampleOutput:
@@ -725,10 +725,11 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   meaning:
                         "**Truthiness** là cách Python đánh giá một biến là `True` hay `False` khi đặt sau `if`, `while`, `and`, `or`, `not`. Khác với `list` Python (chỉ xét rỗng hay không rỗng), `ndarray` phản ứng tùy số phần tử:\n" +
                         "• **Mảng có đúng `1` phần tử (`shape=(1,)` hoặc `()`)**: vẫn ép được sang `bool` theo giá trị ô duy nhất (`np.array([0])` → `False`, `np.array([3])` → `True`).\n" +
-                        "• **Mảng có `>= 2` phần tử hoặc mảng rỗng (`size == 0`)**: Python không biết nên coi cả mảng là `True` hay `False` nên lập tức ném **`ValueError`**!",
-                  why: "Tránh lỗi kinh điển `ValueError: The truth value of an array with more than one element is ambiguous` khi viết `if arr:` hoặc lỡ dùng `and`/`or`/`not` trên mảng.",
+                        "• **Mảng có `>= 2` phần tử**: Python không biết coi cả mảng là `True` hay `False` nên lập tức ném **`ValueError`**!\n" +
+                        "• **Mảng rỗng (`size == 0`, như `np.array([])`)**: trên **NumPy 2.0+**, `bool(arr)` cũng ném **`ValueError`** (khác với NumPy `1.x` cũ trả về `False` kèm `DeprecationWarning`). Vì vậy không bao giờ viết `if arr:` để kiểm tra mảng khác rỗng — hãy viết rõ **`if arr.size > 0:`**.",
+                  why: "Tránh lỗi kinh điển `ValueError: The truth value of an array... is ambiguous` và không viết nhầm `if arr:` để kiểm tra mảng rỗng.",
                   dataMechanism:
-                        "`e1 = np.array([0])` và `e_true = np.array([3])` (đều 1 phần tử) → `bool(e1)` là `False`, `bool(e_true)` là `True`. Ngược lại, `e2 = np.array([0, 0])` (`size=2`) và `e_empty = np.array([])` (`size=0`) khi đặt trong `if arr:` đều ném `ValueError`; muốn kiểm tra an toàn phải dùng `(e2 != 0).any()` hoặc `e_true.item() != 0`.",
+                        "`e1 = np.array([0])` và `e_true = np.array([3])` (đều 1 phần tử) → `bool(e1)` là `False`, `bool(e_true)` là `True`. Ngược lại, trên NumPy 2.x cả `e2 = np.array([0, 0])` (`size=2`) lẫn `e_empty = np.array([])` (`size=0`) khi đặt trong `if arr:` đều ném `ValueError`; muốn kiểm tra an toàn qua mọi phiên bản phải dùng `(e2 != 0).any()`, `e_empty.size > 0` hoặc `e_true.item() != 0`.",
                   exampleFromNotebook:
                         'import numpy as np\ne1 = np.array([0])\ne_true = np.array([3])\ne2 = np.array([0, 0])\ne_empty = np.array([])\nprint("bool(e1):", bool(e1), "bool(e_true):", bool(e_true), "item:", e_true.item() != 0)\nprint("any nonzero:", (e2 != 0).any())\nfor arr in [e2, e_empty]:\n    try:\n        if arr:\n            print("ok")\n    except ValueError as err:\n        print("size", arr.size, "err:", type(err).__name__)',
                   exampleOutput:
@@ -1169,6 +1170,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-1-1"],
+                  assesses: ["u-2-1-1"],
                   prompt: "Chuyện gì xảy ra khi chạy đoạn code kiểm tra số phần tử của mảng NumPy sau?",
                   codeSnippet:
                         "import numpy as np\narr = np.array([[1, 2], [3, 4]])\nprint(arr.size())",
@@ -1189,6 +1191,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-1-2b"],
+                  assesses: ["u-2-1-2b"],
                   prompt: "Kết quả của `np.arange(0, 6, 2)` và `np.linspace(0, 6, 4)` lần lượt có phần tử cuối là gì?",
                   options: ["6 và 6.0", "4 và 4.5", "6 và 4.5", "4 và 6.0"],
                   correctIndex: 3,
@@ -1202,6 +1205,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-1-3"],
+                  assesses: ["u-2-1-3"],
                   prompt: "Số `10` có thể xuất hiện ở lời gọi nào khi truyền khoảng `(0, 10)`?",
                   options: [
                         "`random.randint(0, 10)` của Python",
@@ -1220,6 +1224,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-1-4"],
+                  assesses: ["u-2-1-4"],
                   prompt: "Giá trị của `a[1]` và `u[0]` sau khi chạy đoạn code dưới đây là gì?",
                   codeSnippet:
                         "import numpy as np\na = np.array([1, 2, 3])\na[1] = 7.9\nu = np.array([250], dtype=np.uint8) + np.array([10], dtype=np.uint8)\nprint(a[1], u[0])",
@@ -1235,6 +1240,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-1-5"],
+                  assesses: ["u-2-1-5"],
                   prompt: 'Cho `x = np.arange(4)` và `y = np.arange(3)`. Shape của `XX` sau `XX, YY = np.meshgrid(x, y)` (mặc định `indexing="xy"`) là bao nhiêu?',
                   options: ["(3, 3)", "(4, 3)", "(3, 4)", "(4, 4)"],
                   correctIndex: 2,
@@ -1248,6 +1254,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-1-5"],
+                  assesses: ["u-2-1-5"],
                   prompt: "Với `x = np.arange(5)` và `y = np.arange(2)`, cần truyền tham số nào vào `np.meshgrid(x, y, ...)` để trục đầu của `XX` ứng với `x` (`shape == (5, 2)`)?",
                   options: [
                         "Không cần truyền thêm tham số",
@@ -1266,6 +1273,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-2-1b", "u-2-2-1d"],
+                  assesses: ["u-2-2-1b", "u-2-2-1d"],
                   prompt: "Kết quả in ra của hai thao tác sau là gì?",
                   codeSnippet:
                         "import numpy as np\nx = np.zeros((1, 5, 1))\nprint(np.squeeze(x).shape, np.array([42]).item())",
@@ -1281,6 +1289,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-2-1c"],
+                  assesses: ["u-2-2-1c"],
                   prompt: "Kết quả in ra của đoạn code dùng `flatten()` và `ravel()` trên ma trận `m` là gì?",
                   codeSnippet:
                         "import numpy as np\nm = np.array([[1, 2], [3, 4]])\nf = m.flatten()\nf[0] = 99\nr = m.ravel()\nr[1] = 88\nprint(m[0, 0], m[0, 1])",
@@ -1297,6 +1306,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-2-2"],
+                  assesses: ["u-2-2-2"],
                   prompt: "Cho `a` và `b` đều có shape `(40,)`. Shape của `np.concatenate([a, b])` và `np.stack([a, b])` lần lượt là gì?",
                   options: [
                         "(80,) và (2, 40)",
@@ -1315,6 +1325,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-2-2b"],
+                  assesses: ["u-2-2-2b"],
                   prompt: "Giá trị của `a` và `b` sau khi chạy `np.append` bên dưới là gì?",
                   codeSnippet:
                         "import numpy as np\na = np.array([10, 20])\nb = np.append(a, 30)\nprint(a.shape, b.shape)",
@@ -1335,6 +1346,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-2-3", "u-2-2-3c"],
+                  assesses: ["u-2-2-3", "u-2-2-3c"],
                   prompt: "Mảng `a` sau khi chạy đoạn code slicing và fancy indexing dưới đây có các phần tử nào?",
                   codeSnippet:
                         "import numpy as np\na = np.array([10, 20, 30, 40])\nv = a[1:3]\nv[0] = 99\nc = a[[0, 3]]\nc[0] = 88\nprint(a)",
@@ -1355,6 +1367,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-2-3b"],
+                  assesses: ["u-2-2-3b"],
                   prompt: "Vòng lặp `for item in mat:` với `mat` là mảng 2D shape `(3, 5)` chạy bao nhiêu lượt và `item.shape` bằng bao nhiêu?",
                   options: [
                         "15 lượt, mỗi `item` là scalar",
@@ -1373,6 +1386,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-3-1b"],
+                  assesses: ["u-2-3-1b"],
                   prompt: "Cho `w = np.array([1, 2, 3])` (shape `(3,)`) và `x_col = np.array([[4], [5], [6]])` (shape `(3, 1)`). Kết quả `np.dot(w, x_col)` có kiểu/shape nào?",
                   options: [
                         "Mảng 2D shape `(1, 1)` là `array([[32]])`",
@@ -1391,6 +1405,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-3-2"],
+                  assesses: ["u-2-3-2"],
                   prompt: "Phép cộng nào dưới đây hợp lệ theo quy tắc Broadcasting 3 bước từ phải sang trái?",
                   options: [
                         "Shape `(4, 3)` + shape `(4, 1)`",
@@ -1409,6 +1424,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-3-3b"],
+                  assesses: ["u-2-3-3b"],
                   prompt: "Hai mảng `e1` (shape `(1,)`) và `e2` (shape `(2,)`) bên dưới cho hành vi khác nhau thế nào khi kiểm tra trong `if`?",
                   codeSnippet:
                         'import numpy as np\ne1 = np.array([0])\ne2 = np.array([0, 0])\nif e1: print("run1")\nif e2: print("run2")',
@@ -1429,6 +1445,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-3-4b", "u-2-3-4c"],
+                  assesses: ["u-2-3-4b"],
                   prompt: "Để giải hệ phương trình tuyến tính `A @ x = b` trong NumPy vừa chính xác số học vừa nhanh hơn, nên dùng hàm nào?",
                   options: [
                         "`np.linalg.eig(A)`",
@@ -1447,6 +1464,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-3-5"],
+                  assesses: ["u-2-3-5"],
                   prompt: 'Cho `X` shape `(8, 4, 3)` và `W` shape `(8, 3, 5)`. Biểu thức `np.einsum("bij,bjk->bik", X, W)` cho đầu ra shape nào?',
                   options: ["(8, 3, 3)", "(64, 4, 5)", "(4, 5)", "(8, 4, 5)"],
                   correctIndex: 3,
@@ -1461,6 +1479,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-4-1", "u-2-3-2"],
+                  assesses: ["u-2-4-1"],
                   prompt: "Vì sao viết `cm / cm.sum(axis=1)` lại chuẩn hóa sai ma trận nhầm lẫn vuông `cm` shape `(10, 10)`?",
                   options: [
                         "`cm.sum(axis=1)` ra shape `(10,)` nên Broadcasting đệm thành `(1, 10)` và chia theo cột",
@@ -1480,6 +1499,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-4-2"],
+                  assesses: ["u-2-4-2"],
                   prompt: "Hàm `np.where(np.array([10, 0, 20, 0]) > 0)` (chỉ 1 đối số điều kiện) trả về kiểu gì?",
                   options: [
                         "`array([0, 2])` (một `ndarray` 1D)",
@@ -1498,6 +1518,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-4-2d"],
+                  assesses: ["u-2-4-2d"],
                   prompt: "Chuyện gì xảy ra khi chạy `vals, cnts = np.unique(np.array([1, 0, 1, 2]))`?",
                   options: [
                         "`vals` nhận mảng `[0, 1, 2]` và `cnts` nhận mảng tần suất `[1, 2, 1]`",
@@ -1517,6 +1538,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-4-3"],
+                  assesses: ["u-2-4-3"],
                   prompt: "Kết quả của `np.argsort(np.array([0.2, 0.9, 0.5]))[::-1][:2]` là mảng nào?",
                   options: [
                         "array([0, 2])",
@@ -1536,6 +1558,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-4-4b"],
+                  assesses: ["u-2-4-4b"],
                   prompt: "Điều gì xảy ra nếu đoạn âm thanh toàn giá trị `0` (im lặng hoàn toàn) đi qua công thức chuẩn hóa `(x - x.mean()) / x.std()` thiếu `+ 1e-6`?",
                   options: [
                         "NumPy tự động cộng `1.0` vào mẫu số để tránh chia cho `0`",
@@ -1554,6 +1577,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-5"],
+                  assesses: ["u-2-4-5"],
                   prompt: "Ưu điểm cốt lõi của `np.memmap` khi làm việc với tệp mảng 40 GB trên máy có 16 GB RAM là gì?",
                   options: [
                         "Ánh xạ đĩa vào địa chỉ ảo, chỉ nạp phần lát cắt thực sự đọc",
@@ -1572,6 +1596,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-2-1d"],
+                  assesses: ["u-2-2-1d"],
                   prompt: "Chuyện gì xảy ra khi gọi `np.array([1.2, 3.4]).item()`?",
                   options: [
                         "Trả về phần tử đầu tiên `1.2` kiểu `float` của Python",
@@ -1590,6 +1615,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-4-4"],
+                  assesses: ["u-2-4-4"],
                   prompt: "Kết quả của `print(np.nan == np.nan, np.isnan(np.nan))` là gì?",
                   options: [
                         "False False",
@@ -1608,6 +1634,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-1-2c"],
+                  assesses: ["u-2-1-2c"],
                   prompt: "Shape và tổng toàn bộ phần tử của `np.eye(3)` là bao nhiêu?",
                   options: [
                         "`(3,)`, tổng `3.0`",
@@ -1626,6 +1653,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "trace",
                   prerequisites: ["u-2-1-4b"],
+                  assesses: ["u-2-1-4b"],
                   prompt: "Khi chuyển mảng `a = np.array([1.9, -2.7])` sang `int`, kết quả `a.astype(int)` là gì?",
                   options: ["`[2, -3]`", "`[1, -2]`", "`[2, -2]`", "`[1, -3]`"],
                   correctIndex: 1,
@@ -1639,6 +1667,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-4-4c"],
+                  assesses: ["u-2-4-4c"],
                   prompt: "Với mảng `x = np.array([10, 12, 11, 1000])` có 1 giá trị ngoại lai cực lớn, đại lượng nào ít bị kéo lệch bởi số `1000` nhất?",
                   codeSnippet: "import numpy as np\nx = np.array([10, 12, 11, 1000])",
                   options: [
@@ -1658,6 +1687,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-5"],
+                  assesses: ["u-2-4-5"],
                   prompt: "Khi cần mở tệp mảng nhị phân lớn hơn dung lượng RAM bằng `np.memmap(...)`, lưu ý bắt buộc nào sau đây là đúng?",
                   options: [
                         "Phải truyền đúng `dtype` và `shape` vì tệp thô không lưu sẵn kích thước",
@@ -1676,6 +1706,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "confusable",
                   prerequisites: ["u-2-3-4b"],
+                  assesses: ["u-2-3-4b"],
                   prompt: "Khi `np.linalg.det(A)` trả về `0.0` cho ma trận vuông `A`, điều gì xảy ra nếu gọi `np.linalg.inv(A)`?",
                   options: [
                         "Trả về ma trận toàn số `0.0` cùng kích thước với `A`",
@@ -1757,7 +1788,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                         "Cả hai đều cắt ra 3 mảng có độ dài `[3, 2, 2]`",
                         "`np.split` trả về 2 mảng, còn `np.array_split` trả về 3 mảng",
                         "`np.split` tự thêm số `0` vào cuối để chia hết cho `3`",
-                        "`np.split(a, 3)` báo `ValueError`, còn `np.array_split(a, 3)` chia được `[3, 2, 2]`",
+                        "`np.split` báo `ValueError`; `np.array_split` chia `[3, 2, 2]`",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -1811,10 +1842,10 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   assesses: ["u-2-4-2c"],
                   prompt: "Khác biệt chính về định dạng kết quả giữa `np.nonzero(mask)` và `np.argwhere(mask)` trên mảng 2D `mask` có `3` ô `True` là gì?",
                   options: [
-                        "`np.nonzero` trả về tuple các mảng chỉ số từng trục; `np.argwhere` trả về mảng 2D `(3, 2)` mỗi hàng một cặp tọa độ",
-                        "`np.nonzero` chỉ tìm số khác `0`, không dùng được cho mảng `bool`",
+                        "`np.nonzero` trả tuple mảng chỉ số theo trục; `np.argwhere` trả mảng 2D `(3, 2)`",
+                        "`np.nonzero` chỉ tìm số khác `0`, không dùng được cho mảng `bool` trong NumPy",
                         "`np.argwhere` trả về tuple 2 phần tử, còn `np.nonzero` trả về mảng 1D phẳng",
-                        "Cả hai trả về đúng cùng kiểu `ndarray` có shape `(3, 2)`",
+                        "Cả hai trả về đúng cùng kiểu `ndarray` có shape `(3, 2)` chứa tọa độ ô",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -1839,6 +1870,65 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   explanation:
                         "`.argmax()` trả về **chỉ số** của giá trị lớn nhất (`0.7` nằm ở vị trí `1`), còn `.argmin()` trả về **chỉ số** của giá trị nhỏ nhất (`0.05` nằm ở vị trí `3`).",
             },
+            {
+                  id: "q-2-3-4c-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-3-4c"],
+                  assesses: ["u-2-3-4c"],
+                  prompt: "Khi giải nén `vals, vecs = np.linalg.eig(A)` cho ma trận vuông `A`, phát biểu nào đúng về cấu trúc của `vecs`?",
+                  options: [
+                        "Mỗi cột `vecs[:, k]` là một vector riêng ứng với trị riêng `vals[k]`",
+                        "Mỗi hàng `vecs[k, :]` luôn là một vector riêng chuẩn hóa ứng với `vals[k]`",
+                        "`vecs` luôn là mảng 1D chứa các trị riêng thực đã sắp xếp tăng dần từ nhỏ đến lớn",
+                        "`vals` luôn cùng shape 2D với ma trận `A` để nhân ma trận trực tiếp theo phần tử",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Trong `vals, vecs = np.linalg.eig(A)`, từng vector riêng được xếp theo **cột** `vecs[:, k]` tương ứng với trị riêng `vals[k]`.",
+            },
+            {
+                  id: "q-2-2-2-stack",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-2-1b", "u-2-2-2"],
+                  assesses: ["u-2-2-1b", "u-2-2-2"],
+                  prompt: "Cho `a = np.array([1, 2, 3])` và `b = np.array([4, 5, 6])`. Kết quả shape của `a[:, np.newaxis]`, `np.vstack([a, b])` và `np.hstack([a, b])` lần lượt là gì?",
+                  options: [
+                        "`(1, 3)`, `(6,)` và `(2, 3)`",
+                        "`(3, 1)`, `(2, 3)` và `(6,)`",
+                        "`(3, 1)`, `(6,)` và `(2, 3)` (vì `hstack` luôn tăng lên thành bảng 2 chiều)",
+                        "`(3,)`, `(3, 2)` và `(6, 1)` theo chiều dài hai vector đầu vào",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`a[:, np.newaxis]` chèn trục 1 vào cuối thành `(3, 1)`; `np.vstack([a, b])` xếp chồng theo hàng (`(2, 3)`); `np.hstack([a, b])` nối nối tiếp theo chiều ngang thành `(6,)`.",
+            },
+            {
+                  id: "q-2-4-4c-read",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-3-2", "u-2-4-1", "u-2-4-4c"],
+                  assesses: ["u-2-4-4c", "u-2-3-2"],
+                  prompt: "Đọc đoạn xử lý đặc trưng số học bằng NumPy thuần bên dưới (không gắn notebook). Kết quả in ra màn hình là gì?",
+                  codeSnippet:
+                        'import numpy as np\n\ndef normalize_log_scores(raw):\n    arr = np.asarray(raw, dtype=np.float64)\n    logged = np.log1p(arr)\n    med = np.median(logged, axis=0, keepdims=True)\n    centered = logged - med\n    clipped = np.clip(centered, -1.0, 1.0)\n    return np.round(clipped, 2)\n\nscores = [\n    [0.0, 0.0],\n    [np.expm1(1.0), np.expm1(2.0)],\n    [np.expm1(3.0), np.expm1(4.0)],\n]\nout = normalize_log_scores(scores)\nprint(out.shape, out[0].tolist(), out[2].tolist())',
+                  options: [
+                        "`(3, 2) [-1.0, -2.0] [2.0, 2.0]` (không bị giới hạn giá trị)",
+                        "`(3, 2) [-1.0, -1.0] [1.0, 1.0]`",
+                        "`(3,) [0.0, 0.0] [1.0, 1.0]` vì `keepdims=True` thu gọn hàng",
+                        "Lỗi `ValueError` khi trừ `logged - med` do lệch số chiều trục",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`np.log1p(scores)` đổi thành `[[0, 0], [1, 2], [3, 4]]`; `np.median(..., axis=0, keepdims=True)` lấy trung vị mỗi cột `[[1.0, 2.0]]`; trừ Broadcasting cho `[[-1, -2], [0, 0], [2, 2]]`; sau cùng `np.clip(..., -1, 1)` cắt ngưỡng thành `[[-1, -1], [0, 0], [1, 1]]`.",
+            },
       ],
       fillBlanks: [
             {
@@ -1848,6 +1938,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-1-1"],
+                  assesses: ["u-2-1-1"],
                   prompt: "In ra lần lượt bộ kích thước các chiều và kiểu dữ liệu phần tử của mảng `spec`:",
                   codeTemplate: "print(spec.___BLANK___, spec.___BLANK___)",
                   answer: "shape",
@@ -1877,6 +1968,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-1-2b"],
+                  assesses: ["u-2-1-2b"],
                   prompt: "Tạo trục thời gian gồm đúng `len(wav)` điểm chia đều từ `0` đến `4.0` giây (gồm cả đầu mút):",
                   codeTemplate: "t = np.___BLANK___(0, 4.0, len(wav))",
                   answer: "linspace",
@@ -1892,6 +1984,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-1-3"],
+                  assesses: ["u-2-1-3"],
                   prompt: "Khởi tạo bộ sinh số ngẫu nhiên hiện đại của NumPy với seed `42`:",
                   codeTemplate: "rng = np.random.___BLANK___(42)",
                   answer: "default_rng",
@@ -1908,6 +2001,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-1-4b"],
+                  assesses: ["u-2-1-4b"],
                   prompt: "Ép ma trận đếm số nguyên `cm` sang kiểu số thực trước khi chia chuẩn hóa hàng:",
                   codeTemplate: "cm_norm = cm.___BLANK___(float) / row_totals",
                   answer: "astype",
@@ -1923,6 +2017,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-1-5"],
+                  assesses: ["u-2-1-5"],
                   prompt: "Tạo hai lưới tọa độ 2D có shape `(len(x), len(y))` theo đúng thứ tự truyền vào:",
                   codeTemplate:
                         "XX, YY = np.___BLANK___(x, y, indexing=___BLANK___)",
@@ -1952,6 +2047,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-2-1"],
+                  assesses: ["u-2-2-1"],
                   prompt: "Biến đổi mảng 1D `arr` 12 phần tử thành ma trận `4` hàng và để NumPy tự tính số cột:",
                   codeTemplate: "mat = arr.___BLANK___(4, ___BLANK___)",
                   answer: "reshape",
@@ -1981,6 +2077,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-2-2"],
+                  assesses: ["u-2-2-2"],
                   prompt: "Nối 2 vector 1D độ dài `40` thành một vector đặc trưng 1D dài `80`:",
                   codeTemplate: "feat = np.___BLANK___([mfcc_mean, mfcc_std])",
                   answer: "concatenate",
@@ -1996,6 +2093,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-2-3"],
+                  assesses: ["u-2-2-3"],
                   prompt: "Tạo một bản sao độc lập khi cắt 2 hàng đầu của `base_arr` để việc chỉnh sửa không làm hỏng mảng gốc:",
                   codeTemplate:
                         "patched = base_arr[:2, :].___BLANK___()\npatched[:, 0] = 0.0",
@@ -2012,6 +2110,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-3-1b"],
+                  assesses: ["u-2-3-1b"],
                   prompt: "Thực hiện phép nhân ma trận giữa `A` `(2, 3)` và `B` `(3, 4)` rồi lấy kết quả scalar từ tích vô hướng hai vector 1D `u, v`:",
                   codeTemplate: "C = A ___BLANK___ B\ns = np.___BLANK___(u, v)",
                   answer: "@",
@@ -2040,6 +2139,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-3-2", "u-2-4-1"],
+                  assesses: ["u-2-3-2", "u-2-4-1"],
                   prompt: "Trừ trung bình từng hàng của ma trận `X` `(5, 3)` mà không làm Broadcasting trừ nhầm theo cột:",
                   codeTemplate:
                         "row_means = X.mean(axis=1, ___BLANK___=True)\ncentered = X - row_means",
@@ -2057,6 +2157,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-3-3"],
+                  assesses: ["u-2-3-3"],
                   prompt: "Lọc các phần tử trong đoạn `[18, 65)` rồi kiểm tra có ít nhất 1 giá trị `>= 65` trong mảng `ages`:",
                   codeTemplate:
                         "mask = (ages >= 18) ___BLANK___ (ages < 65)\nhas_elder = (ages >= 65).___BLANK___()",
@@ -2086,6 +2187,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-3-3"],
+                  assesses: ["u-2-3-3"],
                   prompt: "Kiểm tra xem **toàn bộ** mọi phần tử trong mảng `arr` đều không âm (`>= 0`) hay không:",
                   codeTemplate: "all_non_neg = (arr >= 0).___BLANK___()",
                   answer: "all",
@@ -2101,6 +2203,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-3-4"],
+                  assesses: ["u-2-3-4"],
                   prompt: "Chuẩn hóa vector `v` thành vector đơn vị có độ dài Euclid bằng `1`:",
                   codeTemplate: "unit_v = v / np.linalg.___BLANK___(v)",
                   answer: "norm",
@@ -2116,6 +2219,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-3-5"],
+                  assesses: ["u-2-3-5"],
                   prompt: "Viết biểu thức `np.einsum` để hoán vị chuyển vị ma trận `M` `(3, 5)` thành `(5, 3)`:",
                   codeTemplate: "M_T = np.einsum(___BLANK___, M)",
                   answer: '"ij->ji"',
@@ -2133,6 +2237,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-1"],
+                  assesses: ["u-2-4-1"],
                   prompt: "Tính giá trị trung bình dọc qua các cột (tức kết quả riêng cho từng hàng) của ma trận `mfcc` `(40, 173)`:",
                   codeTemplate: "mfcc_mean = mfcc.mean(axis=___BLANK___)",
                   answer: "1",
@@ -2149,6 +2254,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-2"],
+                  assesses: ["u-2-4-2"],
                   prompt: "Lấy mảng 1D chỉ số các vị trí mà dự đoán `y_pred` khác với nhãn thật `y_true`:",
                   codeTemplate:
                         "wrong_idx = np.___BLANK___(y_true != y_pred)[0]",
@@ -2165,6 +2271,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-2b"],
+                  assesses: ["u-2-4-2b"],
                   prompt: "Kẹp mọi giá trị trong mảng `probs` nằm gọn trong đoạn `[1e-7, 1.0]`:",
                   codeTemplate: "safe_probs = np.___BLANK___(probs, 1e-7, 1.0)",
                   answer: "clip",
@@ -2181,6 +2288,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-3"],
+                  assesses: ["u-2-4-3"],
                   prompt: "Lấy `3` chỉ số lớp có xác suất cao nhất từ mảng 1D `probs`:",
                   codeTemplate: "top3 = np.___BLANK___(probs)[___BLANK___][:3]",
                   answer: "argsort",
@@ -2210,6 +2318,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-4"],
+                  assesses: ["u-2-4-4"],
                   prompt: "Tính trung bình mảng `vals` có lẫn giá trị thiếu `np.nan` mà bỏ qua ô thiếu thay vì lan ra `nan`:",
                   codeTemplate: "avg = np.___BLANK___(vals)",
                   answer: "nanmean",
@@ -2225,6 +2334,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-5"],
+                  assesses: ["u-2-4-5"],
                   prompt: "Mở đọc mảng nhị phân cực lớn trên đĩa mà không nạp hết tệp vào RAM:",
                   codeTemplate:
                         'arr_disk = np.___BLANK___("huge.bin", dtype="float32", mode="r", shape=(10000, 128))',
@@ -2241,6 +2351,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-2-1b"],
+                  assesses: ["u-2-2-1b"],
                   prompt: "Thêm một chiều có kích thước `1` ở đầu mảng `spec` shape `(128, 173)` để thành `(1, 128, 173)`:",
                   codeTemplate: "batched = np.___BLANK___(spec, axis=0)",
                   answer: "expand_dims",
@@ -2256,6 +2367,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-4b"],
+                  assesses: ["u-2-4-4b"],
                   prompt: "Chuẩn hóa Z-score mảng `x` và cộng hằng số epsilon nhỏ vào mẫu số để tránh chia cho 0:",
                   codeTemplate:
                         "z = (x - x.mean()) / (x.___BLANK___() + ___BLANK___)",
@@ -2334,6 +2446,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "spot_bug",
                   prerequisites: ["u-2-2-3"],
+                  assesses: ["u-2-2-3"],
                   prompt: "Sắp xếp các dòng lệnh để tạo bản sao độc lập từ mảng `spec` trước khi che `0.0` ở 2 cột đầu mà không làm hỏng `spec` gốc:",
                   correctLines: [
                         "aug = spec.copy()",
@@ -2352,6 +2465,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-3"],
+                  assesses: ["u-2-4-3"],
                   prompt: "Sắp xếp các bước để lấy Top-3 chỉ số lớp có xác suất cao nhất từ mảng `probs`:",
                   correctLines: [
                         "asc_idx = np.argsort(probs)",
@@ -2370,6 +2484,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   questionType: "concept",
                   prerequisites: ["u-2-4-4b"],
+                  assesses: ["u-2-4-4b"],
                   prompt: "Sắp xếp đúng thứ tự các bước chuẩn hóa Z-score an toàn cho mảng `log_mels`:",
                   correctLines: [
                         "mean = log_mels.mean()",

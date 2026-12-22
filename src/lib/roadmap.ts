@@ -3,6 +3,7 @@ import {
   STAGE_WALKTHROUGHS_WITH_GROUP,
   generateParameterizedRoundMcqs,
   type CellWalkthrough,
+  type CodePracticeQuestion,
   type DifficultyLevel,
   type FillBlankQuestion,
   type FlashcardItem,
@@ -19,7 +20,8 @@ export type LessonStep =
   | { kind: 'walkthrough'; key: string; walkthrough: CellWalkthrough }
   | { kind: 'mcq'; key: string; question: McqQuestion }
   | { kind: 'fill_blank'; key: string; question: FillBlankQuestion }
-  | { kind: 'reorder'; key: string; question: ReorderQuestion };
+  | { kind: 'reorder'; key: string; question: ReorderQuestion }
+  | { kind: 'code_practice'; key: string; question: CodePracticeQuestion };
 
 export interface RoadmapLesson {
   id: string;
@@ -49,12 +51,20 @@ export interface RoadmapStage {
  * Xen kẽ từng thẻ lý thuyết với tối đa 3 câu thực hành ngay bên dưới (1 thẻ → 1–3 câu).
  * Bảo toàn thứ tự mở khóa trong cùng một bài: mỗi câu chỉ xuất hiện sau khi các thẻ prerequisite của nó đã xuất hiện.
  */
+function getQuestionAssessedIds(q: {
+  assesses?: string[];
+  prerequisites?: string[];
+}): string[] {
+  return q.assesses && q.assesses.length > 0 ? q.assesses : (q.prerequisites ?? []);
+}
+
 function buildInterleavedSteps(
   cards: FlashcardItem[],
   walkthroughs: CellWalkthrough[],
   mcqs: McqQuestion[],
   fillBlanks: FillBlankQuestion[],
-  reorders: ReorderQuestion[] = []
+  reorders: ReorderQuestion[] = [],
+  codePractices: CodePracticeQuestion[] = []
 ): LessonStep[] {
   const quizQueue: LessonStep[] = [];
   const maxQ = Math.max(mcqs.length, fillBlanks.length, reorders.length);
@@ -95,7 +105,7 @@ function buildInterleavedSteps(
       if (
         !usedQuizKeys.has(q.key) &&
         (q.kind === 'mcq' || q.kind === 'fill_blank' || q.kind === 'reorder') &&
-        q.question.prerequisites?.includes(card.id) &&
+        getQuestionAssessedIds(q.question).includes(card.id) &&
         isUnlocked(q)
       ) {
         matching.push(q);
@@ -127,6 +137,9 @@ function buildInterleavedSteps(
     if (!usedQuizKeys.has(q.key)) {
       steps.push(q);
     }
+  }
+  for (const cp of codePractices) {
+    steps.push({ kind: 'code_practice', key: `cp:${cp.id}`, question: cp });
   }
 
   return steps;
@@ -231,12 +244,14 @@ function buildStageFromBundle(
   const mcqsByGroup = new Map<string, McqQuestion[]>();
   const fillBlanksByGroup = new Map<string, FillBlankQuestion[]>();
   const reordersByGroup = new Map<string, ReorderQuestion[]>();
+  const codePracticesByGroup = new Map<string, CodePracticeQuestion[]>();
   const cardsByGroup = new Map<string, FlashcardItem[]>();
 
   for (const def of bundle.lessons) {
     mcqsByGroup.set(def.groupCode, []);
     fillBlanksByGroup.set(def.groupCode, []);
     reordersByGroup.set(def.groupCode, []);
+    codePracticesByGroup.set(def.groupCode, []);
     cardsByGroup.set(def.groupCode, []);
   }
 
@@ -246,27 +261,33 @@ function buildStageFromBundle(
   }
 
   const nativeOrGeneralCardIds = collectNativeOrGeneralCardIds(
-    [...bundle.mcqs, ...bundle.fillBlanks, ...bundle.reorders],
+    [...bundle.mcqs, ...bundle.fillBlanks, ...bundle.reorders, ...(bundle.codePractices ?? [])],
     keptCardIds,
     scope
   );
   const scopedMcqs = filterQuestionsByScope(bundle.mcqs, keptCardIds, scope, nativeOrGeneralCardIds);
   const scopedFillBlanks = filterQuestionsByScope(bundle.fillBlanks, keptCardIds, scope, nativeOrGeneralCardIds);
   const scopedReorders = filterQuestionsByScope(bundle.reorders, keptCardIds, scope, nativeOrGeneralCardIds);
+  const scopedCodePractices = filterQuestionsByScope(bundle.codePractices ?? [], keptCardIds, scope, nativeOrGeneralCardIds);
 
   for (const q of scopedMcqs) {
-    const grp = resolveQuestionLessonGroup(q.prerequisites, cardGroupById, groupOrderMap, fallbackGroup);
+    const grp = resolveQuestionLessonGroup(getQuestionAssessedIds(q), cardGroupById, groupOrderMap, fallbackGroup);
     mcqsByGroup.get(grp)?.push(q);
   }
 
   for (const q of scopedFillBlanks) {
-    const grp = resolveQuestionLessonGroup(q.prerequisites, cardGroupById, groupOrderMap, fallbackGroup);
+    const grp = resolveQuestionLessonGroup(getQuestionAssessedIds(q), cardGroupById, groupOrderMap, fallbackGroup);
     fillBlanksByGroup.get(grp)?.push(q);
   }
 
   for (const q of scopedReorders) {
-    const grp = resolveQuestionLessonGroup(q.prerequisites, cardGroupById, groupOrderMap, fallbackGroup);
+    const grp = resolveQuestionLessonGroup(getQuestionAssessedIds(q), cardGroupById, groupOrderMap, fallbackGroup);
     reordersByGroup.get(grp)?.push(q);
+  }
+
+  for (const q of scopedCodePractices) {
+    const grp = resolveQuestionLessonGroup(getQuestionAssessedIds(q), cardGroupById, groupOrderMap, fallbackGroup);
+    codePracticesByGroup.get(grp)?.push(q);
   }
 
   const activeDefs = bundle.lessons.filter(
@@ -281,7 +302,7 @@ function buildStageFromBundle(
     const lessonStaticMcqs = mcqsByGroup.get(def.groupCode) ?? [];
     const rawParamMcqs = generateParameterizedRoundMcqs(roundIdx).filter((q) => {
       if (q.topic !== bundle.topic) return false;
-      const grp = resolveQuestionLessonGroup(q.prerequisites, cardGroupById, groupOrderMap, fallbackGroup);
+      const grp = resolveQuestionLessonGroup(getQuestionAssessedIds(q), cardGroupById, groupOrderMap, fallbackGroup);
       return grp === def.groupCode;
     });
     const lessonParamMcqs = filterQuestionsByScope(
@@ -292,6 +313,7 @@ function buildStageFromBundle(
     );
     const lessonFillBlanks = fillBlanksByGroup.get(def.groupCode) ?? [];
     const lessonReorders = reordersByGroup.get(def.groupCode) ?? [];
+    const lessonCodePractices = codePracticesByGroup.get(def.groupCode) ?? [];
     const lessonWalkthroughs = STAGE_WALKTHROUGHS_WITH_GROUP.filter(
       (entry) =>
         entry.stageOrder === bundle.stageOrder &&
@@ -314,7 +336,8 @@ function buildStageFromBundle(
         lessonWalkthroughs,
         [...lessonStaticMcqs, ...lessonParamMcqs],
         lessonFillBlanks,
-        lessonReorders
+        lessonReorders,
+        lessonCodePractices
       ),
     };
   });

@@ -97,6 +97,30 @@ function renderInlineCodeSegments(text: string, keyPrefix: string): ReactNode[] 
   });
 }
 
+function renderBoldInnerSegments(text: string, keyPrefix: string): ReactNode[] {
+  const parts = text.split(/(`[^`]+`|\*(?:`[^`]+`|[^\s*])(?:`[^`]+`|[^*\n])*?(?:`[^`]+`|[^\s*])\*|\*(?:`[^`]+`|[^\s*])\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('`') && part.endsWith('`') && part.length >= 3) {
+      return (
+        <code
+          key={`${keyPrefix}-bc-${idx}`}
+          className="inline rounded border border-slate-200/90 bg-slate-100 px-1 py-px font-mono text-[0.86em] font-semibold text-blue-800 break-words dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length >= 3) {
+      return (
+        <em key={`${keyPrefix}-bi-${idx}`} className="italic">
+          {renderInlineCodeSegments(part.slice(1, -1), `${keyPrefix}-bi-${idx}`)}
+        </em>
+      );
+    }
+    return part;
+  });
+}
+
 /**
  * Split semicolon-separated `dataMechanism` examples into separate lines while
  * keeping semicolons inside `backticks` intact (e.g. `` `x = None; x is None → True` ``).
@@ -167,7 +191,8 @@ export function splitTransformSteps(line: string): string[] {
  */
 export function renderInlinePrompt(text: string): ReactNode[] {
   const cleaned = text.replace(/^\s*\[(Code Tracing|Biến thể|Trace|Bug|Concept)\]\s*/i, '');
-  const tokenRegex = /(`[^`]+`|\*\*(?:`[^`]+`|[^*])+\*\*)/g;
+  const tokenRegex =
+    /(`[^`]+`|\*\*(?:`[^`]+`|[^*]|\*(?!\*))+?\*\*|\*(?:`[^`]+`|[^\s*])(?:`[^`]+`|[^*\n])*?(?:`[^`]+`|[^\s*])\*(?!\*)|\*(?:`[^`]+`|[^\s*])\*(?!\*))/g;
   const result: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -191,8 +216,15 @@ export function renderInlinePrompt(text: string): ReactNode[] {
       const inner = token.slice(2, -2);
       result.push(
         <strong key={`b-${idx++}`} className="font-bold">
-          {renderInlineCodeSegments(inner, `b-${idx}`)}
+          {renderBoldInnerSegments(inner, `b-${idx}`)}
         </strong>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*') && token.length >= 3) {
+      const inner = token.slice(1, -1);
+      result.push(
+        <em key={`i-${idx++}`} className="italic">
+          {renderInlineCodeSegments(inner, `i-${idx}`)}
+        </em>
       );
     } else {
       result.push(token);

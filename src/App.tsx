@@ -394,7 +394,9 @@ export function App() {
       if (targetLesson) {
         for (const step of targetLesson.steps) {
           if (step.kind === 'mcq') delete nextMcqAnswers[step.question.id];
-          if (step.kind === 'fill_blank') delete nextFillAnswers[step.question.id];
+          if (step.kind === 'fill_blank' || step.kind === 'reorder' || step.kind === 'code_practice') {
+            delete nextFillAnswers[step.question.id];
+          }
         }
       }
       const nextRound = ((prev.path.roundByLesson[baseLessonId] ?? 0) + 1) % 6;

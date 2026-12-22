@@ -40,7 +40,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Mô hình state-machine (pyplot), plt.figure & plt.rcParams",
                   signature:
                         'plt.rcParams["figure.figsize"] = (9, 4) | fig = plt.figure(figsize=(9, 4))',
-                  meaning: 'Matplotlib là thư viện vẽ biểu đồ phổ biến nhất trong Python. Khi viết `import matplotlib.pyplot as plt`, bạn dùng giao diện **`pyplot`** hoạt động theo cơ chế **state-machine** (máy trạng thái): `plt` luôn ngầm nhớ một **"khung hình hiện hành"** (active figure) để mọi lệnh vẽ `plt.*` gọi sau đó tự động vẽ lên đúng khung đó mà bạn không cần truyền tên biến khung vào từng lệnh. Trong Matplotlib, khung vẽ gồm 2 lớp: **`Figure`** là "tờ giấy trắng" bên ngoài, còn **`Axes`** là vùng khung trục tọa độ X/Y bên trong nơi dữ liệu thực sự hiện lên. **`plt.figure(figsize=(w, h))`** chủ động mở một tờ giấy `Figure` mới rộng `w` inch × cao `h` inch (ghi đè kích thước mặc định nếu cần cho riêng biểu đồ đó) và đặt nó làm khung hiện hành. Để khỏi lặp lại `figsize` mỗi lần mở hình mới, **`plt.rcParams`** (từ điển cấu hình mặc định toàn phiên) cho phép đặt **`plt.rcParams["figure.figsize"] = (9, 4)`** dùng chung cho mọi `plt.figure()` tạo sau đó.',
+                  meaning: 'Matplotlib là thư viện vẽ biểu đồ chuẩn của Python. Giao diện **`pyplot`** (`plt`) hoạt động theo cơ chế **state-machine**: `plt` ngầm nhớ một **"khung hình hiện hành"** (`Figure` = tờ giấy trắng bên ngoài, `Axes` = vùng trục X/Y bên trong) để các lệnh vẽ gọi tiếp tự động tác động lên khung đó.\n• **`plt.figure(figsize=(w, h))`**: mở một `Figure` mới rộng `w` × cao `h` inch làm khung hiện hành.\n• **`plt.rcParams["figure.figsize"] = (9, 4)`**: đặt kích thước mặc định dùng chung cho mọi `Figure` tạo sau đó.',
                   why: "Nếu không mở `plt.figure()` mới khi bắt đầu biểu đồ khác, các lệnh vẽ sau sẽ đè lên biểu đồ cũ; còn `plt.rcParams` giúp chuẩn hóa kích thước cả notebook ngay từ cell đầu tiên.",
                   dataMechanism:
                         '`plt.rcParams["figure.figsize"] = (9, 4)` ghi `[9.0, 4.0]` vào cấu hình toàn cục → khi gọi `plt.figure(figsize=(6, 3))`, đối số `figsize=(6, 3)` truyền trực tiếp ghi đè kích thước mặc định cho riêng khung hình này (tờ giấy `6×3` inch) và đặt làm khung hiện hành → khi gọi `plt.plot(...)` (học chi tiết ở thẻ kế tiếp), `pyplot` tự tạo một `Axes` trên tờ giấy đó để vẽ.',
@@ -50,7 +50,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                         "Default figsize: [9.0, 4.0]\n(Tờ giấy Figure rộng 6 inch, cao 3 inch do figsize=(6, 3) ghi đè mặc định, chứa một Axes vẽ đường tăng từ 0.60 lên 0.82)",
                   exampleImage: "./charts/u-3-1-1.png",
                   beginnerGotcha:
-                        "Đơn vị của `figsize=(w, h)` là **inch** (không phải pixel), nên đặt `(800, 600)` sẽ tạo ảnh khổng lồ gây tràn RAM. Ngoài ra, thay đổi `plt.rcParams` chỉ áp dụng cho các `Figure` tạo *sau* dòng thiết lập đó.",
+                        "Đơn vị của `figsize=(w, h)` là **inch** (không phải pixel), nên đặt `(800, 600)` sẽ tạo ảnh khổng lồ gây tràn RAM.",
+                  advancedNote:
+                        "`plt.rcParams` là từ điển cấu hình toàn cục của cả phiên làm việc — mọi thay đổi chỉ áp dụng cho các `Figure` được khởi tạo *sau* dòng gán `plt.rcParams[...]`.",
                   realWorldLink:
                         "Mở khóa thiết lập kích thước chuẩn ở đầu notebook (`income` C3) và tách từng biểu đồ riêng biệt.",
             },
@@ -663,6 +665,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-1-1"],
+                  assesses: ["u-3-1-1"],
                   prompt: 'Tác dụng của dòng lệnh `plt.rcParams["figure.figsize"] = (9, 4)` ở đầu notebook là gì?',
                   options: [
                         "Cố định độ phân giải xuất ảnh lưu ra đĩa luôn bằng `900×400` pixel",
@@ -681,6 +684,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "confusable",
                   prerequisites: ["u-3-1-1b", "u-3-1-1d"],
+                  assesses: ["u-3-1-1d"],
                   prompt: "Khi muốn xem phân phối tần suất của 1.000 giá trị thu nhập liên tục (tự chia khoảng và đếm số lượng mỗi khoảng), nên dùng hàm nào?",
                   options: [
                         "`plt.hist(incomes, bins=20)`",
@@ -699,12 +703,13 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-1-2b"],
+                  assesses: ["u-3-1-2b"],
                   prompt: "Vì sao gọi `plt.colorbar()` ngay sau `plt.plot(x, y)` lại gặp `RuntimeError`?",
                   options: [
-                        "`plt.plot` chỉ vẽ đường nối nên không tạo đối tượng ánh xạ số→màu như `scatter(c=...)`",
-                        "Hàm `plt.colorbar()` bắt buộc phải gọi trước `plt.plot` mới chạy được",
-                        'Thiếu tham số `cmap="viridis"` truyền trực tiếp vào `plt.colorbar()`',
-                        "Hàm `plt.colorbar()` chỉ chạy được khi người dùng đã bật `plt.grid(True)`",
+                        "`plt.plot` chỉ vẽ đường nối, không tạo đối tượng ánh xạ số→màu",
+                        "Hàm `plt.colorbar()` bắt buộc phải gọi ngay trước `plt.plot` mới tìm thấy dải dữ liệu",
+                        'Thiếu tham số `cmap="viridis"` truyền trực tiếp bên trong lời gọi `plt.colorbar()`',
+                        "Hàm `plt.colorbar()` chỉ chạy được khi người dùng đã bật trước lưới `plt.grid(True)`",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -717,14 +722,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-1-3d"],
+                  assesses: ["u-3-1-3d"],
                   prompt: 'Trong backend blocking, vì sao file `"chart.png"` tạo sau khi `plt.show()` trả về có thể bị trắng trơn?',
                   codeSnippet:
                         'plt.plot([1, 2, 3], [4, 5, 6])\nplt.show()\nplt.savefig("chart.png", dpi=150, bbox_inches="tight")',
                   options: [
-                        "Độ phân giải `dpi=150` quá thấp khiến hình xuất ra bị mờ và mất nét",
-                        "Trong backend blocking, `plt.show()` giải phóng figure nên `savefig` lưu hình trống",
-                        "Thiếu lệnh `plt.legend()` nên Matplotlib bỏ qua không xuất đường vẽ",
-                        'Tham số `bbox_inches="tight"` làm cắt mất toàn bộ phần nội dung ra ngoài',
+                        "Độ phân giải `dpi=150` quá thấp khiến hình ảnh xuất ra trên đĩa bị mờ và mất nét",
+                        "Trong backend blocking, `plt.show()` giải phóng figure cũ",
+                        "Thiếu lời gọi `plt.legend()` trước khi lưu nên Matplotlib bỏ qua không xuất đường vẽ",
+                        'Tham số `bbox_inches="tight"` làm trình xuất ảnh cắt mất toàn bộ phần nội dung ra ngoài',
                   ],
                   correctIndex: 1,
                   explanation:
@@ -738,6 +744,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-1-3b"],
+                  assesses: ["u-3-1-3b"],
                   prompt: "Vì sao sau khi vẽ `bars = plt.barh(names, values)` người ta thường gọi thêm `plt.gca().invert_yaxis()`?",
                   options: [
                         "Để tự động sắp xếp lại danh sách `values` theo thứ tự tăng dần",
@@ -756,6 +763,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "trace",
                   prerequisites: ["u-3-2-1"],
+                  assesses: ["u-3-2-1"],
                   prompt: "Trong đoạn code OOP Matplotlib dưới đây, lệnh `ax.plot([1, 2], [3, 4])` trả về đối tượng kiểu nào?",
                   codeSnippet:
                         "fig, ax = plt.subplots()\nres = ax.plot([1, 2], [3, 4])",
@@ -777,6 +785,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-2-2"],
+                  assesses: ["u-3-2-2"],
                   prompt: "Đoạn code vẽ trong vòng lặp dưới đây gặp `TypeError: 'Axes' object is not subscriptable` khi `n_rows = 1` vì sao?",
                   codeSnippet:
                         "xs, ys = [[1, 2]], [[3, 4]]\nfig, axes = plt.subplots(n_rows, 1)\nfor i in range(n_rows):\n    axes[i].plot(xs[i], ys[i])",
@@ -797,6 +806,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-2c"],
+                  assesses: ["u-3-2-2c"],
                   prompt: "Mục đích chính của `ax2 = ax.twinx()` trong Matplotlib OOP là gì?",
                   options: [
                         "Tạo `Axes` mới chung trục X để gắn thang đo Y khác ở bên phải",
@@ -815,6 +825,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-2b"],
+                  assesses: ["u-3-2-2b"],
                   prompt: 'Cách gọi `ax.set(title="Loss", xlabel="Epoch", ylabel="Val")` giúp làm gì trong giao diện OOP của Matplotlib?',
                   options: [
                         "Khóa cố định trục tọa độ không cho phóng to hoặc thu nhỏ",
@@ -833,6 +844,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-2-3"],
+                  assesses: ["u-3-2-3"],
                   prompt: "Bố cục nào dưới đây sẽ bị `plt.subplot_mosaic(...)` từ chối báo lỗi `ValueError`?",
                   options: [
                         '[["left", "top"], ["left", "bottom"]]',
@@ -852,6 +864,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "trace",
                   prerequisites: ["u-3-2-4"],
+                  assesses: ["u-3-2-4"],
                   prompt: "Để đặt chữ căn đúng tâm đỉnh của một **cột đứng** `bar`, công thức tọa độ `(x, y)` dùng trong `ax.text(x, y, ...)` là gì?",
                   options: [
                         "`(bar.get_width(), bar.get_x() + bar.get_height())`",
@@ -871,6 +884,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-2-4c", "u-3-2-4d"],
+                  assesses: ["u-3-2-4c", "u-3-2-4d"],
                   prompt: 'Khi xoay nghiêng nhãn trục X bằng `plt.setp(ax.get_xticklabels(), rotation=30)`, vì sao nên truyền thêm `ha="right"` và gọi `plt.tight_layout()`?',
                   options: [
                         "Để giữ nhãn luôn nằm ngang và tự rút ngắn chuỗi nhãn còn 3 ký tự",
@@ -889,6 +903,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-2-4b"],
+                  assesses: ["u-3-2-4b"],
                   prompt: "Đưa trực tiếp mảng ảnh RGB có shape `(3, 128, 128)` vào `ax.imshow(img)` sẽ gặp lỗi gì?",
                   options: [
                         "Báo lỗi `TypeError` vì `imshow` đòi trục kênh màu nằm cuối",
@@ -907,6 +922,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "confusable",
                   prerequisites: ["u-3-3-1"],
+                  assesses: ["u-3-3-1"],
                   prompt: "Điểm khác nhau giữa `ax.contour(...)` và `ax.contourf(...)` là gì?",
                   options: [
                         "`contour` tự tạo lưới tọa độ, còn `contourf` không chấp nhận `meshgrid`",
@@ -925,6 +941,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "confusable",
                   prerequisites: ["u-3-3-2"],
+                  assesses: ["u-3-3-2"],
                   prompt: "Khi nào nên ưu tiên `ax.fill_between(x, m - s, m + s, alpha=0.2)` thay cho `ax.errorbar(x, m, yerr=s)`?",
                   options: [
                         "Khi muốn vẽ đường cong qua nhiều epoch kèm dải biến thiên mượt",
@@ -943,12 +960,13 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "confusable",
                   prerequisites: ["u-3-3-2b"],
+                  assesses: ["u-3-3-2b"],
                   prompt: 'Trong `ax.annotate("Peak", xy=(x0, y0), xytext=(x1, y1), arrowprops=...)`, vai trò của `xy` và `xytext` là gì?',
                   options: [
-                        "Cả `xy` và `xytext` đều tính theo tỷ lệ `0..1` của cả khung `Figure`",
-                        "`xytext` chỉ có tác dụng khi không truyền tham số `arrowprops`",
-                        "`xy` là vị trí chữ, còn `xytext` là vị trí đầu mũi tên chỉ tới",
-                        "`xy` là điểm mũi tên chỉ vào trên đồ thị, còn `xytext` là vị trí đặt hộp chữ",
+                        "Cả `xy` và `xytext` đều được tính theo tỷ lệ chuẩn hóa `0..1` của cả khung `Figure`",
+                        "`xytext` chỉ có tác dụng hiển thị chữ khi không truyền kèm tham số `arrowprops`",
+                        "`xy` đặt vị trí hộp chữ chú thích, còn `xytext` đặt đầu mũi tên chỉ vào điểm dữ liệu",
+                        "`xy` là điểm mũi tên chỉ vào, còn `xytext` đặt hộp chữ",
                   ],
                   correctIndex: 3,
                   explanation:
@@ -983,14 +1001,71 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   assesses: ["u-3-2-3b"],
                   prompt: "Cho `gs = fig.add_gridspec(2, 2, width_ratios=[2, 1])`. Gọi `fig.add_subplot(gs[:, 0])` tạo ô đồ thị chiếm vùng nào?",
                   options: [
-                        "Toàn bộ hàng trên (`row 0`) kéo dài qua cả hai cột",
-                        "Chỉ duy nhất một ô ở góc trên bên trái `(0, 0)`",
-                        "Toàn bộ các hàng ở cột trái (`col 0`), với bề rộng bằng 2/3 chiều ngang",
-                        "Cả hai cột ở hàng dưới cùng (`row 1`)",
+                        "Toàn bộ hàng trên cùng (`row 0`) kéo dài liên tục qua cả hai cột của khung hình",
+                        "Chỉ duy nhất một ô đơn lẻ nằm ở góc trên cùng bên trái tại tọa độ `(0, 0)` của lưới",
+                        "Toàn bộ các hàng ở cột trái (`col 0`), rộng 2/3 chiều ngang",
+                        "Cả hai cột nằm song song ở hàng dưới cùng (`row 1`) chia đôi theo tỷ lệ bằng nhau",
                   ],
                   correctIndex: 2,
                   explanation:
                         "`gs[:, 0]` lấy toàn bộ các hàng (`:`) tại cột `0`, và vì `width_ratios=[2, 1]` nên cột `0` chiếm `2/(2+1) = 2/3` chiều ngang khung hình.",
+            },
+            {
+                  id: "q-3-1-1b-bar",
+                  notebookId: "income_prediction",
+                  difficulty: "basic",
+                  topic: "matplotlib_viz",
+                  questionType: "confusable",
+                  prerequisites: ["u-3-1-1b"],
+                  assesses: ["u-3-1-1b"],
+                  prompt: "Khi cần vẽ biểu đồ cột cho 8 tên nghề nghiệp khá dài để chữ không bị chồng chéo trên trục ngang, nên chọn hàm nào?",
+                  options: [
+                        "`plt.plot(names, vals)` để nối thành đường gấp khúc liên tục",
+                        "`plt.barh(names, vals)`",
+                        "`plt.hist(vals, bins=len(names))` với tham số `names` gắn vào `edgecolor`",
+                        "`plt.bar(names, vals)` kèm tăng `bins=8` cho từng nhóm danh mục",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`plt.barh(names, vals)` xoay các thanh nằm ngang (`h` = horizontal), chừa không gian chiều ngang cho tên nhãn dài dễ đọc.",
+            },
+            {
+                  id: "q-3-1-2-sc",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "matplotlib_viz",
+                  questionType: "concept",
+                  prerequisites: ["u-3-1-2"],
+                  assesses: ["u-3-1-2"],
+                  prompt: 'Trong `plt.scatter(x, y, s=80, marker="^", edgecolors="black")`, tham số `s=80` quy định đại lượng nào?',
+                  options: [
+                        "Bán kính điểm vẽ tính theo đơn vị centimet trên khung hình",
+                        "Tổng số điểm tối đa được phép hiển thị trên mặt phẳng tọa độ",
+                        "Diện tích của mỗi dấu điểm tính theo đơn vị `point²`",
+                        "Độ dày đường viền đen bao quanh mỗi hình tam giác trên đồ thị",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "Trong `plt.scatter`, `s` là **diện tích** của từng ký hiệu (`point²`), không phải bán kính; còn `marker=\"^\"` chọn hình tam giác và `edgecolors=\"black\"` tô viền.",
+            },
+            {
+                  id: "q-3-1-3d-close",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "matplotlib_viz",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-3-1-3d"],
+                  assesses: ["u-3-1-3d"],
+                  prompt: "Khi viết vòng `for` sinh 500 biểu đồ lưu ra file ảnh PNG bằng `plt.figure()` + `plt.savefig(...)`, vì sao cần gọi `plt.close()` sau mỗi lần lưu?",
+                  options: [
+                        "Vì `plt.savefig` tự động xóa file ảnh vừa ghi nếu chưa gọi `plt.close()` ngay sau đó",
+                        "Để giải phóng các `Figure` khỏi bộ nhớ RAM, tránh cảnh báo mở quá nhiều figure và tràn RAM",
+                        "Vì thiếu `plt.close()` sẽ khiến các file ảnh PNG xuất ra đều bị mất phần tiêu đề trục",
+                        "Để chuyển tự động mọi biểu đồ vừa vẽ thành định dạng vector SVG trên ổ đĩa cứng",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`pyplot` giữ mọi `Figure` đã tạo trong RAM cho tới khi bạn đóng tường minh bằng `plt.close(fig)` hoặc `plt.close(\"all\")`.",
             },
       ],
       fillBlanks: [
@@ -1001,6 +1076,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-1-1c"],
+                  assesses: ["u-3-1-1c"],
                   prompt: "Vẽ đường nét đứt kèm dấu tròn tại mỗi điểm dữ liệu bằng `pyplot`:",
                   codeTemplate:
                         'plt.plot(epochs, val_acc, ___BLANK___="--", ___BLANK___="o")',
@@ -1036,6 +1112,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-1-2", "u-3-1-2b"],
+                  assesses: ["u-3-1-2b"],
                   prompt: 'Tô màu các điểm phân tán theo mảng nhãn `y_cls` dùng bảng màu `"viridis"` và viền đen:',
                   codeTemplate:
                         'plt.scatter(x1, x2, ___BLANK___=y_cls, ___BLANK___="viridis", edgecolors="black")',
@@ -1066,6 +1143,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-1-3b"],
+                  assesses: ["u-3-1-3b"],
                   prompt: "Lấy `Axes` hiện hành của `pyplot` để đảo ngược trục Y cho hạng nhất lên trên cùng:",
                   codeTemplate: "plt.___BLANK___().___BLANK___()",
                   answer: "gca",
@@ -1096,6 +1174,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-1b"],
+                  assesses: ["u-3-2-1b"],
                   prompt: "Ẩn hai đường khung viền trên và phải của ô `ax` bằng cách chỉnh `Artist` tương ứng:",
                   codeTemplate:
                         'ax.___BLANK___["top"].set_visible(False)\nax.___BLANK___["right"].set_visible(False)',
@@ -1126,6 +1205,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-2"],
+                  assesses: ["u-3-2-2"],
                   prompt: "Ép `axes` trả về từ `plt.subplots` luôn là mảng 2D `(n, 1)` kể cả khi `n = 1`:",
                   codeTemplate:
                         "fig, axes = plt.subplots(n, 1, ___BLANK___=False)",
@@ -1142,6 +1222,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-3"],
+                  assesses: ["u-3-2-3"],
                   prompt: 'Tạo bố cục lưới bất đối xứng theo tên vùng `"main"`, `"side_a"`, `"side_b"`:',
                   codeTemplate:
                         'fig, axd = plt.___BLANK___([["main", "side_a"], ["main", "side_b"]])',
@@ -1159,6 +1240,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-4c"],
+                  assesses: ["u-3-2-4c"],
                   prompt: "Xoay nghiêng các nhãn chữ trên trục X của ô `ax` đi 15 độ và căn lề phải:",
                   codeTemplate:
                         'plt.___BLANK___(ax.___BLANK___(), rotation=15, ha="right")',
@@ -1194,6 +1276,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-3-1"],
+                  assesses: ["u-3-3-1"],
                   prompt: "Tô kín màu các vùng mức đồng mức trên lưới tọa độ `XX, YY` với độ cao `ZZ`:",
                   codeTemplate:
                         "cf = ax.___BLANK___(XX, YY, ZZ, levels=20, alpha=0.4)",
@@ -1210,6 +1293,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-3-2"],
+                  assesses: ["u-3-3-2"],
                   prompt: "Tô vùng dải biến thiên mờ giữa hai đường `low` và `high` theo trục `epochs`:",
                   codeTemplate: "ax.___BLANK___(epochs, low, high, alpha=0.2)",
                   answer: "fill_between",
@@ -1225,6 +1309,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "concept",
                   prerequisites: ["u-3-2-4b"],
+                  assesses: ["u-3-2-4b"],
                   prompt: "Vẽ ma trận số 2D `spec` với gốc tọa độ nằm ở đáy dưới và lưu tham chiếu để vẽ colorbar:",
                   codeTemplate:
                         'im = ax.___BLANK___(spec, cmap="magma", ___BLANK___="lower")\nfig.colorbar(im, ax=ax)',
@@ -1286,6 +1371,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-3-1-1", "u-3-1-1c", "u-3-1-3", "u-3-1-3d"],
+                  assesses: ["u-3-1-3", "u-3-1-3d"],
                   prompt: "Sắp xếp thứ tự đúng các lệnh `pyplot` để tạo khung hình, vẽ đường có chú thích và lưu file ảnh không bị trắng trang:",
                   correctLines: [
                         "plt.figure(figsize=(8, 4))",

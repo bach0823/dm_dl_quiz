@@ -113,6 +113,30 @@ export interface FillBlankQuestion {
   explanation: string;
 }
 
+export interface CodePracticeTestCase {
+  label: string;
+  setupCode?: string;
+  callCode: string;
+  expected: unknown;
+  expectedError?: string;
+}
+
+export interface CodePracticeQuestion {
+  id: string;
+  notebookId: NotebookId;
+  difficulty: DifficultyLevel;
+  topic: TopicCategory;
+  prerequisites?: string[];
+  /** Direct card IDs assessed by this independent code-writing task. */
+  assesses?: string[];
+  prompt: string;
+  starterCode: string;
+  solutionCode: string;
+  testCases: CodePracticeTestCase[];
+  hint: string;
+  explanation: string;
+}
+
 export interface FlashcardItem {
   id: string;
   unitCode?: string;
@@ -130,5 +154,6 @@ export interface FlashcardItem {
   why?: string;
   dataMechanism?: string;
   beginnerGotcha: string;
+  advancedNote?: string;
   realWorldLink?: string;
 }

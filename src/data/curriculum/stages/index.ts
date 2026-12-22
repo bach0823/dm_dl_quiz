@@ -1,4 +1,5 @@
 import type {
+  CodePracticeQuestion,
   FillBlankQuestion,
   FlashcardItem,
   McqQuestion,
@@ -48,4 +49,8 @@ export const STAGE_FILL_BLANKS: FillBlankQuestion[] = ALL_STAGE_BUNDLES.flatMap(
 
 export const STAGE_REORDERS: ReorderQuestion[] = ALL_STAGE_BUNDLES.flatMap(
   (stage) => stage.reorders,
+);
+
+export const STAGE_CODE_PRACTICES: CodePracticeQuestion[] = ALL_STAGE_BUNDLES.flatMap(
+  (stage) => stage.codePractices ?? [],
 );

@@ -12,6 +12,7 @@ interface VariantBuilder {
   notebookId: NotebookId;
   difficulty: DifficultyLevel;
   prerequisites: string[];
+  assesses?: string[];
   variantCount: number;
   build: (variantIdx: number) => Omit<McqQuestion, 'id' | 'notebookId' | 'difficulty' | 'topic' | 'questionType' | 'prerequisites'>;
 }
@@ -38,6 +39,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'shared',
     difficulty: 'basic',
     prerequisites: ['u-2-4-1', 'u-2-1-1'],
+    assesses: ['u-2-4-1'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -71,6 +73,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'urbansound8k',
     difficulty: 'basic',
     prerequisites: ['u-2-4-3', 'u-2-2-3'],
+    assesses: ['u-2-4-3'],
     variantCount: 6,
     build: (v) => {
       const arrays = [
@@ -140,6 +143,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'urbansound8k',
     difficulty: 'advanced',
     prerequisites: ['u-2-1-1', 'u-8-2-1'],
+    assesses: ['u-8-2-1'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -173,6 +177,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'urbansound8k',
     difficulty: 'advanced',
     prerequisites: ['u-2-1-1', 'u-8-2-2'],
+    assesses: ['u-8-2-2'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -238,6 +243,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'urbansound8k',
     difficulty: 'intermediate',
     prerequisites: ['u-2-1-1', 'u-7-1-2'],
+    assesses: ['u-7-1-2'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -271,6 +277,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'urbansound8k',
     difficulty: 'intermediate',
     prerequisites: ['u-7-1-1', 'u-7-1-1b'],
+    assesses: ['u-7-1-1b'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -310,6 +317,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     notebookId: 'urbansound8k',
     difficulty: 'intermediate',
     prerequisites: ['u-7-1-2', 'u-7-1-2b', 'u-2-4-1'],
+    assesses: ['u-7-1-2b'],
     variantCount: 6,
     build: (v) => {
       const nMfccs = [13, 20, 32, 40, 48, 64];
@@ -543,6 +551,7 @@ export function generateParameterizedRoundMcqs(roundIndex = 0): McqQuestion[] {
       topic: builder.topic,
       questionType: 'trace',
       prerequisites: builder.prerequisites,
+      assesses: builder.assesses ?? builder.prerequisites,
       ...built,
     };
   });
@@ -563,6 +572,7 @@ export function generateAllParameterizedVariants(): McqQuestion[] {
         topic: builder.topic,
         questionType: 'trace',
         prerequisites: builder.prerequisites,
+        assesses: builder.assesses ?? builder.prerequisites,
         ...built,
       });
     }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  Bookmark,
   Check,
   ChevronLeft,
   ChevronRight,
-  Repeat,
   RotateCw,
 } from 'lucide-react';
 import type { FlashcardItem } from '../data/curriculum';
@@ -60,6 +60,15 @@ export function FlashcardView({
     }
   };
 
+  const toggleBookmark = () => {
+    if (!activeCard) return;
+    const currentNorm = normalizeMasteryStatus(mastery[activeCard.id]);
+    onSetMastery(
+      activeCard.id,
+      currentNorm === 'needs_review' ? 'viewed' : 'needs_review'
+    );
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!activeCard) return;
@@ -68,7 +77,7 @@ export function FlashcardView({
         e.preventDefault();
         setFlipped((v) => !v);
       } else if (e.key === '1') {
-        handleMark('needs_review');
+        toggleBookmark();
       } else if (e.key === '2') {
         handleMark('understood');
       } else if (e.key === '3') {
@@ -114,8 +123,11 @@ export function FlashcardView({
 
         {activeCard && (
           <div className="text-xs font-semibold text-slate-500">
-            Thẻ <strong className="text-slate-900">{safeIdx + 1}</strong> / {visibleCards.length} · Phím tắt:{' '}
-            <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px]">Space</kbd> lật
+            Thẻ <strong className="text-slate-900">{safeIdx + 1}</strong> / {visibleCards.length}
+            <span className="hidden sm:inline">
+              {' '}· Phím tắt:{' '}
+              <kbd className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px]">Space</kbd> lật
+            </span>
           </div>
         )}
       </div>
@@ -163,10 +175,36 @@ export function FlashcardView({
                 </span>
               </div>
 
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                <RotateCw className="h-3.5 w-3.5" />
-                <span>{flipped ? 'Mặt sau (Chi tiết)' : 'Mặt trước (Nhấn để lật)'}</span>
-              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleBookmark();
+                  }}
+                  aria-pressed={normalizeMasteryStatus(mastery[activeCard.id]) === 'needs_review'}
+                  aria-label={normalizeMasteryStatus(mastery[activeCard.id]) === 'needs_review' ? 'Bỏ đánh dấu cần ôn' : 'Đánh dấu cần ôn'}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
+                    normalizeMasteryStatus(mastery[activeCard.id]) === 'needs_review'
+                      ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Bookmark
+                    className={`h-3.5 w-3.5 ${
+                      normalizeMasteryStatus(mastery[activeCard.id]) === 'needs_review'
+                        ? 'fill-amber-500 text-amber-600'
+                        : ''
+                    }`}
+                  />
+                  <span>{normalizeMasteryStatus(mastery[activeCard.id]) === 'needs_review' ? 'Đã lưu ôn' : 'Cần ôn'}</span>
+                </button>
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                  <RotateCw className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{flipped ? 'Mặt sau (Chi tiết)' : 'Mặt trước (Nhấn để lật)'}</span>
+                  <span className="sm:hidden">{flipped ? 'Mặt sau' : 'Lật thẻ'}</span>
+                </span>
+              </div>
             </div>
 
             {!flipped ? (
@@ -201,7 +239,10 @@ export function FlashcardView({
                 </div>
 
                 {activeCard.why && (
-                  <details className="group rounded-r-xl border-l-4 border-sky-400 bg-sky-50/60 px-3.5 py-2">
+                  <details
+                    onClick={(e) => e.stopPropagation()}
+                    className="group rounded-r-xl border-l-4 border-sky-400 bg-sky-50/60 px-3.5 py-2"
+                  >
                     <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-sky-800">
                       2. Tại sao tồn tại? (bấm xem)
                     </summary>
@@ -253,11 +294,28 @@ export function FlashcardView({
                   </div>
                 </div>
 
+                {activeCard.advancedNote && (
+                  <details
+                    onClick={(e) => e.stopPropagation()}
+                    className="rounded-xl border border-violet-200 bg-violet-50/60 p-3.5"
+                  >
+                    <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-violet-800">
+                      Mở rộng &amp; Ghi chú nâng cao (tùy chọn)
+                    </summary>
+                    <div className="mt-1.5 text-violet-950">
+                      {renderStructuredCardText(activeCard.advancedNote)}
+                    </div>
+                  </details>
+                )}
+
                 {activeCard.realWorldLink && (() => {
                   const { cleanText, refs } = parseRealWorldLink(activeCard.realWorldLink);
                   if (refs.length > 0) {
                     return (
-                      <details className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                      <details
+                        onClick={(e) => e.stopPropagation()}
+                        className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5"
+                      >
                         <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
                           5. Liên hệ Notebook (mở rộng tùy chọn)
                         </summary>
@@ -307,18 +365,10 @@ export function FlashcardView({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => handleMark('needs_review')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-900 transition hover:bg-amber-100"
-              >
-                <Repeat className="h-4 w-4" />
-                <span>Cần ôn (1)</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => handleMark('understood')}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3.5 py-2.5 text-sm font-semibold text-indigo-800 transition hover:bg-indigo-100"
               >
-                <span>Đã hiểu (2)</span>
+                <span>Đã hiểu<span className="hidden sm:inline"> (2)</span></span>
               </button>
               <button
                 type="button"
@@ -326,7 +376,7 @@ export function FlashcardView({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
                 <Check className="h-4 w-4" />
-                <span>Thành thạo (3)</span>
+                <span>Thành thạo<span className="hidden sm:inline"> (3)</span></span>
               </button>
             </div>
           </div>

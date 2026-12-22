@@ -456,6 +456,31 @@ function runContentQualityAudit(stageBundles, allParamMcqs) {
         }
       }
     }
+
+    const tokenRx = /(`[^`]+`|\*\*(?:`[^`]+`|[^*]|\*(?!\*))+?\*\*|\*(?:`[^`]+`|[^\s*])(?:`[^`]+`|[^*\n])*?(?:`[^`]+`|[^\s*])\*(?!\*)|\*(?:`[^`]+`|[^\s*])\*(?!\*))/g;
+    const checkBoldRender = (itemId, field, raw) => {
+      if (!raw) return;
+      const remainder = raw.replace(tokenRx, '');
+      if (remainder.includes('**')) {
+        issues.push({ kind: 'render_bold_mismatch', stage: bundle.stageOrder, id: itemId, detail: `Cú pháp in đậm \`${field}\` còn sót ** chưa đóng/khớp` });
+      }
+    };
+    for (const c of bundle.cards) {
+      for (const f of ['meaning', 'why', 'dataMechanism', 'beginnerGotcha', 'advancedNote', 'realWorldLink']) {
+        checkBoldRender(c.id, f, c[f]);
+      }
+    }
+    for (const q of [...bundle.mcqs, ...bundle.fillBlanks, ...(bundle.reorders ?? []), ...(bundle.codePractices ?? [])]) {
+      if (!Array.isArray(q.assesses) || q.assesses.length === 0) {
+        issues.push({ kind: 'missing_assesses', stage: bundle.stageOrder, id: q.id, detail: 'Thiếu khai báo assesses trực tiếp' });
+      }
+      for (const f of ['prompt', 'explanation', 'hint']) {
+        checkBoldRender(q.id, f, q[f]);
+      }
+      if (q.options) {
+        q.options.forEach((opt, idx) => checkBoldRender(`${q.id}#opt${idx}`, 'option', opt));
+      }
+    }
   }
 
   for (const q of allParamMcqs) {
@@ -493,7 +518,7 @@ function runDependencyAndSequenceAudit(stageBundles, buildRoadmap) {
   }
   const seenQ = new Set();
   for (const b of stageBundles) {
-    for (const q of [...b.mcqs, ...b.fillBlanks, ...b.reorders]) {
+    for (const q of [...b.mcqs, ...b.fillBlanks, ...b.reorders, ...(b.codePractices ?? [])]) {
       if (seenQ.has(q.id)) duplicateIds.push(`q:${q.id}`);
       seenQ.add(q.id);
       for (const p of q.prerequisites ?? []) {
@@ -570,7 +595,9 @@ function runDependencyAndSequenceAudit(stageBundles, buildRoadmap) {
                 ? `${q.prompt}\n${q.codeSnippet ?? ''}\n${q.options.join('\n')}`
                 : step.kind === 'fill_blank'
                 ? `${q.prompt}\n${q.codeTemplate}`
-                : `${q.prompt}\n${q.correctLines.join('\n')}`;
+                : step.kind === 'reorder'
+                ? `${q.prompt}\n${q.correctLines.join('\n')}`
+                : `${q.prompt}\n${q.starterCode}\n${q.solutionCode}`;
             for (const det of CONCEPT_DETECTORS) {
               if (det.purePythonForbidden) continue;
               if (det.regex.test(codeText)) {
@@ -674,6 +701,9 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
     if (kind === 'reorder') {
       return [item.prompt, ...(item.correctLines ?? []), item.explanation].filter(Boolean).join('\n');
     }
+    if (kind === 'code') {
+      return [item.prompt, item.starterCode, item.solutionCode, item.explanation].filter(Boolean).join('\n');
+    }
     return [
       item.title,
       item.summary,
@@ -688,6 +718,7 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
       ['mcq', b.mcqs],
       ['fb', b.fillBlanks],
       ['reorder', b.reorders ?? []],
+      ['code', b.codePractices ?? []],
     ]) {
       for (const q of list) {
         const directIds = q.assesses ?? q.prerequisites ?? [];
@@ -1022,8 +1053,9 @@ async function main() {
       dep.sequenceIssues.length +
       reg.length +
       matrix.errors.length +
+      matrix.cardsWithoutExercises.length +
       quality.issues.filter((i) =>
-        ['non_pure_python_example', 'non_pure_python_question', 'blank_count_mismatch', 'missing_answer_in_choices', 'fb_leak', 'duplicate_options', 'trace_opt_explanation'].includes(i.kind)
+        ['non_pure_python_example', 'non_pure_python_question', 'blank_count_mismatch', 'missing_answer_in_choices', 'fb_leak', 'duplicate_options', 'trace_opt_explanation', 'render_bold_mismatch', 'missing_assesses'].includes(i.kind)
       ).length;
 
     if (process.argv.includes('--strict') && blockingErrors > 0) {

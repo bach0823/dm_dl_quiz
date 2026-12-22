@@ -1,4 +1,5 @@
 import type {
+  CodePracticeQuestion,
   DifficultyLevel,
   FillBlankQuestion,
   FlashcardItem,
@@ -26,4 +27,5 @@ export interface StageDataBundle {
   mcqs: McqQuestion[];
   fillBlanks: FillBlankQuestion[];
   reorders: ReorderQuestion[];
+  codePractices?: CodePracticeQuestion[];
 }

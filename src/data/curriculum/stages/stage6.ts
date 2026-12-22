@@ -64,7 +64,9 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Giao thức API Scikit-learn (Estimator, Transformer, Predictor, Clusterer & hậu tố _)",
                   signature:
                         "est.fit(X, y) | est.classes_ | trans.transform(X) | clf.predict(X) | clf.predict_proba(X) | clf.score(X, y) | clu.fit_predict(X)",
-                  meaning: "Nếu mỗi mô hình trong thư viện có tên hàm khác nhau, bạn sẽ phải học thuộc hàng chục cách gọi. `scikit-learn` giải quyết bằng một giao thức chung xoay quanh **`Estimator`** (bộ học quy luật): mọi đối tượng đều học từ dữ liệu qua `.fit(...)` và lưu những gì **mới học được** vào thuộc tính có **dấu gạch dưới ở cuối `_`** (khác với cài đặt bạn truyền vào lúc khởi tạo vốn không có `_`, chẳng hạn `random_state=42` để cố định hạt giống ngẫu nhiên giúp tái lập kết quả hay `n_init=\"auto\"` để chọn số lần thử khởi tạo tâm cụm của K-Means). Từ nền đó chia 4 vai trò: **`Transformer`** (biến đổi dữ liệu qua `.transform(X)`, hoặc gọi gộp `.fit_transform(X)` tức `.fit(X)` rồi `.transform(X)` liên tiếp), **`Predictor`** (dự đoán nhãn/số qua `.predict(X)`, xác suất từng lớp qua `.predict_proba(X)` và chấm điểm qua `.score(X, y)`), **`Clusterer`** (tự gom nhóm không cần nhãn qua `.fit_predict(X)`).",
+                  meaning: "Để tránh phải học cách gọi riêng cho từng thuật toán, `scikit-learn` chuẩn hóa mọi mô hình quanh **`Estimator`**: mọi đối tượng đều học từ dữ liệu qua `.fit(...)` và lưu tham số đã học vào thuộc tính có **dấu gạch dưới ở cuối `_`** (khác siêu tham số cấu hình lúc khởi tạo vốn không có `_`). Từ đó chia 4 vai trò:\n- **`Transformer`**: biến đổi dữ liệu qua `.transform(X)` (hoặc gọi gộp `.fit_transform(X)`).\n- **`Predictor`**: dự đoán nhãn qua `.predict(X)`, xác suất lớp qua `.predict_proba(X)` và chấm điểm qua `.score(X, y)`.\n- **`Clusterer`**: gom nhóm không nhãn qua `.fit_predict(X)`.",
+                  advancedNote:
+                        "Siêu tham số truyền khi khởi tạo như `random_state=42` (cố định hạt giống tái lập) hoặc `n_init=\"auto\"` (chọn số lần thử khởi tạo tâm cụm K-Means) nằm trên `self` không có dấu `_`, còn giá trị học được sau `.fit()` mới mang `_` như `mean_`, `classes_`, `feature_importances_`.",
                   why: "Nắm quy ước API thống nhất giúp bạn đổi từ chuẩn hóa dữ liệu sang cây quyết định hay gom cụm mà vẫn giữ nguyên khung gọi `.fit()` / `.predict()`.",
                   dataMechanism:
                         "Trước `.fit()`: đối tượng chỉ giữ siêu tham số cài đặt (vd `max_depth=2`). Sau `.fit(X, y)`: sinh thuộc tính học được từ dữ liệu như `mean_`, `classes_`, `feature_importances_`. Với `clf`, `.predict(query_s)` trả nhãn `[0]`, `.predict_proba(query_s)` trả xác suất `[[1., 0.]]`, và `.score(X_s, y)` trả độ chính xác `1.0`.",
@@ -183,15 +185,17 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Quy tắc Transformer: fit_transform trên Train vs transform trên Test (StandardScaler & SimpleImputer)",
                   signature:
                         'fit_transform(X_train) vs transform(X_test) | SimpleImputer(strategy="median" | "most_frequent") | StandardScaler()',
-                  meaning: "Trước khi đưa vào mô hình, dữ liệu thô thường có ô trống `NaN` và các cột lệch đơn vị (tuổi `20..60` vs lương `10^7`).\n- **`SimpleImputer(strategy=...)`** điền ô trống bằng một giá trị thống kê học từ tập `Train`: **`strategy=\"mean\"`** (trung bình cho cột số), **`strategy=\"median\"`** (trung vị cho cột số có ngoại lệ), hoặc **`strategy=\"most_frequent\"`** (giá trị phổ biến nhất / mode — dùng được cho cả cột phân loại chữ lẫn số).\n- **`StandardScaler()`** đưa mỗi cột số về trung bình `0` và độ lệch chuẩn `1` theo công thức `(x - mean) / scale`.\nQuy tắc sống còn của mọi `Transformer`: trên tập `Train`, gọi **`.fit_transform(X_train)`** (vừa học thống kê của `Train` vừa biến đổi `Train`); trên tập `Test`, chỉ được gọi **`.transform(X_test)`** (dùng lại đúng thống kê đã học từ `Train`, tuyệt đối không học lại trên `Test`).",
-                  why: "Nếu gọi `.fit_transform(X_test)`, tập `Test` sẽ bị biến đổi theo thống kê của chính nó — gây rò rỉ dữ liệu (Data Leakage) và làm sai lệch đánh giá.",
+                  meaning: "Trước khi đưa vào mô hình, dữ liệu thô hay có ô trống `NaN` và các cột lệch thang đo (tuổi `20..60` vs lương `10^7`).\n- **`SimpleImputer(strategy=...)`**: điền ô trống bằng thống kê học từ `Train`: `\"mean\"` (trung bình), `\"median\"` (trung vị), hoặc `\"most_frequent\"` (giá trị phổ biến nhất — dùng được cho cả cột chữ).\n- **`StandardScaler()`**: đưa mỗi cột số về trung bình `0`, độ lệch chuẩn `1` qua `(x - mean) / scale`.\nQuy tắc bắt buộc: trên `Train` gọi **`.fit_transform(X_train)`**; trên `Test` chỉ gọi **`.transform(X_test)`** (dùng lại thống kê của `Train`).",
+                  why: "Nếu gọi `.fit_transform(X_test)`, tập `Test` bị biến đổi theo thống kê của chính nó — gây Data Leakage.",
                   dataMechanism:
-                        "`imp_num.fit_transform(X_tr)` lưu `imp_num.statistics_ = [2.0, 20.0]`; `sc.fit_transform(...)` lưu `sc.mean_ = [2.0, 20.0]` và `sc.scale_`. Khi gọi `.transform(X_te)`, `NaN` được điền thành `2.0` nên dòng test trở thành `[2.0, 20.0]`, khớp đúng `sc.mean_` và ra `[[0., 0.]]`. Với cột chữ, `SimpleImputer(strategy=\"most_frequent\")` học giá trị xuất hiện nhiều nhất (`'HN'`) trên `Train` để điền cho `Test`.",
+                        "`imp_num` học `median` `[2.0, 20.0]`, `sc` học `mean_` & `scale_`. Trên `X_te`, `.transform` điền `2.0` rồi chuẩn hóa ra `[[0., 0.]]`; `cat_imp` (`strategy=\"most_frequent\"`) học `'HN'` từ `Train` để điền cho `Test`.",
                   exampleFromNotebook:
                         'from sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler\nimport numpy as np\nX_tr = np.array([[1.0, 10.0], [np.nan, 20.0], [3.0, 30.0]])\nX_te = np.array([[np.nan, 20.0]])\nimp_num = SimpleImputer(strategy="median")\nsc = StandardScaler()\nX_tr_s = sc.fit_transform(imp_num.fit_transform(X_tr))\nX_te_s = sc.transform(imp_num.transform(X_te))\ncat_imp = SimpleImputer(strategy="most_frequent").fit(np.array([["HN"], ["HCM"], ["HN"], [np.nan]], dtype=object))\nprint("Test scaled:", X_te_s.round(2), "| Cat filled:", cat_imp.transform(np.array([[np.nan]], dtype=object))[0, 0])',
                   exampleOutput: "Test scaled: [[0. 0.]] | Cat filled: HN",
                   beginnerGotcha:
-                        "Gọi nhầm `sc.fit_transform(X_test)` thay vì `sc.transform(X_test)` là lỗi Data Leakage làm sai lệch hoàn toàn kết quả đánh giá (ví dụ ở trên nếu fit lại trên `X_te` chỉ có 1 dòng thì `std=0` và kết quả mất hết ý nghĩa so sánh với `Train`). Ngoài ra mặc định `SimpleImputer` tìm `missing_values=np.nan`; nếu cột chữ chứa Python `None` thuần túy hãy truyền thêm `missing_values=None`.",
+                        "Gọi nhầm `sc.fit_transform(X_test)` thay vì `sc.transform(X_test)` là lỗi Data Leakage làm sai lệch hoàn toàn kết quả đánh giá (nếu `X_te` chỉ có 1 dòng thì `std=0`).",
+                  advancedNote:
+                        "Mặc định `SimpleImputer` tìm `missing_values=np.nan`; nếu cột chữ chứa Python `None` thuần túy, hãy truyền thêm `missing_values=None`.",
                   realWorldLink:
                         "Mở khóa `SimpleImputer` và `StandardScaler` trong pipeline chuẩn (`us` C20, `income`).",
             },
@@ -911,7 +915,9 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: "Hàm đo Phân loại Độc lập (accuracy_score, precision_score, recall_score, f1_score)",
                   signature:
                         'accuracy_score(y_true, y_pred) | precision_score(..., average=...) | recall_score(...) | f1_score(..., average="macro")',
-                  meaning: "Khi đánh giá bài toán phân loại, dùng riêng lẻ `Accuracy` dễ bị đánh lừa nếu dữ liệu lệch lớp (vd 98% lớp 0, đoán toàn 0 vẫn đạt `Accuracy = 98%`). Để đo chính xác từng khía cạnh, gọi lớp cần quan tâm là **Dương (`1`)** và lớp còn lại là **Âm (`0`)**: **`TP` (True Positive)** là ca Dương đoán đúng Dương; **`FP` (False Positive)** là ca Âm nhưng báo nhầm thành Dương; **`FN` (False Negative)** là ca Dương thật nhưng bị bỏ sót thành Âm. Từ đó `sklearn.metrics` cung cấp 4 hàm độc lập: **`accuracy_score`** $= \\frac{\\text{số mẫu đoán đúng}}{\\text{tổng số mẫu}}$; **`precision_score`** $= \\frac{TP}{TP + FP}$ (độ chuẩn: trong các ca báo Dương, bao nhiêu phần đúng thật); **`recall_score`** $= \\frac{TP}{TP + FN}$ (độ phủ: trong các ca Dương thật, bắt được bao nhiêu phần); **`f1_score`** $= \\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$ (trung bình điều hòa, chỉ cao khi cả Precision lẫn Recall cùng cao). Với tham số **`average=`**: **`\"binary\"`** (mặc định cho bài 2 lớp, tính riêng cho lớp `1`), **`\"macro\"`** (tính cho từng lớp rồi lấy trung bình cộng đều — đối xử công bằng giữa lớp ít và lớp nhiều mẫu), **`\"weighted\"`** (lấy trung bình có trọng số theo số mẫu thật của mỗi lớp).",
+                  meaning: "Với dữ liệu lệch lớp (vd 98% lớp `0`), dùng riêng `Accuracy` rất dễ gây ngộ nhận. Gọi lớp quan tâm là **Dương (`1`)** và lớp kia là **Âm (`0`)**: `TP` (đoán đúng Dương), `FP` (báo nhầm Âm thành Dương), `FN` (bỏ sót Dương thành Âm). `sklearn.metrics` cung cấp 4 hàm đo độc lập:\n- **`accuracy_score`**: $\\frac{\\text{số mẫu đúng}}{\\text{tổng số mẫu}}$\n- **`precision_score`**: $\\frac{TP}{TP + FP}$ (độ chuẩn trong các ca báo Dương)\n- **`recall_score`**: $\\frac{TP}{TP + FN}$ (độ phủ bắt được các ca Dương thật)\n- **`f1_score`**: $\\frac{2 \\cdot \\text{Precision} \\cdot \\text{Recall}}{\\text{Precision} + \\text{Recall}}$ (trung bình điều hòa).\nTham số **`average=`**: `\"binary\"` (mặc định 2 lớp), `\"macro\"` (trung bình cộng đều các lớp — công bằng cho lớp ít mẫu), `\"weighted\"` (trung bình có trọng số theo số mẫu).",
+                  advancedNote:
+                        "Khi một lớp không xuất hiện trong `y_pred` hoặc `y_true`, `precision_score`/`recall_score`/`f1_score` sẽ cảnh báo chia cho `0`; truyền `zero_division=0` để trả về `0.0` an toàn.",
                   why: "Tính trực tiếp đúng một con số thước đo bạn cần (như `accuracy_score` khi chọn mô hình trên tập Val hoặc `f1_score(..., average=\"macro\")` khi lớp mất cân bằng).",
                   dataMechanism:
                         "Trên `8` mẫu (`5` lớp `0`, `3` lớp `1`) có `TP=1, FP=1, FN=2`: `accuracy_score = 5/8 = 0.62`, `precision_score = 1/2 = 0.50`, `recall_score = 1/3 = 0.33`, `f1_score = 2×0.5×0.33/(0.5+0.33) = 0.40`. Vì lớp `0` đông hơn (`5` mẫu, F1 = `0.73`), `average=\"weighted\"` (`0.60`) cao hơn `average=\"macro\"` (`0.56`).",
@@ -1097,6 +1103,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-1"],
+                  assesses: ["u-6-1-1"],
                   prompt: "Trong `scikit-learn`, quy ước đặt dấu gạch dưới ở cuối tên thuộc tính (như `mean_`, `classes_`, `best_score_`) biểu thị điều gì?",
                   options: [
                         "Thuộc tính riêng tư cấm người dùng đọc từ bên ngoài lớp",
@@ -1115,6 +1122,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-1-1"],
+                  assesses: ["u-6-1-1"],
                   prompt: "Trong giao thức chung của `scikit-learn`, phương thức nào trả về **xác suất dự đoán cho từng lớp** thay vì chỉ trả nhãn lớp cuối cùng?",
                   options: [
                         ".predict(X)",
@@ -1133,6 +1141,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-1-1b"],
+                  assesses: ["u-6-1-1b"],
                   prompt: "Hàm nào trong `sklearn.datasets` dùng để **tạo mới dữ liệu giả lập** cho bài toán phân loại với số mẫu và số đặc trưng tùy chỉnh?",
                   options: [
                         "load_iris",
@@ -1152,6 +1161,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-1-2"],
+                  assesses: ["u-6-1-2"],
                   prompt: "Khi phân loại mức thu nhập `INCOME_CLASS` (tạo ra từ cột thu nhập `PERNP`), điều gì xảy ra nếu quên bỏ cột `PERNP` ra khỏi ma trận đầu vào `X`?",
                   options: [
                         "Tốc độ huấn luyện chậm hơn do dư thêm một cột số thực có giá trị lớn",
@@ -1170,6 +1180,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-2"],
+                  assesses: ["u-6-1-2"],
                   prompt: "Cho bảng `df` gồm `1000` dòng và `12` cột (`11` cột đầu vào + `1` cột nhãn `y`). Shape chuẩn của `X` và `y` khi đưa vào `scikit-learn` là gì?",
                   options: [
                         "`X` shape `(1000, 11)`, `y` shape `(1000,)`",
@@ -1211,6 +1222,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-1-3"],
+                  assesses: ["u-6-1-3"],
                   prompt: "Vì sao phải gọi `train_test_split` **trước** khi tính các ngưỡng chia nhóm thu nhập `.quantile(1/3)`?",
                   options: [
                         "Tránh rò rỉ phân bố tập `Test` vào ngưỡng chia nhãn tập `Train`",
@@ -1229,6 +1241,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-1-4"],
+                  assesses: ["u-6-1-4"],
                   prompt: "Bộ chuẩn hóa nào bền vững nhất trước các giá trị ngoại lệ (outlier) cực lớn vì sử dụng `median` và khoảng tứ phân vị `IQR`?",
                   options: [
                         "`RobustScaler`",
@@ -1247,6 +1260,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-1-4b"],
+                  assesses: ["u-6-1-4b"],
                   prompt: 'Khi dùng `OneHotEncoder()`, quên truyền tham số `handle_unknown="ignore"` sẽ gây ra lỗi gì khi dự đoán trên tập `Test`?',
                   options: [
                         "Mọi cột dạng chuỗi bị tự động xóa sạch khỏi bảng dữ liệu đầu vào",
@@ -1265,6 +1279,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "trace",
                   prerequisites: ["u-6-1-4c"],
+                  assesses: ["u-6-1-4c"],
                   prompt: "Cho bảng `X` có `2` cột `[a, b]`. Khi qua `PolynomialFeatures(degree=2, include_bias=False)`, đầu ra có bao nhiêu cột?",
                   options: ["2 cột", "3 cột", "5 cột", "6 cột"],
                   correctIndex: 2,
@@ -1278,6 +1293,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-1-5"],
+                  assesses: ["u-6-1-5"],
                   prompt: "Khi tự viết Custom Transformer kế thừa `(BaseEstimator, TransformerMixin)`, quên câu lệnh nào trong hàm `fit(self, X, y=None)` sẽ làm gãy `.fit_transform(X)`?",
                   options: [
                         "Quên chuyển `y` sang kiểu số nguyên trong `fit`",
@@ -1296,6 +1312,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-1-5b", "u-6-1-5c"],
+                  assesses: ["u-6-1-5c"],
                   prompt: "Phương pháp tuyển chọn đặc trưng nào thuộc nhóm **Wrapper** (huấn luyện mô hình lặp lại để loại dần các cột yếu nhất)?",
                   options: [
                         "`SelectKBest`",
@@ -1315,6 +1332,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-2-1b"],
+                  assesses: ["u-6-2-1b"],
                   prompt: "Trong `LogisticRegression(C=...)` và `SVC(C=...)`, giảm giá trị `C` từ `10.0` xuống `0.01` có tác dụng gì?",
                   options: [
                         "Tăng tốc độ học của thuật toán lên gấp 1000 lần",
@@ -1333,6 +1351,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-2-1b"],
+                  assesses: ["u-6-2-1b"],
                   prompt: "Điểm khác biệt đặc trưng giữa phạt `L1` (`Lasso`) và phạt `L2` (`Ridge`) trên vector trọng số `w` là gì?",
                   options: [
                         "`L1` làm tăng biên độ mọi trọng số để tối đa hóa độ chính xác",
@@ -1351,6 +1370,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-2-1"],
+                  assesses: ["u-6-2-1"],
                   prompt: "Dù tên có chữ `Regression`, mô hình `LogisticRegression` thực chất giải quyết loại bài toán nào?",
                   options: [
                         "Bài toán Phân loại dự đoán xác suất và nhãn lớp rời rạc",
@@ -1369,6 +1389,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-2-2b"],
+                  assesses: ["u-6-2-2b"],
                   prompt: "Vì sao dữ liệu sau khi qua `StandardScaler` không đưa thẳng được vào `MultinomialNB`?",
                   options: [
                         "Mô hình `MultinomialNB` chỉ hỗ trợ bài toán hồi quy biến số liên tục",
@@ -1387,6 +1408,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-3", "u-6-2-3d", "u-6-2-3b", "u-6-2-3c"],
+                  assesses: ["u-6-2-3", "u-6-2-3d", "u-6-2-3b", "u-6-2-3c"],
                   prompt: "Chọn tất cả phát biểu đúng về `DecisionTree`, `RandomForest`, `SVC` và `Pipeline`:",
                   options: [
                         "`RandomForest` huấn luyện nhiều cây trên các mẫu ngẫu nhiên rồi tổng hợp để giảm phương sai",
@@ -1406,6 +1428,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-2-3", "u-6-2-3d", "u-6-2-3c"],
+                  assesses: ["u-6-2-3c"],
                   prompt: "Mô hình nào dưới đây dựa vào **khoảng cách / biên hình học** trong không gian đặc trưng nên rất nhạy cảm nếu quên chuẩn hóa thang đo (`StandardScaler`)?",
                   options: [
                         "`DecisionTreeClassifier`",
@@ -1424,6 +1447,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-3b", "u-6-2-3c"],
+                  assesses: ["u-6-2-3b"],
                   prompt: "Lợi ích chính của việc ghép `StandardScaler()` và `SVC()` vào cùng một `make_pipeline(...)` là gì?",
                   options: [
                         "Tự động chuyển mọi cột văn bản sang số nguyên không cần mã hóa",
@@ -1442,6 +1466,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-2-4", "u-6-2-3d"],
+                  assesses: ["u-6-2-3d", "u-6-2-4"],
                   prompt: "Điểm khác biệt kiến trúc giữa `RandomForest` và `GradientBoosting` là gì?",
                   options: [
                         "`RandomForest` xây cây độc lập song song; `GradientBoosting` xây tuần tự sửa pseudo-residual theo độ dốc âm của loss",
@@ -1460,6 +1485,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-2-4c"],
+                  assesses: ["u-6-2-4c"],
                   prompt: "Vì sao `StackingClassifier` sử dụng Cross-Validation out-of-fold nội bộ để tạo đầu vào cho `final_estimator`?",
                   options: [
                         "Chuyển toàn bộ các nhãn lớp đầu vào thành các số âm liên tiếp",
@@ -1478,6 +1504,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-3-1"],
+                  assesses: ["u-6-3-1"],
                   prompt: "Vì sao cùng một tập dữ liệu khách hàng gồm cột `tuổi` (`20..60`) và `thu_nhập` (`1000..100000`), chạy `KMeans` chưa chuẩn hóa lại cho kết quả cụm hoàn toàn sai lệch?",
                   options: [
                         "Thuật toán `KMeans` tự động xóa bỏ các cột có giá trị nhỏ hơn 100",
@@ -1496,6 +1523,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "trace",
                   prerequisites: ["u-6-3-2"],
+                  assesses: ["u-6-3-2"],
                   prompt: "Trong kết quả trả về từ `DBSCAN(...).fit_predict(X)`, giá trị nhãn `-1` biểu thị điều gì?",
                   options: [
                         "Nhóm đặc biệt chứa các dòng có giá trị bị thiếu `NaN`",
@@ -1514,6 +1542,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-3-2b"],
+                  assesses: ["u-6-3-2b"],
                   prompt: "Cơ chế hoạt động của `AgglomerativeClustering` là gì?",
                   options: [
                         "Chọn ngẫu nhiên `k` tâm cụm rồi dời tâm cho đến khi hội tụ",
@@ -1532,6 +1561,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-3-3b"],
+                  assesses: ["u-6-3-3b"],
                   prompt: "Cách sử dụng nào dưới đây là **sai nguyên tắc** đối với `t-SNE`?",
                   options: [
                         "Chiếu dữ liệu nhiều chiều xuống 2D để quan sát cụm điểm gần nhau",
@@ -1550,6 +1580,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-3-3", "u-6-3-3b"],
+                  assesses: ["u-6-3-3", "u-6-3-3b"],
                   prompt: "Khi cần giảm chiều trên ma trận thưa (chứa nhiều số `0`, như bảng đếm từ văn bản) hoặc chỉ muốn vẽ trực quan 2D cụm lân cận, cặp lựa chọn tương ứng là gì?",
                   options: [
                         "`TruncatedSVD` cho ma trận thưa; `TSNE` để vẽ trực quan `2D`/`3D`",
@@ -1568,6 +1599,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "trace",
                   prerequisites: ["u-6-3-4"],
+                  assesses: ["u-6-3-4"],
                   prompt: "Mô hình `IsolationForest` trả về hai giá trị nhãn dự đoán nào qua `.predict(X)`?",
                   options: ["1 và -1", "0 và -1", "True và False", "0 và 1"],
                   correctIndex: 0,
@@ -1581,6 +1613,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-1"],
+                  assesses: ["u-6-4-1"],
                   prompt: "Khi một file âm thanh gốc được cắt/tăng cường thành `3` phiên bản khác nhau, chiến lược Cross-Validation nào tránh được việc cùng một file nằm ở cả Train và Val?",
                   options: [
                         "`StratifiedKFold`",
@@ -1599,6 +1632,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-1b"],
+                  assesses: ["u-6-4-1b"],
                   prompt: "Để xem điểm đánh giá thay đổi ra sao khi **tăng dần số lượng mẫu huấn luyện** (`10% → 100%`), ta dùng hàm nào của `scikit-learn`?",
                   options: [
                         "`validation_curve`",
@@ -1618,6 +1652,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "trace",
                   prerequisites: ["u-6-4-2"],
+                  assesses: ["u-6-4-2"],
                   prompt: "Với lưới tìm kiếm gồm `4` giá trị `max_depth`, `3` giá trị `min_samples_leaf` và `cv=5`, `GridSearchCV` huấn luyện bao nhiêu mô hình con trước lần refit cuối?",
                   options: ["12", "20", "60", "7"],
                   correctIndex: 2,
@@ -1631,6 +1666,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-3"],
+                  assesses: ["u-6-4-3"],
                   prompt: "Chọn tất cả phát biểu đúng về các thước đo Hồi quy (`MAE`, `MSE`, `RMSE`, `R²`):",
                   options: [
                         "`RMSE` phạt nặng các ca đoán lệch rất lớn hơn nhiều so với `MAE`",
@@ -1650,6 +1686,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-3"],
+                  assesses: ["u-6-4-3"],
                   prompt: "So với `MAE`, vì sao `RMSE` nhạy cảm hơn nhiều khi tập test có vài mẫu dự đoán sai lệch cực lớn?",
                   options: [
                         "Vì `RMSE` bình phương từng sai số trước khi lấy trung bình và khai căn",
@@ -1668,6 +1705,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "spot_bug",
                   prerequisites: ["u-6-4-4b"],
+                  assesses: ["u-6-4-4b"],
                   prompt: "Để tăng `Recall` cho lớp bệnh hiếm (chỉ có 2% mẫu dương) bằng cách hạ ngưỡng từ `0.5` xuống `0.25`, ta cần tìm ngưỡng này trên tập nào?",
                   options: [
                         "Chọn ngẫu nhiên giá trị `0.25` cố định mà không cần đánh giá độ đo nào",
@@ -1686,6 +1724,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-4e", "u-6-4-4"],
+                  assesses: ["u-6-4-4"],
                   prompt: "Khi dữ liệu có 98% lớp âm và 2% lớp dương (mất cân bằng nặng), thước đo nào phản ánh công bằng chất lượng nhận diện trên cả hai lớp?",
                   options: [
                         "Training Loss",
@@ -1704,6 +1743,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-5c"],
+                  assesses: ["u-6-4-5c"],
                   prompt: "Khi dữ liệu tăng đều theo đường cong phi tuyến và có một vài điểm ngoại lệ rất lớn, hệ số nào đo đúng xu hướng đơn điệu hơn?",
                   options: [
                         "`scipy.stats.spearmanr`",
@@ -1722,6 +1762,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "confusable",
                   prerequisites: ["u-6-4-5b"],
+                  assesses: ["u-6-4-5b"],
                   prompt: "Trên đối tượng phân phối `stats.norm(0, 1)`, phương thức nào nhận **xác suất tích lũy `0.975`** để tìm ngược lại **ngưỡng giá trị `1.96`**?",
                   options: [
                         ".pdf(0.975)",
@@ -1847,6 +1888,122 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   explanation:
                         "`cross_val_score` trả về duy nhất mảng `k` điểm test của từng fold; `cross_validate` trả `dict` chứa thời gian `fit_time`/`score_time`, `test_score` và tùy chọn `train_score` (`return_train_score=True`).",
             },
+            {
+                  id: "q-6-1-5b-kbest",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  questionType: "concept",
+                  prerequisites: ["u-6-1-3", "u-6-1-5b"],
+                  assesses: ["u-6-1-5b"],
+                  prompt: "Khi dùng `SelectKBest(score_func=f_classif, k=2)` để giữ lại 2 cột liên hệ mạnh nhất với `y`, vì sao phải gọi `.fit(X_tr, y_tr)` sau `train_test_split`?",
+                  options: [
+                        "Vì `SelectKBest` chỉ hỗ trợ biến mục tiêu `y` của tập Train sau chuẩn hóa `StandardScaler`",
+                        "Để tránh rò rỉ thông tin nhãn `y` của tập Test vào quyết định chọn cột",
+                        "Vì nếu gọi `.fit(X, y)` trước khi chia tập, `k` tự động đổi thành toàn bộ số cột ban đầu",
+                        "Vì `.transform(X_te)` không hoạt động nếu bộ chọn được fit trên dữ liệu có kích thước lớn hơn `100`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`SelectKBest` chấm điểm thống kê từng cột với nhãn `y`; nếu `.fit` trên toàn bộ dữ liệu trước khi chia tập sẽ gây data leakage từ `y_te`.",
+            },
+            {
+                  id: "q-6-4-4e-a",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-6-4-4e"],
+                  assesses: ["u-6-4-4e"],
+                  prompt: "Gọi `f1_score(y_true, y_pred)` trên bài toán phân loại `5` lớp mà không truyền `average=` sẽ gặp lỗi gì?",
+                  options: [
+                        "`KeyError` vì thiếu `accuracy_score` làm mốc so sánh nền",
+                        "`ValueError: Target is multiclass but average='binary'`",
+                        "Hàm tự chuyển ngầm sang `precision_score` của lớp có chỉ số `0`",
+                        "`ZeroDivisionError` bất kể mô hình có dự đoán đúng lớp nào hay không",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`precision_score`, `recall_score` và `f1_score` mặc định `average=\"binary\"`; với bài toán đa lớp (≥ 3 lớp) phải chỉ định `average=\"macro\"` hoặc `\"weighted\"`.",
+            },
+            {
+                  id: "q-6-1-2b-reg",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "sklearn_ml",
+                  questionType: "concept",
+                  prerequisites: ["u-6-1-2b"],
+                  assesses: ["u-6-1-2b"],
+                  prompt: "Để lập mốc chuẩn (baseline) cho bài toán **hồi quy** dự đoán giá nhà liên tục bằng giá trị trung vị của tập Train, nên dùng lớp nào?",
+                  options: [
+                        '`DummyClassifier(strategy="most_frequent")` chạy trực tiếp trên nhãn giá nhà liên tục',
+                        '`DummyRegressor(strategy="median")`',
+                        '`StandardScaler()` bọc bên ngoài mô hình `LogisticRegression` cho nhãn số thực',
+                        '`PCA(n_components=1)` thay thế toàn bộ bước huấn luyện mô hình dự đoán cơ bản',
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`DummyRegressor(strategy=\"median\")` dự đoán mọi mẫu bằng trung vị tập Train, tạo mốc tối thiểu cho bài toán hồi quy (tương ứng `DummyClassifier` cho phân loại).",
+            },
+            {
+                  id: "q-6-2-3d-perm",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  questionType: "confusable",
+                  prerequisites: ["u-6-2-3d"],
+                  assesses: ["u-6-2-3d"],
+                  prompt: "Vì sao nên dùng `permutation_importance` trên tập `Validation`/`Test` thay vì chỉ đọc `.feature_importances_` có sẵn từ `RandomForest`?",
+                  options: [
+                        "Vì `RandomForest` không có thuộc tính `.feature_importances_` sau khi gọi `.fit()`",
+                        "Vì `.feature_importances_` thiên vị cột có nhiều giá trị phân biệt và đo trên Train",
+                        "Vì `permutation_importance` tự động loại bỏ các cột tương quan cao khỏi bảng dữ liệu gốc",
+                        "Vì `permutation_importance` tăng tốc độ dự đoán của mô hình lên gấp 10 lần khi triển khai",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`permutation_importance` xáo trộn từng cột trên tập đánh giá để đo mức sụt giảm điểm thật sự, tránh thiên lệch impurity-based trên tập Train.",
+            },
+            {
+                  id: "q-6-4-4-disp",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "sklearn_ml",
+                  questionType: "concept",
+                  prerequisites: ["u-6-4-4"],
+                  assesses: ["u-6-4-4"],
+                  prompt: "Cách chuẩn của `sklearn.metrics` để vẽ trực quan Ma trận nhầm lẫn từ mô hình đã fit (hoặc từ `y_true, y_pred`) lên `Axes` Matplotlib là gì?",
+                  options: [
+                        "Gọi `sns.countplot(x=y_true, y=y_pred)` trực tiếp trên danh sách nhãn nguyên",
+                        "Dùng `ConfusionMatrixDisplay.from_estimator(clf, X_te, y_te)` hoặc `.from_predictions(y_te, y_pred)`",
+                        "Gọi `plt.hist(confusion_matrix(y_te, y_pred), bins=10)` để gom thành cột tần suất",
+                        "Truyền thẳng `classification_report(y_te, y_pred)` dạng chuỗi văn bản vào `ax.imshow`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`ConfusionMatrixDisplay.from_estimator` và `.from_predictions` tính ma trận nhầm lẫn và vẽ thành biểu đồ nhiệt chuẩn kèm nhãn lớp lên Matplotlib.",
+            },
+            {
+                  id: "q-6-4-3-read",
+                  notebookId: "general",
+                  difficulty: "advanced",
+                  topic: "sklearn_ml",
+                  questionType: "trace",
+                  prerequisites: ["u-6-2-3b", "u-6-4-3"],
+                  assesses: ["u-6-2-3b", "u-6-4-3"],
+                  prompt: "Đọc đoạn pipeline tiền xử lý kết hợp `GridSearchCV` bên dưới. Kết quả in ra và lý do chọn cú pháp `clf__C` là gì?",
+                  codeSnippet:
+                        'from sklearn.datasets import make_classification\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\nX, y = make_classification(n_samples=80, n_features=4, random_state=42)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)\npipe = Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression())])\ngs = GridSearchCV(pipe, param_grid={"clf__C": [0.1, 1.0, 10.0]}, cv=3)\ngs.fit(X_tr, y_tr)\nprint(sorted(gs.best_params_.keys()), X_te.shape[0])',
+                  options: [
+                        "`['clf__C'] 20`; dấu `__` trỏ vào tham số `C` của bước `\"clf\"`",
+                        "`['C'] 60`; `GridSearchCV` luôn chỉ trả về tên tham số gốc không kèm tiền tố bước",
+                        "Lỗi `ValueError` vì `StandardScaler` không được phép đặt trong `GridSearchCV`",
+                        "`['clf__C'] 80`; `GridSearchCV` tự động gộp lại cả `X_tr` và `X_te` thành một tập",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`80 * 0.25 = 20` mẫu test; `Pipeline` đặt tên bước là `\"clf\"` nên `GridSearchCV` truy cập siêu tham số `C` bằng cú pháp `\"clf__C\"` (gạch dưới kép), giúp fitting `StandardScaler` tách biệt trong từng fold CV.",
+            },
       ],
       fillBlanks: [
             {
@@ -1857,6 +2014,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-1"],
+                  assesses: ["u-6-1-1"],
                   prompt: "Đọc mảng độ quan trọng đặc trưng học được từ mô hình Random Forest đã `.fit()`:",
                   codeTemplate:
                         "imp = pd.Series(rf_model.___BLANK___, index=X_train.columns)",
@@ -1878,6 +2036,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-1b"],
+                  assesses: ["u-6-1-1b"],
                   prompt: "Sinh nhanh `100` mẫu dữ liệu giả lập có `5` đặc trưng cho bài toán phân loại:",
                   codeTemplate:
                         "from sklearn.datasets import ___BLANK___\nX, y = ___BLANK___(n_samples=100, n_features=5, random_state=42)",
@@ -1912,6 +2071,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-2"],
+                  assesses: ["u-6-1-2"],
                   prompt: 'Tách ma trận đặc trưng `X` (bỏ cột đích `"income_cls"`) và vector nhãn `y`:',
                   codeTemplate:
                         'X = df.___BLANK___(columns=["income_cls"])\ny = df["income_cls"]',
@@ -1965,6 +2125,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-4c"],
+                  assesses: ["u-6-1-4c"],
                   prompt: "Tạo thêm các đặc trưng bậc 2 và tích chéo giữa hai cột mà không thêm cột hằng số 1:",
                   codeTemplate:
                         "poly = PolynomialFeatures(degree=2, ___BLANK___=False)",
@@ -1986,6 +2147,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-1-5"],
+                  assesses: ["u-6-1-5"],
                   prompt: "Hoàn thiện lớp Custom Transformer tương thích đầy đủ với `Pipeline`:",
                   codeTemplate:
                         "class Clipper(BaseEstimator, ___BLANK___):\n    def fit(self, X, y=None):\n        return ___BLANK___\n    def transform(self, X): return np.clip(X, 0, 100)",
@@ -2021,6 +2183,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-1b"],
+                  assesses: ["u-6-2-1b"],
                   prompt: "Tạo mô hình hồi quy tuyến tính có phạt regularization `L1` để tự động triệt tiêu trọng số của đặc trưng thừa về `0`:",
                   codeTemplate:
                         "from sklearn.linear_model import ___BLANK___\nreg = ___BLANK___(alpha=0.1).fit(X_tr, y_tr)",
@@ -2055,6 +2218,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-2"],
+                  assesses: ["u-6-2-2"],
                   prompt: "Khởi tạo bộ phân loại láng giềng gần nhất xét `7` điểm lân cận và huấn luyện trên dữ liệu đã chuẩn hóa:",
                   codeTemplate:
                         "knn = KNeighborsClassifier(___BLANK___=7).fit(X_train_scaled, y_train)",
@@ -2072,6 +2236,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-3b", "u-6-2-3c"],
+                  assesses: ["u-6-2-3b"],
                   prompt: "Đóng gói bước chuẩn hóa thang đo nối tiếp ngay trước mô hình `SVC` bằng hàm tạo pipeline nhanh:",
                   codeTemplate:
                         'svm_model = ___BLANK___(StandardScaler(), SVC(kernel="rbf", C=10.0))',
@@ -2094,6 +2259,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-3"],
+                  assesses: ["u-6-2-3"],
                   prompt: "Vẽ sơ đồ cây quyết định `dt_model` với độ sâu tối đa `3` và tô màu theo lớp:",
                   codeTemplate:
                         "from sklearn.tree import ___BLANK___\n___BLANK___(dt_model, max_depth=3, filled=True)",
@@ -2128,6 +2294,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-3b", "u-6-1-4b"],
+                  assesses: ["u-6-2-3b"],
                   prompt: "Áp dụng `StandardScaler()` cho `num_cols` và `OneHotEncoder()` cho `cat_cols` song song trên từng nhóm cột:",
                   codeTemplate:
                         'prep = ___BLANK___([\n    ("num", StandardScaler(), num_cols),\n    ("cat", OneHotEncoder(), cat_cols),\n])',
@@ -2149,6 +2316,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-2-4b"],
+                  assesses: ["u-6-2-4b"],
                   prompt: "Kết hợp nhiều bộ phân loại bằng cách lấy trung bình xác suất dự đoán từ `.predict_proba()`:",
                   codeTemplate:
                         'ens = VotingClassifier(estimators=[("rf", rf), ("lr", lr)], voting=___BLANK___)',
@@ -2166,6 +2334,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-3-1", "u-6-3-1b"],
+                  assesses: ["u-6-3-1"],
                   prompt: "Đọc tổng bình phương khoảng cách từ các điểm tới tâm cụm (dùng để vẽ biểu đồ Elbow chọn số cụm `k`):",
                   codeTemplate:
                         'km = KMeans(n_clusters=k, n_init="auto").fit(X_scaled)\nelbow_vals.append(km.___BLANK___)',
@@ -2187,6 +2356,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-3-2"],
+                  assesses: ["u-6-3-2"],
                   prompt: "Phân cụm dựa trên mật độ với bán kính láng giềng `0.4` và tối thiểu `5` điểm trong vùng lân cận:",
                   codeTemplate:
                         "cluster_ids = DBSCAN(___BLANK___=0.4, ___BLANK___=5).fit_predict(X_scaled)",
@@ -2222,6 +2392,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-3-3"],
+                  assesses: ["u-6-3-3"],
                   prompt: "Tự động giữ đủ số thành phần chính `PCA` sao cho giải thích được tối thiểu `95%` phương sai:",
                   codeTemplate:
                         "pca = PCA(___BLANK___=0.95).fit(X_scaled)\nprint(pca.___BLANK___.sum())",
@@ -2257,6 +2428,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-3-4"],
+                  assesses: ["u-6-3-4"],
                   prompt: "Khởi tạo mô hình phát hiện bất thường với giả định tỷ lệ nhiễu khoảng `5%` dữ liệu:",
                   codeTemplate:
                         "iso = IsolationForest(___BLANK___=0.05, random_state=42).fit(X)",
@@ -2274,6 +2446,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-1"],
+                  assesses: ["u-6-4-1"],
                   prompt: "Chia `5` fold kiểm chứng chéo có xáo trộn và cố giữ tỷ lệ 3 mức thu nhập gần giống nhau giữa các fold:",
                   codeTemplate:
                         "cv_splitter = ___BLANK___(n_splits=5, shuffle=True, random_state=42)",
@@ -2296,6 +2469,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-2"],
+                  assesses: ["u-6-4-2"],
                   prompt: "Lấy ra mô hình tốt nhất đã tự động refit trên toàn bộ tập train và bộ siêu tham số tương ứng:",
                   codeTemplate:
                         "best_model = search.___BLANK___\nprint(search.___BLANK___)",
@@ -2330,6 +2504,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-3"],
+                  assesses: ["u-6-4-3"],
                   prompt: "Tính hệ số xác định giải thích phương sai và sai số tuyệt đối trung bình cho bài toán Hồi quy:",
                   codeTemplate:
                         "mae = ___BLANK___(y_true, y_pred)\nr2 = ___BLANK___(y_true, y_pred)",
@@ -2365,6 +2540,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-4", "u-6-4-4c"],
+                  assesses: ["u-6-4-4", "u-6-4-4c"],
                   prompt: "Lưu mô hình tốt nhất đã huấn luyện ra đĩa bằng `joblib` và tạo báo cáo chi tiết dạng từ điển:",
                   codeTemplate:
                         "joblib.___BLANK___(best_rf, out_path)\nrep = classification_report(y_te, preds, ___BLANK___=True, zero_division=0)",
@@ -2400,6 +2576,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-4b"],
+                  assesses: ["u-6-4-4b"],
                   prompt: "Hiệu chỉnh xác suất đầu ra cho mô hình `svc` bằng kiểm chứng chéo:",
                   codeTemplate:
                         "from sklearn.calibration import ___BLANK___\ncal = ___BLANK___(svc, cv=3)",
@@ -2434,6 +2611,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-4d"],
+                  assesses: ["u-6-4-4d"],
                   prompt: "Tính điểm `ROC-AUC` trên bài toán phân loại nhị phân từ xác suất dự đoán lớp dương `y_prob`:",
                   codeTemplate:
                         "from sklearn.metrics import ___BLANK___\nauc = ___BLANK___(y_true, y_prob)",
@@ -2468,6 +2646,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   topic: "sklearn_ml",
                   questionType: "concept",
                   prerequisites: ["u-6-4-5"],
+                  assesses: ["u-6-4-5"],
                   prompt: "Chạy kiểm định Chi-bình phương trên bảng chéo hai biến phân loại `SEX` và `INCOME` từ bảng `df`:",
                   codeTemplate:
                         'from scipy import stats\n# Giả sử df có cột "SEX" và "INCOME"\nct = pd.crosstab(df["SEX"], df["INCOME"])\nstat, p_val, _, _ = stats.___BLANK___(ct)',

@@ -52,16 +52,18 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Series, DataFrame, Index & Căn chỉnh theo Index (Index Alignment)",
                   signature:
                         "pd.Series(data, index=...) | pd.DataFrame({col: [...]}) | pd.DataFrame([{...}, ...]) | pd.Series(val, index=df.index)",
-                  meaning: "Trong Pandas, dữ liệu bảng xoay quanh 3 thành phần:\n- **`Index`**: nhãn định danh gắn cố định vào từng hàng (mặc định là `0, 1, 2...`, nhưng không đổi khi bạn lọc hay sắp xếp hàng).\n- **`Series`**: một dãy/cột dữ liệu 1 chiều (1D) có gắn `Index` đi kèm.\n- **`DataFrame`**: bảng 2 chiều (2D) gồm nhiều cột `Series` dùng chung một `Index`. Hai cách tạo bảng trực tiếp thường gặp là truyền **`dict` các danh sách cùng độ dài** (`pd.DataFrame({\"age\": [15, 25], \"pay\": [40, 60]})` — nếu các cột lệch độ dài sẽ báo `ValueError`) hoặc truyền **`list` các `dict`** (mỗi dict là một dòng; khóa thiếu ở dòng nào tự điền `NaN`).\n\n**Cơ chế Index Alignment**: Khi bạn cộng, trừ hoặc gán hai `Series` (vd `s1 + s2`), Pandas **không ghép mù theo vị trí thứ tự 0, 1, 2** như `list` hay mảng NumPy. Thay vào đó, nó đối chiếu các phần tử có **cùng nhãn `Index`**. Nhãn nào chỉ xuất hiện ở một bên không tìm được cặp sẽ trở thành **`NaN`** (Not a Number — ô thiếu/không xác định, biểu diễn ở dạng số thực `float64` nên các giá trị cùng cột cũng hiển thị kèm `.0`). Vì vậy, khi tạo một cột hằng số mới để ghép vào bảng `df`, hãy truyền `pd.Series(2, index=df.index)` để khớp sẵn bộ nhãn `Index` của `df`.",
+                  meaning: "Trong Pandas, dữ liệu bảng xoay quanh 3 thành phần:\n- **`Index`**: nhãn định danh gắn cố định vào từng hàng (mặc định `0, 1, 2...`, không tự đổi khi bạn lọc hàng).\n- **`Series`**: cột dữ liệu 1 chiều (1D) có gắn `Index` đi kèm.\n- **`DataFrame`**: bảng 2 chiều (2D) gồm nhiều cột `Series` dùng chung một `Index` (tạo trực tiếp qua `pd.DataFrame({\"age\": [15, 25], ...})`).\n\n**Cơ chế Index Alignment**: Khi cộng/trừ hoặc gán hai `Series`, Pandas **không ghép theo vị trí thứ tự** mà đối chiếu **cùng nhãn `Index`**. Nhãn chỉ có ở một bên trở thành **`NaN`**. Vì vậy khi tạo cột hằng số mới để ghép vào `df`, hãy truyền `pd.Series(2, index=df.index)`.",
                   why: "Giải thích vì sao hai cột cùng độ dài nhưng lệch `Index` khi cộng/trừ lại sinh ra toàn `NaN` thay vì cộng đúng từng dòng.",
                   dataMechanism:
-                        "`s1` mang nhãn `[0, 1]`, `s2` mang nhãn `[1, 2]` → `s1 + s2` chỉ ghép được nhãn chung `1` (`20 + 1 = 21.0`), còn nhãn `0` và `2` thiếu một vế nên thành `NaN` (do `NaN` là giá trị số thực nên dtype của `Series` kết quả chuyển từ `int64` sang `float64`).",
+                        "`s1` nhãn `[0, 1]`, `s2` nhãn `[1, 2]` → `s1 + s2` chỉ ghép nhãn chung `1` (`20 + 1 = 21.0`), nhãn `0` và `2` thành `NaN`.",
                   exampleFromNotebook:
                         'import pandas as pd\ndf = pd.DataFrame({"age": [15, 25, 35]})\nconst = pd.Series(2, index=df.index)\ns1 = pd.Series([10, 20], index=[0, 1])\ns2 = pd.Series([1, 2], index=[1, 2])\nprint(s1 + s2)\nprint("const:\\n" + str(const))',
                   exampleOutput:
                         "0     NaN\n1    21.0\n2     NaN\ndtype: float64\nconst:\n0    2\n1    2\n2    2\ndtype: int64",
                   beginnerGotcha:
                         "Đừng gán một `Series` có Index mặc định `0..N-1` vào một `DataFrame` vừa bị lọc còn Index `[1, 4, 7]`: Pandas sẽ căn chỉnh theo nhãn Index nên các hàng `4, 7` bị điền `NaN`!",
+                  advancedNote:
+                        "Ngoài truyền `dict` các danh sách cùng độ dài (lệch độ dài sẽ báo `ValueError`), bạn cũng có thể khởi tạo `pd.DataFrame([{...}, ...])` từ `list` các `dict` (khóa thiếu ở dòng nào tự điền `NaN`). Vì `NaN` là số thực nên kết quả `s1 + s2` chuyển dtype từ `int64` sang `float64`.",
                   realWorldLink:
                         "Mở khóa `labels = pd.Series(2, index=data.index)` (`income` C26) và hiểu bản chất mọi phép gán cột trong Pandas.",
             },
@@ -237,16 +239,18 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Toán tử lọc &, |, ~, df.query(), .isin() & .isna() / .notna()",
                   signature:
                         '(df["A"] > 0) & (df["B"] == 1) | df.query("A > 0 and B == 1") | vals.notna() & ~vals.isin(valid_keys)',
-                  meaning: 'Phép so sánh một cột `Series` (vd `df["A"] > 0`) tạo ra một **mặt nạ boolean (boolean mask)** — là `Series` gồm `True`/`False` cho từng dòng. Khi truyền `df[mask]`, Pandas giữ lại đúng các dòng `True`.\n\nĐể kết hợp nhiều điều kiện cho từng dòng:\n- **`&`** (VÀ), **`|`** (HOẶC), **`~`** (PHỦ ĐỊNH — đảo `True` ↔ `False`).\n- **`df.query("A > 0 and B == 1")`**: cách viết điều kiện lọc dạng chuỗi ngắn gọn bằng `and`/`or`/`not` tự nhiên (không cần lặp lại `df[...]` nhiều lần).\n- **`.isin(tap_hop)`**: `True` nếu giá trị nằm trong tập hợp cho phép.\n- **`.isna()` / `.notna()`** (lưu ý `.isnull()` / `.notnull()` là bí danh tương đương của `.isna()` / `.notna()`): kiểm tra ô thiếu (`NaN`/`None`) hoặc có dữ liệu (không thể dùng `s == None` vì `NaN == NaN` luôn ra `False`).\n- Gọi **`.sum()` trên boolean mask** sẽ đếm số dòng thỏa điều kiện vì trong Python/Pandas, `True` có giá trị `1` và `False` có giá trị `0`.',
-                  why: "Lọc đúng nhóm đối tượng phân tích (độ tuổi lao động, giờ làm việc) bằng mask hoặc `.query(...)` và phát hiện ngay mọi mã lạ nằm ngoài từ điển cho phép.",
+                  meaning: 'Phép so sánh cột `Series` (vd `df["A"] > 0`) trả về **boolean mask** (`Series` gồm `True`/`False`). Truyền `df[mask]` giữ đúng các dòng `True`.\n- **`&`**, **`|`**, **`~`**: VÀ, HOẶC, PHỦ ĐỊNH từng dòng.\n- **`df.query("A > 0 and B == 1")`**: viết điều kiện dạng chuỗi ngắn gọn bằng `and`/`or`/`not` tự nhiên.\n- **`.isin(tap_hop)`**: `True` nếu giá trị nằm trong tập cho phép.\n- **`.isna()` / `.notna()`**: kiểm tra ô thiếu (`NaN`/`None`) hoặc có dữ liệu (`.sum()` trên mask đếm số ô `True`).',
+                  why: "Lọc đúng nhóm đối tượng phân tích bằng mask hoặc `.query(...)` và phát hiện ngay mã lạ ngoài từ điển.",
                   dataMechanism:
-                        'Từ khóa `and`/`or`/`not` của Python chỉ xét một giá trị `bool` duy nhất nên báo lỗi nếu đặt giữa 2 Series; `&`/`|`/`~` đối chiếu từng cặp phần tử song song, còn `df.query(...)` tự biên dịch biểu thức chuỗi theo cột. Trên `df`, chỉ hàng `1` thỏa cả `A > 0` và `B == 1`; trên `s`, `bad_mask` có đúng 1 ô `True` (`99`) nên `.sum()` cộng `0+0+1+0 = 1`.',
+                        'Từ khóa `and`/`or`/`not` báo lỗi giữa 2 Series nên dùng `&`/`|`/`~` (hoặc chuỗi trong `df.query(...)`). Trên `df`, hàng `1` thỏa cả hai; trên `s`, `bad_mask` có `1` ô `True` (`99`).',
                   exampleFromNotebook:
                         'import pandas as pd\ndf = pd.DataFrame({"A": [-1, 5, 10], "B": [1, 1, 0]})\nfiltered = df[(df["A"] > 0) & (df["B"] == 1)]\nq_res = df.query("A > 0 and B == 1")\nprint("filtered:\\n" + str(filtered))\nprint("query equal:", filtered.equals(q_res))\ns = pd.Series([1, 2, 99, None])\nvalid = {1, 2}\nbad_mask = s.notna() & ~s.isin(valid)\neither_mask = (s == 1) | s.isna()\nprint("bad:", bad_mask.sum(), "either:", either_mask.tolist())',
                   exampleOutput:
                         "filtered:\n   A  B\n1  5  1\nquery equal: True\nbad: 1 either: [True, False, False, True]",
                   beginnerGotcha:
                         '**Bắt buộc bọc ngoặc tròn `(...)` quanh từng điều kiện so sánh** trước khi ghép `&` hoặc `|` (viết `df["A"] > 0 & df["B"] > 0` sẽ lỗi vì `&` có độ ưu tiên cao hơn `>`!).',
+                  advancedNote:
+                        "Trong Pandas, `.isnull()` và `.notnull()` là bí danh tương đương của `.isna()` / `.notna()`. Không dùng `s == None` để kiểm tra thiếu vì phép so sánh với `NaN` luôn trả về `False`.",
                   realWorldLink:
                         "Mở khóa toàn bộ bước lọc đối tượng (`income` C7), kiểm tra mã ngoài từ điển (`income` C9), thống kê thiếu (`income` C10) và kiểm tra nhất quán (`income` C11).",
             },
@@ -285,7 +289,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Đánh giá & Thống kê điền thiếu (.isna().sum(), .mean(), .median(), .mode())",
                   signature:
                         "df.isna().sum() | s.mean() | s.median() | s.mode()[0]",
-                  meaning: "Theo quy trình xử lý dữ liệu thiếu của Pandas (*Working with missing data*), trước khi xóa hay điền ô trống (`NaN`), ta cần **đo lượng ô thiếu** rồi **chọn giá trị đại diện phù hợp với kiểu cột**:\n1. **`df.isna().sum()`**: `.isna()` trả về mặt nạ `True` (`1`) tại mỗi ô thiếu và `False` (`0`) tại ô có dữ liệu; nối `.sum()` cộng theo từng cột để đếm **tổng số ô thiếu của mỗi cột**.\n2. **`s.mean()` & `s.median()`** (cho **cột số**): tính trung bình cộng và trung vị (giá trị nằm giữa sau khi sắp xếp). Mặc định Pandas **tự bỏ qua `NaN`** (`skipna=True`) khi tính để kết quả không bị kéo thành `NaN`; nên ưu tiên `.median()` nếu cột có giá trị ngoại lai quá lớn/nhỏ.\n3. **`s.mode()[0]`** (cho **cột phân loại/chữ**): `.mode()` tìm giá trị xuất hiện nhiều lần nhất (mốt). Vì một cột có thể có nhiều giá trị đồng hạng cao nhất, `.mode()` luôn trả về một **`Series`** (chứa 1 hoặc nhiều phần tử), nên cần lấy **`[0]`** để rút đúng phần tử đầu tiên làm giá trị thay thế.",
+                  meaning: "Trước khi xóa hay điền ô trống (`NaN`), ta cần **đo lượng ô thiếu** rồi **chọn thống kê thay thế đúng kiểu cột**:\n1. **`df.isna().sum()`**: `.isna()` tạo mặt nạ `True`/`False`, nối `.sum()` đếm số ô thiếu mỗi cột.\n2. **`s.mean()` & `s.median()`** (cột số): tính trung bình và trung vị (mặc định tự bỏ qua `NaN`; ưu tiên `.median()` khi có ngoại lai).\n3. **`s.mode()[0]`** (cột chữ): `.mode()` tìm giá trị xuất hiện nhiều nhất nhưng luôn trả về `Series` (vì có thể đồng hạng), nên lấy `[0]` để rút phần tử đầu tiên.",
                   why: "Biết chính xác cột nào bị thiếu bao nhiêu ô và tính đúng thống kê thay thế (trung bình/trung vị cho cột số, giá trị phổ biến nhất cho cột chữ) trước khi gọi `.fillna()`.",
                   dataMechanism:
                         'Trên `age = [20.0, 30.0, None, 100.0]` và `city = ["HN", "HCM", "HN", None]`: `df.isna().sum()` báo mỗi cột thiếu `1` ô; `age.mean()` bỏ qua `None` tính `(20+30+100)/3 = 50.0`, `age.median()` lấy `30.0` (ít bị `100.0` kéo lệch); `city.mode()` trả về `Series(["HN"])` nên `[0]` rút ra chuỗi `"HN"`.',
@@ -294,7 +298,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   exampleOutput:
                         "missing:\nage     1\ncity    1\ndtype: int64\nmean: 50.0 median: 30.0\nmode series: ['HN'] top1: HN",
                   beginnerGotcha:
-                        "Truyền thẳng `df['city'].fillna(df['city'].mode())` mà quên `[0]` sẽ đưa vào một `Series` có Index `0` — nếu ô thiếu nằm ở hàng Index `3`, Index Alignment không khớp khiến ô đó vẫn còn nguyên `NaN`! Ngoài ra, nếu cả cột toàn `NaN`, `.mode()` rỗng nên gọi `[0]` sẽ lỗi.",
+                        "Truyền thẳng `df['city'].fillna(df['city'].mode())` mà quên `[0]` sẽ đưa vào một `Series` có Index `0` — nếu ô thiếu nằm ở hàng khác, Index Alignment lệch khiến ô đó vẫn còn nguyên `NaN`!",
+                  advancedNote:
+                        "Mặc định `skipna=True` giúp `.mean()` và `.median()` không biến thành `NaN` khi cột có vài ô thiếu; tuy nhiên nếu cả cột toàn `NaN`, `.mode()` trả về `Series` rỗng nên gọi `[0]` sẽ gây `IndexError`.",
                   realWorldLink:
                         "Bước đánh giá ô thiếu chuẩn Pandas (`income` C10) và nền tảng trực tiếp cho `SimpleImputer` (`mean`/`median`/`most_frequent`) ở Stage 6.",
             },
@@ -912,6 +918,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "trace",
                   prerequisites: ["u-4-1-1"],
+                  assesses: ["u-4-1-1"],
                   prompt: "Kết quả phép cộng hai `Series` có Index lệch nhau bên dưới là gì?",
                   codeSnippet:
                         "import pandas as pd\ns1 = pd.Series([10, 20], index=[0, 1])\ns2 = pd.Series([5, 6], index=[1, 2])\nprint((s1 + s2).tolist())",
@@ -932,7 +939,8 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   questionType: "trace",
-                  prerequisites: ["u-4-1-2b", "u-4-3-2b"],
+                  prerequisites: ["u-4-1-2b"],
+                  assesses: ["u-4-1-2b"],
                   prompt: 'Giá trị trả về của `s.nunique()` và `type(s.tolist()).__name__` trên `s = pd.Series(["A", "B", "A", None])` là gì?',
                   options: ["3 list", "2 tuple", "2 list", "4 list"],
                   correctIndex: 2,
@@ -946,6 +954,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-1-2"],
+                  assesses: ["u-4-1-2"],
                   prompt: "Khi mới đọc một file CSV lớn, hai lệnh `df.info()` và `df.describe()` khác nhau ở điểm nào?",
                   options: [
                         "`df.info()` liệt kê kiểu dữ liệu và số non-null; `df.describe()` tính thống kê mô tả",
@@ -964,6 +973,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-1-3"],
+                  assesses: ["u-4-1-3"],
                   prompt: "Trên DataFrame `df` có 10 hàng với Index `0..9`, `len(df.loc[1:4])` và `len(df.iloc[1:4])` bằng bao nhiêu?",
                   options: ["3 và 3", "4 và 4", "3 và 4", "4 và 3"],
                   correctIndex: 3,
@@ -977,7 +987,8 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   questionType: "spot_bug",
-                  prerequisites: ["u-4-1-3b", "u-4-2-1"],
+                  prerequisites: ["u-4-1-3b"],
+                  assesses: ["u-4-1-3b"],
                   prompt: 'Cách viết nào dưới đây an toàn để cập nhật cột `"tag"` thành `1` cho các hàng thỏa `df["age"] >= 18` trên bảng `df` gốc mà không gặp `SettingWithCopyWarning`/lỗi gán?',
                   options: [
                         '`df[df["age"] >= 18]["tag"] = 1`',
@@ -997,6 +1008,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-1"],
+                  assesses: ["u-4-2-1"],
                   prompt: "Biểu thức lọc Pandas dưới đây bị lỗi `ValueError` hoặc `TypeError` vì lý do nào?",
                   codeSnippet: 'sub = df[df["AGEP"] >= 18 & df["WKHP"] >= 35]',
                   options: [
@@ -1017,6 +1029,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-2-2"],
+                  assesses: ["u-4-2-2"],
                   prompt: 'Khi cột `df["SCHL"]` chứa chuỗi `"bad"` lẫn trong các số `"16"`, `"21"`, kết quả của `pd.to_numeric(df["SCHL"], errors="coerce")` là gì?',
                   options: [
                         'Giữ nguyên chuỗi `"bad"` và chỉ ép `"16"`, `"21"` sang `int`',
@@ -1035,6 +1048,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-2c"],
+                  assesses: ["u-4-2-2c"],
                   prompt: "Sau khi chạy `df.drop_duplicates()`, vì sao kiểm tra lại vẫn thấy các dòng trùng lặp còn nguyên trong `df`?",
                   options: [
                         "`drop_duplicates()` chỉ lọc được các ô trùng nhau ở cột đầu tiên",
@@ -1053,6 +1067,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-3"],
+                  assesses: ["u-4-2-3"],
                   prompt: 'Vì sao dòng `df[df["desc"].str.contains("ENG")]` có thể văng lỗi `ValueError` khi cột `"desc"` chứa giá trị thiếu?',
                   options: [
                         'Từ khóa `"ENG"` bắt buộc viết chữ thường mới khớp trong `.str.contains()`',
@@ -1071,6 +1086,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-3b"],
+                  assesses: ["u-4-2-3b"],
                   prompt: 'Chuyện gì xảy ra khi gọi `df["date_str"].dt.year` trên một cột chuỗi `"2026-05-01"` chưa chuyển kiểu?',
                   options: [
                         "Báo `AttributeError` vì `.dt` chỉ chạy trên cột kiểu `datetime64`",
@@ -1090,6 +1106,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-2-4"],
+                  assesses: ["u-4-2-4"],
                   prompt: "Chọn tất cả phát biểu đúng khi so sánh `pd.cut` và `pd.qcut`:",
                   options: [
                         "`pd.cut(s, bins=[0, 18, 60, 100])` chia theo các mốc giá trị cố định do bạn chỉ định",
@@ -1109,6 +1126,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "trace",
                   prerequisites: ["u-4-2-5"],
+                  assesses: ["u-4-2-5"],
                   prompt: "Với `s = pd.Series([10, 20, 30, 40])`, kết quả của `s.rolling(2).mean().tolist()` là gì?",
                   options: [
                         "[nan, 10.0, 20.0, 30.0]",
@@ -1127,6 +1145,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-6"],
+                  assesses: ["u-4-2-6"],
                   prompt: 'Chuyện gì xảy ra khi tạo `pd.Categorical(["Low", "High", "Ultra"], categories=["Low", "High"], ordered=True)`?',
                   options: [
                         'Phần tử `"Ultra"` không có trong `categories` bị chuyển thành `NaN`',
@@ -1146,6 +1165,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "trace",
                   prerequisites: ["u-4-3-1"],
+                  assesses: ["u-4-3-1"],
                   prompt: 'Cho `s = pd.Series([1, 2, 99])` và `d = {1: "A", 2: "B"}`. Phần tử thứ 3 của `s.map(d)` và `s.replace(d)` lần lượt là gì?',
                   options: ["NaN và NaN", "NaN và 99", "99 và NaN", "99 và 99"],
                   correctIndex: 1,
@@ -1159,6 +1179,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "trace",
                   prerequisites: ["u-4-3-1d"],
+                  assesses: ["u-4-3-1d"],
                   prompt: 'Nếu cột `"cls"` có 3 giá trị phân biệt `["cat", "dog", "bird"]` trên 100 dòng, `pd.get_dummies(df, columns=["cls"])` sẽ thay cột `"cls"` bằng mấy cột mới?',
                   options: ["1 cột", "2 cột", "3 cột", "100 cột"],
                   correctIndex: 2,
@@ -1173,6 +1194,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "trace",
                   prerequisites: ["u-4-3-2b"],
+                  assesses: ["u-4-3-2b"],
                   prompt: "Cho Series `s = pd.Series([0.5, 0.2, 0.8], index=[10, 20, 30])`. Giá trị của `s.idxmin()` là bao nhiêu?",
                   options: ["0.2", "1", "20", "10"],
                   correctIndex: 2,
@@ -1186,6 +1208,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-2"],
+                  assesses: ["u-4-3-2"],
                   prompt: 'Khi gọi `df.groupby("city").agg(n=("sales", "size")).reset_index()`, tác dụng của `.reset_index()` ở cuối là gì?',
                   options: [
                         "Sắp xếp các nhóm thành phố theo thứ tự giảm dần của `n`",
@@ -1204,6 +1227,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-3-3"],
+                  assesses: ["u-4-3-3"],
                   prompt: 'Trên Series `s` có `MultiIndex` 2 tầng `("sex", "edu")`, phương thức nào bẻ tầng `"edu"` lên thành các cột ngang để dễ đọc dạng bảng chéo?',
                   options: [
                         "`s.swaplevel()`",
@@ -1222,6 +1246,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-3-3"],
+                  assesses: ["u-4-3-3"],
                   prompt: "Trên bảng có nhiều cột lồng cấp, phương thức `.stack()` thực hiện thao tác xoay chiều nào?",
                   options: [
                         "Gộp toàn bộ các cấp Index thành 1 cột chuỗi duy nhất",
@@ -1240,6 +1265,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-3-4b"],
+                  assesses: ["u-4-3-4b"],
                   prompt: 'Vì sao nối hai bảng `A` (1.000 dòng) và `B` (1.000 dòng) bằng `pd.merge(A, B, on="dept")` lại sinh ra bảng có tới 50.000 dòng?',
                   options: [
                         'Khóa `"dept"` trùng nhiều lần ở hai bảng gây phép nhân Đề-các từng cặp',
@@ -1258,6 +1284,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-3-4c", "u-4-1-2"],
+                  assesses: ["u-4-3-4c"],
                   prompt: "Hàm nào dùng để gộp ngược nhiều cột rộng (`Jan`, `Feb`, `Mar`) thành 2 cột dài (`variable`, `value`) chuẩn long-form?",
                   options: [
                         "pd.pivot_table",
@@ -1276,6 +1303,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "spot_bug",
                   prerequisites: ["u-4-3-5"],
+                  assesses: ["u-4-3-5"],
                   prompt: 'Lỗi gì xảy ra khi chạy chuỗi `.assign` sau trên bảng `df` ban đầu chưa có cột `"total"`?',
                   codeSnippet:
                         'res = df.assign(total=lambda d: d["a"] + d["b"], half=df["total"] / 2)',
@@ -1296,6 +1324,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-5"],
+                  assesses: ["u-4-3-5"],
                   prompt: "Trong chuỗi xử lý bảng DataFrame (method chaining), cặp phương thức `df.assign(...)` và `df.pipe(fn)` dùng để làm gì?",
                   options: [
                         "`.assign()` thêm cột trả về bảng mới; `.pipe(fn)` truyền `df` vào `fn`",
@@ -1314,6 +1343,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "confusable",
                   prerequisites: ["u-4-3-6", "u-4-1-1c"],
+                  assesses: ["u-4-3-6"],
                   prompt: "Khi muốn biết chính xác tổng dung lượng RAM thực tế mà toàn bộ `DataFrame` (bao gồm cả dữ liệu chuỗi ký tự bên trong các cột `object`/`str` và Index) đang chiếm, cần dùng câu lệnh nào?",
                   options: [
                         "`df.dtypes.value_counts()`",
@@ -1333,6 +1363,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-7", "u-4-3-2b"],
+                  assesses: ["u-4-3-7"],
                   prompt: 'Trong `for container in ax.containers: ax.bar_label(container, fmt="%.4f")`, đối tượng `ax.containers` chứa cái gì?',
                   options: [
                         "Các đường lưới (`GridLine`) ngang dọc nằm bên trong biểu đồ",
@@ -1458,6 +1489,122 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   explanation:
                         "`df.pivot` không biết cách gộp nhiều dòng có cùng khóa `(index, columns)` nên sẽ ném `ValueError: Index contains duplicate entries`; `pd.pivot_table` hỗ trợ `aggfunc` (`mean`, `sum`, `median`...) và `fill_value`.",
             },
+            {
+                  id: "q-4-1-1c-a",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-4-1-1c"],
+                  assesses: ["u-4-1-1c"],
+                  prompt: "Lệnh kiểm tra bảng nào dưới đây gây ra `TypeError` vì gọi nhầm **thuộc tính** (attribute) như một phương thức có dấu `()`?",
+                  options: [
+                        "`df.head(5)`",
+                        "`df.tail(3)`",
+                        "`df.shape()`",
+                        "`df.dtypes`",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "`df.shape`, `df.columns` và `df.dtypes` là thuộc tính (không dùng `()`), trong khi `.head()` và `.tail()` mới là phương thức.",
+            },
+            {
+                  id: "q-4-1-2c-a",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-2c"],
+                  assesses: ["u-4-1-2c"],
+                  prompt: 'Cho bảng `df` gồm `10` hàng và `3` cột (`"a"`, `"b"`, `"c"`). Kết quả `df[["a"]].shape` và kiểu đối tượng trả về là gì?',
+                  options: [
+                        "Tuple `(10,)` và đối tượng `Series` 1 chiều",
+                        "`(10, 1)` và `DataFrame`",
+                        "`KeyError` vì truyền danh sách bên trong ngoặc vuông",
+                        "Tuple `(1, 10)` và mảng `ndarray` 2 chiều của NumPy",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`df[[\"a\"]]` truyền một `list` 1 tên cột vào `df[...]` nên luôn giữ cấu trúc 2D `DataFrame` với `.shape` bằng `(10, 1)`, khác với `df[\"a\"]` trả về `Series` `(10,)`.",
+            },
+            {
+                  id: "q-4-2-2d-mean",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "confusable",
+                  prerequisites: ["u-4-2-2d"],
+                  assesses: ["u-4-2-2d"],
+                  prompt: "Với `s = pd.Series([10.0, 20.0, 30.0, 1000.0, None])`, phép tính `s.mean()` và `s.median()` lần lượt bằng bao nhiêu?",
+                  options: [
+                        "`s.mean() == 265.0` và `s.median() == 25.0`",
+                        "`s.mean() == 212.0` và `s.median() == 30.0` (vì cộng chia cả ô `None`)",
+                        "`NaN` và `NaN` vì Pandas không bỏ qua ô `None` nếu chưa lọc thủ công",
+                        "`s.mean() == 25.0` và `s.median() == 265.0` vì trung vị cộng mọi phần tử chia 4",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Cả `.mean()` và `.median()` đều mặc định bỏ qua `None`/`NaN`: trung bình `(10+20+30+1000)/4 = 265.0` bị kéo lệch mạnh bởi `1000.0`, còn trung vị của `[10, 20, 30, 1000]` là `(20+30)/2 = 25.0`.",
+            },
+            {
+                  id: "q-4-2-3-query",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-2-1", "u-4-2-3"],
+                  assesses: ["u-4-2-1", "u-4-2-3"],
+                  prompt: 'Cho `df = pd.DataFrame({"tag": ["py-1", "js-2", "py-3"], "score": [85, 92, 60]})`. Sau `df["tag"] = df["tag"].str.replace("py-", "python_", regex=False)`, kết quả của `len(df.query("score >= 80"))` và `df.loc[0, "tag"]` là gì?',
+                  options: [
+                        "`1` và `\"py-1\"` (vì `.str.replace` không làm thay đổi tiền tố có dấu gạch ngang)",
+                        "`2` và `\"python_1\"`",
+                        "`3` và `\"python_1\"` vì `df.query` tự động bỏ qua điều kiện so sánh số nguyên",
+                        "Lỗi `KeyError` do `df.query` không cho phép đọc cột vừa cập nhật chuỗi",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`.str.replace(\"py-\", \"python_\", regex=False)` đổi hàng `0` thành `\"python_1\"`; sau đó `df.query(\"score >= 80\")` giữ 2 dòng (`85` và `92`).",
+            },
+            {
+                  id: "q-4-3-4b-val",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pandas_dm",
+                  questionType: "concept",
+                  prerequisites: ["u-4-3-2b", "u-4-3-4b"],
+                  assesses: ["u-4-3-2b", "u-4-3-4b"],
+                  prompt: 'Khi dùng `s.value_counts(normalize=True)` và `pd.merge(orders, users, on="uid", validate="many_to_one")`, phát biểu nào đúng?',
+                  options: [
+                        "`normalize=True` biến tần suất thành tỷ lệ phần trăm `0..1`; `validate=\"many_to_one\"` báo `MergeError` nếu bảng phải `users` bị trùng khóa `uid`",
+                        "`normalize=True` tự động sắp xếp giảm dần theo chữ cái; `validate=\"many_to_one\"` xóa toàn bộ các hàng bị trùng khóa ở bảng `users`",
+                        "`normalize=True` chuẩn hóa Z-score theo cột số; `validate=\"many_to_one\"` chỉ áp dụng cho phép nối dọc `pd.concat`",
+                        "`normalize=True` điền `0` cho các nhóm thiếu; `validate=\"many_to_one\"` tự động loại bỏ các hàng `NaN` trước khi ghép",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`value_counts(normalize=True)` chia số đếm cho tổng số phần tử không thiếu để ra tỷ lệ trong `[0, 1]`; còn `validate=\"many_to_one\"` ép bảng tra cứu bên phải `users` phải có khóa duy nhất.",
+            },
+            {
+                  id: "q-4-3-6-read",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-2-2", "u-4-3-2", "u-4-3-6b"],
+                  assesses: ["u-4-2-2", "u-4-3-2", "u-4-3-6b"],
+                  prompt: "Đọc đoạn pipeline làm sạch và gom nhóm Pandas độc lập bên dưới. Kết quả in ra màn hình là gì?",
+                  codeSnippet:
+                        'import pandas as pd\n\nraw = pd.DataFrame({\n    "dept": ["IT", "HR", "IT", "HR"],\n    "pay": ["100", "bad", "200", "80"],\n})\ndef clean_table(frame):\n    f = frame.copy()\n    f["pay"] = pd.to_numeric(f["pay"], errors="coerce")\n    return f.dropna(subset=["pay"])\n\nsummary = (\n    raw.pipe(clean_table)\n    .assign(double_pay=lambda d: d["pay"] * 2)\n    .groupby("dept", observed=True)["double_pay"]\n    .mean()\n)\nprint(round(summary["IT"], 1), round(summary["HR"], 1))',
+                  options: [
+                        "`300.0 160.0`",
+                        "`150.0 80.0` (vì `.assign` chưa kịp chạy trước `.groupby`)",
+                        "Lỗi `ValueError` tại `pd.to_numeric` do gặp chuỗi `\"bad\"` không ép được",
+                        "`200.0 160.0` vì `HR` giữ lại giá trị `0.0` thay thế cho chuỗi `\"bad\"`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`pd.to_numeric(..., errors=\"coerce\")` biến `\"bad\"` thành `NaN`, rồi `.dropna(subset=[\"pay\"])` loại dòng đó; `.assign(double_pay=...)` nhân đôi `[200.0, 400.0, 160.0]`; trung bình `IT = (200+400)/2 = 300.0`, `HR = 160.0`.",
+            },
       ],
       fillBlanks: [
             {
@@ -1468,6 +1615,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-1-1b"],
+                  assesses: ["u-4-1-1b"],
                   prompt: "Đánh lại chỉ số hàng tuần tự `0..N-1` sau khi lọc và bỏ hẳn cột index cũ đi:",
                   codeTemplate:
                         'clean_df = df[df["AGEP"] >= 18].___BLANK___(___BLANK___=True)',
@@ -1504,6 +1652,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-1-2b", "u-4-1-2c", "u-4-2-2c", "u-4-3-2b"],
+                  assesses: ["u-4-3-2b", "u-4-1-2b", "u-4-2-2c"],
                   prompt: "Đọc tên 10 lớp duy nhất theo thứ tự `classID` thành một `list` Python thuần:",
                   codeTemplate:
                         'CLASS_NAMES = metadata[["classID", "class"]].drop_duplicates().sort_values("classID")["class"].___BLANK___()',
@@ -1520,11 +1669,11 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pandas_dm",
                   questionType: "concept",
-                  prerequisites: ["u-4-1-3", "u-4-2-2d"],
+                  prerequisites: ["u-4-1-3"],
                   assesses: ["u-4-1-3"],
-                  prompt: "Truy xuất các dòng theo mảng vị trí số nguyên `train_rows` trên Series `PERNP` để tính trung bình:",
+                  prompt: "Truy xuất các dòng theo mảng vị trí số nguyên `train_rows` trên Series `PERNP`:",
                   codeTemplate:
-                        'avg_income = data["PERNP"].___BLANK___[train_rows].mean()',
+                        'sub = data["PERNP"].___BLANK___[train_rows]',
                   answer: "iloc",
                   choices: ["iloc", "loc", "col", "index"],
                   hint: "Bộ truy xuất cắt theo vị trí nguyên 0..N-1 của Pandas.",
@@ -1539,6 +1688,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-1"],
+                  assesses: ["u-4-2-1"],
                   prompt: "Kiểm tra các giá trị không bị thiếu và nằm ngoài tập khóa từ điển hợp lệ `valid_codes`:",
                   codeTemplate:
                         "bad = s.___BLANK___() & ~s.___BLANK___(valid_codes)",
@@ -1569,6 +1719,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-2"],
+                  assesses: ["u-4-2-2"],
                   prompt: "Ép toàn bộ cột sang kiểu số và dừng báo lỗi ngay nếu phát hiện giá trị không phải số:",
                   codeTemplate:
                         "values = pd.___BLANK___(df[col], errors=___BLANK___)",
@@ -1604,6 +1755,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-3"],
+                  assesses: ["u-4-2-3"],
                   prompt: 'Tạo mặt nạ boolean chọn các dòng có tên nghề nghiệp chứa `"ENG"` (coi ô bị thiếu `NaN` là `False`):',
                   codeTemplate:
                         'mask = df["job"].___BLANK___.contains("ENG", ___BLANK___=False)',
@@ -1633,6 +1785,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-3b"],
+                  assesses: ["u-4-2-3b"],
                   prompt: 'Chuyển cột chuỗi `"created_at"` sang kiểu ngày giờ rồi rút lấy số thứ tự ngày trong tuần:',
                   codeTemplate:
                         'df["dow"] = pd.___BLANK___(df["created_at"]).___BLANK___.dayofweek',
@@ -1662,6 +1815,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-4"],
+                  assesses: ["u-4-2-4"],
                   prompt: "Chia biến thu nhập liên tục thành 4 nhóm theo phân vị (tứ phân vị đều số mẫu):",
                   codeTemplate:
                         "bins = pd.___BLANK___(train_income, q=4, labels=[0, 1, 2, 3])",
@@ -1678,6 +1832,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-5"],
+                  assesses: ["u-4-2-5"],
                   prompt: "Tạo cột trễ 1 ngày quá khứ cho bảng doanh số đã sắp xếp theo ngày:",
                   codeTemplate: 'df["prev_sales"] = df["sales"].___BLANK___(1)',
                   answer: "shift",
@@ -1693,6 +1848,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-2-6"],
+                  assesses: ["u-4-2-6"],
                   prompt: 'Định nghĩa cột phân loại có thứ tự logic `"Low" < "Mid" < "High"` để sắp xếp đúng:',
                   codeTemplate:
                         's = pd.___BLANK___(raw, categories=["Low", "Mid", "High"], ___BLANK___=True)',
@@ -1729,6 +1885,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-1"],
+                  assesses: ["u-4-3-1"],
                   prompt: 'Giải mã toàn bộ cột mã số `SCHL` sang nhãn tên chữ theo từ điển tra cứu `dict_values["SCHL"]` (mã không có trong từ điển đổi thành `NaN`):',
                   codeTemplate:
                         'edu_names = df["SCHL"].astype(int).___BLANK___(dict_values["SCHL"])',
@@ -1746,6 +1903,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-1b"],
+                  assesses: ["u-4-3-1b"],
                   prompt: 'Đặt cột `"raw_code"` làm Index để rút ra Series tra cứu sang `"group_code"`:',
                   codeTemplate:
                         'lookup = fod_table.___BLANK___("raw_code")["group_code"]',
@@ -1763,6 +1921,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-2c"],
+                  assesses: ["u-4-3-2c"],
                   prompt: "Đếm tần suất nhãn `[0, 1, 2]` và điền `0` nếu có nhãn vắng mặt hoàn toàn:",
                   codeTemplate:
                         "counts = y.value_counts().___BLANK___([0, 1, 2], ___BLANK___=0)",
@@ -1798,6 +1957,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-3b"],
+                  assesses: ["u-4-3-3b"],
                   prompt: 'Trích nhanh lát cắt dữ liệu tại giá trị `"MGR"` ở tầng `"job"` của `MultiIndex` `summary`:',
                   codeTemplate:
                         'mgr_slice = summary.___BLANK___("MGR", level="job")',
@@ -1815,6 +1975,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-4d"],
+                  assesses: ["u-4-3-4d"],
                   prompt: "Duyệt nhanh từng dòng của DataFrame `metadata` dạng tuple có tên thuộc tính (không kèm cột Index):",
                   codeTemplate:
                         "for row in metadata.___BLANK___(index=False):\n    fold = row.fold",
@@ -1831,6 +1992,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-4b"],
+                  assesses: ["u-4-3-4b"],
                   prompt: 'Nối ngang hai bảng `left_df` và `right_df` theo cột khóa `"user_id"`, giữ toàn bộ hàng của bảng trái:',
                   codeTemplate:
                         'merged = pd.___BLANK___(left_df, right_df, on="user_id", ___BLANK___="left")',
@@ -1860,6 +2022,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-4c", "u-4-1-2"],
+                  assesses: ["u-4-3-4c"],
                   prompt: "Xoay bảng điểm `report_dict` để từng lớp nằm theo hàng rồi làm tròn 4 chữ số thập phân:",
                   codeTemplate:
                         "report_df = pd.DataFrame(report_dict).___BLANK___.___BLANK___(4)",
@@ -1889,6 +2052,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-5"],
+                  assesses: ["u-4-3-5"],
                   prompt: 'Nối tiếp một hàm xử lý bảng tùy biến `drop_outliers(d, col="price")` vào giữa chuỗi lệnh Pandas:',
                   codeTemplate:
                         'res = raw.dropna().___BLANK___(drop_outliers, col="price")',
@@ -1905,6 +2069,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-6b"],
+                  assesses: ["u-4-3-6b"],
                   prompt: "Đọc lần lượt tệp CSV nhiều triệu dòng theo từng khối `100000` dòng một lượt:",
                   codeTemplate:
                         'for part in pd.read_csv("events.csv", ___BLANK___=100000):\n    total += len(part)',
@@ -1922,6 +2087,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-7", "u-4-3-2b"],
+                  assesses: ["u-4-3-2b", "u-4-3-7"],
                   prompt: "Vẽ Top-10 độ quan trọng đặc trưng dưới dạng cột ngang từ `Series` `imp` vào ô `ax[0, 1]`:",
                   codeTemplate:
                         "imp.___BLANK___(10).sort_values().plot.___BLANK___(ax=ax[0, 1])",
@@ -2065,6 +2231,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-1-1b", "u-4-1-3b", "u-4-2-1"],
+                  assesses: ["u-4-1-1b", "u-4-1-3b", "u-4-2-1"],
                   prompt: "Sắp xếp thứ tự đúng quy trình lọc đối tượng lao động trưởng thành, đánh lại Index sạch và tạo bản sao an toàn để thêm cột mới:",
                   correctLines: [
                         'mask = (df["AGEP"] >= 18) & (df["WKHP"] >= 35)',
@@ -2082,6 +2249,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   topic: "pandas_dm",
                   questionType: "concept",
                   prerequisites: ["u-4-3-2", "u-4-3-2b", "u-4-3-2d"],
+                  assesses: ["u-4-3-2", "u-4-3-2b", "u-4-3-2d"],
                   prompt: 'Sắp xếp đúng thứ tự chuỗi lệnh gom nhóm theo học vấn `"SCHL"`, tính trung vị thu nhập `"PERNP"`, trả cột nhóm về cột thường và xuất CSV không kèm Index:',
                   correctLines: [
                         'summary = df.groupby("SCHL").agg(med=("PERNP", "median"))',

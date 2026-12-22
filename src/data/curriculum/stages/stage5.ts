@@ -29,16 +29,15 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   signature:
                         'sns.<plot>(data=df, x="col", y=..., hue="group", ax=axes[0], legend=False)',
                   meaning:
-                        "**Long-form DataFrame (*bảng dạng dài / tidy data*)** là cách tổ chức bảng chuẩn trong Seaborn: **mỗi cột là một biến** (vd: `\"cls\"`, `\"split\"`) và **mỗi hàng là một quan sát riêng lẻ** (vd: 1 mẫu âm thanh).\n" +
-                        "Ngược lại, **Wide-form DataFrame (*bảng dạng rộng*)** giống bảng xoay (*pivot/unstack*), trong đó hàng và cột là giao của các nhóm (vd: hàng là `\"cls\"`, cột là `\"tr\"`, `\"va\"`, ô là số đếm). Seaborn vẫn đọc được wide-form cho một số hàm đơn giản nhưng không gán linh hoạt từng biến theo tên cột như long-form.\n" +
-                        "Hầu hết hàm vẽ Seaborn dùng chung một bộ tham số đọc trực tiếp từ bảng long-form:\n" +
-                        "• `data=df`: truyền toàn bộ `DataFrame` gốc để Seaborn tự tra cứu cột theo tên.\n" +
-                        '• `x="col"` / `y="col"`: truyền **tên cột** (dạng chuỗi) đặt lên trục ngang hoặc trục dọc.\n' +
-                        '• `hue="col2"`: chia tiếp mỗi nhóm theo cột `"col2"`, tự tô màu riêng kèm bảng chú thích (`legend`); đặt `legend=False` để ẩn hộp chú thích thừa khi không cần.\n' +
-                        "• `ax=axes[i]` (hoặc `ax=ax`): gắn biểu đồ vào đúng ô `Axes` đã tạo bằng `plt.subplots(...)` (trong ví dụ dưới dùng `sns.countplot` để đếm số hàng của từng nhãn — sẽ học chi tiết ở thẻ `5.1.1`).",
-                  why: "Nếu dùng `plt.bar` hoặc `.plot.bar()`, bạn phải tự `groupby`, `unstack` sang bảng wide-form rồi vẽ từng nhóm màu. Với bảng long-form, Seaborn nhận trực tiếp `data=df, x=..., hue=...` để tự gom nhóm, tô màu và vẽ lên đúng `ax=` chỉ trong một lệnh.",
+                        "**Long-form DataFrame (*tidy data*)** là chuẩn dữ liệu của Seaborn: **mỗi cột là một biến** (`\"cls\"`, `\"split\"`) và **mỗi hàng là một quan sát**.\n" +
+                        "Hầu hết hàm Seaborn đọc bảng long-form qua bộ tham số chung:\n" +
+                        "• `data=df`: bảng `DataFrame` gốc.\n" +
+                        '• `x="col"` / `y="col"`: **tên cột** đặt lên trục X/Y.\n' +
+                        '• `hue="col2"`: chia nhóm màu kèm chú thích (`legend=False` để ẩn chú thích thừa).\n' +
+                        "• `ax=axes[i]`: vẽ vào đúng ô `Axes` của `plt.subplots(...)`.",
+                  why: "Với bảng long-form, Seaborn tự gom nhóm, tô màu và vẽ lên đúng `ax=` trong một lệnh thay vì phải `groupby().unstack()` thủ công.",
                   dataMechanism:
-                        'Bảng long-form `df` gồm 4 hàng × 2 cột (`"cls"`, `"split"`) được biến đổi qua `groupby(["cls", "split"]).size().unstack(fill_value=0)` để đối chiếu với bảng wide-form `3 × 2`. Đồng thời `plt.subplots(1, 2)` tạo 2 ô `axes[0]` và `axes[1]`: `axes[0]` vẽ `sns.countplot` tách màu theo `hue="split"` (kèm legend mặc định), còn `axes[1]` đặt `hue="cls"` kèm `legend=False` để tô màu từng lớp mà không lặp chú thích.',
+                        'Bảng long-form `df` (`4×2`) được đối chiếu với `wide = groupby(...).unstack()` (`3×2`). Trên lưới `1×2`, `axes[0]` vẽ `sns.countplot` tách màu `hue="split"`, còn `axes[1]` dùng `hue="cls"` kèm `legend=False`.',
                   exampleFromNotebook:
                         "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
                         "df = pd.DataFrame({\n" +
@@ -75,8 +74,10 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         '• Ô phải (`axes[1]`): tô màu từng `"cls"` bằng `hue="cls"` và ẩn legend thừa nhờ `legend=False`.',
                   exampleImage: "./charts/u-5-1-0.png",
                   beginnerGotcha:
-                        '1) Truyền nhầm bảng `wide` đã xoay cột vào hàm nhận long-form (như `data=wide, x="cls", hue="split"`) sẽ báo `ValueError` vì `"cls"` đã thành index còn `"split"` thành tên cột.\n' +
-                        '2) Tham số `x=`, `y=`, `hue=` nhận **tên cột** (chuỗi như `"cls"`), không nhận giá trị bên trong cột (như `"dog"`).',
+                        '1) Truyền nhầm bảng `wide` đã xoay cột vào hàm nhận long-form (`data=wide, x="cls"`) sẽ báo `ValueError` vì `"cls"` đã thành index.\n' +
+                        '2) Tham số `x=`, `y=`, `hue=` nhận **tên cột** (`"cls"`), không nhận giá trị bên trong cột (`"dog"`).',
+                  advancedNote:
+                        "**Wide-form DataFrame** giống bảng xoay (`pivot`/`unstack`), nơi hàng và cột là giao của các nhóm (hàng `" + '\"cls\"' + "`, cột `" + '\"tr\"' + "`, `" + '\"va\"' + "`). Seaborn vẫn đọc được wide-form cho một số hàm đơn giản nhưng không ánh xạ linh hoạt từng biến theo tên cột như long-form.",
                   realWorldLink:
                         "Nền tảng chung để gọi mọi biểu đồ EDA Seaborn như `sns.countplot(...)` (`us` C7) trên lưới `plt.subplots`.",
             },
@@ -381,18 +382,12 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   signature:
                         'sns.relplot(data=df, x="hours", y="score", hue="group", col="split", kind="scatter")',
                   meaning:
-                        "• **Vấn đề:** Các hàm vừa học (`countplot`, `histplot`, `kdeplot`, `boxplot`, `barplot`, `scatterplot`, `lineplot`) đều là **hàm Axes-level** — mỗi lệnh chỉ vẽ vào **một ô `Axes` đơn lẻ** (qua `ax=...`) và **trả về `Axes`**. Nếu muốn tách cùng một kiểu biểu đồ thành nhiều ô con theo từng nhóm (vd: ô `\"train\"` bên cạnh ô `\"val\"`), dùng hàm Axes-level sẽ phải tự tạo `plt.subplots(...)`, lọc bảng và gọi vẽ lặp lại cho từng ô.\n" +
-                        "• **Kiến trúc 2 tầng (`seaborn.pydata.org`):**\n" +
-                        "  1) **Axes-level:** vẽ lên một Matplotlib `Axes` và trả về `Axes`; dùng khi muốn tự ghép nhiều biểu đồ *khác loại* vào lưới `plt.subplots`.\n" +
-                        "  2) **Figure-level (`relplot`, `displot`, `catplot`):** tự quản lý **toàn bộ `Figure`** qua một lưới **`FacetGrid`** (chứa mảng các `Axes` con ở thuộc tính `.axes`) và trả về chính **`FacetGrid`** đó; hộp chú thích (`legend`) mặc định được đặt gọn ở bên ngoài vùng ô vẽ.\n" +
-                        "• **3 họ Figure-level & tham số `kind=`:**\n" +
-                        '  - `sns.relplot(..., kind=...)` (quan hệ): mặc định `kind="scatter"` (`scatterplot`), đổi `kind="line"` (`lineplot`).\n' +
-                        '  - `sns.displot(..., kind=...)` (phân bố): mặc định `kind="hist"` (`histplot`), đổi `kind="kde"` (`kdeplot`) hoặc `"ecdf"`.\n' +
-                        '  - `sns.catplot(..., kind=...)` (phân loại): mặc định `kind="strip"` (tương ứng `sns.stripplot` — vẽ từng điểm rời tránh che lấp nhau), đổi `"box"` (`boxplot`), `"bar"` (`barplot`), `"count"` (`countplot`), `"violin"` (tương ứng `sns.violinplot` — kết hợp hộp thống kê và đường cong mật độ đối xứng).\n' +
-                        '• **Chia ô tự động (`col=` / `row=`):** truyền tên cột phân loại vào `col="..."` (tách theo cột ngang) và/hoặc `row="..."` (tách theo hàng dọc) — Seaborn tự tạo đủ số ô, tự đồng bộ thang trục và gắn tiêu đề cho từng ô. Khi muốn quét nhanh biểu đồ phân tán từng cặp của *mọi* cột số trong bảng, Seaborn còn cung cấp **`sns.pairplot(df, hue=...)`** dựng cả lưới `k × k` dựa trên `PairGrid`.',
-                  why: "Khi cần đối chiếu cùng một kiểu biểu đồ qua nhiều phân nhóm (`train` vs `val`, hay từng phân khúc), hàm Figure-level kèm `col=`/`row=` giúp dựng cả lưới nhiều ô có trục đồng bộ và một legend dùng chung chỉ bằng một lệnh.",
+                        "• **Vấn đề:** Các hàm `countplot`, `histplot`, `boxplot`, `scatterplot`... là **hàm Axes-level** — mỗi lệnh chỉ vẽ vào **một ô `Axes`** (qua `ax=...`) và trả về `Axes`. Khi muốn tách cùng một kiểu biểu đồ thành nhiều ô theo nhóm (`train` vs `val`), ta phải tự tạo lưới `plt.subplots` và lặp.\n" +
+                        "• **Hàm Figure-level (`relplot`, `catplot`...):** tự quản lý **toàn bộ `Figure`** qua lưới **`FacetGrid`** (chứa các ô con tại `.axes`), tự đồng bộ thang trục và đặt một hộp chú thích chung bên ngoài.\n" +
+                        '• **Chia ô tự động (`col=` / `row=`):** truyền tên cột phân loại vào `col="..."` (tách theo cột) hoặc `row="..."` (tách theo hàng) kết hợp `kind=` (`"scatter"`/`"line"` ở `relplot`; `"box"`/`"bar"`/`"count"` ở `catplot`). Khi cần quét nhanh cặp tán xạ của *mọi* cột số, dùng **`sns.pairplot(df, hue=...)`**.',
+                  why: "Dựng cả lưới nhiều ô đồng bộ trục và một legend dùng chung chỉ bằng một lệnh.",
                   dataMechanism:
-                        '`sns.relplot(data=df, x="hours", y="score", hue="group", col="split", kind="scatter", height=3, aspect=1.05)` khởi tạo một `FacetGrid` gồm `1` hàng × `2` cột ô (`g.axes.shape == (1, 2)`) ứng với `split = train` và `split = val`, vẽ từng điểm `(hours, score)` tô màu theo `group` và đặt một legend chung bên phải.',
+                        '`sns.relplot(data=df, x="hours", y="score", hue="group", col="split", kind="scatter", height=3, aspect=1.05)` tạo `FacetGrid` `1×2` (`g.axes.shape == (1, 2)`) ứng với `train` và `val`, đặt một legend chung bên phải.',
                   exampleFromNotebook:
                         "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
                         "df = pd.DataFrame({\n" +
@@ -415,8 +410,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "• Một hộp chú thích `group` dùng chung được đặt gọn ở bên ngoài phía phải.",
                   exampleImage: "./charts/u-5-1-4.png",
                   beginnerGotcha:
-                        "1) Không truyền `ax=` vào `relplot`, `displot` hay `catplot` — chúng là hàm Figure-level nên sẽ phát `UserWarning` và tự tạo `Figure`/`FacetGrid` mới (bỏ qua `ax=`). Muốn vẽ vào `axes[i]` của `plt.subplots`, hãy dùng hàm Axes-level (`scatterplot`, `histplot`, `boxplot`...).\n" +
-                        "2) `sns.heatmap` chỉ có dạng Axes-level, không thuộc 3 họ Figure-level.",
+                        "Không truyền `ax=` vào `relplot`, `displot` hay `catplot` — chúng là hàm Figure-level nên sẽ phát `UserWarning` và bỏ qua `ax=`. Muốn ghép nhiều biểu đồ *khác loại* vào `plt.subplots`, hãy dùng hàm Axes-level (`scatterplot`, `histplot`...).",
+                  advancedNote:
+                        "• 3 họ Figure-level đầy đủ: `relplot` (`scatter`, `line`), `displot` (`hist`, `kde`, `ecdf`), và `catplot` (`strip`, `box`, `bar`, `count`, `violin`).\n• `sns.pairplot` xây dựng trên `PairGrid`, còn `sns.heatmap` chỉ có bản Axes-level.",
                   realWorldLink:
                         "Áp dụng trực tiếp kiến trúc `seaborn.pydata.org` để chọn đúng giữa hàm Axes-level (ghép `plt.subplots`) và Figure-level (`relplot`, `displot`, `catplot` với `col=`/`row=`).",
             },
@@ -430,6 +426,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-5-1-0", "u-5-1-1"],
+                  assesses: ["u-5-1-1"],
                   prompt: 'Chuyện gì xảy ra khi gọi `sns.countplot(data=df, x="class", y="count")`?',
                   options: [
                         "Tự động gộp hai cột rồi chuyển sang biểu đồ nhiệt hai chiều",
@@ -448,6 +445,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "confusable",
                   prerequisites: ["u-5-1-1", "u-5-1-1b", "u-5-1-1c"],
+                  assesses: ["u-5-1-1", "u-5-1-1b", "u-5-1-1c"],
                   prompt: "Chọn tất cả phát biểu đúng khi chọn biểu đồ cho 1 biến trong EDA:",
                   options: [
                         '`sns.countplot` dùng cho cột phân loại rời rạc (ví dụ `"dog"`, `"car"`) để đếm số dòng mỗi nhãn',
@@ -468,6 +466,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "spot_bug",
                   prerequisites: ["u-5-1-3"],
+                  assesses: ["u-5-1-3"],
                   prompt: 'Vì sao vẽ ma trận nhầm lẫn đã chia tỷ lệ hàng `cm_norm` với `sns.heatmap(cm_norm, annot=True, fmt="d")` lại bị `ValueError`?',
                   options: [
                         "Tham số `annot=True` không tương thích với đối tượng `Axes` của Matplotlib",
@@ -486,6 +485,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "confusable",
                   prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-2", "u-5-1-2c"],
+                  assesses: ["u-5-1-2", "u-5-1-2c"],
                   prompt: "Chọn tất cả phát biểu đúng về `sns.boxplot` và `sns.barplot`:",
                   options: [
                         "`sns.boxplot` hiển thị trung vị (median), khoảng tứ phân vị IQR và các điểm ngoại lệ",
@@ -505,6 +505,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "confusable",
                   prerequisites: ["u-5-1-2b", "u-5-1-2d"],
+                  assesses: ["u-5-1-2b", "u-5-1-2d"],
                   prompt: "Khi nào nên ưu tiên `sns.scatterplot` thay vì `sns.lineplot`?",
                   options: [
                         "Khi xem tương quan giữa hai biến rời rạc không theo thứ tự `x`",
@@ -523,6 +524,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "confusable",
                   prerequisites: ["u-5-1-3"],
+                  assesses: ["u-5-1-3"],
                   prompt: "Tham số nào bật việc in giá trị số lên giữa mỗi ô của `sns.heatmap(...)`?",
                   options: [
                         "annot=True",
@@ -563,6 +565,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "concept",
                   prerequisites: ["u-5-1-0", "u-5-1-1"],
+                  assesses: ["u-5-1-1"],
                   prompt: 'Vẽ biểu đồ đếm số lượng từng lớp `"class"` tách màu riêng theo từng lớp (tắt hộp chú thích thừa) vào ô trái `axes[0]`:',
                   codeTemplate:
                         'sns.___BLANK___(data=metadata, x="class", ___BLANK___="class", legend=False, ax=axes[0])',
@@ -598,6 +601,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "concept",
                   prerequisites: ["u-5-1-1b"],
+                  assesses: ["u-5-1-1b"],
                   prompt: 'Vẽ biểu đồ tần suất theo khoảng cho biến số liên tục `"duration"` và vẽ đè thêm đường mật độ mượt lên trên:',
                   codeTemplate:
                         'sns.___BLANK___(data=df, x="duration", ___BLANK___=True)',
@@ -628,6 +632,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "concept",
                   prerequisites: ["u-5-1-3"],
+                  assesses: ["u-5-1-3"],
                   prompt: "Hiển thị ma trận nhầm lẫn chuẩn hóa `cm_norm` kèm số tỷ lệ 2 chữ số thập phân trong từng ô:",
                   codeTemplate:
                         'sns.heatmap(cm_norm, ___BLANK___=True, ___BLANK___=".2f", cmap="Greens", ax=ax)',
@@ -657,6 +662,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "concept",
                   prerequisites: ["u-5-1-0", "u-5-1-2"],
+                  assesses: ["u-5-1-2"],
                   prompt: "Vẽ biểu đồ hộp so sánh phân bố thời lượng trên trục tung `duration` theo từng lớp `class_name` và chia màu theo `split`:",
                   codeTemplate:
                         'sns.___BLANK___(data=df, x="class_name", ___BLANK___="duration", hue="split")',
@@ -686,6 +692,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "concept",
                   prerequisites: ["u-5-1-0", "u-5-1-2b"],
+                  assesses: ["u-5-1-0", "u-5-1-2b"],
                   prompt: "Vẽ biểu đồ phân tán thể hiện quan hệ giữa hai biến số `hours` và `score` lấy từ bảng `df`, tô màu theo `group`:",
                   codeTemplate:
                         'sns.___BLANK___(___BLANK___=df, x="hours", y="score", hue="group")',
@@ -753,6 +760,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   topic: "seaborn_viz",
                   questionType: "concept",
                   prerequisites: ["u-5-1-0", "u-5-1-1"],
+                  assesses: ["u-5-1-1"],
                   prompt: 'Sắp xếp thứ tự đúng để tạo khung vẽ Matplotlib, vẽ biểu đồ đếm số lượng từng `"class"` tách màu theo `"split"` và gắn tiêu đề cho trục `ax`:',
                   correctLines: [
                         "fig, ax = plt.subplots(figsize=(8, 4))",

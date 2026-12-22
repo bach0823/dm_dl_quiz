@@ -4,13 +4,16 @@ import {
   ArrowLeft,
   ArrowRight,
   Award,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Code2,
   GripVertical,
   HelpCircle,
   Moon,
+  Play,
   RefreshCw,
   RotateCcw,
   Sun,
@@ -24,6 +27,7 @@ import {
 } from '../data/annotatedNotebooks';
 import { groupLinesIntoBlocks } from '../data/annotatedBlocks';
 import { EXTRACTED_NOTEBOOKS } from '../data/extractedNotebooks';
+import { runCodePracticeTests, type CodePracticeRunSummary } from '../lib/pythonMiniRunner';
 import {
   ALL_WALKTHROUGHS,
   DIFFICULTY_META,
@@ -92,6 +96,7 @@ const STEP_BADGE: Record<LessonStep['kind'], string> = {
   mcq: 'Trắc nghiệm',
   fill_blank: 'Điền khuyết cú pháp',
   reorder: 'Sắp xếp thứ tự code',
+  code_practice: 'Tự viết code',
 };
 
 function normalizeToken(value: string): string {
@@ -237,6 +242,9 @@ export function LessonPlayer({
   } | null>(null);
   const [localMcqChecked, setLocalMcqChecked] = useState<number | null>(null);
   const [localMultiMcqChecked, setLocalMultiMcqChecked] = useState<number[] | null>(null);
+  const [codeDraft, setCodeDraft] = useState('');
+  const [codeRunResult, setCodeRunResult] = useState<CodePracticeRunSummary | null>(null);
+  const [showCodeSolution, setShowCodeSolution] = useState(false);
 
   useEffect(() => {
     setReviewSteps(null);
@@ -326,6 +334,17 @@ export function LessonPlayer({
       setLocalMultiStatuses([]);
       setLocalFillChecked(null);
     }
+    if (currentStep?.kind === 'code_practice') {
+      const saved = fillAnswers[currentStep.question.id];
+      const initialCode = saved?.value ?? currentStep.question.starterCode;
+      setCodeDraft(initialCode);
+      setCodeRunResult(saved ? runCodePracticeTests(initialCode, currentStep.question.testCases) : null);
+      setShowCodeSolution(false);
+    } else {
+      setCodeDraft('');
+      setCodeRunResult(null);
+      setShowCodeSolution(false);
+    }
   }, [lesson.id, stepIdx, currentStep?.key, reviewSteps]);
 
   useEffect(() => {
@@ -354,10 +373,13 @@ export function LessonPlayer({
     setLocalMcqChecked(null);
     setLocalMultiMcqChecked(null);
     setLocalFillChecked(null);
+    setCodeDraft('');
+    setCodeRunResult(null);
+    setShowCodeSolution(false);
   };
 
   const isQuizStepCorrect = (
-    step: Extract<LessonStep, { kind: 'mcq' | 'fill_blank' | 'reorder' }>,
+    step: Extract<LessonStep, { kind: 'mcq' | 'fill_blank' | 'reorder' | 'code_practice' }>,
     nextMcq: Record<string, number>,
     nextFill: Record<string, { value: string; isCorrect: boolean }>
   ): boolean | null => {
@@ -371,30 +393,31 @@ export function LessonPlayer({
     return ans.isCorrect;
   };
 
+  const getQuestionAssessedIds = (q: {
+    assesses?: string[];
+    prerequisites?: string[];
+  }): string[] =>
+    q.assesses && q.assesses.length > 0 ? q.assesses : (q.prerequisites ?? []);
+
   const syncPrereqMasteryFromQuiz = (
-    prereqs: string[] | undefined,
+    assessedIds: string[] | undefined,
     isCorrect: boolean,
     nextMcq: Record<string, number>,
     nextFill: Record<string, { value: string; isCorrect: boolean }>
   ) => {
-    if (!prereqs || prereqs.length === 0) return;
+    if (!assessedIds || assessedIds.length === 0) return;
     if (!isCorrect) {
-      // If a question cites multiple prerequisites, avoid demoting already-mastered foundational cards
-      // unless all cited cards are mastered (then demote the primary/last target card).
-      const targets = prereqs.filter(
+      const targets = assessedIds.filter(
         (id) => normalizeMasteryStatus(flashcardMastery[id]) !== 'mastered'
       );
-      const toDemote = targets.length > 0 ? targets : [prereqs[prereqs.length - 1]];
+      const toDemote = targets.length > 0 ? targets : [assessedIds[assessedIds.length - 1]];
       for (const cardId of toDemote) {
         onSetFlashcardMastery(cardId, 'needs_review');
       }
       return;
     }
 
-    // Only auto-evaluate mastery promotion for the primary target card of a question
-    // (or single prerequisite), never bulk-promoting multiple prerequisite cards at once.
-    const primaryTargets =
-      prereqs.length === 1 ? prereqs : [prereqs[prereqs.length - 1]];
+    const primaryTargets = assessedIds;
 
     for (const cardId of primaryTargets) {
       const current = normalizeMasteryStatus(flashcardMastery[cardId]);
@@ -403,7 +426,7 @@ export function LessonPlayer({
       const cardQuizSteps = lesson.steps.filter(
         (s): s is Extract<LessonStep, { kind: 'mcq' | 'fill_blank' | 'reorder' }> =>
           (s.kind === 'mcq' || s.kind === 'fill_blank' || s.kind === 'reorder') &&
-          Boolean(s.question.prerequisites?.includes(cardId))
+          getQuestionAssessedIds(s.question).includes(cardId)
       );
 
       const results = cardQuizSteps.map((s) => isQuizStepCorrect(s, nextMcq, nextFill));
@@ -423,6 +446,14 @@ export function LessonPlayer({
         onSetFlashcardMastery(cardId, 'understood');
       }
     }
+  };
+
+  const toggleCardBookmark = (cardId: string) => {
+    const currentNorm = normalizeMasteryStatus(flashcardMastery[cardId]);
+    onSetFlashcardMastery(
+      cardId,
+      currentNorm === 'needs_review' ? 'viewed' : 'needs_review'
+    );
   };
 
   const advanceStep = (explicitCardStatus?: FlashcardMasteryStatus) => {
@@ -466,7 +497,11 @@ export function LessonPlayer({
   };
 
   const quizSteps = activeSteps.filter(
-    (s) => s.kind === 'mcq' || s.kind === 'fill_blank' || s.kind === 'reorder'
+    (s) =>
+      s.kind === 'mcq' ||
+      s.kind === 'fill_blank' ||
+      s.kind === 'reorder' ||
+      s.kind === 'code_practice'
   );
   const correctQuizCount = quizSteps.filter((s) => {
     if (s.kind === 'mcq') return mcqAnswers[s.question.id] === s.question.correctIndex;
@@ -488,7 +523,9 @@ export function LessonPlayer({
       const fillIds: string[] = [];
       for (const s of missedQuizSteps) {
         if (s.kind === 'mcq') mcqIds.push(s.question.id);
-        else if (s.kind === 'fill_blank' || s.kind === 'reorder') fillIds.push(s.question.id);
+        else if (s.kind === 'fill_blank' || s.kind === 'reorder' || s.kind === 'code_practice') {
+          fillIds.push(s.question.id);
+        }
       }
       onClearMissedAnswers(mcqIds, fillIds);
       setReviewSteps([...missedQuizSteps]);
@@ -606,6 +643,18 @@ export function LessonPlayer({
                   </div>
                 );
               }
+              if (step.kind === 'code_practice') {
+                return (
+                  <div key={step.key} className="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 text-sm">
+                    <p className="font-semibold text-slate-900">
+                      {renderInlinePrompt(step.question.prompt)}
+                    </p>
+                    <div className="mt-2">
+                      <CodeBlock code={step.question.solutionCode} showLineNumbers compact />
+                    </div>
+                  </div>
+                );
+              }
               return null;
             })}
           </div>
@@ -664,7 +713,7 @@ export function LessonPlayer({
       setLocalFillChecked(res);
       onAnswerFill(currentStep.question.id, res.value, res.isCorrect);
       syncPrereqMasteryFromQuiz(
-        currentStep.question.prerequisites,
+        getQuestionAssessedIds(currentStep.question),
         res.isCorrect,
         mcqAnswers,
         { ...fillAnswers, [currentStep.question.id]: res }
@@ -682,7 +731,7 @@ export function LessonPlayer({
     setLocalFillChecked(res);
     onAnswerFill(currentStep.question.id, res.value, res.isCorrect);
     syncPrereqMasteryFromQuiz(
-      currentStep.question.prerequisites,
+      getQuestionAssessedIds(currentStep.question),
       res.isCorrect,
       mcqAnswers,
       { ...fillAnswers, [currentStep.question.id]: res }
@@ -778,12 +827,33 @@ export function LessonPlayer({
                   const status = normalizeMasteryStatus(flashcardMastery[currentStep.card.id]);
                   const meta = MASTERY_META[status];
                   return (
-                    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.pillClass}`}>
-                      {meta.label}
-                    </span>
+                    <>
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.pillClass}`}>
+                        {meta.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => toggleCardBookmark(currentStep.card.id)}
+                        aria-pressed={status === 'needs_review'}
+                        aria-label={status === 'needs_review' ? 'Bỏ đánh dấu cần ôn' : 'Đánh dấu cần ôn'}
+                        title={status === 'needs_review' ? 'Đang đánh dấu Cần ôn (bấm để bỏ)' : 'Đánh dấu Cần ôn (Bookmark)'}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition ${
+                          status === 'needs_review'
+                            ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                        }`}
+                      >
+                        <Bookmark
+                          className={`h-3.5 w-3.5 ${
+                            status === 'needs_review' ? 'fill-amber-500 text-amber-600' : ''
+                          }`}
+                        />
+                        <span>{status === 'needs_review' ? 'Đã lưu ôn' : 'Cần ôn'}</span>
+                      </button>
+                    </>
                   );
                 })()}
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                <span className="hidden items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 sm:inline-flex">
                   Kiến thức cần nắm
                 </span>
               </div>
@@ -888,6 +958,20 @@ export function LessonPlayer({
                 </div>
               </div>
 
+              {currentStep.card.advancedNote && (
+                <details
+                  key={`${currentStep.card.id}-adv`}
+                  className="rounded-r-xl border-l-4 border-violet-400 bg-violet-50/60 px-3.5 py-2"
+                >
+                  <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-violet-800">
+                    Mở rộng &amp; Ghi chú nâng cao (tùy chọn)
+                  </summary>
+                  <div className="mt-1.5 text-violet-950">
+                    {renderStructuredCardText(currentStep.card.advancedNote)}
+                  </div>
+                </details>
+              )}
+
               {currentStep.card.realWorldLink && (() => {
                 const { cleanText, refs } = parseRealWorldLink(currentStep.card.realWorldLink);
                 const visibleRefs =
@@ -946,34 +1030,29 @@ export function LessonPlayer({
             </div>
           </div>
 
-          <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-md backdrop-blur-sm">
+          <div className="sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-3 py-2.5 shadow-md backdrop-blur-sm sm:px-4 sm:py-3">
             <button
               type="button"
               disabled={stepIdx === 0}
               onClick={handlePrev}
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:text-sm"
+              aria-label="Bước trước"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 sm:px-3.5 sm:text-sm"
             >
-              Bước trước
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Bước trước</span>
             </button>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => advanceStep('needs_review')}
-                className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 sm:text-sm"
-              >
-                Cần ôn lại
-              </button>
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => advanceStep('viewed')}
-                className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:text-sm"
+                className="whitespace-nowrap rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:text-sm"
               >
                 Đã xem
               </button>
               <button
                 type="button"
                 onClick={() => advanceStep('understood')}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 sm:text-sm"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 sm:px-4 sm:text-sm"
               >
                 <span>Đã hiểu, tiếp tục</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1266,7 +1345,7 @@ export function LessonPlayer({
                     setLocalMcqChecked(storedVal);
                     onAnswerMcq(currentStep.question.id, storedVal);
                     syncPrereqMasteryFromQuiz(
-                      currentStep.question.prerequisites,
+                      getQuestionAssessedIds(currentStep.question),
                       allCorrect,
                       { ...mcqAnswers, [currentStep.question.id]: storedVal },
                       fillAnswers
@@ -1277,7 +1356,7 @@ export function LessonPlayer({
                   setLocalMcqChecked(pendingOption);
                   onAnswerMcq(currentStep.question.id, pendingOption);
                   syncPrereqMasteryFromQuiz(
-                    currentStep.question.prerequisites,
+                    getQuestionAssessedIds(currentStep.question),
                     pendingOption === currentStep.question.correctIndex,
                     { ...mcqAnswers, [currentStep.question.id]: pendingOption },
                     fillAnswers
@@ -1595,7 +1674,7 @@ export function LessonPlayer({
                   const val = reorderLines.join('\n');
                   onAnswerFill(currentStep.question.id, val, isCorrect);
                   syncPrereqMasteryFromQuiz(
-                    currentStep.question.prerequisites,
+                    getQuestionAssessedIds(currentStep.question),
                     isCorrect,
                     mcqAnswers,
                     { ...fillAnswers, [currentStep.question.id]: { value: val, isCorrect } }
@@ -1860,6 +1939,227 @@ export function LessonPlayer({
                 <ArrowRight className="h-4 w-4" />
               </button>
             )}
+          </div>
+        </div>
+      )}
+      {currentStep.kind === 'code_practice' && (
+        <div className="space-y-4">
+          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-3 flex flex-wrap items-center gap-1.5">
+              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${NOTEBOOK_META[currentStep.question.notebookId].badgeClass}`}>
+                {NOTEBOOK_META[currentStep.question.notebookId].label}
+              </span>
+              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_META[currentStep.question.difficulty].pillClass}`}>
+                {DIFFICULTY_META[currentStep.question.difficulty].label}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <Code2 className="h-3.5 w-3.5" />
+                <span>Thực hành tự viết code</span>
+              </span>
+            </div>
+
+            <h3 className="text-base font-bold leading-relaxed text-slate-900 sm:text-lg">
+              {renderInlinePrompt(currentStep.question.prompt)}
+            </h3>
+
+            <div className="mt-4">
+              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Trình soạn thảo Python
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowHint((v) => !v)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span>{showHint ? 'Ẩn gợi ý' : 'Gợi ý'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCodeDraft(currentStep.question.starterCode);
+                      setCodeRunResult(null);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Khôi phục khung mẫu</span>
+                  </button>
+                </div>
+              </div>
+
+              <textarea
+                aria-label="Trình soạn thảo code Python"
+                value={codeDraft}
+                onChange={(e) => setCodeDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const target = e.currentTarget;
+                    const start = target.selectionStart;
+                    const end = target.selectionEnd;
+                    const nextVal = codeDraft.slice(0, start) + '    ' + codeDraft.slice(end);
+                    setCodeDraft(nextVal);
+                    requestAnimationFrame(() => {
+                      target.selectionStart = start + 4;
+                      target.selectionEnd = start + 4;
+                    });
+                  }
+                }}
+                spellCheck={false}
+                rows={8}
+                className="w-full rounded-2xl border border-slate-700 bg-slate-950 p-4 font-mono text-sm leading-relaxed text-emerald-200 focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            {showHint && (
+              <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-sm text-sky-950">
+                <strong>Gợi ý:</strong> {renderInlinePrompt(currentStep.question.hint)}
+              </div>
+            )}
+
+            <div className="mt-4 space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Bộ kiểm thử tự động ({currentStep.question.testCases.length} test cases)
+              </div>
+              {codeRunResult ? (
+                <div className="space-y-2">
+                  <div
+                    className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-bold ${
+                      codeRunResult.allPassed
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                        : 'border-rose-300 bg-rose-50 text-rose-900'
+                    }`}
+                  >
+                    {codeRunResult.allPassed ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    ) : (
+                      <XCircle className="h-4 w-4 text-rose-600" />
+                    )}
+                    <span>
+                      Đạt {codeRunResult.passedCount}/{codeRunResult.totalCount} test cases
+                      {codeRunResult.allPassed ? ' — Tuyệt vời!' : ' — Hãy kiểm tra lại logic bên dưới'}
+                    </span>
+                  </div>
+
+                  {codeRunResult.results.map((r, i) => (
+                    <div
+                      key={i}
+                      className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+                        r.passed
+                          ? 'border-emerald-200 bg-emerald-50/50 text-emerald-950'
+                          : 'border-rose-200 bg-rose-50/50 text-rose-950'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                        <span>
+                          {r.passed ? '✓' : '✗'} {r.label}
+                        </span>
+                        <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px] text-slate-800">
+                          {currentStep.question.testCases[i]?.setupCode
+                            ? `${currentStep.question.testCases[i].setupCode} → ${r.callCode}`
+                            : r.callCode}
+                        </code>
+                      </div>
+                      <div className="mt-1 grid gap-1 font-mono text-[11px] sm:grid-cols-2">
+                        <div>Kỳ vọng: <strong>{r.expectedText}</strong></div>
+                        <div>Thực tế: <strong>{r.actualText}</strong></div>
+                      </div>
+                      {r.stdout && (
+                        <div className="mt-1 font-mono text-[11px] text-slate-600">
+                          stdout: {r.stdout}
+                        </div>
+                      )}
+                      {r.error && (
+                        <div className="mt-1 font-mono text-[11px] text-rose-700">
+                          {r.error}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
+                    {renderInlinePrompt(currentStep.question.explanation)}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowCodeSolution((v) => !v)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
+                  >
+                    {showCodeSolution ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                    <span>{showCodeSolution ? 'Ẩn lời giải tham khảo' : 'Xem lời giải tham khảo'}</span>
+                  </button>
+
+                  {showCodeSolution && (
+                    <div className="mt-2">
+                      <CodeBlock code={currentStep.question.solutionCode} showLineNumbers compact />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {currentStep.question.testCases.map((tc, i) => (
+                    <div key={i} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+                      <div className="font-semibold text-slate-800">{tc.label}</div>
+                      {tc.setupCode && (
+                        <code className="mt-1 block font-mono text-[11px] text-slate-600">Đầu vào: {tc.setupCode}</code>
+                      )}
+                      <code className="mt-0.5 block font-mono text-[11px] text-blue-700">{tc.callCode}</code>
+                      <div className="mt-0.5 font-mono text-[11px] text-slate-600">
+                        → {tc.expectedError ? `Lỗi ${tc.expectedError}` : JSON.stringify(tc.expected)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="sticky bottom-0 z-10 flex items-center justify-between gap-2 rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-3 shadow-md backdrop-blur-sm">
+            <button
+              type="button"
+              disabled={stepIdx === 0}
+              onClick={handlePrev}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            >
+              Bước trước
+            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!codeDraft.trim()}
+                onClick={() => {
+                  const summary = runCodePracticeTests(codeDraft, currentStep.question.testCases);
+                  setCodeRunResult(summary);
+                  onAnswerFill(currentStep.question.id, codeDraft, summary.allPassed);
+                  syncPrereqMasteryFromQuiz(
+                    getQuestionAssessedIds(currentStep.question),
+                    summary.allPassed,
+                    mcqAnswers,
+                    { ...fillAnswers, [currentStep.question.id]: { value: codeDraft, isCorrect: summary.allPassed } }
+                  );
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:bg-slate-300"
+              >
+                <Play className="h-4 w-4" />
+                <span>Chạy kiểm thử</span>
+              </button>
+
+              {codeRunResult?.allPassed && (
+                <button
+                  type="button"
+                  onClick={() => advanceStep()}
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-slate-800"
+                >
+                  <span>{stepIdx + 1 >= activeSteps.length ? 'Hoàn thành bài' : 'Tiếp tục'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
