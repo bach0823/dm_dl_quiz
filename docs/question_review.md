@@ -68,6 +68,12 @@ No card-based lesson has more than five trailing questions. Lesson 0.9 is cardle
 - No browser-based quiz interaction or real-learner test was performed; Python execution verifies behavior, not learner comprehension.
 - The existing 98-card title-to-content review queue from the strict audit was not addressed by this question-review task.
 
+### Targeted Stage 0 follow-up (2026-12-23)
+
+The three requested questions were retained. `q-0-1-1-core` now starts directly with the variable scenario instead of a leading cue. `q-0-2-2c-pass` now requires tracking the `pass` branch and the statement after the conditional across three states; its string-based trace avoids using list methods before their lesson. `q-0-4-6e-encoding` now compares `utf-8` and `utf-8-sig` reads of a BOM-bearing file and closes file handles explicitly, avoiding a forward reference to the later `with` card. No card or UI content changed.
+
+`node scripts/run_stage0_question_snippets.mjs --only q-0-2-2c-pass q-0-4-6e-encoding` executed both snippets: the pass trace printed `checked|READY|checked|retry|checked|`, and the BOM trace printed `False False 5 4`, matching the selected answers. `q-0-1-1-core` has no code snippet; its prompt/options were checked against the five values directly. The final strict audit reports `forwardRefs=0`.
+
 ## Stage 1 — Python Intermediate, OOP & Concurrency
 
 ### Counts and changes
@@ -135,3 +141,13 @@ No card-based lesson has more than five trailing questions. The cardless 1.9 mod
 
 - `fb-1-3-6` remains unverified at runtime in this environment because `pytest` is not installed; the intended `pytest.approx` expression was not substituted with a fake implementation.
 - No browser-based learner interaction or real-learner study was performed; code execution confirms runtime behavior, not learner comprehension.
+
+### Targeted Stage 1 follow-up (2026-12-23)
+
+Question counts remain 73 MCQs, 34 fill blanks, 4 reorders and 6 code practices (117 total); no questions were added or deleted. Five of the 90 legacy questions were revised in place (`q-1-5-1-b`, `q-1-4-3e-a`, `fb-1-4-3e`, `ro-1-1-1`, `ro-1-3-1h`); the other 85 were classified Giữ with an ID-specific rationale in [`stage1_legacy_question_audit.md`](stage1_legacy_question_audit.md). Three previously revised MCQs were also corrected: `q-1-1-2-a` now has answer-only options and asks for both key values and sorted names; `q-1-2-4-a` and `q-1-3-5-a` have `correctIndex: 0` for their intended answers. Thus eight existing Stage 1 question IDs were touched in this follow-up, with no ID changes. No card edits or UI changes were needed.
+
+Blind audit artifacts: `scripts/blind_stage1_question_audit.mjs` exports prompts/options/templates without answer keys, explanations or hints, shuffles reorder lines deterministically, and compares separately recorded predictions. Final compare: 111/111 correct, no failures, missing or extra IDs. This covers MCQ, fill blank and reorder only; CodePractice is checked separately. The six existing CodePractice tasks remained unchanged.
+
+Executed-code check reused `scripts/run_stage1_question_snippets.mjs`: 43 MCQ snippets, 34 completed fill-blank templates and all 4 correct-order reorders were run. The MCQs without standalone snippets were reviewed manually (30 IDs; runner lists them on output). `fb-1-3-6` is the one template that could not complete: this environment lacks `pytest` (`ModuleNotFoundError`); the intended expression was not replaced with a fake implementation. Integrity verification separately passed the six CodePractice tasks (16/16 cases).
+
+Final checks: `npm run build` passed (Vite's existing >500 kB chunk advisory remains); `node scripts/audit_learner_first.mjs --strict` passed with `forwardRefs=0`, `contentQualityIssues=0`, and the existing 98-card title-to-content review queue; Stage 1 integrity passed with 63/63 Python card examples and 16/16 CodePractice cases; `node scripts/audit_stage1_question_coverage.mjs` found no tier/coverage or fill-blank gaps and no card-based lesson with more than five trailing questions. The 1.9 module quiz has 13 trailing steps and is cardless by design. `git diff --check` passed (only Git's LF-to-CRLF working-copy warnings). M-S1-01 through M-S1-05 already reference the retained IDs and assessed cards, so their coverage mapping did not change.

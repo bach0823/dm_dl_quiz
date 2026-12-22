@@ -72,3 +72,7 @@ Mỗi dòng ma trận dưới đây được [`scripts/audit_learner_first.mjs`]
 
 1. **Thẻ chưa có bài tập trực tiếp (`0` thẻ trên cả 9 Stage `0–8`):** toàn bộ `364/364` thẻ hiện đều đã có tối thiểu 1 bài tập kiểm tra trực tiếp gắn `assesses` khớp đúng kiến thức lõi của thẻ.
 2. **Token thực hành đã dạy ở thẻ nhưng chưa có bài tập kiểm tra trực tiếp riêng trong ngân hàng câu hỏi:** hiện không còn token phụ nào; `audit_learner_first.mjs` báo `0` mục ở phần `[G]` (`untestedTokensInExercises`).
+
+### Stage 1 question review follow-up (2026-12-23)
+
+The Stage 1 follow-up retained all question IDs and assessed-card links: five legacy items were clarified/repaired, and three previously revised MCQs had answer/prompt corrections. Therefore the question references in M-S1-01 through M-S1-05 remain accurate; final strict audit reports zero coverage-matrix errors and no untested exercise tokens.
