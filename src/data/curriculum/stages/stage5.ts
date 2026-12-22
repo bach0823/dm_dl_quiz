@@ -12,129 +12,128 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
             {
                   groupCode: "5.1",
                   title: "Tư duy Long-Form DataFrame, Bộ biểu đồ EDA & Heatmap",
-                  subtitle: "data=df/x/y/hue/ax, countplot vs histplot/kdeplot, barplot vs boxplot, scatterplot/lineplot, relplot chia ô và sns.heatmap.",
+                  subtitle: "Long/Wide form, countplot, tham số data/x/y/hue/ax, histplot, barplot/boxplot, scatterplot/lineplot, heatmap và relplot chia ô.",
                   difficulty: "intermediate",
             },
       ],
       cards: [
             {
                   id: "u-5-1-0",
-                  unitCode: "5.1.0",
-                  stageOrder: 5,
-                  lessonGroup: "5.1",
-                  notebookId: "urbansound8k",
-                  difficulty: "intermediate",
-                  topic: "seaborn_viz",
-                  term: "Tư duy Long-Form vs Wide-Form & Tham số chung Seaborn (data, x/y, hue, ax)",
-                  signature:
-                        'sns.<plot>(data=df, x="col", y=..., hue="group", ax=axes[0], legend=False)',
-                  meaning:
-                        '**Long-form DataFrame (*tidy data*)** là dạng bảng thường thuận tiện cho Seaborn: **mỗi cột là một biến** (`"cls"`, `"split"`) và **mỗi hàng là một quan sát**. Trong ví dụ, `df` dùng dạng này.\n' +
-                        "Ở dạng **wide-form**, các nhóm được trải ra thành nhiều cột: `wide` sau `unstack()` có một hàng cho mỗi `cls` và một cột cho mỗi giá trị `split`.\n" +
-                        "Hầu hết hàm Seaborn đọc bảng long-form qua bộ tham số chung:\n" +
-                        "• `data=df`: bảng `DataFrame` gốc.\n" +
-                        '• `x="col"` / `y="col"`: **tên cột** đặt lên trục X/Y.\n' +
-                        '• `hue="col2"`: chia nhóm màu kèm chú thích (`legend=False` để ẩn chú thích thừa).\n' +
-                        "• `ax=axes[i]`: vẽ vào đúng ô `Axes` của `plt.subplots(...)`.",
-                  why: "Với bảng long-form, Seaborn tự gom nhóm, tô màu và vẽ lên đúng `ax=` trong một lệnh thay vì phải `groupby().unstack()` thủ công.",
-                  dataMechanism:
-                        'Bảng long-form `df` (`4×2`) được đối chiếu với `wide = groupby(...).unstack()` (`3×2`). Trên lưới `1×2`, `axes[0]` vẽ `sns.countplot` tách màu `hue="split"`, còn `axes[1]` dùng `hue="cls"` kèm `legend=False`.',
-                  exampleFromNotebook:
-                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
-                        "df = pd.DataFrame({\n" +
-                        '    "cls": ["dog", "dog", "siren", "car"],\n' +
-                        '    "split": ["tr", "va", "tr", "tr"],\n' +
-                        "})\n" +
-                        'wide = df.groupby(["cls", "split"]).size().unstack(fill_value=0)\n' +
-                        "fig, axes = plt.subplots(1, 2, figsize=(8, 3))\n" +
-                        'sns.countplot(data=df, x="cls", hue="split", ax=axes[0])\n' +
-                        'sns.countplot(data=df, x="cls", hue="cls", legend=False, ax=axes[1])\n' +
-                        "axes[0].set_title('hue=\"split\" (co legend)')\n" +
-                        "axes[1].set_title('hue=\"cls\", legend=False')\n" +
-                        "fig.tight_layout()\n" +
-                        'print("Long-form shape:", df.shape)\n' +
-                        "print(df)\n" +
-                        'print("Wide-form:")\n' +
-                        "print(wide)",
-                  exampleOutput:
-                        "Long-form shape: (4, 2)\n" +
-                        "     cls split\n" +
-                        "0    dog    tr\n" +
-                        "1    dog    va\n" +
-                        "2  siren    tr\n" +
-                        "3    car    tr\n" +
-                        "Wide-form:\n" +
-                        "split  tr  va\n" +
-                        "cls          \n" +
-                        "car     1   0\n" +
-                        "dog     1   1\n" +
-                        "siren   1   0\n" +
-                        "\n" +
-                        "Trên ảnh 2 ô:\n" +
-                        '• Ô trái (`axes[0]`): đếm `"cls"` tách màu theo `"split"` (`"tr"`, `"va"`) kèm hộp legend.\n' +
-                        '• Ô phải (`axes[1]`): tô màu từng `"cls"` bằng `hue="cls"` và ẩn legend thừa nhờ `legend=False`.',
-                  exampleImage: "./charts/u-5-1-0.png",
-                  beginnerGotcha:
-                        '1) Truyền nhầm bảng `wide` đã xoay cột vào hàm nhận long-form (`data=wide, x="cls"`) sẽ báo `ValueError` vì `"cls"` đã thành index.\n' +
-                        '2) Tham số `x=`, `y=`, `hue=` nhận **tên cột** (`"cls"`), không nhận giá trị bên trong cột (`"dog"`).',
-                  advancedNote:
-                        "Một số hàm Seaborn cũng nhận wide-form, nhưng long-form cho phép chọn biến rõ ràng qua tên cột như `x=`, `y=` và `hue=`.",
-                  realWorldLink:
-                        "Long-form giúp đặt tên cột rõ ràng khi chọn biến trên trục hoặc tô màu theo nhóm trong biểu đồ Seaborn.",
-            },
-            {
-                  id: "u-5-1-1",
                   unitCode: "5.1.1",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
-                  term: "Đếm tần suất danh mục: sns.countplot (x hoặc y, hue, palette, legend=False)",
+                  tier: "core",
+                  term: "Tư duy Long-Form vs Wide-Form DataFrame",
                   signature:
-                        'sns.countplot(data=df, x="cls", hue="cls", palette="Set2", legend=False, ax=axes[0])',
+                        "long: one row per measurement | wide: groups become columns",
                   meaning:
-                        '• `sns.countplot(...)` dùng cho **cột phân loại rời rạc** (nhãn chữ hoặc nhóm hữu hạn như `"dog"`, `"siren"`, `"car"`): hàm tự gom các hàng trùng nhãn, đếm số hàng của mỗi nhãn (hoặc mỗi cặp `(x, hue)`) và vẽ cột cao bằng số đếm đó.\n' +
-                        "• **Chỉ truyền `x=` HOẶC `y=`:** `x=` vẽ cột đứng, `y=` vẽ cột ngang; chiều còn lại do Seaborn tự đếm thành trục `count` nên không truyền thêm cột số.\n" +
-                        '• **`palette="Set2"` & `hue=` + `legend=False`:** `palette="Set2"` chọn bảng màu định tính có sẵn (*built-in ColorBrewer palette* của Seaborn/Matplotlib, gồm các màu dịu tách biệt tốt cho nhóm rời rạc). Từ Seaborn 0.13+, nếu truyền `palette=...` để tô màu riêng từng cột, cần truyền kèm `hue="cls"` (trùng cột danh mục) và `legend=False` để tránh cảnh báo `FutureWarning` và ẩn hộp chú thích trùng lặp.',
-                  why: "Kiểm tra nhanh số lượng của từng nhãn hoặc so sánh nhãn giữa các nhóm dữ liệu chỉ với một lệnh.",
+                        "• Long-form đặt mỗi quan sát ở một hàng và mỗi biến ở một cột.\n" +
+                        "• Dạng wide-form trải các giá trị của một biến thành nhiều cột; mỗi hàng gom các phép đo của một đối tượng.\n" +
+                        "• Hai dạng có thể biểu diễn cùng dữ liệu; long-form giúp chọn biến rõ ràng khi vẽ với Seaborn.",
+                  why: "Chọn cách sắp bảng phù hợp để mỗi phép đo và nhóm dữ liệu dễ nhận ra.",
                   dataMechanism:
-                        'Từ bảng `df` (`"dog"` 2 lần, `"siren"` 1 lần, `"car"` 1 lần): ô trái `axes[0]` gọi `countplot` với `x="cls", hue="cls", palette="Set2", legend=False` để vẽ cột đứng tô màu theo lớp không hiện legend; ô phải `axes[1]` dùng `y="cls", hue="split"` để vẽ cột ngang tách theo `"tr"`/`"va"`.',
+                        "Mẫu 1 có hai phép đo: dạng long lưu chúng thành hai hàng (`period`, `score`), còn dạng wide đặt hai điểm số vào cột `before` và `after` trên cùng hàng.",
                   exampleFromNotebook:
-                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
-                        "df = pd.DataFrame({\n" +
-                        '    "cls": ["dog", "dog", "siren", "car"],\n' +
-                        '    "split": ["tr", "va", "tr", "tr"],\n' +
-                        "})\n" +
-                        "fig, axes = plt.subplots(1, 2, figsize=(8, 3))\n" +
-                        'sns.countplot(data=df, x="cls", hue="cls", palette="Set2", legend=False, ax=axes[0])\n' +
-                        'sns.countplot(data=df, y="cls", hue="split", ax=axes[1])\n' +
-                        'axes[0].set_title(\'x="cls", palette="Set2", legend=False\')\n' +
-                        'axes[1].set_title(\'y="cls", hue="split"\')\n' +
-                        "fig.tight_layout()",
+                        "import pandas as pd\n" +
+                        'long = pd.DataFrame({"sample": [1, 1, 2, 2], "period": ["before", "after", "before", "after"], "score": [5, 7, 6, 9]})\n' +
+                        'wide = pd.DataFrame({"sample": [1, 2], "before": [5, 6], "after": [7, 9]})\n' +
+                        'print("Long columns:", list(long.columns), "| rows:", len(long))\n' +
+                        'print("Wide columns:", list(wide.columns), "| rows:", len(wide))',
                   exampleOutput:
-                        '• Ô trái (`axes[0]`): 3 cột đứng `"dog"` (cao `2`), `"siren"` (`1`), `"car"` (`1`) mang bảng màu `"Set2"` và không hiện hộp legend.\n' +
-                        '• Ô phải (`axes[1]`): 3 hàng cột ngang (`y="cls"`) tách màu theo `hue="split"` (`"dog"` gồm 2 thanh `"tr"=1`, `"va"=1`; `"siren"` và `"car"` có 1 thanh `"tr"=1`) kèm hộp legend.',
-                  exampleImage: "./charts/u-5-1-1.png",
+                        "Long columns: ['sample', 'period', 'score'] | rows: 4\n" +
+                        "Wide columns: ['sample', 'before', 'after'] | rows: 2",
                   beginnerGotcha:
-                        "1) `countplot` tự đếm số dòng nên **chỉ nhận `x=` HOẶC `y=`** — truyền đồng thời cả `x=` lẫn `y=` sẽ báo `TypeError`.\n" +
-                        "2) Từ Seaborn 0.13+, truyền `palette=...` mà không truyền `hue=` sẽ phát `FutureWarning` (cảnh báo sắp bị loại bỏ trong bản tới).",
+                        "Long-form và wide-form là hai cách bố trí bảng, không phải hai loại dữ liệu khác nhau.",
+                  advancedNote:
+                        "Một số hàm Seaborn cũng nhận wide-form, nhưng long-form thường thuận tiện hơn khi cần chỉ rõ tên biến trên từng trục.",
                   realWorldLink:
-                        "Dùng để kiểm tra nhãn nào xuất hiện nhiều hoặc ít trong một bảng dữ liệu.",
+                        "Nhận ra dạng bảng giúp chọn cột và nhóm dữ liệu phù hợp trước khi trực quan hóa.",
             },
             {
-                  id: "u-5-1-1b",
+                  id: "u-5-1-1",
                   unitCode: "5.1.2",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
+                  tier: "core",
+                  term: "Đếm tần suất danh mục: sns.countplot (x hoặc y, hue, palette)",
+                  signature:
+                        'sns.countplot(data=df, x="cls", hue="cls", palette="Set2", legend=False, ax=axes[0])',
+                  meaning:
+                        "• `sns.countplot(...)` đếm số hàng của mỗi nhãn rời rạc, hoặc từng cặp nhãn khi có `hue`.\n" +
+                        "• Chọn `x=` để vẽ cột đứng hoặc `y=` để vẽ cột ngang; hàm tự đếm nên chỉ chọn một trục.\n" +
+                        '• `hue=` chia màu theo nhóm; `palette="Set2"` chọn màu phân biệt cho nhóm đó.',
+                  why: "So sánh nhanh số lượng của từng nhãn hoặc giữa các nhóm màu.",
+                  dataMechanism:
+                        'Trong bảng có hai hàng `"dog"`, một `"siren"` và một `"car"`; `countplot` vẽ các số đếm đó, còn `hue="cls"` tô mỗi nhãn bằng màu riêng.',
+                  exampleFromNotebook:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        "df = pd.DataFrame({\n" +
+                        '    "cls": ["dog", "dog", "siren", "car"],\n' +
+                        '    "split": ["tr", "va", "tr", "tr"],\n' +
+                        "})\n" +
+                        "fig, ax = plt.subplots(figsize=(5, 3))\n" +
+                        'sns.countplot(data=df, x="cls", hue="cls", palette="Set2", legend=False, ax=ax)\n' +
+                        'print("Rows:", len(df))',
+                  exampleOutput: "Rows: 4",
+                  exampleImage: "./charts/u-5-1-1.png",
+                  beginnerGotcha:
+                        "`countplot` tự đếm số hàng nên chỉ nhận `x=` hoặc `y=`; không truyền cả hai cùng lúc.",
+                  advancedNote:
+                        "Từ Seaborn 0.13+, truyền `palette=` nên đi kèm `hue=`; khi `hue` trùng cột danh mục, `legend=False` ẩn chú giải bị lặp.",
+                  realWorldLink:
+                        "Dùng để kiểm tra nhãn nào xuất hiện nhiều hoặc ít trong một bảng dữ liệu.",
+            },
+            {
+                  id: "u-5-1-0b",
+                  unitCode: "5.1.3",
+                  stageOrder: 5,
+                  lessonGroup: "5.1",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  tier: "core",
+                  term: "Tham số chung Seaborn: data, x/y, hue, ax & legend",
+                  signature:
+                        'sns.<plot>(data=df, x="kind", y="value", hue="group", ax=ax, legend=False)',
+                  meaning:
+                        "• `data=` chọn bảng; `x=` và `y=` đặt tên cột cho trục ngang và dọc.\n" +
+                        "• `hue=` chia dữ liệu thành nhóm màu; `legend` là chú giải cho biết mỗi màu ứng với nhóm nào.\n" +
+                        "• `ax=` chọn ô vẽ; `legend=False` ẩn chú giải mà không xóa dữ liệu hay màu nhóm.",
+                  why: "Các tham số này cho biết Seaborn lấy dữ liệu nào, đặt biến ở đâu và vẽ vào ô nào.",
+                  dataMechanism:
+                        'Bảng có hai hàng `"dog"` và một `"car"`; `countplot` đếm chúng, tô màu theo `split` và vẽ vào `ax`. Lệnh `print` xác nhận bảng có 3 hàng và Figure có một Axes.',
+                  exampleFromNotebook:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"kind": ["dog", "dog", "car"], "split": ["A", "B", "A"]})\n' +
+                        "fig, ax = plt.subplots(figsize=(5, 3))\n" +
+                        'sns.countplot(data=df, x="kind", hue="split", legend=False, ax=ax)\n' +
+                        'print("Rows:", len(df), "| Axes:", len(fig.axes))',
+                  exampleOutput: "Rows: 3 | Axes: 1",
+                  beginnerGotcha:
+                        '`x=`, `y=` và `hue=` nhận tên cột như `"kind"`, không nhận giá trị bên trong cột như `"dog"`.',
+                  realWorldLink:
+                        "Dùng các tham số này để ánh xạ cột dữ liệu vào trục, màu nhóm và đúng ô của biểu đồ.",
+            },
+            {
+                  id: "u-5-1-1b",
+                  unitCode: "5.1.4",
+                  stageOrder: 5,
+                  lessonGroup: "5.1",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  tier: "core",
                   term: "Phân bố biến số liên tục: sns.histplot",
                   signature: 'sns.histplot(data=df, x="duration", bins=10)',
                   meaning:
-                        '`countplot` chỉ hợp với **nhãn rời rạc** (như `"dog"`, `"car"`). Với **biến số liên tục** (như thời lượng `1.23s`, `2.57s`), mỗi con số lẻ thường chỉ xuất hiện 1 lần nên không thể đếm riêng từng giá trị.\n' +
-                        "• `sns.histplot(...)` (**Histogram — biểu đồ tần suất theo khoảng**): chia dải số từ nhỏ nhất đến lớn nhất thành nhiều khoảng liền nhau có bề rộng bằng nhau (`bins=`), đếm số hàng rơi vào mỗi khoảng rồi vẽ thành các cột sát nhau.",
+                        "• `sns.histplot(...)` chia dải giá trị số thành các khoảng (`bins`) rồi đếm số quan sát trong từng khoảng.\n" +
+                        "• Các cột sát nhau biểu diễn những khoảng liền kề; đây là cách xem phân bố số liên tục thay vì đếm từng nhãn riêng như `countplot`.",
                   why: "Khi kiểm tra dữ liệu âm thanh hoặc thu nhập, bạn cần biết đa số mẫu tập trung ở khoảng giá trị nào, phân bố bị lệch trái/phải hay có khoảng trống bất thường.",
                   dataMechanism:
                         '`sns.histplot(data=df, x="dur", bins=2, ax=ax)` lấy phạm vi `[1.2, 3.9]`, chia thành 2 khoảng bằng nhau (`[1.2, 2.55)` và `[2.55, 3.9]`) → mỗi khoảng chứa 3 giá trị nên cả 2 cột đều cao `3`.',
@@ -142,67 +141,32 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
                         'df = pd.DataFrame({"dur": [1.2, 1.5, 2.1, 3.6, 3.8, 3.9]})\n' +
                         "fig, ax = plt.subplots(figsize=(5, 3))\n" +
-                        'sns.histplot(data=df, x="dur", bins=2, ax=ax)',
-                  exampleOutput:
-                        "Hiển thị 2 cột liền sát nhau đều có chiều cao `3` trên trục `Count` (`[1.2, 2.55)` chứa `1.2, 1.5, 2.1`; `[2.55, 3.9]` chứa `3.6, 3.8, 3.9`).",
+                        'sns.histplot(data=df, x="dur", bins=2, ax=ax)\n' +
+                        'print("Samples:", len(df))',
+                  exampleOutput: "Samples: 6",
                   exampleImage: "./charts/u-5-1-1b.png",
                   beginnerGotcha:
-                        "Đừng dùng `countplot` cho cột số liên tục — biểu đồ sẽ bị vỡ thành hàng trăm cột rời rạc cao `1`. Ngoài ra, chọn `bins` quá nhỏ sẽ gộp mất chi tiết, còn quá lớn làm biểu đồ răng cưa khó đọc.",
+                        "Số `bins` làm thay đổi cách gom dữ liệu: quá ít khoảng che mất chi tiết, quá nhiều khoảng khiến biểu đồ khó đọc.",
                   realWorldLink:
                         "Dùng để xem các giá trị của một cột số tập trung ở khoảng nào, chẳng hạn thời lượng hoặc độ tuổi.",
             },
-            {
-                  id: "u-5-1-1c",
-                  unitCode: "5.1.2b",
-                  stageOrder: 5,
-                  lessonGroup: "5.1",
-                  notebookId: "urbansound8k",
-                  difficulty: "intermediate",
-                  topic: "seaborn_viz",
-                  term: "Đường mật độ mượt nhiều nhóm: sns.kdeplot",
-                  signature:
-                        'sns.kdeplot(data=df, x="dur", hue="split", fill=True, common_norm=False)',
-                  meaning:
-                        "• `sns.kdeplot(...)` (**Kernel Density Estimate — đường mật độ mượt**): ước lượng một đường cong trơn mượt thể hiện **vùng dữ liệu tập trung dày hay thưa** thay cho các cột rời rạc của `histplot`.\n" +
-                        "• Trục tung `Density` biểu diễn mật độ thay vì số mẫu. Với `common_norm=False`, mỗi nhóm được chuẩn hóa riêng nên diện tích dưới đường cong của từng nhóm bằng `1`; nhờ vậy có thể so sánh hình dạng phân bố dù số mẫu mỗi nhóm khác nhau.\n" +
-                        '• `hue="split"` kết hợp `fill=True` tô màu bán trong suốt dưới từng đường cong để chồng nhiều nhóm lên cùng một trục.',
-                  why: "So sánh hình dạng phân bố của một cột số giữa các nhóm, kể cả khi số dòng trong mỗi nhóm khác nhau.",
-                  dataMechanism:
-                        'Với `common_norm=False`, `sns.kdeplot` ước lượng riêng đường mật độ cho hai nhóm `"tr"` (`[1.2, 1.5, 3.6]`) và `"va"` (`[2.1, 3.8, 3.9]`), chuẩn hóa diện tích mỗi đường bằng `1`, rồi tô mờ phần dưới đường.',
-                  exampleFromNotebook:
-                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
-                        "df = pd.DataFrame({\n" +
-                        '    "dur": [1.2, 1.5, 2.1, 3.6, 3.8, 3.9],\n' +
-                        '    "split": ["tr", "tr", "va", "tr", "va", "va"],\n' +
-                        "})\n" +
-                        "fig, ax = plt.subplots(figsize=(5, 3))\n" +
-                        'sns.kdeplot(data=df, x="dur", hue="split", fill=True, common_norm=False, ax=ax)',
-                  exampleOutput:
-                        'Hiển thị 2 đường cong mật độ tô màu mờ trên trục `Density`: nhóm `"tr"` đạt đỉnh thấp hơn quanh ~`1.5`, nhóm `"va"` đạt đỉnh cao hơn quanh ~`3.8`.',
-                  exampleImage: "./charts/u-5-1-1c.png",
-                  beginnerGotcha:
-                        'Không truyền cột chuỗi chữ (như `"dog"`, `"car"`) vào `kdeplot` vì hàm cần các giá trị số để ước lượng đường mật độ.',
-                  advancedNote:
-                        "Đường KDE được làm mượt nên hai đầu có thể tràn nhẹ ra ngoài phạm vi dữ liệu. `cut=0` giới hạn phần đường cong được vẽ ở biên dữ liệu.",
-                  realWorldLink:
-                        "So sánh hình dạng phân bố của một cột số giữa các nhóm dữ liệu.",
-            },
+
             {
                   id: "u-5-1-2",
-                  unitCode: "5.1.3",
+                  unitCode: "5.1.5",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
+                  tier: "core",
                   term: "Phân bố theo nhóm & Ngoại lệ: sns.boxplot",
                   signature:
                         'sns.boxplot(data=df, x="cls", y="dur", hue="split")',
                   meaning:
-                        "Khi muốn xem độ trải rộng của một **cột số `y`** theo từng **nhãn nhóm `x`** mà không bị vài giá trị cực đại kéo lệch nhận xét, ta dùng **`sns.boxplot`** (**biểu đồ hộp**):\n" +
-                        "• **Vạch ngang giữa hộp = trung vị (median):** giá trị nằm chính giữa khi sắp dữ liệu tăng dần.\n" +
-                        "• **Cạnh dưới và cạnh trên của hộp = Q1 (phân vị 25%) và Q3 (phân vị 75%):** chiều cao hộp là **IQR = Q3 - Q1**, chứa 50% dữ liệu nằm ở vùng giữa.\n" +
-                        "• **Hai râu (whiskers) & ngoại lệ (outlier):** hai râu kéo tới điểm dữ liệu xa nhất còn nằm trong ngưỡng `1.5 × IQR` tính từ mép hộp; các **chấm tròn rời** vượt quá râu là **điểm ngoại lệ**.",
+                        "• `sns.boxplot` tóm tắt một cột số theo từng nhóm để so sánh độ trải rộng và điểm khác thường.\n" +
+                        "• Vạch giữa là trung vị; hộp kéo từ Q1 (phân vị 25%) tới Q3 (phân vị 75%), chứa nửa dữ liệu ở giữa.\n" +
+                        "• Râu vươn tới các điểm xa nhất trong ngưỡng `1.5 × IQR` (`IQR = Q3 - Q1`); điểm vượt ngưỡng hiện thành ngoại lệ.",
                   why: "So sánh trung vị, độ trải rộng và các điểm nằm xa phần lớn dữ liệu giữa nhiều nhóm.",
                   dataMechanism:
                         'Với nhóm `"dog"` thuộc `"tr"` (`[2.0, 2.2, 2.4, 9.0]`): trung vị ở `2.3`, hộp bọc từ `Q1 = 2.15` đến `Q3 = 4.05` (`IQR = 1.90`), còn `9.0` vượt ngưỡng râu (`4.05 + 1.5 × 1.90 = 6.90`) nên tách thành 1 chấm tròn outlier; thêm `hue="split"` tách riêng hai hộp `"tr"` và `"va"` cạnh nhau cho từng lớp `"dog"` và `"car"`.',
@@ -215,9 +179,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "})\n" +
                         "fig, ax = plt.subplots(figsize=(5, 3))\n" +
                         'sns.boxplot(data=df, x="cls", y="dur", hue="split", ax=ax)\n' +
-                        "fig.tight_layout()",
-                  exampleOutput:
-                        'Ở mỗi lớp `"dog"` và `"car"` có 2 hộp màu kề nhau theo `"split"` (`"tr"` và `"va"`): hộp `"dog"`-`"tr"` có trung vị ở `2.3` (`Q1=2.15`, `Q3=4.05`) và 1 chấm tròn outlier tại `9.0`, còn các hộp `"dog"`-`"va"` và `"car"` nằm gọn quanh `2.1–3.0`.',
+                        "fig.tight_layout()\n" +
+                        'print("Rows:", len(df))',
+                  exampleOutput: "Rows: 13",
                   exampleImage: "./charts/u-5-1-2.png",
                   beginnerGotcha:
                         'Khác `countplot` (chỉ nhận `x` hoặc `y`), `boxplot` thường nhận cả `x` (nhóm) và `y` (cột số); có thể thêm `hue="split"` để tách các hộp màu kề nhau.',
@@ -226,17 +190,18 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
             },
             {
                   id: "u-5-1-2c",
-                  unitCode: "5.1.3b",
+                  unitCode: "5.1.6",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
+                  tier: "core",
                   term: "So sánh trung bình các nhóm: sns.barplot vs countplot",
                   signature: 'sns.barplot(data=df, x="cls", y="dur")',
                   meaning:
-                        "• `sns.barplot(data=df, x=..., y=...)`: với mỗi nhãn ở `x`, hàm tính **giá trị trung bình (mean)** của cột số `y` làm chiều cao thanh.\n" +
-                        "• **So với `sns.countplot`:** `countplot` chỉ nhận 1 trục (`x` hoặc `y`) để **đếm số dòng**, còn `barplot` cần cả `x` (nhóm) và `y` (cột số) để **tính trung bình** theo nhóm.",
+                        "• `sns.barplot` nhóm các hàng theo nhãn `x`, rồi dùng trung bình (`mean`: tổng chia cho số giá trị) của cột số `y` làm chiều cao thanh.\n" +
+                        "• Khác `countplot`, barplot cần cả `x` và `y`: nó tóm tắt giá trị số, không đếm số hàng.",
                   why: "Tóm tắt và so sánh giá trị trung bình của một cột số giữa các nhóm.",
                   dataMechanism:
                         'Với `"dog"` (`[2.0, 2.2, 2.4, 9.0]`), trung bình là `3.9`; với `"car"` (`[2.5, 2.7]`), trung bình là `2.6`. `sns.barplot` vẽ mỗi trung bình thành chiều cao của một cột.',
@@ -248,9 +213,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "})\n" +
                         "fig, ax = plt.subplots(figsize=(5, 3))\n" +
                         'sns.barplot(data=df, x="cls", y="dur", ax=ax)\n' +
-                        "fig.tight_layout()",
-                  exampleOutput:
-                        'Hiển thị cột `"dog"` cao `3.9` và cột `"car"` cao `2.6`; mỗi chiều cao là trung bình của các giá trị `dur` thuộc nhãn đó.',
+                        "fig.tight_layout()\n" +
+                        'print("Rows:", len(df))',
+                  exampleOutput: "Rows: 6",
                   exampleImage: "./charts/u-5-1-2c.png",
                   beginnerGotcha:
                         "Đừng nhầm `barplot` với `countplot`: một cột barplot biểu diễn trung bình của `y`, còn countplot biểu diễn số dòng.",
@@ -261,12 +226,13 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
             },
             {
                   id: "u-5-1-2b",
-                  unitCode: "5.1.4",
+                  unitCode: "5.1.7",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
+                  tier: "core",
                   term: "Mối liên hệ giữa hai biến số: sns.scatterplot",
                   signature:
                         'sns.scatterplot(data=df, x="hours", y="score", hue="group")',
@@ -285,9 +251,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         '    "group": ["A", "A", "B", "B"],\n' +
                         "})\n" +
                         "fig, ax = plt.subplots(figsize=(5, 3))\n" +
-                        'sns.scatterplot(data=df, x="hours", y="score", hue="group", ax=ax)',
-                  exampleOutput:
-                        'Hiển thị 4 điểm rời đi lên từ `(1, 52)` đến `(5, 89)`, hai điểm đầu màu nhóm `"A"` (`(1, 52)`, `(2, 61)`), hai điểm cuối màu nhóm `"B"` (`(4, 78)`, `(5, 89)`).',
+                        'sns.scatterplot(data=df, x="hours", y="score", hue="group", ax=ax)\n' +
+                        'print("Rows:", len(df))',
+                  exampleOutput: "Rows: 4",
                   exampleImage: "./charts/u-5-1-2b.png",
                   beginnerGotcha:
                         "Nếu nhiều hàng có cùng tọa độ, các điểm có thể chồng lên nhau nên số điểm nhìn thấy ít hơn số hàng.",
@@ -298,36 +264,34 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
             },
             {
                   id: "u-5-1-2d",
-                  unitCode: "5.1.4b",
+                  unitCode: "5.1.8",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
+                  tier: "core",
                   term: "Theo dõi tiến trình theo thứ tự: sns.lineplot",
                   signature:
                         'sns.lineplot(data=df, x="step", y="value", hue="group")',
                   meaning:
-                        '• `sns.lineplot(data=df, x=..., y=...)` (**biểu đồ đường**): sắp xếp dữ liệu theo `x` rồi nối các điểm bằng đoạn thẳng; `marker="o"` thêm chấm tại mỗi điểm, còn `hue=` tạo các đường riêng theo nhóm.\n' +
-                        "• Nếu nhiều hàng có cùng `x`, `lineplot` mặc định lấy trung bình các giá trị `y` tại mốc đó. Vùng bóng mờ mặc định biểu diễn khoảng tin cậy bootstrap 95% của trung bình ước lượng, không phải khoảng chứa 95% dữ liệu thô.",
+                        '• `sns.lineplot` sắp xếp các điểm theo `x` rồi nối chúng; `marker="o"` hiện từng điểm và `hue=` tạo một đường cho mỗi nhóm.\n' +
+                        "• Khi cùng một nhóm có nhiều hàng tại một mốc `x`, hàm mặc định gộp chúng bằng trung bình `y` trước khi vẽ.",
                   why: "Dùng khi các giá trị trên trục `x` có thứ tự tự nhiên, chẳng hạn ngày hoặc tuần, để theo dõi một phép đo thay đổi theo thứ tự đó.",
                   dataMechanism:
-                        '`df` có 3 phép đo tại mỗi `step` (`1..4`) cho hai nhóm `"A"` và `"B"`. `sns.lineplot(..., hue="group", marker="o", ax=ax)` lấy trung bình tại từng `(step, group)`, sắp xếp theo `step` rồi nối các điểm (`"A"`: `0.90 → 0.62 → 0.40 → 0.28`; `"B"`: `0.96 → 0.72 → 0.54 → 0.46`).',
+                        '`df` có một phép đo tại mỗi `step` cho hai nhóm. `lineplot` sắp xếp mỗi nhóm theo `step` rồi nối lần lượt các giá trị (`"A"`: `0.90 → 0.62 → 0.40 → 0.28`; `"B"`: `0.96 → 0.72 → 0.54 → 0.46`).',
                   exampleFromNotebook:
                         "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
                         "df = pd.DataFrame({\n" +
-                        '    "step": [1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4] * 2,\n' +
-                        '    "value": [\n' +
-                        "        0.95, 0.90, 0.85, 0.68, 0.62, 0.56, 0.44, 0.40, 0.36, 0.32, 0.28, 0.24,\n" +
-                        "        1.02, 0.96, 0.90, 0.78, 0.72, 0.66, 0.60, 0.54, 0.48, 0.52, 0.46, 0.40,\n" +
-                        "    ],\n" +
-                        '    "group": ["A"] * 12 + ["B"] * 12,\n' +
+                        '    "step": [1, 2, 3, 4, 1, 2, 3, 4],\n' +
+                        '    "value": [0.90, 0.62, 0.40, 0.28, 0.96, 0.72, 0.54, 0.46],\n' +
+                        '    "group": ["A"] * 4 + ["B"] * 4,\n' +
                         "})\n" +
                         "fig, ax = plt.subplots(figsize=(5, 3))\n" +
                         'sns.lineplot(data=df, x="step", y="value", hue="group", marker="o", ax=ax)\n' +
-                        "fig.tight_layout()",
-                  exampleOutput:
-                        'Hiển thị 2 đường màu theo `hue="group"` (`"A"` và `"B"`) có chấm tại giá trị trung bình ở mỗi `step 1 → 4`, bao quanh bởi vùng bóng mờ khoảng tin cậy 95% từ 3 phép đo tại từng mốc.',
+                        "fig.tight_layout()\n" +
+                        'print("Rows:", len(df))',
+                  exampleOutput: "Rows: 8",
                   exampleImage: "./charts/u-5-1-2d.png",
                   beginnerGotcha:
                         "Không dùng `lineplot` khi trục `x` không mang ý nghĩa thứ tự/tiến trình (vd chiều cao của các người khác nhau) vì việc nối dây giữa cá thể rời rạc tạo đường zíc-zắc gây hiểu nhầm.",
@@ -336,12 +300,13 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
             },
             {
                   id: "u-5-1-3",
-                  unitCode: "5.1.5",
+                  unitCode: "5.1.9",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
+                  tier: "core",
                   term: 'Ma trận nhiệt (sns.heatmap): annot, fmt="d" vs fmt=".2f" & cmap',
                   signature:
                         'sns.heatmap(cm_decimal, annot=True, fmt=".2f", cmap="Greens", cbar=True, ax=axes[1])',
@@ -361,10 +326,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         'sns.heatmap(cm_decimal, annot=True, fmt=".2f", cmap="Greens", cbar=True, ax=axes[1])\n' +
                         "axes[0].set_title('Counts (fmt=\"d\")')\n" +
                         "axes[1].set_title('Decimals (fmt=\".2f\")')\n" +
-                        "fig.tight_layout()",
-                  exampleOutput:
-                        '• Ô trái (`axes[0]`): lưới 2×2 sắc xanh dương in số nguyên `"45"`, `"5"`, `"6"`, `"34"` kèm thanh màu `cbar` ở cạnh phải.\n' +
-                        '• Ô phải (`axes[1]`): lưới 2×2 sắc xanh lá in số thực `"0.90"`, `"0.10"`, `"0.15"`, `"0.85"` kèm thanh màu `cbar` từ `0.1` đến `0.9`.',
+                        "fig.tight_layout()\n" +
+                        'print("Shapes:", cm_counts.shape, cm_decimal.shape)',
+                  exampleOutput: "Shapes: (2, 2) (2, 2)",
                   exampleImage: "./charts/u-5-1-3.png",
                   beginnerGotcha:
                         'Giữ `fmt="d"` trên bảng số thực (như `cm_decimal`) gây `ValueError: Unknown format code \'d\' for object of type \'float\'`. Dùng `fmt="d"` cho số nguyên và `fmt=".2f"` cho số thực.',
@@ -372,23 +336,61 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "Dùng bảng màu để rà so sánh nhanh các giá trị trong ma trận số 2 chiều.",
             },
             {
+                  id: "u-5-1-1c",
+                  unitCode: "5.1.10",
+                  stageOrder: 5,
+                  lessonGroup: "5.1",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  tier: "later",
+                  term: "[Mở rộng] Đường mật độ mượt nhiều nhóm: sns.kdeplot",
+                  signature:
+                        'sns.kdeplot(data=df, x="dur", hue="split", fill=True, common_norm=False)',
+                  meaning:
+                        "• `sns.kdeplot(...)` (**Kernel Density Estimate — đường mật độ mượt**): ước lượng một đường cong trơn mượt thể hiện **vùng dữ liệu tập trung dày hay thưa** thay cho các cột rời rạc của `histplot`.\n" +
+                        "• Trục tung `Density` biểu diễn mật độ thay vì số mẫu. Với `common_norm=False`, mỗi nhóm được chuẩn hóa riêng nên diện tích dưới đường cong của từng nhóm bằng `1`; nhờ vậy có thể so sánh hình dạng phân bố dù số mẫu mỗi nhóm khác nhau.\n" +
+                        '• `hue="split"` kết hợp `fill=True` tô màu bán trong suốt dưới từng đường cong để chồng nhiều nhóm lên cùng một trục.',
+                  why: "So sánh hình dạng phân bố của một cột số giữa các nhóm, kể cả khi số dòng trong mỗi nhóm khác nhau.",
+                  dataMechanism:
+                        'Với `common_norm=False`, `sns.kdeplot` ước lượng riêng đường mật độ cho hai nhóm `"tr"` (`[1.2, 1.5, 3.6]`) và `"va"` (`[2.1, 3.8, 3.9]`), chuẩn hóa diện tích mỗi đường bằng `1`, rồi tô mờ phần dưới đường.',
+                  exampleFromNotebook:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        "df = pd.DataFrame({\n" +
+                        '    "dur": [1.2, 1.5, 2.1, 3.6, 3.8, 3.9],\n' +
+                        '    "split": ["tr", "tr", "va", "tr", "va", "va"],\n' +
+                        "})\n" +
+                        "fig, ax = plt.subplots(figsize=(5, 3))\n" +
+                        'sns.kdeplot(data=df, x="dur", hue="split", fill=True, common_norm=False, ax=ax)\n' +
+                        'print("Samples:", len(df))',
+                  exampleOutput: "Samples: 6",
+                  exampleImage: "./charts/u-5-1-1c.png",
+                  beginnerGotcha:
+                        'Không truyền cột chuỗi chữ (như `"dog"`, `"car"`) vào `kdeplot` vì hàm cần các giá trị số để ước lượng đường mật độ.',
+                  advancedNote:
+                        "Đường KDE được làm mượt nên hai đầu có thể tràn nhẹ ra ngoài phạm vi dữ liệu. `cut=0` giới hạn phần đường cong được vẽ ở biên dữ liệu.",
+                  realWorldLink:
+                        "So sánh hình dạng phân bố của một cột số giữa các nhóm dữ liệu.",
+            },
+            {
                   id: "u-5-1-4",
-                  unitCode: "5.1.6",
+                  unitCode: "5.1.11",
                   stageOrder: 5,
                   lessonGroup: "5.1",
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
-                  term: "Tách biểu đồ theo nhóm với Figure-level sns.relplot (col/row) vs Axes-level",
+                  tier: "later",
+                  term: "[Mở rộng] Tách biểu đồ theo nhóm với Figure-level sns.relplot (col/row) vs Axes-level",
                   signature:
-                        'sns.relplot(data=df, x="hours", y="score", hue="group", col="split", kind="scatter")',
+                        'sns.relplot(data=df, x="hours", y="score", col="split", row="group", kind="scatter")',
                   meaning:
-                        "• **Axes-level:** `scatterplot`, `histplot` và các hàm tương tự vẽ vào một ô `Axes` (có thể chỉ định bằng `ax=`). Khi muốn vẽ cùng kiểu biểu đồ ở nhiều ô theo nhóm, có thể dùng Figure-level thay vì tự tạo từng ô.\n" +
-                        "• **Figure-level `sns.relplot`:** tự tạo một `Figure` gồm nhiều ô và trả về đối tượng `FacetGrid`, tức đối tượng quản lý lưới cùng các `Axes` bên trong nó.\n" +
-                        '• `col="split"` tạo cột ô cạnh nhau, còn `row="split"` xếp các ô thành hàng theo giá trị trong cột. `kind="scatter"` chọn biểu đồ phân tán; trong ví dụ, `hue="group"` tô màu các nhóm và dùng chung một hộp chú thích.',
+                        "• Axes-level biểu đồ vẽ vào một ô `Axes`; Figure-level `sns.relplot` tự tạo một `Figure` gồm nhiều ô và trả về `FacetGrid` để quản lý chúng.\n" +
+                        '• `col="split"` tạo ô theo cột; `row="group"` tạo ô theo hàng. Dùng cả hai sẽ chia lưới theo hai biến nhóm.\n' +
+                        '• `kind="scatter"` chọn biểu đồ điểm; các ô dùng chung cách biểu diễn và thang trục.',
                   why: "Dựng cả lưới nhiều ô đồng bộ trục và một legend dùng chung chỉ bằng một lệnh.",
                   dataMechanism:
-                        '`sns.relplot(data=df, x="hours", y="score", hue="group", col="split", kind="scatter")` tạo một `FacetGrid` gồm 1 hàng và 2 cột (`g.axes.shape == (1, 2)`), một ô cho mỗi giá trị trong `split`, cùng một hộp chú thích chung.',
+                        '`col="split"` tạo hai cột và `row="group"` tạo hai hàng; `g.axes.shape` là `(2, 2)`, với một ô cho mỗi cặp giá trị nhóm.',
                   exampleFromNotebook:
                         "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
                         "df = pd.DataFrame({\n" +
@@ -399,15 +401,10 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "})\n" +
                         "g = sns.relplot(\n" +
                         '    data=df, x="hours", y="score",\n' +
-                        '    hue="group", col="split", kind="scatter",\n' +
+                        '    col="split", row="group", kind="scatter",\n' +
                         ")\n" +
                         'print("Returned:", type(g).__name__, "| Grid:", g.axes.shape)',
-                  exampleOutput:
-                        "Returned: FacetGrid | Grid: (1, 2)\n" +
-                        "\n" +
-                        "Trên ảnh lưới 1×2:\n" +
-                        '• Ô trái (`split = A`) và ô phải (`split = B`) dùng chung thang trục `(hours, score)`, mỗi ô hiển thị 4 điểm phân theo màu nhóm `"A"` và `"B"`.\n' +
-                        "• Một hộp chú thích `group` dùng chung được đặt gọn ở bên ngoài phía phải.",
+                  exampleOutput: "Returned: FacetGrid | Grid: (2, 2)",
                   exampleImage: "./charts/u-5-1-4.png",
                   beginnerGotcha:
                         "Không truyền `ax=` vào `relplot`: đây là hàm Figure-level tự tạo cả lưới, khác với `scatterplot` có thể vẽ vào một `Axes` cụ thể. Muốn ghép nhiều loại biểu đồ trong `plt.subplots`, hãy dùng các hàm Axes-level.",
@@ -419,13 +416,35 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
       ],
       mcqs: [
             {
+                  id: "q-5-1-0a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "concept",
+                  prerequisites: ["u-5-1-0"],
+                  assesses: ["u-5-1-0"],
+                  prompt: "Hai bảng sau được tạo bằng `pd.DataFrame`. Phát biểu nào phân biệt đúng hai cách bố trí bảng?",
+                  codeSnippet:
+                        'long = pd.DataFrame({"sample": [1, 1], "period": ["before", "after"], "score": [5, 7]})\n' +
+                        'wide = pd.DataFrame({"sample": [1], "before": [5], "after": [7]})',
+                  options: [
+                        "Long-form có một hàng cho mỗi phép đo; wide-form đặt các giá trị `before` và `after` thành các cột.",
+                        "Long-form chỉ chứa số, còn wide-form chỉ chứa chữ.",
+                        "Wide-form luôn có nhiều hàng hơn long-form.",
+                        "Hai dạng không thể biểu diễn cùng một dữ liệu.",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Long-form đặt từng phép đo ở một hàng; wide-form trải các giá trị của biến đo thành các cột. Hai dạng có thể lưu cùng thông tin nhưng tổ chức theo cách khác nhau.",
+            },
+            {
                   id: "q-5-1-1-a",
                   notebookId: "urbansound8k",
                   cellIndex: 7,
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "spot_bug",
-                  prerequisites: ["u-5-1-0", "u-5-1-1"],
+                  prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-0b"],
                   assesses: ["u-5-1-1"],
                   prompt: 'Chuyện gì xảy ra khi gọi `sns.countplot(data=df, x="class", y="count")`?',
                   options: [
@@ -443,20 +462,19 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
-                  questionType: "confusable",
-                  prerequisites: ["u-5-1-1", "u-5-1-1b", "u-5-1-1c"],
-                  assesses: ["u-5-1-1", "u-5-1-1b", "u-5-1-1c"],
-                  prompt: "Chọn tất cả phát biểu đúng khi chọn biểu đồ cho 1 biến trong EDA:",
+                  questionType: "concept",
+                  prerequisites: ["u-5-1-1b", "u-5-1-1c"],
+                  assesses: ["u-5-1-1c"],
+                  prompt: 'Khi `sns.kdeplot(..., hue="group", common_norm=False)` vẽ các nhóm, phát biểu nào đúng về đường cong?',
                   options: [
-                        '`sns.countplot` dùng cho cột phân loại rời rạc (ví dụ `"dog"`, `"car"`) để đếm số dòng mỗi nhãn',
-                        "`sns.histplot` chia dải giá trị số liên tục thành các khoảng (`bins`) và đếm số mẫu rơi vào mỗi khoảng",
-                        "`sns.kdeplot` ước lượng đường cong mật độ mượt cho biến số liên tục, tiện so sánh nhiều nhóm `hue=`",
-                        '`sns.kdeplot` chuyên dùng để đếm số dòng của cột chuỗi chữ như `"class"`',
+                        "Đường cong ước lượng nơi giá trị tập trung dày hay thưa; mỗi nhóm được chuẩn hóa riêng để diện tích dưới đường bằng 1.",
+                        "Mỗi đường cong đếm số hàng, nên diện tích bằng đúng số mẫu trong nhóm.",
+                        "Hàm chỉ nhận nhãn chữ vì đường cong thể hiện số lượng từng danh mục.",
+                        "`common_norm=False` gộp mọi nhóm thành một đường và bỏ qua `hue`.",
                   ],
                   correctIndex: 0,
-                  correctIndices: [0, 1, 2],
                   explanation:
-                        "`countplot` đếm nhãn rời rạc; `histplot` và `kdeplot` khảo sát phân bố biến số liên tục (chia khoảng rời rạc vs đường mật độ mượt). `kdeplot` không tính được mật độ trên chuỗi chữ.",
+                        "KDE ước lượng mật độ từ dữ liệu số, không đếm từng hàng như histogram. Với `common_norm=False`, mỗi nhóm được chuẩn hóa riêng để so sánh hình dạng phân bố.",
             },
             {
                   id: "q-5-1-2-a",
@@ -467,7 +485,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-5-1-3"],
                   assesses: ["u-5-1-3"],
-                  prompt: 'Vì sao vẽ ma trận nhầm lẫn đã chia tỷ lệ hàng `cm_norm` với `sns.heatmap(cm_norm, annot=True, fmt="d")` lại bị `ValueError`?',
+                  prompt: 'Vì sao vẽ ma trận số đã chuẩn hóa `cm_norm` với `sns.heatmap(cm_norm, annot=True, fmt="d")` lại bị `ValueError`?',
                   options: [
                         "Tham số `annot=True` không tương thích với đối tượng `Axes` của Matplotlib",
                         "Ma trận 2D truyền vào `sns.heatmap` bắt buộc có kích thước khác 10×10",
@@ -484,19 +502,25 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "confusable",
-                  prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-2", "u-5-1-2c"],
+                  prerequisites: [
+                        "u-5-1-0",
+                        "u-5-1-1",
+                        "u-5-1-0b",
+                        "u-5-1-2",
+                        "u-5-1-2c",
+                  ],
                   assesses: ["u-5-1-2", "u-5-1-2c"],
                   prompt: "Chọn tất cả phát biểu đúng về `sns.boxplot` và `sns.barplot`:",
                   options: [
-                        "`sns.boxplot` hiển thị trung vị (median), khoảng tứ phân vị IQR và các điểm ngoại lệ",
-                        "`sns.barplot` mặc định tính trung bình (mean) của biến số theo từng nhóm và vẽ thanh sai số",
-                        "`sns.boxplot` đếm số dòng của từng danh mục giống hệt `sns.countplot`",
-                        "Tham số `hue=` cho phép tách từng nhóm nhỏ theo màu trên cả `boxplot` lẫn `barplot`",
+                        "`sns.boxplot` hiển thị trung vị, khoảng từ Q1 đến Q3 và các điểm vượt quá râu.",
+                        "`sns.barplot` lấy số hàng trong nhóm làm chiều cao thanh.",
+                        "`sns.boxplot` đếm số dòng của từng danh mục giống `sns.countplot`.",
+                        "`hue=` có thể tách các nhóm màu trên cả `boxplot` lẫn `barplot`.",
                   ],
                   correctIndex: 0,
-                  correctIndices: [0, 1, 3],
+                  correctIndices: [0, 3],
                   explanation:
-                        "`boxplot` mô tả phân bố qua trung vị, IQR và ngoại lệ; `barplot` tóm tắt trung bình biến số `y` theo nhóm `x` kèm vạch sai số — cả hai đều khác với hàm đếm `countplot`. Tham số `hue=` tách nhóm màu hoạt động trên cả hai hàm.",
+                        "`boxplot` tóm tắt phân bố bằng trung vị, Q1, Q3 và các điểm ngoại lệ; `barplot` dùng trung bình cột số theo nhóm. `hue=` có thể chia màu trên cả hai biểu đồ.",
             },
             {
                   id: "q-5-1-2b-a",
@@ -508,14 +532,14 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   assesses: ["u-5-1-2b", "u-5-1-2d"],
                   prompt: "Khi nào nên ưu tiên `sns.scatterplot` thay vì `sns.lineplot`?",
                   options: [
-                        "Khi xem tương quan giữa hai biến rời rạc không theo thứ tự `x`",
-                        "Khi đếm số lượng từng nhãn phân loại trong cột danh mục `class`",
-                        "Khi nối liền đường cong `loss` giảm dần theo từng `epoch`",
-                        "Khi tô màu ma trận nhầm lẫn 2D kèm con số ở giữa từng ô",
+                        "Khi mỗi điểm là một phép đo riêng lẻ, chẳng hạn chiều cao của từng người, và không cần nối theo thứ tự.",
+                        "Khi đếm số lượng từng nhãn phân loại trong cột danh mục `class`.",
+                        "Khi theo dõi nhiệt độ thay đổi theo từng giờ và muốn nối các mốc theo thứ tự.",
+                        "Khi tô màu bảng số 2D và ghi giá trị vào giữa từng ô.",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`scatterplot` giữ các điểm rời tại tọa độ `(x, y)` để quan sát tương quan hoặc cụm dữ liệu; `lineplot` sắp xếp và nối dây theo thứ tự `x` nên chỉ phù hợp với biến tiến trình như `epoch` hoặc thời gian.",
+                        "`scatterplot` giữ từng điểm rời tại tọa độ `(x, y)` để quan sát quan hệ hoặc cụm; `lineplot` nối các điểm theo thứ tự có ý nghĩa như thời gian.",
             },
             {
                   id: "q-5-1-3-b",
@@ -542,7 +566,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "spot_bug",
-                  prerequisites: ["u-5-1-0", "u-5-1-4"],
+                  prerequisites: ["u-5-1-4"],
                   assesses: ["u-5-1-4"],
                   prompt: 'Khi dùng `sns.relplot` với `col="split"`, phát biểu nào sau đây là đúng?',
                   options: [
@@ -564,8 +588,8 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "concept",
-                  prerequisites: ["u-5-1-0", "u-5-1-1"],
-                  assesses: ["u-5-1-1"],
+                  prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-0b"],
+                  assesses: ["u-5-1-1", "u-5-1-0b"],
                   prompt: 'Vẽ biểu đồ đếm số lượng từng lớp `"class"` tách màu riêng theo từng lớp (tắt hộp chú thích thừa) vào ô trái `axes[0]`:',
                   codeTemplate:
                         'sns.___BLANK___(data=metadata, x="class", ___BLANK___="class", legend=False, ax=axes[0])',
@@ -602,27 +626,22 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-1b"],
                   assesses: ["u-5-1-1b"],
-                  prompt: 'Vẽ biểu đồ tần suất theo khoảng cho biến số liên tục `"duration"` và vẽ đè thêm đường mật độ mượt lên trên:',
+                  prompt: 'Chia cột số `"duration"` thành 4 khoảng để xem số lượng mẫu trong từng khoảng:',
                   codeTemplate:
-                        'sns.___BLANK___(data=df, x="duration", ___BLANK___=True)',
-                  answer: "histplot",
+                        'sns.histplot(data=df, x="duration", bins=___BLANK___)',
+                  answer: "4",
                   blanks: [
                         {
                               id: "b1",
-                              answer: "histplot",
-                              hint: "Hàm vẽ histogram chia khoảng tần suất",
-                        },
-                        {
-                              id: "b2",
-                              answer: "kde",
-                              hint: "Tham số bật đường mật độ mượt trên histogram",
+                              answer: "4",
+                              hint: "Số khoảng liền nhau cần tạo",
                         },
                   ],
                   inputMode: "token-bank",
-                  choices: ["histplot", "kde", "countplot", "hue", "boxplot"],
-                  hint: "Hàm vẽ histogram và tham số bật đường Kernel Density Estimate.",
+                  choices: ["4", "2", "bins", "kde"],
+                  hint: "`bins` quy định số khoảng của histogram.",
                   explanation:
-                        '`sns.histplot(data=df, x="duration", kde=True)` chia cột số `duration` thành các khoảng (`bins`) để đếm tần suất và vẽ chồng đường mật độ mượt KDE.',
+                        "`bins=4` chia dải số thành bốn khoảng; `histplot` đếm số hàng rơi vào từng khoảng.",
             },
             {
                   id: "fb-5-1-2",
@@ -633,7 +652,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-3"],
                   assesses: ["u-5-1-3"],
-                  prompt: "Hiển thị ma trận nhầm lẫn chuẩn hóa `cm_norm` kèm số tỷ lệ 2 chữ số thập phân trong từng ô:",
+                  prompt: "Hiển thị ma trận số chuẩn hóa `cm_norm` kèm giá trị 2 chữ số thập phân trong từng ô:",
                   codeTemplate:
                         'sns.heatmap(cm_norm, ___BLANK___=True, ___BLANK___=".2f", cmap="Greens", ax=ax)',
                   answer: "annot",
@@ -661,8 +680,8 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "concept",
-                  prerequisites: ["u-5-1-0", "u-5-1-2"],
-                  assesses: ["u-5-1-2"],
+                  prerequisites: ["u-5-1-0", "u-5-1-0b", "u-5-1-2"],
+                  assesses: ["u-5-1-2", "u-5-1-0b"],
                   prompt: "Vẽ biểu đồ hộp so sánh phân bố thời lượng trên trục tung `duration` theo từng lớp `class_name` và chia màu theo `split`:",
                   codeTemplate:
                         'sns.___BLANK___(data=df, x="class_name", ___BLANK___="duration", hue="split")',
@@ -683,7 +702,7 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   choices: ["boxplot", "y", "countplot", "x", "heatmap"],
                   hint: "Hàm vẽ box plot và tham số chọn cột số cho trục dọc.",
                   explanation:
-                        '`sns.boxplot(..., hue="split")` so sánh trung vị, khoảng tứ phân vị IQR và ngoại lệ của từng lớp tách theo tập train/val/test.',
+                        '`sns.boxplot(..., hue="split")` so sánh trung vị, khoảng tứ phân vị IQR và ngoại lệ của từng lớp, đồng thời tách các nhóm màu theo cột `split`.',
             },
             {
                   id: "fb-5-1-2c",
@@ -691,8 +710,8 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "concept",
-                  prerequisites: ["u-5-1-0", "u-5-1-2b"],
-                  assesses: ["u-5-1-0", "u-5-1-2b"],
+                  prerequisites: ["u-5-1-0b", "u-5-1-2b"],
+                  assesses: ["u-5-1-2b", "u-5-1-0b"],
                   prompt: "Vẽ biểu đồ phân tán thể hiện quan hệ giữa hai biến số `hours` và `score` lấy từ bảng `df`, tô màu theo `group`:",
                   codeTemplate:
                         'sns.___BLANK___(___BLANK___=df, x="hours", y="score", hue="group")',
@@ -723,9 +742,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-4"],
                   assesses: ["u-5-1-4"],
-                  prompt: 'Dùng hàm Figure-level tách biểu đồ phân tán thành 2 ô ngang theo cột `"split"` và trả về `FacetGrid`:',
+                  prompt: 'Dùng Figure-level để chia biểu đồ theo cột `"split"` và hàng `"group"`:',
                   codeTemplate:
-                        'g = sns.___BLANK___(data=df, x="hours", y="score", ___BLANK___="split", kind="scatter")',
+                        'g = sns.___BLANK___(data=df, x="hours", y="score", ___BLANK___="split", ___BLANK___="group", kind="scatter")',
                   answer: "relplot",
                   blanks: [
                         {
@@ -736,14 +755,19 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         {
                               id: "b2",
                               answer: "col",
-                              hint: "Tham số tách các ô con theo từng cột ngang",
+                              hint: "Tham số tách ô theo chiều ngang",
+                        },
+                        {
+                              id: "b3",
+                              answer: "row",
+                              hint: "Tham số tách ô theo chiều dọc",
                         },
                   ],
                   inputMode: "token-bank",
                   choices: ["relplot", "col", "row", "ax"],
-                  hint: "Dùng `sns.relplot` cho họ scatter/line và `col=` để chia ô theo chiều ngang.",
+                  hint: "`col=` tạo các cột ô, `row=` tạo các hàng ô trong `FacetGrid`.",
                   explanation:
-                        '`sns.relplot(..., col="split", kind="scatter")` dựng lưới `FacetGrid` gồm các ô xếp ngang ứng với từng giá trị của `"split"`.',
+                        '`sns.relplot(..., col="split", row="group", kind="scatter")` dựng lưới các ô theo cả hai cột phân nhóm.',
             },
       ],
       reorders: [
@@ -753,8 +777,8 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "seaborn_viz",
                   questionType: "concept",
-                  prerequisites: ["u-5-1-0", "u-5-1-1"],
-                  assesses: ["u-5-1-1"],
+                  prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-0b"],
+                  assesses: ["u-5-1-1", "u-5-1-0b"],
                   prompt: 'Sắp xếp thứ tự đúng để tạo khung vẽ Matplotlib, vẽ biểu đồ đếm số lượng từng `"class"` tách màu theo `"split"` và gắn tiêu đề cho trục `ax`:',
                   correctLines: [
                         "fig, ax = plt.subplots(figsize=(8, 4))",
