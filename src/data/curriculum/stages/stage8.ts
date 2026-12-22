@@ -48,6 +48,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   lessonGroup: "8.1",
                   notebookId: "general",
                   difficulty: "basic",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Nơ-ron đơn tầng cổ điển (Perceptron: Trọng số, Bias & Cập nhật lỗi)",
                   signature:
@@ -62,7 +63,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Một Perceptron đơn chỉ vẽ được **1 đường thẳng** phân chia, nên không giải được bài toán cần ranh giới cong; cần ghép nhiều tầng như ở thẻ MLP tiếp theo. Đặt `lr` quá lớn cũng khiến trọng số nhảy quá đà và có thể dao động thay vì ổn định.",
                   realWorldLink:
-                        "Nền tảng trực giác cho lớp `nn.Linear` và quy trình cập nhật trọng số theo sai số trong PyTorch.",
+                        "Liên hệ cách một tầng tuyến tính biến đặc trưng thành điểm số trong mô hình phân loại âm thanh.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-1-2",
@@ -71,6 +73,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   lessonGroup: "8.1",
                   notebookId: "urbansound8k",
                   difficulty: "basic",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "torch.Tensor, .shape / .size() vs NumPy .size & Quy ước trục (B, C, H, W)",
                   signature:
@@ -86,63 +89,123 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Gọi `t.size` thiếu cặp ngoặc `()` sẽ chỉ in ra `<built-in method size ...>` chứ không trả về kích thước (muốn tổng số phần tử như NumPy `.size` thì dùng `t.numel()`).",
                   realWorldLink:
-                        "Mở khóa đọc kích thước batch `specs.size(0)` (`us` C25) và hiểu quy ước tensor 4D xuyên suốt các bài CNN.",
+                        "Đọc shape của batch và tensor đặc trưng trước khi đưa chúng vào mạng.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [22, 25] },
+                  ],
             },
             {
                   id: "u-8-1-2d",
-                  unitCode: "8.1.2d",
+                  unitCode: "8.1.3",
                   stageOrder: 8,
                   lessonGroup: "8.1",
                   notebookId: "urbansound8k",
                   difficulty: "basic",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Tạo Tensor & Phép toán cơ bản (tensor, ones, randn, arange, sum, mean, argmax)",
+                  term: "Tạo Tensor và kiểm soát số ngẫu nhiên bằng seed",
                   signature:
-                        "torch.tensor(...) | torch.ones(shape) | torch.randn(shape) | torch.arange(n) | .sum() | .mean() | .argmax()",
-                  meaning: "PyTorch có các cách tạo Tensor cơ bản: **`torch.tensor(data)`** chuyển danh sách Python thành Tensor; **`torch.ones(shape)`** tạo tensor toàn số `1`; **`torch.randn(shape)`** tạo số thực ngẫu nhiên; **`torch.arange(start, end)`** tạo dãy số nguyên bắt đầu ở `start` và dừng trước `end`, giống `range` nhưng kết quả là Tensor. Phép `+` và `*` giữa các Tensor cùng shape tính từng cặp giá trị tương ứng. **`.sum()`** cộng các giá trị, **`.mean()`** tính trung bình, còn **`.argmax()`** trả chỉ số của giá trị lớn nhất. `.item()` lấy số Python từ Tensor chỉ có một giá trị; `.tolist()` chuyển Tensor thành danh sách Python.",
-                  why: "Mọi ví dụ và bài toán huấn luyện đều cần tạo dữ liệu đầu vào, cộng trừ tensor theo phần tử và gộp giá trị bằng `.sum()`, `.mean()`, `.argmax()`.",
+                        "torch.tensor(data) | torch.zeros(shape) | torch.randn(shape) | torch.manual_seed(seed)",
+                  meaning: "Tensor là mảng nhiều chiều dùng để lưu số và đưa vào phép tính của PyTorch. `torch.tensor(data)` chuyển dữ liệu có sẵn thành Tensor; `torch.zeros(shape)` tạo Tensor toàn số 0; `torch.randn(shape)` lấy số thực theo phân phối chuẩn. `torch.manual_seed(seed)` đặt lại bộ sinh số ngẫu nhiên của PyTorch để cùng một chuỗi lệnh có thể lặp lại trong cùng môi trường.",
+                  why: "Đặt seed giúp so sánh hai lần chạy công bằng hơn; tạo Tensor tường minh giúp ta biết dữ liệu đầu vào có dạng nào.",
                   dataMechanism:
-                        "`a = torch.tensor([1.0, 4.0, 2.0])` cộng với `torch.ones(3) * 2.0` theo từng phần tử cho `[3.0, 6.0, 4.0]`. Tổng là `13.0`, trung bình xấp xỉ `4.33`, và giá trị lớn nhất nằm ở chỉ số `1`. `torch.arange(0, 4)` cho `[0, 1, 2, 3]`; `torch.randn(2, 3)` có shape `(2, 3)`. Gọi `.item()` để in từng kết quả số và `.tolist()` để xem dãy dưới dạng list.",
+                        "Hai lần đặt cùng seed trước `torch.randn(2)` sẽ tạo hai Tensor bằng nhau trong cùng lần chạy. `torch.equal(a, b)` trả về `True` khi hai Tensor có cùng giá trị. Seed không bảo đảm mọi phần mềm hay thiết bị cho kết quả giống hệt nhau.",
                   exampleFromNotebook:
-                        'import torch\na = torch.tensor([1.0, 4.0, 2.0])\no = torch.ones(3)\nr = torch.randn(2, 3)\nidx = torch.arange(0, 4)\ns = a + o * 2.0\nprint("sum:", s.sum().item(), "| mean:", round(s.mean().item(), 2), "| argmax:", s.argmax().item(), "| arange:", idx.tolist(), "| randn shape:", r.shape)',
+                        'import torch\nfixed = torch.tensor([2.0, 3.0])\ntorch.manual_seed(7)\na = torch.randn(2)\ntorch.manual_seed(7)\nb = torch.randn(2)\nprint("fixed shape:", fixed.shape, "| random shape:", a.shape, "| repeats:", torch.equal(a, b))',
                   exampleOutput:
-                        "sum: 13.0 | mean: 4.33 | argmax: 1 | arange: [0, 1, 2, 3] | randn shape: torch.Size([2, 3])",
+                        "fixed shape: torch.Size([2]) | random shape: torch.Size([2]) | repeats: True",
                   beginnerGotcha:
-                        "`torch.arange(4)` tạo Tensor số nguyên, còn `.mean()` trong ví dụ chạy trên Tensor số thực `s`. PyTorch báo lỗi nếu gọi `.mean()` trực tiếp trên Tensor kiểu số nguyên.",
+                        "Seed chỉ điều khiển bộ sinh số ngẫu nhiên được đặt seed; nó không biến `randn` thành dãy số cố định ở mọi phiên bản, thiết bị hoặc phép toán.",
                   realWorldLink:
-                        "Cung cấp bộ khởi tạo và phép toán Tensor nền tảng dùng xuyên suốt trong MLP, CNN, Loss và Suy luận.",
+                        "Xem cấu hình seed, thiết bị và các thiết lập chạy ở đầu quy trình.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [4] }],
+            },
+            {
+                  id: "u-8-1-2e",
+                  unitCode: "8.1.4",
+                  stageOrder: 8,
+                  lessonGroup: "8.1",
+                  notebookId: "urbansound8k",
+                  difficulty: "basic",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Phép toán và phép gộp trên Tensor",
+                  signature:
+                        "a + b | a * b | t.sum() | t.mean() | t.argmax() | torch.arange(start, end)",
+                  meaning: "Khi hai Tensor cùng shape được cộng hoặc nhân, PyTorch tính từng cặp phần tử tương ứng. `.sum()` cộng các phần tử, `.mean()` lấy trung bình, còn `.argmax()` trả vị trí của phần tử lớn nhất. `torch.arange(start, end)` tạo dãy bắt đầu ở `start` và dừng trước `end`.",
+                  why: "Các phép toán theo phần tử biến đổi dữ liệu; các phép gộp tóm tắt nhiều giá trị thành một kết quả dễ dùng cho bước tiếp theo.",
+                  dataMechanism:
+                        "Với `[1, 4, 2]`, cộng từng phần tử với `[2, 2, 2]` được `[3, 6, 4]`. Tổng là `13`, trung bình là `13/3` và giá trị lớn nhất ở vị trí `1` (đếm từ 0). `arange(0, 4)` dừng trước 4 nên tạo `[0, 1, 2, 3]`.",
+                  exampleFromNotebook:
+                        'import torch\na = torch.tensor([1.0, 4.0, 2.0])\nb = a + torch.ones(3) * 2\nprint("values:", b.tolist(), "| sum:", b.sum().item(), "| mean:", round(b.mean().item(), 2), "| argmax:", b.argmax().item(), "| range:", torch.arange(0, 4).tolist())',
+                  exampleOutput:
+                        "values: [3.0, 6.0, 4.0] | sum: 13.0 | mean: 4.33 | argmax: 1 | range: [0, 1, 2, 3]",
+                  beginnerGotcha:
+                        "`argmax()` trả chỉ số bắt đầu từ 0, không phải giá trị lớn nhất. `.mean()` cần dữ liệu số thực; Tensor số nguyên có thể không hỗ trợ phép tính trung bình.",
+                  realWorldLink:
+                        "Các phép tính tensor xuất hiện khi mô hình tính đặc trưng và loss theo batch.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [25] }],
             },
             {
                   id: "u-8-1-2a",
-                  unitCode: "8.1.2a",
+                  unitCode: "8.1.5",
                   stageOrder: 8,
                   lessonGroup: "8.1",
                   notebookId: "urbansound8k",
                   difficulty: "basic",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Biến đổi chiều Tensor: .unsqueeze(0) & torch.flatten(x, 1)",
-                  signature:
-                        "t.unsqueeze(dim=0) | torch.flatten(x, start_dim=1)",
-                  meaning: "Một mẫu phổ âm thanh đơn lẻ có thể có shape 3D `(C, H, W)`, còn nhiều phép xử lý theo lô cần tensor 4D có trục Batch `B` đứng đầu: **`t.unsqueeze(0)`** chèn một trục kích thước `1` ở vị trí `0`, biến `(C, H, W)` thành `(1, C, H, W)`. Ngược lại, **`torch.flatten(x, 1)`** gộp các chiều từ vị trí `1` trở đi thành một chiều, nhưng giữ nguyên chiều `0` để mỗi mẫu trong batch vẫn tách biệt.",
-                  why: "Giúp chuyển đổi mượt mà giữa biểu diễn 1 mẫu đơn lẻ → batch 4D và từ khối đặc trưng 4D → vector 2D `(B, F)` cho bộ phân loại.",
+                  term: "Thêm hoặc bỏ trục bằng `unsqueeze` và `squeeze`",
+                  signature: "t.unsqueeze(dim) | t.squeeze(dim)",
+                  meaning: "Shape mô tả kích thước của từng chiều trong Tensor. `unsqueeze(dim)` chèn một chiều mới có kích thước 1 tại vị trí `dim`; `squeeze(dim)` bỏ chiều đó nếu kích thước của nó đúng bằng 1. Vì vậy, một mẫu shape `(C, H, W)` có thể thêm trục batch ở đầu để thành `(1, C, H, W)`.",
+                  why: "Mô hình xử lý theo batch, nên khi chỉ có một mẫu ta cần thêm trục batch mà không đổi dữ liệu bên trong.",
                   dataMechanism:
-                        "Với một mẫu `t` shape `(1, 128, 173)`, `t.unsqueeze(0)` cho `(1, 1, 128, 173)`. Với batch 2 mẫu shape `(2, 1, 128, 173)`, `torch.flatten(batch, 1)` giữ chiều đầu `2` và gộp phần còn lại thành `(2, 22144)`. Nếu bỏ số `1`, `torch.flatten(batch)` gộp cả hai mẫu thành một chiều `(44288,)`.",
+                        "Tensor `sample` có shape `(1, 2, 3)`. Chèn chiều 0 cho shape `(1, 1, 2, 3)`; bỏ đúng chiều 0 vừa chèn thì trở lại `(1, 2, 3)`. Chiều kênh vẫn được giữ.",
                   exampleFromNotebook:
-                        'import torch\nt = torch.zeros((1, 128, 173))\nb1 = t.unsqueeze(0)\nbatch = torch.zeros((2, 1, 128, 173))\nflat = torch.flatten(batch, 1)\nflat_all = torch.flatten(batch)\nprint("3D->4D:", t.shape, "->", b1.shape, "| B=2 flatten(x,1):", flat.shape, "| flatten(x):", flat_all.shape)',
+                        'import torch\nsample = torch.zeros((1, 2, 3))\nbatched = sample.unsqueeze(0)\nrestored = batched.squeeze(0)\nprint("sample:", sample.shape, "| batch:", batched.shape, "| restored:", restored.shape)',
                   exampleOutput:
-                        "3D->4D: torch.Size([1, 128, 173]) -> torch.Size([1, 1, 128, 173]) | B=2 flatten(x,1): torch.Size([2, 22144]) | flatten(x): torch.Size([44288])",
+                        "sample: torch.Size([1, 2, 3]) | batch: torch.Size([1, 1, 2, 3]) | restored: torch.Size([1, 2, 3])",
                   beginnerGotcha:
-                        "Viết `torch.flatten(batch)` mà không giữ chiều đầu sẽ gộp cả batch thành một vector `(44288,)`, làm mất ranh giới giữa các mẫu.",
+                        "Không gọi `squeeze()` không chỉ định chiều nếu cần giữ các chiều có kích thước 1 như kênh ảnh; lệnh đó có thể bỏ nhiều chiều cùng lúc.",
                   realWorldLink:
-                        "Mở khóa thao tác shape trong `unsqueeze(0)` (`us` C9, C48) và `torch.flatten(x, 1)` (`us` C22).",
+                        "Thêm trục batch khi dự đoán một mẫu âm thanh riêng lẻ.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [48, 49] },
+                  ],
+            },
+            {
+                  id: "u-8-1-2f",
+                  unitCode: "8.1.6",
+                  stageOrder: 8,
+                  lessonGroup: "8.1",
+                  notebookId: "urbansound8k",
+                  difficulty: "basic",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Làm phẳng các chiều đặc trưng bằng `torch.flatten(x, 1)`",
+                  signature: "torch.flatten(x, start_dim=1)",
+                  meaning: "`torch.flatten(x, start_dim=1)` gộp các chiều từ chiều số 1 đến cuối thành một chiều. Chiều số 0 được giữ nguyên, nên mỗi mẫu trong batch vẫn là một hàng riêng.",
+                  why: "Tầng `Linear` nhận vector đặc trưng cho từng mẫu; giữ trục batch giúp tầng đó không trộn các mẫu với nhau.",
+                  dataMechanism:
+                        "Batch shape `(2, 1, 2, 3)` có 2 mẫu, mỗi mẫu chứa 6 số. Làm phẳng từ chiều 1 tạo shape `(2, 6)`: còn 2 hàng, mỗi hàng là vector 6 đặc trưng.",
+                  exampleFromNotebook:
+                        'import torch\nbatch = torch.tensor([[[[0, 1, 2], [3, 4, 5]]], [[[6, 7, 8], [9, 10, 11]]]])\nflat = torch.flatten(batch, 1)\nprint("before:", batch.shape, "| after:", flat.shape, "| first sample:", flat[0].tolist())',
+                  exampleOutput:
+                        "before: torch.Size([2, 1, 2, 3]) | after: torch.Size([2, 6]) | first sample: [0, 1, 2, 3, 4, 5]",
+                  beginnerGotcha:
+                        "Bỏ `start_dim=1` sẽ gộp cả chiều batch thành một vector, làm mất ranh giới giữa các mẫu.",
+                  realWorldLink:
+                        "Làm phẳng bản đồ đặc trưng trước khi đưa vào tầng phân loại.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-1-2c",
-                  unitCode: "8.1.2c",
+                  unitCode: "8.1.7",
                   stageOrder: 8,
                   lessonGroup: "8.1",
                   notebookId: "urbansound8k",
                   difficulty: "basic",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Chọn thiết bị CPU/GPU cho Tensor với `.to(device)`",
                   signature:
@@ -159,15 +222,17 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   advancedNote:
                         "Để kết quả thí nghiệm dễ lặp lại, có thể đặt seed bằng `torch.manual_seed(seed)` (và `torch.cuda.manual_seed_all(seed)` khi dùng GPU), đồng thời cấu hình `torch.backends.cudnn.deterministic` và `benchmark`. Các cờ này không bảo đảm kết quả giống hệt trên mọi phần cứng, phiên bản hay phép toán.",
                   realWorldLink:
-                        "Cho phép chọn CPU/GPU và chuyển dữ liệu trước khi chạy mô hình (`us` C4).",
+                        "Chọn CPU hoặc GPU rồi chuyển dữ liệu tới thiết bị đã chọn.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [4] }],
             },
             {
                   id: "u-8-1-2b",
-                  unitCode: "8.1.2b",
+                  unitCode: "8.1.8",
                   stageOrder: 8,
                   lessonGroup: "8.1",
                   notebookId: "urbansound8k",
                   difficulty: "basic",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "MLP: xếp `nn.Linear` bằng `nn.Sequential` với `nn.ReLU` ở giữa",
                   signature:
@@ -183,41 +248,73 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Kích thước đầu ra của một tầng `Linear` phải khớp với `in_features` của tầng kế tiếp. Ở ví dụ này, tầng đầu ra 128 giá trị nên tầng sau nhận `nn.Linear(128, 10)`.",
                   realWorldLink:
-                        "Nền tảng trực tiếp của khối `classifier` 2 tầng `Linear` trong `UrbanSoundCNN` (`us` C22).",
+                        "Theo dõi các tầng tuyến tính nối tiếp trong phần phân loại của mạng.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-1-3",
-                  unitCode: "8.1.3",
+                  unitCode: "8.1.9",
                   stageOrder: 8,
                   lessonGroup: "8.1",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Logits vs Softmax & Hàm Mất mát phân loại đa lớp (nn.CrossEntropyLoss)",
+                  term: "Logits và `Softmax`: điểm số thô thành xác suất",
                   signature:
-                        "criterion = nn.CrossEntropyLoss() | loss = criterion(logits, labels) | probs = torch.softmax(logits, dim=1)",
-                  meaning: "Trong phân loại nhiều lớp, tầng cuối thường trả về **logits**: điểm số thô cho mỗi lớp, chưa phải xác suất. `nn.CrossEntropyLoss()` nhận logits shape `(B, C)` (B mẫu, C lớp) và nhãn chỉ số lớp đúng kiểu `torch.long` shape `(B,)`. Khi cần đọc xác suất, `torch.softmax(logits, dim=1)` đổi điểm số trên trục lớp thành các giá trị từ 0 đến 1 có tổng bằng 1 cho mỗi mẫu. Để lấy số Python từ tensor loss gồm một giá trị, dùng `.item()`.",
-                  why: "Khi huấn luyện với `nn.CrossEntropyLoss()`, truyền trực tiếp logits để hàm loss tự xử lý việc tính xác suất lớp; chỉ dùng `Softmax` riêng khi cần xem xác suất dự đoán.",
+                        "logits = model(x) | probs = torch.softmax(logits, dim=1)",
+                  meaning: "Logits là điểm số thô mà tầng cuối của bộ phân loại tạo cho từng lớp; chúng chưa phải xác suất và có thể âm hoặc lớn hơn 1. `torch.softmax(logits, dim=1)` so sánh các điểm trên trục lớp rồi chuẩn hóa thành các số từ 0 đến 1 có tổng bằng 1 cho mỗi mẫu.",
+                  why: "Logits phù hợp cho các phép tính huấn luyện; xác suất dễ đọc hơn khi muốn xem mức độ mô hình nghiêng về từng lớp.",
+                  advancedNote:
+                        "Softmax có thể trừ điểm lớn nhất trước khi tính hàm mũ; phép biến đổi này giữ nguyên xác suất nhưng giúp hạn chế tràn số.",
+                  dataMechanism:
+                        "Với ba điểm `[2, 1, 0]`, lớp có điểm cao nhất nhận xác suất lớn nhất. Sau Softmax, các xác suất xấp xỉ `[0.67, 0.24, 0.09]` và cộng lại thành 1.",
+                  exampleFromNotebook:
+                        'import torch\nlogits = torch.tensor([[2.0, 1.0, 0.0]])\nprobs = torch.softmax(logits, dim=1)\nprint("logits:", logits.tolist(), "| probabilities:", probs.numpy().round(2))',
+                  exampleOutput:
+                        "logits: [[2.0, 1.0, 0.0]] | probabilities: [[0.67 0.24 0.09]]",
+                  beginnerGotcha:
+                        "Không đọc logits trực tiếp như phần trăm. Chỉ áp dụng Softmax trên chiều lớp (`dim=1`) để xác suất của mỗi mẫu được chuẩn hóa riêng.",
+                  realWorldLink:
+                        "Đọc điểm số thô và xác suất lớp ở bước dự đoán.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [48] }],
+            },
+            {
+                  id: "u-8-1-3c",
+                  unitCode: "8.1.10",
+                  stageOrder: 8,
+                  lessonGroup: "8.1",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Loss phân loại nhiều lớp bằng `nn.CrossEntropyLoss`",
+                  signature: "loss = nn.CrossEntropyLoss()(logits, labels)",
+                  meaning: "`nn.CrossEntropyLoss()` đo mức phạt khi điểm số của lớp đúng thấp. Hàm nhận logits thô shape `(B, C)` và nhãn là chỉ số lớp kiểu `torch.long` shape `(B,)`; `B` là số mẫu, `C` là số lớp. Hàm tự thực hiện phép tính cần thiết bên trong và trả một loss tổng hợp.",
+                  why: "Dùng trực tiếp logits giúp phép tính loss ổn định; không cần đổi chúng thành xác suất trước khi gọi hàm.",
                   advancedNote:
                         "`nn.CrossEntropyLoss()` kết hợp `LogSoftmax` và `NLLLoss`. Cách tính gộp dùng biến đổi log-sum-exp để giảm nguy cơ tràn số hoặc tạo `NaN` so với tự tính `Softmax` rồi lấy log.",
                   dataMechanism:
-                        "`logits` shape `(2, 3)` biểu diễn 2 mẫu và 3 lớp; `labels` kiểu `torch.long` shape `(2,)` chứa chỉ số lớp đúng `[0, 1]`. `criterion(logits, labels)` trả về một tensor loss gồm một giá trị. `torch.softmax(logits, dim=1)` tạo xác suất riêng cho từng mẫu.",
+                        "Một mẫu có logits `[2, 0, 0]` và nhãn đúng `0`. Vì điểm của lớp đúng cao hơn hai lớp còn lại, loss khoảng `0.2395`; nếu điểm lớp đúng giảm, loss sẽ tăng.",
                   exampleFromNotebook:
-                        'import torch, torch.nn as nn\nlogits = torch.tensor([[2.0, 0.5, -1.0], [0.1, 3.0, 0.2]])\nlabels = torch.tensor([0, 1], dtype=torch.long)\ncriterion = nn.CrossEntropyLoss()\nloss = criterion(logits, labels)\nprobs = torch.softmax(logits, dim=1)\nprint("loss:", round(loss.item(), 4))\nprint("probs:", probs.numpy().round(2))',
-                  exampleOutput:
-                        "loss: 0.1755\nprobs: [[0.79 0.18 0.04]\n [0.05 0.9  0.05]]",
+                        'import torch\nimport torch.nn as nn\nlogits = torch.tensor([[2.0, 0.0, 0.0]])\nlabels = torch.tensor([0], dtype=torch.long)\nloss = nn.CrossEntropyLoss()(logits, labels)\nprint("loss:", round(loss.item(), 4))',
+                  exampleOutput: "loss: 0.2395",
                   beginnerGotcha:
-                        "Không đặt `nn.Softmax` trước `nn.CrossEntropyLoss()`: hàm loss nhận đầu vào như logits thô và tự xử lý bước tính xác suất. Nhãn phải là chỉ số lớp kiểu `torch.long` (`int64`) với shape `(B,)`, không phải nhãn one-hot hay số thực.",
+                        "Không đưa xác suất Softmax vào `CrossEntropyLoss`; đưa logits thô. Nhãn phải là số nguyên chỉ lớp đúng, không phải một vector one-hot.",
                   realWorldLink:
-                        "Mở khóa `criterion = nn.CrossEntropyLoss()` (`us` C28) và `torch.softmax(..., dim=1)` (`us` C48).",
+                        "Tính loss phân loại từ logits và nhãn trong vòng huấn luyện.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [25, 26] },
+                  ],
             },
             {
                   id: "u-8-1-3b",
-                  unitCode: "8.1.3b",
+                  unitCode: "8.1.11",
                   stageOrder: 8,
                   lessonGroup: "8.1",
                   notebookId: "general",
                   difficulty: "intermediate",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "Hàm Mất mát Hồi quy (nn.MSELoss) & Phân loại Nhị phân (nn.BCEWithLogitsLoss)",
                   signature:
@@ -234,15 +331,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Với `BCEWithLogitsLoss`, nhãn phải là số thực `0.0`/`1.0` và shape phải khớp chính xác với logits: nếu logits có shape `(N, 1)`, nhãn cũng cần shape `(N, 1)`; nếu logits có shape `(N,)`, nhãn cần shape `(N,)`.",
                   realWorldLink:
-                        "Hoàn thiện bộ 3 hàm Loss cốt lõi: Hồi quy (`MSELoss`), Nhị phân (`BCEWithLogitsLoss`) và Đa lớp (`CrossEntropyLoss`).",
+                        "So sánh các hàm loss theo loại bài toán: hồi quy, nhị phân hoặc đa lớp.",
             },
             {
                   id: "u-8-1-4",
-                  unitCode: "8.1.4",
+                  unitCode: "8.1b.1",
                   stageOrder: 8,
                   lessonGroup: "8.1b",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Autograd & Backpropagation (requires_grad, backward, .grad, no_grad & .grad.zero_())",
                   signature:
@@ -264,15 +362,17 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Không cập nhật trực tiếp `w` bên ngoài `with torch.no_grad():`; PyTorch sẽ báo lỗi vì `w` đang được theo dõi để tính gradient.",
                   realWorldLink:
-                        "Cơ chế Autograd lõi đứng sau vòng lặp huấn luyện `train_one_epoch` (`us` C25).",
+                        "Tính gradient từ loss để cập nhật tham số của mô hình.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [25] }],
             },
             {
                   id: "u-8-1-4b",
-                  unitCode: "8.1.4b",
+                  unitCode: "8.1b.2",
                   stageOrder: 8,
                   lessonGroup: "8.1b",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Optimizer: vòng lặp huấn luyện 5 bước và đọc learning rate",
                   signature:
@@ -289,15 +389,19 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   advancedNote:
                         "`AdamW` dùng các ước lượng trung bình của gradient và có tùy chọn `weight_decay` để hạn chế trọng số quá lớn. Gradient accumulation là ngoại lệ có chủ đích: chia loss cho số mini-batch muốn gom, chỉ gọi `step()` sau khi đã cộng các gradient cần thiết. `param_groups` cho phép một optimizer dùng nhóm tham số với learning rate khác nhau.",
                   realWorldLink:
-                        'Mở khóa vòng lặp 5 bước (`us` C25), `AdamW` & `optimizer.param_groups[0]["lr"]` (`us` C26).',
+                        "Theo dõi thứ tự xóa gradient, lan truyền ngược và cập nhật tham số.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [25, 26] },
+                  ],
             },
             {
                   id: "u-8-1-4c",
-                  unitCode: "8.1.4c",
+                  unitCode: "8.1b.3",
                   stageOrder: 8,
                   lessonGroup: "8.1b",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "Giới hạn độ lớn gradient với `clip_grad_norm_`",
                   signature:
@@ -312,39 +416,65 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Gọi `clip_grad_norm_` sau `optimizer.step()` là quá muộn vì tham số đã được cập nhật. Hãy gọi sau `loss.backward()` và trước `optimizer.step()`.",
                   realWorldLink:
-                        "Kỹ thuật ổn định gradient chuẩn mực khi huấn luyện CNN sâu và RNN/LSTM.",
+                        "Giới hạn độ lớn gradient trước bước cập nhật để tránh bước nhảy quá lớn.",
             },
             {
                   id: "u-8-1-5",
-                  unitCode: "8.1.5",
+                  unitCode: "8.1b.4",
                   stageOrder: 8,
                   lessonGroup: "8.1b",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Learning Rate Scheduler (StepLR, CosineAnnealingLR & ReduceLROnPlateau)",
+                  term: "Scheduler theo lịch epoch: `StepLR` và `CosineAnnealingLR`",
                   signature:
-                        'scheduler = lr_scheduler.ReduceLROnPlateau(opt, mode="min", factor=0.5, patience=3) | scheduler.step(val_loss)',
-                  meaning: '**Learning rate scheduler** thay đổi learning rate trong quá trình huấn luyện. `StepLR` giảm theo chu kỳ epoch; `CosineAnnealingLR` giảm dần theo lịch hình cosin; `ReduceLROnPlateau` theo dõi một giá trị như `val_loss` và giảm learning rate khi giá trị đó không cải thiện trong số epoch đã đặt ở `patience`. Với `mode="min"`, loss thấp hơn là tốt hơn; `factor` cho biết learning rate được nhân với bao nhiêu khi giảm.',
-                  why: "Giảm learning rate ở giai đoạn sau có thể giúp các bước cập nhật nhỏ hơn; scheduler nào phù hợp còn tùy bài toán.",
+                        "scheduler.step() | StepLR(step_size, gamma) | CosineAnnealingLR(T_max, eta_min)",
+                  meaning: "Learning rate là độ lớn bước cập nhật tham số. `StepLR` giảm learning rate theo chu kỳ epoch; `CosineAnnealingLR` thay đổi nó dần theo đường cong cosin trong số epoch đã định. Hai scheduler này tự theo dõi số lần gọi nên thường được gọi một lần ở cuối mỗi epoch, sau bước cập nhật của optimizer.",
+                  why: "Lịch giảm đã định giúp các bước học nhỏ dần theo tiến trình huấn luyện mà không cần đọc loss validation để quyết định từng lần.",
                   dataMechanism:
-                        "Trong vòng lặp huấn luyện chuẩn, cập nhật trọng số bằng `optimizer.step()` trước, rồi gọi scheduler ở cuối mỗi epoch. `StepLR` và `CosineAnnealingLR` tự đếm epoch nên gọi `scheduler.step()` **không đối số**; `ReduceLROnPlateau` cần chỉ số validation nên gọi `scheduler.step(val_loss)` sau khi tính `val_loss`.",
+                        "Với learning rate ban đầu `0.01`, `StepLR(step_size=2, gamma=0.5)` giảm còn `0.005` sau hai epoch. `CosineAnnealingLR(T_max=4, eta_min=0.001)` đi được nửa lịch sau hai epoch nên learning rate là `0.0055`.",
                   exampleFromNotebook:
-                        'import torch, torch.nn as nn\nopt1 = torch.optim.AdamW(nn.Linear(4, 2).parameters(), lr=1e-3)\nstep_sched = torch.optim.lr_scheduler.StepLR(opt1, step_size=2, gamma=0.5)\nopt2 = torch.optim.AdamW(nn.Linear(4, 2).parameters(), lr=1e-3)\ncos_sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt2, T_max=4, eta_min=1e-4)\nfor _ in range(2):\n    opt1.step(); step_sched.step()\n    opt2.step(); cos_sched.step()\nopt3 = torch.optim.AdamW(nn.Linear(4, 2).parameters(), lr=1e-3)\nplat_sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt3, mode="min", factor=0.5, patience=0)\nfor val_loss in [0.45, 0.45]:\n    opt3.step(); plat_sched.step(val_loss)\nprint("StepLR:", opt1.param_groups[0]["lr"], "| Cosine:", round(opt2.param_groups[0]["lr"], 6), "| Plateau:", opt3.param_groups[0]["lr"])',
-                  exampleOutput:
-                        "StepLR: 0.0005 | Cosine: 0.00055 | Plateau: 0.0005",
+                        'import torch\nimport torch.nn as nn\nmodel1 = nn.Linear(2, 1)\nopt1 = torch.optim.SGD(model1.parameters(), lr=0.01)\nstep = torch.optim.lr_scheduler.StepLR(opt1, step_size=2, gamma=0.5)\nmodel2 = nn.Linear(2, 1)\nopt2 = torch.optim.SGD(model2.parameters(), lr=0.01)\ncosine = torch.optim.lr_scheduler.CosineAnnealingLR(opt2, T_max=4, eta_min=0.001)\nfor _ in range(2):\n    opt1.step(); step.step()\n    opt2.step(); cosine.step()\nprint("StepLR:", opt1.param_groups[0]["lr"], "| cosine:", round(opt2.param_groups[0]["lr"], 4))',
+                  exampleOutput: "StepLR: 0.005 | cosine: 0.0055",
                   beginnerGotcha:
-                        "Gọi `StepLR.step()` hoặc `CosineAnnealingLR.step()` một lần ở cuối mỗi epoch theo lịch trong ví dụ; `ReduceLROnPlateau.step()` cần nhận `val_loss` sau khi đã tính giá trị đó.",
+                        "Gọi `scheduler.step()` sau `optimizer.step()` ở mỗi epoch. Lịch này đếm epoch, không nhận `val_loss` làm đối số.",
                   realWorldLink:
-                        "Mở khóa `optim.lr_scheduler.ReduceLROnPlateau` (`us` C26) và kết hợp thêm Warmup ở các bài toán lớn.",
+                        "So sánh lịch giảm learning rate theo epoch trong quá trình huấn luyện.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [26] }],
+            },
+            {
+                  id: "u-8-1-5c",
+                  unitCode: "8.1b.5",
+                  stageOrder: 8,
+                  lessonGroup: "8.1b",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Scheduler giảm theo loss validation: `ReduceLROnPlateau`",
+                  signature: "scheduler.step(val_loss)",
+                  meaning: '`ReduceLROnPlateau` theo dõi một chỉ số như loss trên tập validation. Khi chỉ số không cải thiện trong số epoch được quy định bởi `patience`, scheduler nhân learning rate với `factor`. Với `mode="min"`, loss thấp hơn được xem là tốt hơn.',
+                  why: "Nếu mô hình chững lại, giảm learning rate tạo các bước cập nhật nhỏ hơn thay vì tiếp tục dùng lịch cố định.",
+                  dataMechanism:
+                        "Với learning rate `0.01`, `factor=0.5` và `patience=0`, loss `0.40` đầu tiên được ghi nhận là tốt nhất. Loss `0.40` tiếp theo không cải thiện nên learning rate giảm còn `0.005`.",
+                  exampleFromNotebook:
+                        'import torch\nimport torch.nn as nn\nmodel = nn.Linear(2, 1)\noptimizer = torch.optim.SGD(model.parameters(), lr=0.01)\nscheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="min", factor=0.5, patience=0)\nfor val_loss in [0.40, 0.40]:\n    scheduler.step(val_loss)\nprint("learning rate:", optimizer.param_groups[0]["lr"])',
+                  exampleOutput: "learning rate: 0.005",
+                  beginnerGotcha:
+                        "Khác `StepLR`, `ReduceLROnPlateau` cần nhận loss validation sau mỗi epoch: gọi `scheduler.step(val_loss)`, không gọi trống.",
+                  realWorldLink:
+                        "Giảm learning rate khi loss validation ngừng cải thiện.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [26] }],
             },
             {
                   id: "u-8-1-5b",
-                  unitCode: "8.1.5b",
+                  unitCode: "8.1b.6",
                   stageOrder: 8,
                   lessonGroup: "8.1b",
                   notebookId: "general",
                   difficulty: "intermediate",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "Khởi tạo Trọng số (torch.nn.init: xavier_uniform_ & kaiming_normal_)",
                   signature:
@@ -359,15 +489,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Không khởi tạo tất cả trọng số của một tầng bằng `0`: khi đó các nơ-ron bắt đầu giống nhau và không học được vai trò khác nhau.",
                   realWorldLink:
-                        "Chuẩn bị nền tảng khởi tạo trọng số ổn định cho kiến trúc CNN và ResNet sâu.",
+                        "Tìm hiểu cách khởi tạo trọng số trước khi huấn luyện mạng.",
             },
             {
                   id: "u-8-1-6",
-                  unitCode: "8.1.6",
+                  unitCode: "8.1b.7",
                   stageOrder: 8,
                   lessonGroup: "8.1b",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] Mixed Precision Training (torch.amp.autocast & GradScaler)",
                   signature:
@@ -387,15 +518,47 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Khi kết hợp `GradScaler` với `clip_grad_norm_`, gọi `scaler.unscale_(opt)` trước khi cắt để ngưỡng được áp dụng lên gradient ở tỷ lệ ban đầu.",
                   realWorldLink:
-                        "Nâng cấp tự nhiên từ cache `float16` (`us` C13) sang tăng tốc huấn luyện GPU thực chiến.",
+                        "Xem cách giảm bộ nhớ và tăng tốc một số bước huấn luyện trên GPU.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [25, 26] },
+                  ],
             },
             {
-                  id: "u-8-2-1",
+                  id: "u-8-3-1b",
                   unitCode: "8.2.1",
                   stageOrder: 8,
                   lessonGroup: "8.2",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Chế độ model.train() vs model.eval() + torch.no_grad()",
+                  signature:
+                        "model.train() | model.eval() + @torch.no_grad() / with torch.no_grad():",
+                  meaning: "Hai lớp `Dropout` và `BatchNorm` hoạt động khác nhau lúc học và lúc kiểm thử: **`model.train()`** bật chế độ học (`Dropout` tắt ngẫu nhiên phần tử; `BatchNorm` chuẩn hóa bằng trung bình/phương sai của chính batch hiện tại và cập nhật thống kê tích lũy). **`model.eval()`** chuyển sang chế độ đánh giá (`Dropout` tắt hoàn toàn; `BatchNorm` dùng thống kê tích lũy đã học). Riêng **`torch.no_grad()`** tắt việc xây dựng đồ thị đạo hàm Autograd để tiết kiệm VRAM và tăng tốc.",
+                  why: "Quên `model.eval()` khiến kết quả đánh giá dao động ngẫu nhiên theo Dropout; quên `torch.no_grad()` làm tốn VRAM và chậm gấp nhiều lần dù không gọi `.backward()`.",
+                  dataMechanism:
+                        "Đối chiếu hai chế độ bằng **`torch.allclose(a, b)`** (kiểm tra mọi phần tử gần bằng nhau trong sai số số thực nhỏ): ở `m.train()`, `Dropout(0.5)` tắt ngẫu nhiên khác nhau ở mỗi lượt nên `torch.allclose(t1, t2)` là `False`; khi gọi hàm đánh giá gắn decorator `@torch.no_grad()` kết hợp `m.eval()`, Dropout tắt hoàn toàn (`torch.allclose(e1, e2)` là `True`) và `e1.requires_grad` là `False`.",
+                  exampleFromNotebook:
+                        'import torch, torch.nn as nn\ntorch.manual_seed(0)\nm = nn.Sequential(nn.Linear(4, 2), nn.Dropout(0.5))\nx = torch.ones(2, 4)\nm.train()\nt1, t2 = m(x), m(x)\n@torch.no_grad()\ndef predict_eval(mod, x_in):\n    mod.eval()\n    return mod(x_in), mod(x_in)\ne1, e2 = predict_eval(m, x)\nprint("train same:", torch.allclose(t1, t2), "| eval same:", torch.allclose(e1, e2), "| requires_grad:", e1.requires_grad)',
+                  exampleOutput:
+                        "train same: False | eval same: True | requires_grad: False",
+                  beginnerGotcha:
+                        "`model.eval()` **không tự tắt Autograd**, vẫn phải bọc `@torch.no_grad()` hoặc `with torch.no_grad():` khi đánh giá. Ngược lại, `@torch.no_grad()` cũng không tự tắt `Dropout`/`BatchNorm` nếu quên `model.eval()`.",
+                  realWorldLink:
+                        "Phân biệt chế độ huấn luyện và đánh giá khi chạy mô hình.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [30, 31] },
+                  ],
+            },
+            {
+                  id: "u-8-2-1",
+                  unitCode: "8.2.2",
+                  stageOrder: 8,
+                  lessonGroup: "8.2",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "nn.Conv2d: Tích chập 2D (in_channels, out_channels, kernel_size, padding, stride)",
                   signature:
@@ -413,15 +576,17 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Ảnh phổ Log-Mel chỉ có **1 kênh** (`in_channels=1`), khác ảnh màu RGB cần `in_channels=3`. Truyền sai `in_channels` sẽ báo `RuntimeError: expected input to have N channels`.",
                   realWorldLink:
-                        "Khối trích xuất đặc trưng không gian cốt lõi trong `ConvBlock` của `UrbanSoundCNN` (`us` C22).",
+                        "Theo dõi các bộ lọc tích chập trong khối trích xuất đặc trưng.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-2-1b",
-                  unitCode: "8.2.1b",
+                  unitCode: "8.2.3",
                   stageOrder: 8,
                   lessonGroup: "8.2",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "BatchNorm2d và khối ConvBlock (Conv2d → BatchNorm2d → ReLU)",
                   signature:
@@ -433,45 +598,73 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "Batch shape `(4, 1, 32, 32)` qua `Conv2d` tạo 32 kênh shape `(4, 32, 32, 32)`. `BatchNorm2d(32)` chuẩn hóa riêng từng kênh; trong ví dụ, kênh đầu có mean gần `0` và độ lệch chuẩn gần `1`. `ReLU()` sau đó đổi các giá trị âm thành `0` mà không đổi shape.",
                   exampleFromNotebook:
-                        'import torch, torch.nn as nn\ntorch.manual_seed(0)\nblock = nn.Sequential(\n    nn.Conv2d(1, 32, kernel_size=3, padding=1, bias=False),\n    nn.BatchNorm2d(32),\n    nn.ReLU(),\n)\nx = torch.randn(4, 1, 32, 32) * 5.0 + 10.0\nconv_out = block[0](x)\nbn_out = block[1](conv_out)\nrelu_out = block[2](bn_out)\nprint("out:", relu_out.shape, "| conv bias:", block[0].bias, "| before BN ch0 mean:", round(conv_out[:, 0].mean().item(), 2), "| after BN ch0 mean/std:", round(abs(bn_out[:, 0].mean().item()), 2), round(bn_out[:, 0].std().item(), 2))',
+                        'import torch, torch.nn as nn\ntorch.manual_seed(0)\nconv = nn.Conv2d(1, 32, kernel_size=3, padding=1, bias=False)\nnorm = nn.BatchNorm2d(32)\nactivation = nn.ReLU()\nx = torch.randn(4, 1, 32, 32) * 5.0 + 10.0\nconv_out = conv(x)\nbn_out = norm(conv_out)\nresult = activation(bn_out)\nprint("out:", result.shape, "| conv bias:", conv.bias, "| before BN ch0 mean:", round(conv_out[:, 0].mean().item(), 2), "| after BN ch0 mean/std:", round(abs(bn_out[:, 0].mean().item()), 2), round(bn_out[:, 0].std().item(), 2))',
                   exampleOutput:
                         "out: torch.Size([4, 32, 32, 32]) | conv bias: None | before BN ch0 mean: -1.43 | after BN ch0 mean/std: 0.0 1.0",
                   beginnerGotcha:
                         "`num_features` của `nn.BatchNorm2d(out_c)` bắt buộc khớp đúng với `out_channels` của `nn.Conv2d` đứng ngay trước nó (`32` với `32`), lệch nhau sẽ báo lỗi kích thước kênh.",
                   realWorldLink:
-                        "Mở khóa trọn vẹn khối `ConvBlock` trong `UrbanSoundCNN` (`us` C22).",
+                        "Quan sát thứ tự tích chập, chuẩn hóa theo kênh và kích hoạt.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-2-2",
-                  unitCode: "8.2.2",
+                  unitCode: "8.2.4",
                   stageOrder: 8,
                   lessonGroup: "8.2",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Giảm kích thước không gian CNN: nn.MaxPool2d & nn.AdaptiveAvgPool2d",
-                  signature:
-                        "nn.MaxPool2d(kernel_size=2, stride=2) | nn.AdaptiveAvgPool2d((1, 1))",
-                  meaning: "Nếu giữ nguyên kích thước `(H, W)` lớn xuyên suốt mạng, bước duỗi phẳng sang `nn.Linear` sẽ tốn hàng chục nghìn chiều tính toán. **`nn.MaxPool2d(2, 2)`** chia mỗi kênh thành các ô `2×2` không chồng lấn và chỉ lấy **giá trị lớn nhất** mỗi ô (không có trọng số học), giúp giảm một nửa cả `H` và `W` để tóm tắt đặc trưng nổi bật và mở rộng vùng nhìn cho tầng sau. Ở cuối phần CNN, **`nn.AdaptiveAvgPool2d((1, 1))`** tự động tính cỡ cửa sổ để lấy trung bình toàn bộ `(H, W)` của mỗi kênh về đúng kích thước `1×1`.",
-                  why: "Cắt giảm mạnh chi phí tính toán và đảm bảo dù ảnh/phổ đầu vào có `(H, W)` hơi khác nhau thì đầu ra trước `Linear` vẫn luôn cố định là `(B, C, 1, 1)`.",
+                  term: "Giảm kích thước bằng `nn.MaxPool2d`",
+                  signature: "nn.MaxPool2d(kernel_size=2, stride=2)",
+                  meaning: "`nn.MaxPool2d(2, 2)` chia mỗi kênh thành các ô `2×2` không chồng lấn rồi giữ giá trị lớn nhất trong từng ô. Lớp này không có trọng số để học; nó giảm chiều cao và chiều rộng của bản đồ đặc trưng.",
+                  why: "Giữ lại phản hồi mạnh nhất trong vùng nhỏ giúp giảm số vị trí cần xử lý ở các tầng sau.",
                   dataMechanism:
-                        "Hai input có `(H, W)` khác nhau: `(2, 64, 16, 20)` qua `MaxPool2d(2, 2)` thành `(2, 64, 8, 10)`, còn `(2, 64, 24, 30)` qua `MaxPool2d(2, 2)` thành `(2, 64, 12, 15)`. Sau đó cả hai qua `AdaptiveAvgPool2d((1, 1))` đều quy về đúng `(2, 64, 1, 1)`.",
+                        "Mỗi ô `2×2` trong ví dụ chứa bốn số; lớp pooling chọn số lớn nhất. Bản đồ đầu vào `4×4` vì thế trở thành bản đồ `2×2`.",
                   exampleFromNotebook:
-                        'import torch, torch.nn as nn\nmp = nn.MaxPool2d(2, 2)\ngap = nn.AdaptiveAvgPool2d((1, 1))\nx1 = torch.randn(2, 64, 16, 20)\nx2 = torch.randn(2, 64, 24, 30)\nprint("16x20 -> MaxPool:", mp(x1).shape, "-> GAP:", gap(mp(x1)).shape)\nprint("24x30 -> MaxPool:", mp(x2).shape, "-> GAP:", gap(mp(x2)).shape)',
+                        'import torch\nimport torch.nn as nn\nx = torch.tensor([[[[1.0, 3.0, 2.0, 4.0], [5.0, 0.0, 6.0, 1.0], [2.0, 8.0, 1.0, 7.0], [4.0, 3.0, 9.0, 0.0]]]])\ny = nn.MaxPool2d(2, 2)(x)\nprint("shape:", y.shape, "| values:", y.tolist())',
                   exampleOutput:
-                        "16x20 -> MaxPool: torch.Size([2, 64, 8, 10]) -> GAP: torch.Size([2, 64, 1, 1])\n24x30 -> MaxPool: torch.Size([2, 64, 12, 15]) -> GAP: torch.Size([2, 64, 1, 1])",
+                        "shape: torch.Size([1, 1, 2, 2]) | values: [[[[5.0, 6.0], [8.0, 9.0]]]]",
                   beginnerGotcha:
-                        "`AdaptiveAvgPool2d((1, 1))` nhận tham số là **kích thước đầu ra mong muốn** `(1, 1)` chứ không phải kích thước cửa sổ như `MaxPool2d(2, 2)`.",
+                        "Max Pooling lấy giá trị lớn nhất, không phải trung bình. Bước nhảy mặc định bằng kích thước cửa sổ nếu không truyền `stride`.",
                   realWorldLink:
-                        "Mở khóa `MaxPool2d` và `global_pool` trong `UrbanSoundCNN` (`us` C22).",
+                        "Giảm kích thước bản đồ đặc trưng bằng cách giữ giá trị nổi bật trong mỗi ô.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
+            },
+            {
+                  id: "u-8-2-2d",
+                  unitCode: "8.2.5",
+                  stageOrder: 8,
+                  lessonGroup: "8.2",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Gộp mỗi kênh về kích thước cố định bằng `nn.AdaptiveAvgPool2d`",
+                  signature: "nn.AdaptiveAvgPool2d((1, 1))",
+                  meaning: "`nn.AdaptiveAvgPool2d((1, 1))` tính trung bình trên toàn bộ chiều cao và chiều rộng của từng kênh, tạo đúng một giá trị cho mỗi kênh. Tham số `(1, 1)` là kích thước không gian đầu ra mong muốn, không phải kích thước cửa sổ đầu vào.",
+                  why: "Số chiều không gian của đầu vào có thể thay đổi, nhưng mỗi kênh vẫn được rút về một giá trị; nhờ đó kích thước đầu vào tầng phân loại ổn định.",
+                  dataMechanism:
+                        "Bốn hàng và bốn cột có các giá trị từ 1 đến 16 có trung bình `8.5`. Pooling đưa chúng về một ô, nên shape `(1, 1, 4, 4)` trở thành `(1, 1, 1, 1)`.",
+                  exampleFromNotebook:
+                        'import torch\nimport torch.nn as nn\nx = torch.tensor([[[[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], [9.0, 10.0, 11.0, 12.0], [13.0, 14.0, 15.0, 16.0]]]])\ny = nn.AdaptiveAvgPool2d((1, 1))(x)\nprint("shape:", y.shape, "| average:", y.item())',
+                  exampleOutput:
+                        "shape: torch.Size([1, 1, 1, 1]) | average: 8.5",
+                  beginnerGotcha:
+                        "`AdaptiveAvgPool2d((1, 1))` nhận kích thước đầu ra. Nó tự xác định vùng cần lấy trung bình dựa trên shape của đầu vào.",
+                  realWorldLink:
+                        "Thu gọn toàn bộ chiều cao và rộng thành một giá trị trung bình cho mỗi kênh.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-2-2a",
-                  unitCode: "8.2.2a",
+                  unitCode: "8.2.6",
                   stageOrder: 8,
                   lessonGroup: "8.2",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Regularization trong mạng nơ-ron: nn.Dropout vs nn.Dropout2d",
                   signature: "nn.Dropout(p=0.3) | nn.Dropout2d(p=0.2)",
@@ -486,61 +679,116 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Dùng `Dropout` thường lên bản đồ 2D kém hiệu quả hơn `Dropout2d` vì các pixel lân cận tương quan mạnh; ngược lại đưa tensor 2D `(B, F)` của `Linear` vào `Dropout2d` sẽ không tắt theo kênh 2D như ý định.",
                   realWorldLink:
-                        "Mở khóa `Dropout2d` ở khối CNN và `Dropout` ở `classifier` của `UrbanSoundCNN` (`us` C22).",
+                        "So sánh bỏ ngẫu nhiên từng giá trị với bỏ nguyên kênh đặc trưng khi huấn luyện.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
             },
             {
                   id: "u-8-2-2b",
-                  unitCode: "8.2.2b",
+                  unitCode: "8.2.7",
                   stageOrder: 8,
                   lessonGroup: "8.2",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Classifier UrbanSoundCNN và đếm số tham số có thể huấn luyện",
-                  signature:
-                        "torch.flatten(x, 1) → Linear(256, 128) → ReLU → Dropout → Linear(128, 10) | sum(p.numel() ...)",
-                  meaning: "Sau `AdaptiveAvgPool2d((1, 1))`, đặc trưng có shape `(B, 256, 1, 1)`. `torch.flatten(x, 1)` giữ trục batch `B` và đổi mỗi mẫu thành vector 256 giá trị. Khối classifier đưa vector qua `Linear(256, 128) → ReLU() → Dropout(0.3) → Linear(128, 10)` để tạo 10 logits. `model.parameters()` cung cấp các tensor trọng số và bias; cộng `p.numel()` cho những tham số có `requires_grad=True` để đếm số giá trị sẽ được huấn luyện.",
-                  why: "Nối trọn vẹn đầu ra bản đồ đặc trưng 2D sang vector phân loại đa lớp và kiểm soát quy mô tham số trước khi train.",
+                  term: "Khối `Classifier`: đổi vector đặc trưng thành điểm số lớp",
+                  signature: "torch.flatten(x, 1) → Linear → ReLU → Linear",
+                  meaning: "Sau khi mạng đã tạo đặc trưng cho mỗi mẫu, `torch.flatten(x, 1)` giữ chiều batch và biến phần còn lại thành một vector. Các tầng `Linear` kết hợp vector đó để tạo một điểm số (logit) cho mỗi lớp; `ReLU` giữa các tầng thêm khả năng học quan hệ phi tuyến.",
+                  why: "Classifier là phần biến đặc trưng do CNN tìm được thành các điểm số để so sánh giữa các lớp.",
                   dataMechanism:
-                        "`(4, 256, 1, 1)` → `torch.flatten(feat, 1)` → `(4, 256)` → `Linear(256, 128)` (`256*128 + 128 = 32896` tham số) → `ReLU` → `Dropout` → `Linear(128, 10)` (`128*10 + 10 = 1290` tham số) → `(4, 10)`. Tổng = `32896 + 1290 = 34186`.",
+                        "Đầu vào `(4, 3, 1, 1)` được làm phẳng thành `(4, 3)`. `Linear(3, 2)` tạo hai đặc trưng ẩn; `Linear(2, 5)` tạo năm logits cho mỗi mẫu, nên đầu ra có shape `(4, 5)`.",
                   exampleFromNotebook:
-                        "import torch, torch.nn as nn\nclf = nn.Sequential(nn.Linear(256, 128), nn.ReLU(), nn.Dropout(0.3), nn.Linear(128, 10))\nfeat = torch.randn(4, 256, 1, 1)\nlogits = clf(torch.flatten(feat, 1))\ntotal = sum(p.numel() for p in clf.parameters() if p.requires_grad)\nprint(logits.shape, total)",
-                  exampleOutput: "torch.Size([4, 10]) 34186",
+                        'import torch\nimport torch.nn as nn\nclassifier = nn.Sequential(nn.Linear(3, 2), nn.ReLU(), nn.Linear(2, 5))\nfeatures = torch.randn(4, 3, 1, 1)\nlogits = classifier(torch.flatten(features, 1))\nprint("features:", features.shape, "| logits:", logits.shape)',
+                  exampleOutput:
+                        "features: torch.Size([4, 3, 1, 1]) | logits: torch.Size([4, 5])",
                   beginnerGotcha:
-                        "Sai khớp `in_features` ở `Linear(256, 128)` (vd đổi số kênh khối CNN cuối sang `512` mà quên sửa `256`) gây `RuntimeError: mat1 and mat2 shapes cannot be multiplied`.",
+                        "Số đầu vào của tầng `Linear` phải bằng số đặc trưng sau khi làm phẳng; nếu lệch, phép nhân ma trận sẽ báo lỗi shape.",
                   realWorldLink:
-                        "Mở khóa `classifier` (`us` C22) và đếm `sum(p.numel() ...)` (`us` C23).",
+                        "Nối vector đặc trưng vào các tầng phân loại của mạng.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
+            },
+            {
+                  id: "u-8-2-2e",
+                  unitCode: "8.2.8",
+                  stageOrder: 8,
+                  lessonGroup: "8.2",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Đếm tham số có thể học bằng `.numel()` và `requires_grad`",
+                  signature:
+                        "sum(p.numel() for p in model.parameters() if p.requires_grad)",
+                  meaning: "`model.parameters()` duyệt các Tensor trọng số và bias của mô hình. `p.numel()` đếm số giá trị trong một Tensor; `p.requires_grad` cho biết Tensor đó có được theo dõi để tính gradient hay không. Cộng `numel()` của các tham số có `requires_grad=True` cho biết số giá trị optimizer có thể cập nhật.",
+                  why: "Đếm tham số giúp ước lượng quy mô mô hình và phân biệt phần đang huấn luyện với phần đã đóng băng.",
+                  dataMechanism:
+                        "Hai tầng `Linear(3, 2)` và `Linear(2, 1)` có lần lượt `3×2+2=8` và `2×1+1=3` tham số, tổng cộng 11. Đóng băng tầng đầu khiến chỉ còn 3 tham số của tầng cuối có thể học.",
+                  exampleFromNotebook:
+                        'import torch.nn as nn\nfirst = nn.Linear(3, 2)\nsecond = nn.Linear(2, 1)\nmodel = nn.Sequential(first, second)\ntotal = sum(p.numel() for p in model.parameters())\nfor p in first.parameters():\n    p.requires_grad = False\ntrainable = sum(p.numel() for p in model.parameters() if p.requires_grad)\nprint("all:", total, "| trainable:", trainable)',
+                  exampleOutput: "all: 11 | trainable: 3",
+                  beginnerGotcha:
+                        "`numel()` đếm số giá trị, không phải số byte. Khi chỉ muốn đếm phần optimizer cập nhật, hãy lọc `requires_grad=True`.",
+                  realWorldLink:
+                        "Đếm số giá trị tham số có thể được optimizer cập nhật.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [23] }],
             },
             {
                   id: "u-8-2-2c",
-                  unitCode: "8.2.2c",
+                  unitCode: "8.2b.1",
                   stageOrder: 8,
                   lessonGroup: "8.2b",
                   notebookId: "general",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Tự thiết kế kiến trúc tùy biến: Kế thừa nn.Module, super().__init__(), ModuleList / ModuleDict & forward()",
+                  term: "Tự tạo lớp mô hình bằng `nn.Module` và `forward()`",
                   signature:
-                        "class MyNet(nn.Module): super().__init__() | nn.ModuleList([...]) | nn.ModuleDict({...}) | def forward(self, x)",
-                  meaning: "Khi các tầng không chỉ chạy nối tiếp, ta có thể tự định nghĩa mô hình bằng một lớp kế thừa `nn.Module`. Gọi `super().__init__()` trong `__init__`, khai báo các tầng con, rồi viết `forward(self, x)` để mô tả cách dữ liệu đi qua chúng. `nn.ModuleList([...])` đăng ký một nhóm tầng theo thứ tự để lặp; `nn.ModuleDict({...})` đăng ký các tầng theo tên. List hoặc dict Python thông thường không đăng ký các tầng con cho PyTorch. Gọi `model(x)` để PyTorch chạy phương thức `forward`.",
-                  why: "Các tầng được đăng ký để `model.parameters()` tìm thấy chúng khi tạo optimizer và để `model.to(device)` chuyển cả mô hình cùng các tầng con.",
+                        "class MyNet(nn.Module) | __init__() | forward(x) | model(x)",
+                  meaning: "Khi cần tự chọn cách các phép tính được nối, ta định nghĩa một lớp kế thừa `nn.Module`. `__init__()` tạo và lưu các tầng con; `forward(self, x)` mô tả cách đầu vào `x` đi qua chúng. Gọi `model(x)` để PyTorch thực hiện phép tính đã mô tả trong `forward`.",
+                  why: "Lưu tầng con trên mô hình giúp PyTorch tìm được tham số để tính gradient, tạo optimizer và chuyển cả mô hình sang thiết bị phù hợp.",
                   dataMechanism:
-                        "`SkipNet(4, 2)` dùng `ModuleDict` lưu hai tầng `Linear(4, 2)` có 10 tham số mỗi tầng, cùng `ModuleList` chứa một `Linear(2, 2)` có 6 tham số: tổng cộng `26` tham số.",
+                        "Ví dụ có một tầng `Linear(3, 2)` rồi ReLU. Bốn đầu vào, mỗi đầu vào có ba giá trị, đi qua lớp và tạo bốn đầu ra có hai giá trị: `(4, 3) → (4, 2)`.",
                   exampleFromNotebook:
-                        'import torch, torch.nn as nn\nclass SkipNet(nn.Module):\n    def __init__(self, in_f, out_f):\n        super().__init__()\n        self.layers = nn.ModuleDict({"main": nn.Linear(in_f, out_f), "skip": nn.Linear(in_f, out_f)})\n        self.blocks = nn.ModuleList([nn.Linear(out_f, out_f)])\n        self.act = nn.ReLU()\n    def forward(self, x):\n        h = self.act(self.layers["main"](x) + self.layers["skip"](x))\n        for b in self.blocks:\n            h = b(h)\n        return h\nnet = SkipNet(4, 2)\nout = net(torch.randn(3, 4))\nprint("out:", out.shape, "| params:", sum(p.numel() for p in net.parameters()))',
-                  exampleOutput: "out: torch.Size([3, 2]) | params: 26",
+                        "import torch\nimport torch.nn as nn\nclass SmallNet(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.linear = nn.Linear(3, 2)\n        self.activation = nn.ReLU()\n    def forward(self, x):\n        return self.activation(self.linear(x))\nmodel = SmallNet()\nresult = model(torch.ones(4, 3))\nprint(result.shape)",
+                  exampleOutput: "torch.Size([4, 2])",
                   beginnerGotcha:
-                        "Gọi `super().__init__()` trước khi gán tầng con. Nếu lưu nhiều tầng trong list/dict Python thường thay vì `nn.ModuleList`/`nn.ModuleDict`, PyTorch sẽ không tìm thấy tham số đó qua `model.parameters()`.",
+                        "Gọi `super().__init__()` trước khi khai báo tầng con. Nếu không, PyTorch chưa khởi tạo phần quản lý các tầng của mô hình.",
                   realWorldLink:
-                        "Nền tảng bắt buộc để tự viết các kiến trúc thực chiến như `UrbanSoundCNN`, `ResidualBlock` và `LSTMClassifier`.",
+                        "Tự định nghĩa cách dữ liệu đi qua các tầng trong một lớp mô hình.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [22] }],
+            },
+            {
+                  id: "u-8-2-2f",
+                  unitCode: "8.2b.2",
+                  stageOrder: 8,
+                  lessonGroup: "8.2b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Đăng ký nhiều tầng bằng `nn.ModuleList` và `nn.ModuleDict`",
+                  signature:
+                        "nn.ModuleList([...]) | nn.ModuleDict({name: layer})",
+                  meaning: "`nn.ModuleList` lưu các tầng con theo thứ tự để có thể duyệt chúng trong vòng lặp. `nn.ModuleDict` lưu tầng con theo tên để lấy đúng nhánh bằng tên đó. Khác với list hoặc dict Python thông thường, cả hai đều đăng ký các tầng để PyTorch tìm tham số và chuyển thiết bị.",
+                  why: "Các mô hình có nhiều khối hoặc nhánh cần lưu tầng theo cấu trúc rõ ràng mà vẫn để PyTorch quản lý chúng.",
+                  dataMechanism:
+                        "Mô hình có hai nhánh `Linear(3, 2)` được lưu trong `ModuleDict`; đầu ra hai nhánh được cộng. Sau đó một tầng `Linear(2, 2)` trong `ModuleList` xử lý kết quả. Shape đi từ `(4, 3)` đến `(4, 2)`.",
+                  exampleFromNotebook:
+                        'import torch\nimport torch.nn as nn\nclass TwoPath(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.branches = nn.ModuleDict({"left": nn.Linear(3, 2), "right": nn.Linear(3, 2)})\n        self.refine = nn.ModuleList([nn.Linear(2, 2)])\n    def forward(self, x):\n        y = self.branches["left"](x) + self.branches["right"](x)\n        for layer in self.refine:\n            y = layer(y)\n        return y\nmodel = TwoPath()\nprint(model(torch.ones(4, 3)).shape)',
+                  exampleOutput: "torch.Size([4, 2])",
+                  beginnerGotcha:
+                        "Tầng nằm trong list hoặc dict Python thường có thể không xuất hiện trong `model.parameters()`. Dùng `ModuleList` hoặc `ModuleDict` để đăng ký chúng với PyTorch.",
+                  realWorldLink:
+                        "Đăng ký các tầng theo thứ tự hoặc theo tên để PyTorch quản lý chúng.",
             },
             {
                   id: "u-8-2-3",
-                  unitCode: "8.2.3",
+                  unitCode: "8.2b.3",
                   stageOrder: 8,
                   lessonGroup: "8.2b",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] Mạng Dư (ResidualBlock, Skip Connection & Conv2d 1×1 chiếu shape)",
                   signature:
@@ -558,15 +806,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Cộng thẳng `self.conv(x) + x` khi `out_c != in_c` hoặc `stride=2` mà thiếu nhánh `Conv2d(1×1)` sẽ nổ `RuntimeError` lệch kích thước giữa hai tensor!",
                   realWorldLink:
-                        "Nền tảng tự cài đặt kiến trúc `ResNet` cho ảnh và phổ âm thanh.",
+                        "Tìm hiểu đường tắt giúp tín hiệu đi qua mạng sâu.",
             },
             {
                   id: "u-8-2-3b",
-                  unitCode: "8.2.3b",
+                  unitCode: "8.2b.4",
                   stageOrder: 8,
                   lessonGroup: "8.2b",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] Transfer Learning (Đóng băng Backbone, requires_grad = False & Thay đầu phân loại)",
                   signature:
@@ -582,15 +831,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Khi đóng băng backbone chứa `BatchNorm`, nếu chỉ đặt `requires_grad = False` mà quên gọi `backbone.eval()`, các thống kê chạy trung bình/phương sai của `BatchNorm` vẫn bị ghi đè theo dữ liệu mới! Lưu ý mỗi đầu epoch khi gọi `model.train()`, PyTorch sẽ bật lại `training = True` cho toàn bộ nhánh con, nên phải gọi `backbone.eval()` ngay **sau** `model.train()`. Cũng đừng quên lọc `if p.requires_grad` khi truyền vào Optimizer.",
                   realWorldLink:
-                        "Hiểu sâu cách lọc `p.requires_grad` (`us` C23) và ứng dụng mạng pre-trained thực chiến.",
+                        "Tái sử dụng bộ trích xuất đặc trưng đã huấn luyện cho bài toán mới.",
             },
             {
                   id: "u-8-2-4",
-                  unitCode: "8.2.4",
+                  unitCode: "8.2b.5",
                   stageOrder: 8,
                   lessonGroup: "8.2b",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] nn.Embedding: Chuyển mã rời rạc (Token ID) thành Vector học được",
                   signature:
@@ -606,15 +856,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Đưa tensor `float` vào `nn.Embedding` sẽ báo `RuntimeError: Expected tensor for argument #1 'indices' to have one of the following scalar types: Long, Int` (nên luôn dùng `torch.long`/`int64`). Ngoài ra, ID lớn hơn hoặc bằng `num_embeddings` sẽ gây `IndexError`.",
                   realWorldLink:
-                        "Khối đầu vào chuẩn cho mọi mạng NLP và chuỗi sự kiện trong PyTorch.",
+                        "Biến mã số nguyên thành vector có thể học cho dữ liệu dạng chuỗi.",
             },
             {
                   id: "u-8-2-4a",
-                  unitCode: "8.2.4a",
+                  unitCode: "8.2b.6",
                   stageOrder: 8,
                   lessonGroup: "8.2b",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] nn.Conv1d & .transpose(1, 2): Tích chập 1D trên dữ liệu chuỗi (B, C, T)",
                   signature:
@@ -630,15 +881,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Quên `.transpose(1, 2)` khi nối `Embedding` vào `Conv1d` khiến `Conv1d` hiểu nhầm độ dài câu `T=5` là số kênh `in_channels` và báo lỗi lệch kênh (hoặc chạy sai lặng lẽ nếu `T == in_channels`)!",
                   realWorldLink:
-                        "Nền tảng xử lý văn bản bằng TextCNN và phân tích tín hiệu chuỗi thời gian 1D.",
+                        "Đổi thứ tự trục để tích chập 1D nhận đúng dạng batch, kênh, thời gian.",
             },
             {
                   id: "u-8-2-4b",
-                  unitCode: "8.2.4b",
+                  unitCode: "8.2b.7",
                   stageOrder: 8,
                   lessonGroup: "8.2b",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] Mạng Hồi quy LSTM (batch_first=True, (h_n, c_n)) & code LSTMClassifier",
                   signature:
@@ -654,7 +906,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Nếu bỏ `batch_first=True`, `nn.LSTM` mặc định hiểu shape là `(T, B, D)` thay vì `(B, T, D)`. Khi cả `B` và `T` đều hợp lệ, chương trình có thể chạy nhưng đọc nhầm trục batch thành trục thời gian.",
                   realWorldLink:
-                        "Hoàn thiện bộ kiến trúc Deep Learning thực chiến (`MLP`, `2D CNN`, `ResNet`, `1D CNN`, `Embedding + LSTM`).",
+                        "Tóm tắt chuỗi bằng trạng thái cuối của mạng hồi quy.",
             },
             {
                   id: "u-8-3-1",
@@ -663,32 +915,61 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Dataset (__len__, __getitem__) & DataLoader (batch_size, shuffle, num_workers, pin_memory, drop_last)",
+                  term: "`Dataset`: định nghĩa số mẫu và cách lấy một mẫu",
                   signature:
-                        "class MyDataset(Dataset): __len__, __getitem__ | DataLoader(ds, batch_size=32, shuffle=True, num_workers=0, pin_memory=False, drop_last=False)",
-                  meaning: "Một **batch** là nhóm mẫu được xử lý cùng nhau; `batch_size` là số mẫu tối đa trong nhóm. Một **epoch** là một lượt xử lý hết các mẫu của `Dataset`. `Dataset` cung cấp tổng số mẫu qua `__len__()` và trả một mẫu qua `__getitem__(idx)`; `DataLoader` gọi các phương thức này để tạo batch:\n• **`shuffle`**: `True` ở `train` để xáo trộn mỗi epoch; `False` ở `val`/`test`.\n• **`num_workers`**: số tiến trình nền đọc dữ liệu; `0` dùng tiến trình chính.\n• **`pin_memory=True`**: ghim RAM trang cố định giúp chép batch sang GPU CUDA nhanh hơn.\n• **`drop_last=True`**: bỏ batch cuối nếu batch đó còn ít mẫu hơn `batch_size`.",
-                  why: "Bật `shuffle=True` ở tập `test` làm lệch thứ tự dự đoán so với bảng tên tệp gốc; tách `Dataset` và `DataLoader` cũng giúp chỉ nạp batch cần thiết vào RAM thay vì nạp toàn bộ dữ liệu lớn cùng lúc.",
+                        "class MyDataset(Dataset) | __len__() | __getitem__(index)",
+                  meaning: "`Dataset` mô tả một tập mẫu. `__len__()` trả số mẫu; `__getitem__(index)` trả dữ liệu và nhãn của mẫu tại vị trí `index`. Tách hai việc này khỏi vòng huấn luyện giúp cùng một tập dữ liệu được đọc theo nhiều cách khác nhau.",
+                  why: "Mô tả riêng cách lấy từng mẫu giúp dữ liệu được kiểm tra và tái sử dụng độc lập với vòng lặp huấn luyện.",
                   dataMechanism:
-                        "`ToyDataset` có 5 mẫu tensor `(3,)` mang giá trị chỉ số `0..4`. Với `shuffle=False`, `DataLoader(ds, batch_size=2, shuffle=False)` trả 3 lượt có shape `[(2, 3), (2, 3), (1, 3)]` (batch cuối chỉ còn 1 mẫu nên có cỡ `1`). Với `shuffle=True`, các chỉ số được xáo trộn thứ tự (`[[4, 0], [1, 2], [3]]`). `len(loader)` là `3` (số batch), còn `len(ds)` là `5` (số mẫu).",
+                        "Tập dữ liệu có ba số `[10, 20, 30]`. `len(dataset)` là 3; lấy chỉ số 1 trả giá trị 20 và nhãn 0 theo quy tắc `value % 2`.",
                   exampleFromNotebook:
-                        'import torch\nfrom torch.utils.data import Dataset, DataLoader\nclass ToyDataset(Dataset):\n    def __len__(self): return 5\n    def __getitem__(self, idx): return torch.full((3,), idx), idx % 2\nds = ToyDataset()\ntorch.manual_seed(42)\nseq_shapes = [tuple(bx.shape) for bx, _ in DataLoader(ds, batch_size=2, shuffle=False, num_workers=0, pin_memory=False, drop_last=False)]\nshuf_idx = [bx[:, 0].tolist() for bx, _ in DataLoader(ds, batch_size=2, shuffle=True, num_workers=0, pin_memory=False, drop_last=False)]\nprint("shuffle=False shapes:", seq_shapes, "| shuffle=True idx:", shuf_idx, "| batches:", len(DataLoader(ds, batch_size=2)))',
-                  exampleOutput:
-                        "shuffle=False shapes: [(2, 3), (2, 3), (1, 3)] | shuffle=True idx: [[4, 0], [1, 2], [3]] | batches: 3",
+                        'from torch.utils.data import Dataset\nclass ToyDataset(Dataset):\n    def __init__(self, values):\n        self.values = values\n    def __len__(self):\n        return len(self.values)\n    def __getitem__(self, index):\n        value = self.values[index]\n        return value, value % 2\ndataset = ToyDataset([10, 20, 30])\nprint("samples:", len(dataset), "| item 1:", dataset[1])',
+                  exampleOutput: "samples: 3 | item 1: (20, 0)",
                   beginnerGotcha:
-                        "`len(loader)` đếm số batch; `len(ds)` đếm số mẫu. Hai con số này thường khác nhau.",
-                  advancedNote:
-                        "Chi tiết lỗi `BatchNorm` với `drop_last=False`: ở `BatchNorm1d` với `(1, C)` hoặc `BatchNorm2d` sau pooling về `(1, C, 1, 1)`, chỉ còn đúng `1` phần tử mỗi kênh nên sẽ ném `ValueError: Expected more than 1 value per channel when training`; còn với `BatchNorm2d` trên ảnh `(1, C, H, W)` có `H×W > 1`, PyTorch vẫn chạy được nhưng thống kê từ 1 mẫu bị nhiễu.",
+                        "`len(dataset)` là số mẫu. Nó chưa phải số batch; `DataLoader` mới quyết định một batch gồm bao nhiêu mẫu.",
                   realWorldLink:
-                        "Mở khóa `CachedUrbanSoundDataset`, `create_train_loader`, `create_eval_loaders` (`us` C16, C17).",
+                        "Định nghĩa cách lấy một mẫu và số lượng mẫu trong tập dữ liệu.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [16] }],
             },
             {
-                  id: "u-8-3-1a",
-                  unitCode: "8.3.1a",
+                  id: "u-8-3-1c",
+                  unitCode: "8.3.2",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "`DataLoader`: gom mẫu thành batch và cấu hình nạp dữ liệu",
+                  signature:
+                        "DataLoader(dataset, batch_size, shuffle, drop_last, num_workers, pin_memory)",
+                  meaning: "`DataLoader` lấy mẫu từ một `Dataset` rồi gom chúng thành các batch. `batch_size`, `shuffle` và `drop_last` lần lượt điều khiển cỡ batch, thứ tự lấy mẫu và việc giữ batch cuối chưa đủ cỡ. `num_workers` chọn số tiến trình phụ để nạp mẫu (`0` dùng tiến trình chính); `pin_memory=True` dùng bộ nhớ host ghim trang, có thể hỗ trợ chuyển dữ liệu sang CUDA nhanh hơn nhưng không tự chuyển Tensor lên GPU.",
+                  why: "Batch cho phép mô hình xử lý nhiều mẫu trong một lượt; tùy chọn nạp dữ liệu giúp điều chỉnh cách chuẩn bị mẫu và chuyển chúng tới thiết bị.",
+                  dataMechanism:
+                        "Năm mẫu với `batch_size=2` tạo ba batch: hai batch đủ hai mẫu và batch cuối có một mẫu. Vì `drop_last=False`, batch cuối vẫn được giữ.",
+                  exampleFromNotebook:
+                        'from torch.utils.data import DataLoader\nsamples = [(0, 0), (1, 1), (2, 0), (3, 1), (4, 0)]\nloader = DataLoader(samples, batch_size=2, shuffle=False, drop_last=False, num_workers=0, pin_memory=False)\nbatches = list(loader)\nprint("batches:", len(loader), "| sizes:", [len(labels) for _, labels in batches])',
+                  exampleOutput: "batches: 3 | sizes: [2, 2, 1]",
+                  beginnerGotcha:
+                        "`len(loader)` đếm batch, còn `len(dataset)` đếm mẫu. Nếu xáo trộn dữ liệu đánh giá hoặc kiểm thử, thứ tự kết quả có thể không còn khớp danh sách mẫu ban đầu.",
+                  advancedNote:
+                        "Chi tiết lỗi `BatchNorm` với `drop_last=False`: ở `BatchNorm1d` với `(1, C)` hoặc `BatchNorm2d` sau pooling về `(1, C, 1, 1)`, chỉ còn đúng `1` phần tử mỗi kênh nên sẽ ném `ValueError: Expected more than 1 value per channel when training`; còn với `BatchNorm2d` trên ảnh `(1, C, H, W)` có `H×W > 1`, PyTorch vẫn chạy được nhưng thống kê từ 1 mẫu bị nhiễu.",
+                  realWorldLink:
+                        "Gom các mẫu thành batch để vòng lặp huấn luyện xử lý lần lượt.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [16, 17] },
+                  ],
+            },
+            {
+                  id: "u-8-3-1a",
+                  unitCode: "8.3.3",
+                  stageOrder: 8,
+                  lessonGroup: "8.3",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "Gom batch độ dài khác nhau: collate_fn & pad_sequence",
                   signature:
@@ -704,39 +985,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Quên `batch_first=True` trong `pad_sequence` khiến tensor đệm bị xuất theo shape `(T_max, B)` thay vì `(B, T_max)` — sai khớp ngay nếu `py` có chiều đầu là `B`!",
                   realWorldLink:
-                        "Mở khóa xử lý chuỗi/audio độ dài biến thiên với `DataLoader` thực chiến.",
-            },
-            {
-                  id: "u-8-3-1b",
-                  unitCode: "8.3.1b",
-                  stageOrder: 8,
-                  lessonGroup: "8.3",
-                  notebookId: "urbansound8k",
-                  difficulty: "intermediate",
-                  topic: "pytorch_cnn",
-                  term: "Chế độ model.train() vs model.eval() + torch.no_grad()",
-                  signature:
-                        "model.train() | model.eval() + @torch.no_grad() / with torch.no_grad():",
-                  meaning: "Hai lớp `Dropout` và `BatchNorm` hoạt động khác nhau lúc học và lúc kiểm thử: **`model.train()`** bật chế độ học (`Dropout` tắt ngẫu nhiên phần tử; `BatchNorm` chuẩn hóa bằng trung bình/phương sai của chính batch hiện tại và cập nhật thống kê tích lũy). **`model.eval()`** chuyển sang chế độ đánh giá (`Dropout` tắt hoàn toàn; `BatchNorm` dùng thống kê tích lũy đã học). Riêng **`torch.no_grad()`** tắt việc xây dựng đồ thị đạo hàm Autograd để tiết kiệm VRAM và tăng tốc.",
-                  why: "Quên `model.eval()` khiến kết quả đánh giá dao động ngẫu nhiên theo Dropout; quên `torch.no_grad()` làm tốn VRAM và chậm gấp nhiều lần dù không gọi `.backward()`.",
-                  dataMechanism:
-                        "Đối chiếu hai chế độ bằng **`torch.allclose(a, b)`** (kiểm tra mọi phần tử gần bằng nhau trong sai số số thực nhỏ): ở `m.train()`, `Dropout(0.5)` tắt ngẫu nhiên khác nhau ở mỗi lượt nên `torch.allclose(t1, t2)` là `False`; khi gọi hàm đánh giá gắn decorator `@torch.no_grad()` kết hợp `m.eval()`, Dropout tắt hoàn toàn (`torch.allclose(e1, e2)` là `True`) và `e1.requires_grad` là `False`.",
-                  exampleFromNotebook:
-                        'import torch, torch.nn as nn\ntorch.manual_seed(0)\nm = nn.Sequential(nn.Linear(4, 2), nn.Dropout(0.5))\nx = torch.ones(2, 4)\nm.train()\nt1, t2 = m(x), m(x)\n@torch.no_grad()\ndef predict_eval(mod, x_in):\n    mod.eval()\n    return mod(x_in), mod(x_in)\ne1, e2 = predict_eval(m, x)\nprint("train same:", torch.allclose(t1, t2), "| eval same:", torch.allclose(e1, e2), "| requires_grad:", e1.requires_grad)',
-                  exampleOutput:
-                        "train same: False | eval same: True | requires_grad: False",
-                  beginnerGotcha:
-                        "`model.eval()` **không tự tắt Autograd**, vẫn phải bọc `@torch.no_grad()` hoặc `with torch.no_grad():` khi đánh giá. Ngược lại, `@torch.no_grad()` cũng không tự tắt `Dropout`/`BatchNorm` nếu quên `model.eval()`.",
-                  realWorldLink:
-                        "Mở khóa `train_one_epoch` và `evaluate_model` (`us` C25).",
+                        "Đệm các chuỗi có độ dài khác nhau để ghép thành một batch.",
             },
             {
                   id: "u-8-3-2",
-                  unitCode: "8.3.2",
+                  unitCode: "8.3.4",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "advanced",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Lưu & Resume Checkpoint Đầy đủ (state_dict, optimizer, scheduler, epoch)",
                   signature:
@@ -754,15 +1012,47 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Nạp checkpoint lưu từ GPU sang máy chỉ có CPU mà quên `map_location=DEVICE` sẽ nổ `RuntimeError: Attempting to deserialize object on a CUDA device`. Từ PyTorch 2.6+, `torch.load` mặc định `weights_only=True` (an toàn cho `state_dict` và dict số cơ bản; nếu lưu object tùy chỉnh có thể cần xử lý phù hợp).",
                   realWorldLink:
-                        "Mở khóa `torch.save` & `load_state_dict(..., map_location=DEVICE)` (`us` C26).",
+                        "Lưu trạng thái mô hình và bộ tối ưu để tiếp tục huấn luyện sau này.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [26] }],
             },
             {
-                  id: "u-7-1-3b",
-                  unitCode: "8.3.2c",
+                  id: "u-7-1-3c",
+                  unitCode: "8.3.5",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Lưu trữ Cache float16 (.half()) & Nạp lại .float()",
+                  signature:
+                        "torch.save(spec.half(), cache_path) | spec = torch.load(cache_path).float()",
+                  meaning: "Có thể lưu tensor đặc trưng ra tệp `.pt` để không phải tính lại mỗi epoch. `float32` dùng 4 byte cho mỗi giá trị; `float16` dùng 2 byte, nên giảm khoảng một nửa dung lượng nhưng biểu diễn số kém chính xác hơn. `.half()` đổi tensor sang `float16`; khi nạp tensor vào mô hình dùng `float32`, gọi `.float()` để chuyển kiểu lại. Hãy kiểm tra chất lượng mô hình sau khi đổi kiểu, vì có thể mất một phần độ chính xác.",
+                  advancedNote:
+                        "`float16` giữ khoảng 3–4 chữ số có nghĩa so với khoảng 7 của `float32`; làm tròn do đổi kiểu có thể ảnh hưởng khác nhau tùy dữ liệu và mô hình.",
+                  why: "Cắt một nửa dung lượng lưu cache `.pt` và loại bỏ bước đọc/biến đổi `.wav` lặp lại ở mỗi epoch.",
+                  dataMechanism:
+                        "Tensor shape `(128, 173)` có `22144` giá trị. Mỗi giá trị `float32` chiếm 4 byte, nên dung lượng dữ liệu xấp xỉ `88576` byte; `float16` dùng 2 byte, xấp xỉ `44288` byte. Sau khi nạp cache, đổi lại sang `float32` trước khi đưa vào mạng dùng kiểu đó.",
+                  exampleFromNotebook:
+                        'import tempfile, torch\nspec = torch.randn((128, 173), dtype=torch.float32)\ncount = spec.numel()\nwith tempfile.TemporaryDirectory() as folder:\n    path = f"{folder}/spec.pt"\n    torch.save(spec.half(), path)\n    restored = torch.load(path, weights_only=True).float()\n    print("elements:", count, "| float32 approx B:", count * 4, "| float16 approx B:", count * 2, "| restored:", restored.dtype)',
+                  exampleOutput:
+                        "elements: 22144 | float32 approx B: 88576 | float16 approx B: 44288 | restored: torch.float32",
+                  beginnerGotcha:
+                        "Nạp tensor `float16` từ cache rồi đưa thẳng vào mạng PyTorch dùng trọng số `float32` mà quên `.float()` sẽ gây lỗi `RuntimeError: expected scalar type Float but found Half`.",
+                  realWorldLink:
+                        "Lưu đặc trưng phổ ở kiểu số gọn hơn rồi đổi lại trước khi dùng mô hình.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [13, 14] },
+                  ],
+            },
+            {
+                  id: "u-7-1-3b",
+                  unitCode: "8.3.6",
+                  stageOrder: 8,
+                  lessonGroup: "8.3",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "SpecAugment trên phổ 2D & Bảo vệ Tensor bằng .clone()",
                   signature:
@@ -777,41 +1067,18 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                         "Orig freq sum: 2595.0 | Aug freq sum: 0.0 | Aug time sum: 0.0",
                   beginnerGotcha:
                         "Quên `.clone()` mà gán thẳng `spec[:, 20:35, :] = 0.0` sẽ sửa tại chỗ lên bản cache trong RAM, khiến ảnh phổ gốc bị xóa dần qua từng epoch.",
-                  realWorldLink: "Mở khóa hàm `spec_augment` (`us` C11).",
-            },
-            {
-                  id: "u-7-1-3c",
-                  unitCode: "8.3.2d",
-                  stageOrder: 8,
-                  lessonGroup: "8.3",
-                  notebookId: "urbansound8k",
-                  difficulty: "intermediate",
-                  topic: "pytorch_cnn",
-                  term: "Lưu trữ Cache float16 (.half()) & Nạp lại .float()",
-                  signature:
-                        "torch.save(spec.half(), cache_path) | spec = torch.load(cache_path).float()",
-                  meaning: "Có thể lưu tensor đặc trưng ra tệp `.pt` để không phải tính lại mỗi epoch. `float32` dùng 4 byte cho mỗi giá trị; `float16` dùng 2 byte, nên giảm khoảng một nửa dung lượng nhưng biểu diễn số kém chính xác hơn. `.half()` đổi tensor sang `float16`; khi nạp tensor vào mô hình dùng `float32`, gọi `.float()` để chuyển kiểu lại. Hãy kiểm tra chất lượng mô hình sau khi đổi kiểu, vì có thể mất một phần độ chính xác.",
-                  advancedNote:
-                        "`float16` giữ khoảng 3–4 chữ số có nghĩa so với khoảng 7 của `float32`; làm tròn do đổi kiểu có thể ảnh hưởng khác nhau tùy dữ liệu và mô hình.",
-                  why: "Cắt một nửa dung lượng lưu cache `.pt` và loại bỏ bước đọc/biến đổi `.wav` lặp lại ở mỗi epoch.",
-                  dataMechanism:
-                        "Tensor shape `(128, 173)` có `88576` byte ở `float32`, còn `44288` byte sau `.half()`. Ví dụ lưu tensor `float16` vào tệp tạm `.pt`, nạp lại và gọi `.float()` để khôi phục kiểu `float32`.",
-                  exampleFromNotebook:
-                        'import tempfile, torch\nspec = torch.randn((128, 173), dtype=torch.float32)\nwith tempfile.TemporaryDirectory() as folder:\n    path = f"{folder}/spec.pt"\n    torch.save(spec.half(), path)\n    restored = torch.load(path, weights_only=True).float()\n    print("Orig:", spec.dtype, spec.nbytes, "B | Half:", spec.half().dtype, spec.half().nbytes, "B | Restored:", restored.dtype)',
-                  exampleOutput:
-                        "Orig: torch.float32 88576 B | Half: torch.float16 44288 B | Restored: torch.float32",
-                  beginnerGotcha:
-                        "Nạp tensor `float16` từ cache rồi đưa thẳng vào mạng PyTorch dùng trọng số `float32` mà quên `.float()` sẽ gây lỗi `RuntimeError: expected scalar type Float but found Half`.",
                   realWorldLink:
-                        "Mở khóa `build_feature_cache` và bước `.half()` / `.float()` (`us` C13, C14).",
+                        "Che ngẫu nhiên dải tần hoặc thời gian để mô hình học từ ngữ cảnh còn lại.",
+                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [11] }],
             },
             {
                   id: "u-8-3-2b",
-                  unitCode: "8.3.2b",
+                  unitCode: "8.3.7",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "general",
                   difficulty: "advanced",
+                  tier: "later",
                   topic: "pytorch_cnn",
                   term: "[Mở rộng] PyTorch Hooks (register_forward_hook & handle.remove())",
                   signature:
@@ -829,15 +1096,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Nếu quên gọi `handle.remove()`, hook vẫn chạy ở những lượt forward tiếp theo, kể cả khi không còn cần quan sát tầng đó.",
                   realWorldLink:
-                        "Kỹ thuật trích xuất đặc trưng trung gian và debug tensor trong PyTorch nâng cao.",
+                        "Quan sát đầu ra trung gian của một tầng mà không sửa cấu trúc mô hình.",
             },
             {
                   id: "u-8-3-3",
-                  unitCode: "8.3.3",
+                  unitCode: "8.3.8",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Suy luận 1 mẫu (predict_audio_file: unsqueeze(0), softmax & Top-K)",
                   signature:
@@ -853,15 +1121,19 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Không nên mặc định rằng mọi `BatchNorm2d` đều báo lỗi với tensor 3D: PyTorch có thể hiểu shape `(C, H, W)` là một mẫu đơn. Dù vậy, thêm chiều batch giúp giữ shape nhất quán với đầu ra mà classifier mong đợi. Dữ liệu và mô hình cũng phải ở cùng thiết bị.",
                   realWorldLink:
-                        "Mở khóa trọn vẹn hàm suy luận `predict_audio_file` (`us` C48, C49).",
+                        "Chạy dự đoán cho một mẫu và xếp hạng các lớp theo xác suất.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [48, 49] },
+                  ],
             },
             {
                   id: "u-8-3-3b",
-                  unitCode: "8.3.3b",
+                  unitCode: "8.3.9",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
                   term: "Early Stopping & Khôi phục Checkpoint tốt nhất (patience, best_val_loss)",
                   signature:
@@ -869,39 +1141,74 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   meaning: "Huấn luyện quá nhiều epoch dễ khiến mô hình học thuộc tập `train` làm `val_loss` bắt đầu tăng trở lại (overfitting). **Early Stopping** theo dõi `val_loss` sau mỗi epoch: mỗi khi `val_loss` lập kỷ lục thấp mới, ta dùng **`copy.deepcopy(model.state_dict())`** sao chép sâu toàn bộ tensor trọng số thành bản độc lập trong RAM (tránh gán tham chiếu trực tiếp để rồi bị các epoch sau ghi đè lên mất) và đặt lại bộ đếm `wait = 0`; nếu `val_loss` không giảm trong `patience` epoch liên tiếp (`wait >= patience`) thì dừng vòng lặp sớm, rồi **nạp lại `best_weights`** thay vì giữ trọng số ở epoch cuối cùng.",
                   why: "Tự động dừng đúng lúc quá trình tổng quát hóa bắt đầu đi xuống và đảm bảo mô hình dùng để kiểm thử `test` là phiên bản có `val_loss` tốt nhất.",
                   dataMechanism:
-                        "Với `patience = 2` và `val_losses = [0.60, 0.50, 0.52, 0.53]`, ví dụ dùng `.fill_(float(ep))` (phương thức in-place gán toàn bộ phần tử tensor bằng số `ep`) để giả lập trọng số đổi qua từng epoch: tại epoch 2 (`0.50 < 0.60`), `copy.deepcopy` lưu trọng số `2.0` và `wait = 0`; epoch 3 và 4 không giảm nên `wait` tăng `1 → 2 == patience`, kích hoạt dừng sớm ở epoch 4, rồi `load_state_dict` phục hồi trọng số `2.0`.",
+                        "Với `patience=2` và loss `[0.60, 0.50, 0.52, 0.53]`, giá trị `0.50` ở epoch 2 là tốt nhất. Hai epoch tiếp theo không cải thiện nên dừng ở epoch 4 và khôi phục bản chụp từ epoch 2. Ví dụ dưới dùng số nguyên làm đại diện cho trọng số để tập trung vào logic dừng và khôi phục.",
                   exampleFromNotebook:
-                        'import copy, torch, torch.nn as nn\nmodel = nn.Linear(1, 1, bias=False)\nval_losses = [0.60, 0.50, 0.52, 0.53]\nbest, best_epoch, best_weights, wait, patience = float("inf"), None, None, 0, 2\nfor ep, vl in enumerate(val_losses, 1):\n    with torch.no_grad():\n        model.weight.fill_(float(ep))\n    if vl < best:\n        best, best_epoch, wait = vl, ep, 0\n        best_weights = copy.deepcopy(model.state_dict())\n    else:\n        wait += 1\n    if wait >= patience:\n        print(f"Early stop at epoch {ep}")\n        break\nmodel.load_state_dict(best_weights)\nprint("best epoch:", best_epoch, "| best val_loss:", best, "| restored weight:", model.weight.item())',
+                        'val_losses = [0.60, 0.50, 0.52, 0.53]\nbest_loss = float("inf")\nbest_epoch = None\nbest_weights = None\nwait = 0\npatience = 2\nfor epoch, val_loss in enumerate(val_losses, 1):\n    current_weight = epoch  # đại diện đơn giản cho trạng thái mô hình\n    if val_loss < best_loss:\n        best_loss = val_loss\n        best_epoch = epoch\n        best_weights = current_weight\n        wait = 0\n    else:\n        wait += 1\n    if wait >= patience:\n        print("stop at epoch:", epoch)\n        break\nrestored_weight = best_weights\nprint("best epoch:", best_epoch, "| best loss:", best_loss, "| restored weight:", restored_weight)',
                   exampleOutput:
-                        "Early stop at epoch 4\nbest epoch: 2 | best val_loss: 0.5 | restored weight: 2.0",
+                        "stop at epoch: 4\nbest epoch: 2 | best loss: 0.5 | restored weight: 2",
                   beginnerGotcha:
                         "Dừng sớm xong nhưng quên `load_state_dict` lại bản `best` mà giữ luôn trọng số ở epoch cuối (lúc `val_loss` đã tăng và bắt đầu overfit) sẽ làm giảm chất lượng khi đánh giá tập `test`.",
                   realWorldLink:
-                        "Mở khóa lưu và khôi phục `cnn_main_best.pt` (`us` C30, C31).",
+                        "Theo dõi loss validation và khôi phục trọng số ở lượt tốt nhất.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [30, 31] },
+                  ],
             },
             {
                   id: "u-8-3-3c",
-                  unitCode: "8.3.3c",
+                  unitCode: "8.3.10",
                   stageOrder: 8,
                   lessonGroup: "8.3",
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
+                  tier: "core",
                   topic: "pytorch_cnn",
-                  term: "Ablation Study & Phân tích lỗi (Error Analysis qua Confusion Matrix)",
+                  term: "Ablation Study: kiểm tra riêng tác động của một thay đổi",
                   signature:
-                        "baseline vs +1 thay đổi (Ablation) | cm[y_true, y_pred] → chuẩn hóa theo hàng & xóa đường chéo",
-                  meaning: "**Ablation Study** (thực nghiệm loại bỏ/cô lập từng phần) là cách kiểm chứng khoa học bằng việc chỉ bật hoặc tắt **một thay đổi tại một thời điểm** so với mô hình gốc (baseline), giúp đo chính xác đóng góp thực của từng kỹ thuật (như từng phép tăng cường dữ liệu hay Dropout). **Error Analysis** đọc Ma trận nhầm lẫn (Confusion Matrix `cm`, hàng là nhãn thật `y_true`, cột là nhãn dự đoán `y_pred`), chuẩn hóa tỷ lệ theo từng hàng và che đường chéo chính (`y_true == y_pred`) để tìm nhanh các cặp lớp hay nhầm lẫn nhất.",
-                  why: "Thay đổi nhiều thứ cùng lúc khiến ta không biết kỹ thuật nào thực sự có ích; nhìn mỗi điểm số accuracy chung cũng không chỉ ra mô hình đang yếu ở cặp lớp nào.",
+                        "baseline score | score after one controlled change | difference",
+                  meaning: "Ablation Study so sánh một mô hình gốc với các phiên bản chỉ khác đúng một thành phần, chẳng hạn chỉ thêm một cách tăng cường dữ liệu. Giữ các yếu tố khác như dữ liệu, cách chia tập và quy trình huấn luyện như nhau để kiểm tra thay đổi đó có đóng góp hay không.",
+                  why: "Nếu đổi nhiều thành phần cùng lúc, kết quả không cho biết thành phần nào tạo ra khác biệt.",
                   dataMechanism:
-                        "Phần Ablation đối chiếu `baseline` (`0.78`) khi bật riêng `+SpecAugment` (`0.83`, tăng `+0.05`) vs `+Dropout2d` (`0.81`). Phần Error Analysis chuẩn hóa ma trận `cm` 3×3 theo từng hàng (`cm / cm.sum(axis=1, keepdims=True)`), xóa đường chéo bằng `np.fill_diagonal(err, 0)` để chỉ giữ ô sai, rồi dùng **`np.unravel_index(np.argmax(err), err.shape)`** đổi chỉ số phẳng của `np.argmax(err)` thành cặp tọa độ 2D `(hàng, cột)` = `(nhãn_thật, nhãn_đoán_nhầm)`.",
+                        "Trong ví dụ minh họa, điểm của mô hình gốc là `0.78`; khi chỉ thêm tăng cường phổ, điểm là `0.83`, cao hơn `0.05`. Một thay đổi khác cho `0.81`; đây là các số giả lập để minh họa cách so sánh, không phải kết quả bảo đảm của một lần huấn luyện.",
                   exampleFromNotebook:
-                        'import numpy as np\nbaseline_acc, plus_specaug, plus_drop2d = 0.78, 0.83, 0.81\ncm = np.array([[18, 1, 1], [4, 15, 1], [0, 2, 18]])\ncm_norm = cm / cm.sum(axis=1, keepdims=True)\nerr = cm.copy()\nnp.fill_diagonal(err, 0)\ntop_true, top_pred = np.unravel_index(np.argmax(err), err.shape)\nprint("Ablation delta (+SpecAug):", round(plus_specaug - baseline_acc, 2), "| row0 norm:", cm_norm[0].round(2), "| top error:", int(top_true), "->", int(top_pred), "count:", int(err[top_true, top_pred]))',
+                        'baseline = 0.78\nwith_augmentation = 0.83\nwith_dropout = 0.81\nprint("augmentation change:", round(with_augmentation - baseline, 2))\nprint("dropout change:", round(with_dropout - baseline, 2))',
                   exampleOutput:
-                        "Ablation delta (+SpecAug): 0.05 | row0 norm: [0.9  0.05 0.05] | top error: 1 -> 0 count: 4",
+                        "augmentation change: 0.05\ndropout change: 0.03",
                   beginnerGotcha:
-                        "Nhìn ma trận nhầm lẫn chưa chuẩn hóa khi các lớp mất cân bằng số mẫu dễ đánh giá sai; ngoài ra, thay đổi 3 siêu tham số cùng một lượt chạy khiến Ablation Study mất ý nghĩa so sánh.",
+                        "Chỉ so sánh hai kết quả nếu cách tính metric và dữ liệu đánh giá giống nhau. Một lần chạy cao hơn chưa đủ chứng minh thay đổi luôn có ích.",
                   realWorldLink:
-                        "Mở khóa thực nghiệm Ablation study (`us` C33–C36) và phân tích Top cặp nhầm lẫn (`us` C41, C45, C46).",
+                        "So sánh từng thay đổi riêng với mô hình gốc để biết thay đổi nào có ích.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [33, 34, 35] },
+                  ],
+            },
+            {
+                  id: "u-8-3-3d",
+                  unitCode: "8.3.11",
+                  stageOrder: 8,
+                  lessonGroup: "8.3",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  tier: "core",
+                  topic: "pytorch_cnn",
+                  term: "Confusion Matrix: tìm lớp bị nhầm bằng vòng lặp",
+                  signature:
+                        "cm[true_class][predicted_class] | normalize each row | inspect off-diagonal counts",
+                  meaning: "Confusion Matrix là bảng đếm dự đoán theo nhãn thật: hàng biểu diễn lớp thật, cột biểu diễn lớp mô hình dự đoán. Ô trên đường chéo là dự đoán đúng; các ô ngoài đường chéo là lỗi. Chia từng ô cho tổng của hàng sẽ cho tỷ lệ dự đoán theo từng lớp.",
+                  why: "Accuracy chung có thể che khuất việc một lớp cụ thể thường bị nhầm với lớp nào; xem theo hàng giúp so sánh lớp dù số mẫu mỗi lớp khác nhau.",
+                  dataMechanism:
+                        "Vòng lặp chia mỗi hàng cho tổng hàng để tính tỷ lệ. Khi tìm lỗi lớn nhất, bỏ qua ô đường chéo rồi ghi nhớ hàng và cột của ô sai có số đếm cao nhất. Trong bảng minh họa, 4 mẫu thuộc lớp 1 bị dự đoán thành lớp 0.",
+                  exampleFromNotebook:
+                        'cm = [[18, 1, 1], [4, 15, 1], [0, 2, 18]]\nrow_rates = []\nlargest_count = -1\nlargest_true = largest_pred = 0\nfor true_class, row in enumerate(cm):\n    total = sum(row)\n    row_rates.append([round(count / total, 2) for count in row])\n    for predicted_class, count in enumerate(row):\n        if true_class != predicted_class and count > largest_count:\n            largest_count = count\n            largest_true, largest_pred = true_class, predicted_class\nprint("row 0 rates:", row_rates[0], "| largest error:", largest_true, "->", largest_pred, "count:", largest_count)',
+                  exampleOutput:
+                        "row 0 rates: [0.9, 0.05, 0.05] | largest error: 1 -> 0 count: 4",
+                  beginnerGotcha:
+                        "Đường chéo là dự đoán đúng nên không được xem như lỗi. Mỗi hàng cần được chuẩn hóa theo tổng của chính hàng đó, không phải tổng toàn bảng.",
+                  realWorldLink:
+                        "Đọc các lớp thường bị nhầm và tỷ lệ đúng sai theo từng lớp.",
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [41, 45] },
+                  ],
             },
       ],
       mcqs: [
@@ -931,8 +1238,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pytorch_cnn",
                   questionType: "trace",
-                  prerequisites: ["u-8-1-2", "u-8-1-2a"],
-                  assesses: ["u-8-1-2a"],
+                  prerequisites: ["u-8-1-2", "u-8-1-2f"],
+                  assesses: ["u-8-1-2f"],
                   prompt: "Cho tensor `x` shape `(16, 256, 1, 1)`. Đầu ra của `torch.flatten(x, 1)` và `torch.flatten(x)` (quên số `1`) lần lượt có shape nào?",
                   options: [
                         "`(4096,)` và `(16, 256)`",
@@ -990,8 +1297,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "spot_bug",
-                  prerequisites: ["u-8-1-3"],
-                  assesses: ["u-8-1-3"],
+                  prerequisites: ["u-8-1-3", "u-8-1-3c"],
+                  assesses: ["u-8-1-3c"],
                   prompt: "Vì sao khi huấn luyện bằng `nn.CrossEntropyLoss()` ta truyền logits thô thay vì đặt `nn.Softmax(dim=1)` ở cuối `forward()`?",
                   options: [
                         "`CrossEntropyLoss` chỉ chấp nhận giá trị âm, không nhận xác suất dương",
@@ -1069,8 +1376,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "spot_bug",
-                  prerequisites: ["u-8-1-5"],
-                  assesses: ["u-8-1-5"],
+                  prerequisites: ["u-8-1-5c"],
+                  assesses: ["u-8-1-5c"],
                   prompt: "Khác biệt khi gọi `.step()` giữa `CosineAnnealingLR` và `ReduceLROnPlateau` là gì?",
                   options: [
                         "`CosineAnnealingLR` gọi `.step()`, còn `ReduceLROnPlateau` nhận `val_loss`",
@@ -1187,7 +1494,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-8-2-2b"],
                   assesses: ["u-8-2-2b"],
-                  prompt: "Trong `UrbanSoundCNN` (`urbansound8k_cnn` C22), tensor đi qua `global_pool` (`(B, 256, 1, 1)`) và `torch.flatten(x, 1)` đi qua chuỗi lớp `classifier` nào trước khi ra 10 lớp logits?",
+                  prompt: "Sau khi CNN gộp mỗi kênh thành một giá trị và làm phẳng đặc trưng, chuỗi tầng phân loại nào biến chúng thành 10 logits?",
                   options: [
                         "`Conv2d(256, 10, 1) → BatchNorm2d(10) → Softmax(dim=1)`",
                         "`Dropout2d → Linear(256, 64) → ReLU → Linear(64, 10)`",
@@ -1282,8 +1589,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "spot_bug",
-                  prerequisites: ["u-8-3-1"],
-                  assesses: ["u-8-3-1"],
+                  prerequisites: ["u-8-3-1", "u-8-3-1c"],
+                  assesses: ["u-8-3-1c"],
                   prompt: "Đặt `shuffle=True` trên `DataLoader` của tập `test` gây hậu quả gì khi đối chiếu dự đoán?",
                   options: [
                         "Mọi trọng số trong mô hình tự động bị đặt lại về ngẫu nhiên",
@@ -1423,7 +1730,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-7-1-3", "u-7-1-3b", "u-7-1-3c"],
                   assesses: ["u-7-1-3b", "u-7-1-3c", "u-7-1-3"],
-                  prompt: "Chọn tất cả nguyên tắc đúng khi tăng cường dữ liệu (Data Augmentation) và lưu cache trong `urbansound8k_cnn`:",
+                  prompt: "Chọn tất cả nguyên tắc đúng khi tăng cường dữ liệu huấn luyện và lưu cache đặc trưng:",
                   options: [
                         "Chỉ tạo bản `stretch`/`pitch` và SpecAugment cho `train`, giữ nguyên `val` và `test`",
                         "SpecAugment phải gọi `.clone()` trước khi gán `0.0` để tránh ghi đè lên bản cache gốc",
@@ -1441,8 +1748,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pytorch_cnn",
                   questionType: "trace",
-                  prerequisites: ["u-8-1-2d"],
-                  assesses: ["u-8-1-2d"],
+                  prerequisites: ["u-8-1-2e"],
+                  assesses: ["u-8-1-2e"],
                   prompt: "Cho `t = torch.randn(4, 10)`. `t.argmax(dim=1)` có shape nào? Lưu ý nào đúng nếu gọi `.mean()` trên một Tensor kiểu `int64`?",
                   options: [
                         "`argmax(dim=1)` cho `(4,)`; `.mean()` trên `int64` báo lỗi",
@@ -1460,8 +1767,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "spot_bug",
-                  prerequisites: ["u-8-2-2c"],
-                  assesses: ["u-8-2-2c"],
+                  prerequisites: ["u-8-2-2f"],
+                  assesses: ["u-8-2-2f"],
                   prompt: "Điều gì xảy ra nếu trong `__init__` của một `nn.Module`, bạn lưu các tầng `Conv2d` vào `self.layers = [nn.Conv2d(...), nn.Conv2d(...)]` (list Python thường) thay vì `nn.ModuleList(...)`?",
                   options: [
                         "Chương trình ném `SyntaxError` ngay khi định nghĩa lớp",
@@ -1479,18 +1786,18 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "concept",
-                  prerequisites: ["u-8-3-3c"],
-                  assesses: ["u-8-3-3c"],
-                  prompt: "Nguyên tắc chuẩn của một **Ablation Study** và cách đọc lỗi hàng đầu trên Ma trận nhầm lẫn `cm` (hàng = nhãn thật, cột = nhãn đoán) là gì?",
+                  prerequisites: ["u-8-3-3d"],
+                  assesses: ["u-8-3-3d"],
+                  prompt: "Trong confusion matrix, hàng là nhãn thật và cột là nhãn dự đoán. Cách nào giúp tìm lỗi nhầm nhiều nhất mà không tính nhầm dự đoán đúng?",
                   options: [
-                        "Thay đổi đồng thời mọi siêu tham số trong một lượt để tiết kiệm thời gian thử nghiệm",
-                        "Đổi từng yếu tố một lần; trên `cm`, xóa đường chéo chính rồi dùng `argmax` tìm cặp nhầm lớn nhất",
-                        "Lấy phần tử có giá trị lớn nhất trên đường chéo chính của `cm` vì đó là nơi tập trung nhiều lỗi nhất",
-                        "Cộng gộp tất cả các cột của ma trận `cm` lại trước khi chuẩn hóa để loại ảnh hưởng của lớp ít mẫu",
+                        "Tìm số lớn nhất trên đường chéo chính vì đó là lỗi phổ biến nhất",
+                        "Bỏ qua đường chéo dự đoán đúng rồi tìm ô ngoài đường chéo có số đếm lớn nhất",
+                        "Cộng toàn bộ số đếm của các hàng rồi chọn hàng có tổng lớn nhất",
+                        "Chỉ xem tổng số lỗi toàn bảng, không cần biết cặp lớp nào bị nhầm",
                   ],
                   correctIndex: 1,
                   explanation:
-                        "Ablation Study cô lập đúng **một** thay đổi mỗi thí nghiệm để đo mức tăng/giảm thật; khi phân tích lỗi trên `cm`, đường chéo chính là ca đoán ĐÚNG nên phải đặt về `0` (`fill_diagonal`) trước khi tìm cặp sai nhiều nhất.",
+                        "Đường chéo là các dự đoán đúng. Bỏ qua đường chéo rồi so sánh các ô còn lại sẽ cho biết cặp nhãn thật–nhãn dự đoán có nhiều lỗi nhất.",
             },
             {
                   id: "q-8-1-2a-unsq",
@@ -1517,8 +1824,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "trace",
-                  prerequisites: ["u-8-1-4b", "u-8-3-1a", "u-8-3-2"],
-                  assesses: ["u-8-1-4b", "u-8-3-2"],
+                  prerequisites: ["u-8-3-1b", "u-8-3-2"],
+                  assesses: ["u-8-3-1b", "u-8-3-2"],
                   prompt: "Đọc đoạn vòng lặp đánh giá và lưu/nạp checkpoint PyTorch độc lập bên dưới. Kết quả in ra màn hình là gì?",
                   codeSnippet:
                         'import tempfile, torch, torch.nn as nn\n\ntorch.manual_seed(0)\nnet = nn.Sequential(nn.Linear(4, 3), nn.Dropout(0.5), nn.Linear(3, 2))\nx = torch.ones(2, 4)\nnet.eval()\nwith torch.no_grad():\n    y1 = net(x)\nnet2 = nn.Sequential(nn.Linear(4, 3), nn.Dropout(0.5), nn.Linear(3, 2))\nwith tempfile.TemporaryDirectory() as folder:\n    path = f"{folder}/model.pt"\n    torch.save(net.state_dict(), path)\n    net2.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))\nnet2.eval()\nwith torch.no_grad():\n    y2 = net2(x)\nprint(torch.allclose(y1, y2), net2.training, y2.requires_grad)',
@@ -1531,6 +1838,139 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   correctIndex: 1,
                   explanation:
                         "`net2` nạp đúng `state_dict` của `net`; cả hai gọi `.eval()` nên `Dropout` tắt (`net2.training == False`) cho `y1 == y2` (`allclose -> True`), và `torch.no_grad()` làm `y2.requires_grad == False`.",
+            },
+            {
+                  id: "q-8-1-2-shape",
+                  notebookId: "urbansound8k",
+                  difficulty: "basic",
+                  topic: "pytorch_cnn",
+                  questionType: "trace",
+                  prerequisites: ["u-8-1-2"],
+                  assesses: ["u-8-1-2"],
+                  prompt: "Với `t = torch.zeros((2, 3, 4))`, phát biểu nào mô tả đúng `t.shape`, `t.size(0)` và `t.numel()`?",
+                  options: [
+                        "`t.shape` và `t.size()` cho kích thước từng chiều; `t.size(0)` là `2`; `t.numel()` là `24`",
+                        "`t.shape` là số `24`; `t.size(0)` là `3`; `t.numel()` là `(2, 3, 4)`",
+                        "`t.size(0)` trả một Tensor shape `(2,)`; `t.numel()` là `9`",
+                        "`t.shape` và `t.size()` có nghĩa giống NumPy `.size`, đều chỉ trả tổng số phần tử",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Shape ghi kích thước từng chiều `(2, 3, 4)`. `size(0)` lấy chiều đầu là `2`, còn `numel()` nhân các kích thước `2×3×4` để đếm tổng `24` phần tử.",
+            },
+            {
+                  id: "q-8-1-5-fixed",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "confusable",
+                  prerequisites: ["u-8-1-5"],
+                  assesses: ["u-8-1-5"],
+                  prompt: "Điểm chung nào đúng về `StepLR` và `CosineAnnealingLR` khi so với scheduler cần loss validation?",
+                  options: [
+                        "Cả hai dùng lịch theo số epoch và thường gọi `scheduler.step()` sau `optimizer.step()`; chúng không nhận `val_loss`",
+                        "Cả hai phải nhận `val_loss` trong mỗi lần gọi `.step(val_loss)`",
+                        "`StepLR` chỉ giảm khi loss validation tăng, còn `CosineAnnealingLR` chỉ chạy trên GPU",
+                        "Cả hai tự gọi `optimizer.step()` và cập nhật trọng số ngay khi learning rate đổi",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`StepLR` giảm theo chu kỳ `step_size`, còn `CosineAnnealingLR` thay đổi learning rate theo lịch cosin. Hai lịch dựa vào số epoch; `ReduceLROnPlateau` mới cần metric như `val_loss`.",
+            },
+            {
+                  id: "q-8-2-2-max",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "trace",
+                  prerequisites: ["u-8-2-2"],
+                  assesses: ["u-8-2-2"],
+                  prompt: "Một kênh đầu vào có shape `(1, 1, 4, 4)` với `nn.MaxPool2d(2, 2)`. Kết quả nào đúng?",
+                  options: [
+                        "Shape `(1, 1, 2, 2)`; mỗi ô đầu ra là giá trị lớn nhất trong một vùng `2×2`",
+                        "Shape `(1, 1, 4, 4)`; mỗi vùng `2×2` được thay bằng giá trị trung bình",
+                        "Shape `(1, 1, 1, 1)`; toàn bộ kênh chỉ giữ một giá trị lớn nhất",
+                        "Shape `(1, 4, 2, 2)`; pooling tự tạo thêm ba kênh mới",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Kernel và stride đều bằng `2`, nên các vùng `2×2` không chồng lấn: mỗi chiều không gian giảm từ `4` xuống `2`, còn mỗi vùng giữ giá trị lớn nhất.",
+            },
+            {
+                  id: "q-8-2-2c-module",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-2-2c"],
+                  assesses: ["u-8-2-2c"],
+                  prompt: "Khi tự tạo `SmallNet(nn.Module)`, cách nào đúng để tạo một tầng `Linear` và mô tả phép tính khi gọi `model(x)`?",
+                  options: [
+                        "Trong `__init__`, gọi `super().__init__()` rồi lưu `nn.Linear` vào `self`; viết phép tính trong `forward(self, x)`",
+                        "Khai báo `nn.Linear` chỉ trong `forward()` và gọi `model.__init__(x)` để chạy dự đoán",
+                        "Viết phép tính trong `__init__()`; `forward()` chỉ được dùng để tạo optimizer",
+                        "Gọi `nn.Module` sau khi tạo optimizer; PyTorch tự suy ra `forward()` từ tên thuộc tính",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`__init__()` khởi tạo và đăng ký tầng con; `forward()` mô tả cách dữ liệu đi qua tầng. Khi gọi `model(x)`, PyTorch chạy quy trình module và gọi phần tính toán đó.",
+            },
+            {
+                  id: "q-8-3-1-dataset",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "trace",
+                  prerequisites: ["u-8-3-1"],
+                  assesses: ["u-8-3-1"],
+                  prompt: "Một lớp kế thừa `Dataset` có `__len__()` trả `3` và `__getitem__(1)` trả `(20, 0)`. Hai kết quả này cho biết điều gì?",
+                  options: [
+                        "Tập có 3 mẫu; mẫu ở chỉ số 1 gồm dữ liệu `20` và nhãn `0`",
+                        "Tập có 3 batch; batch 1 luôn chứa 20 mẫu và nhãn 0",
+                        "Tập có 20 mẫu; chỉ số 1 là nhãn và 0 là dữ liệu",
+                        "`__len__()` trả số chiều của mẫu, còn `__getitem__()` chỉ trả nhãn",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`__len__()` báo số mẫu trong tập. `__getitem__(index)` lấy cặp dữ liệu và nhãn tại vị trí đó; số batch được quyết định riêng bởi `DataLoader`.",
+            },
+            {
+                  id: "q-8-3-1c-loader",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-3-1c"],
+                  assesses: ["u-8-3-1c"],
+                  prompt: "Phát biểu nào đúng về `DataLoader(..., num_workers=0, pin_memory=True)`?",
+                  options: [
+                        "Mẫu được nạp trong tiến trình chính; bộ nhớ host ghim trang có thể hỗ trợ chuyển sang CUDA nhanh hơn nhưng không tự chuyển dữ liệu lên GPU",
+                        "PyTorch tạo đúng một tiến trình phụ và tự chuyển mọi Tensor lên GPU",
+                        "`pin_memory=True` xáo trộn mẫu; `num_workers=0` bỏ mọi batch cuối",
+                        "`num_workers=0` cấm dùng `DataLoader` trên CPU; `pin_memory=True` đổi nhãn thành `float32`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Giá trị `num_workers=0` nghĩa là nạp dữ liệu trong tiến trình chính. `pin_memory=True` ghim vùng nhớ host; lợi ích chuyển sang CUDA phụ thuộc thiết lập và nó không tự gọi `.to(device)`.",
+            },
+            {
+                  id: "q-8-3-3c-ablation",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-3-3c"],
+                  assesses: ["u-8-3-3c"],
+                  prompt: "Muốn kiểm tra liệu một phép tăng cường dữ liệu có cải thiện mô hình, thiết kế ablation nào giúp quy kết khác biệt đáng tin cậy hơn?",
+                  options: [
+                        "So sánh baseline với một phiên bản chỉ thêm phép tăng cường đó, giữ dữ liệu chia tập và quy trình còn lại như nhau",
+                        "Đồng thời đổi kiến trúc, dữ liệu, optimizer và augmentation rồi so sánh accuracy",
+                        "Chọn lần chạy tốt nhất sau nhiều thay đổi nhưng không ghi lại cấu hình",
+                        "So sánh loss trên train của baseline với accuracy trên test của mô hình mới",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Ablation thay đổi có kiểm soát từng thành phần. Khi các yếu tố khác và cách tính metric được giữ như nhau, chênh lệch có thể được liên hệ hợp lý hơn với phép tăng cường đang kiểm tra.",
             },
       ],
       fillBlanks: [
@@ -1557,35 +1997,16 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "pytorch_cnn",
                   questionType: "concept",
-                  prerequisites: ["u-8-1-2c"],
-                  assesses: ["u-8-1-2c"],
-                  prompt: "Đặt `cuDNN` ở chế độ cố định thuật toán và tắt chế độ tự chọn thuật toán nhanh để tái lập kết quả trên GPU:",
+                  prerequisites: ["u-8-1-2d"],
+                  assesses: ["u-8-1-2d"],
+                  prompt: "Đặt cùng seed trước hai lần tạo số ngẫu nhiên để hai tensor có thể lặp lại trong cùng môi trường:",
                   codeTemplate:
-                        "torch.backends.cudnn.___BLANK___ = True\ntorch.backends.cudnn.___BLANK___ = False",
-                  answer: "deterministic",
-                  blanks: [
-                        {
-                              id: "b1",
-                              answer: "deterministic",
-                              hint: "Cờ ép các phép tính tích chập ra kết quả nhất quán giữa các lần chạy",
-                        },
-                        {
-                              id: "b2",
-                              answer: "benchmark",
-                              hint: "Cờ tự chọn thuật toán nhanh nhất theo kích thước (nên tắt khi cố định seed)",
-                        },
-                  ],
-                  inputMode: "token-bank",
-                  choices: [
-                        "deterministic",
-                        "benchmark",
-                        "enabled",
-                        "manual_seed",
-                        "allow_tf32",
-                  ],
-                  hint: "Hai cờ cấu hình tái lập thí nghiệm trong `torch.backends.cudnn`.",
+                        "torch.manual_seed(___BLANK___)\na = torch.randn(2)\ntorch.manual_seed(7)\nb = torch.randn(2)\nprint(torch.equal(a, b))",
+                  answer: "7",
+                  choices: ["7", "1", "True", "False"],
+                  hint: "Dùng cùng một giá trị số cho hai lần đặt seed.",
                   explanation:
-                        "Bật `deterministic = True` và tắt `benchmark = False` yêu cầu cuDNN ưu tiên thuật toán tất định khi có sẵn để dễ tái lập hơn (vẫn không bảo đảm giống hệt qua mọi phiên bản/thiết bị và mọi phép toán).",
+                        "Đặt lại cùng seed trước mỗi lần lấy mẫu làm bộ sinh số ngẫu nhiên tạo cùng dãy trong cùng môi trường; seed không bảo đảm kết quả giống nhau trên mọi thiết bị và phiên bản.",
             },
             {
                   id: "fb-8-1-2b",
@@ -1686,8 +2107,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "concept",
-                  prerequisites: ["u-8-1-5"],
-                  assesses: ["u-8-1-5"],
+                  prerequisites: ["u-8-1-5c"],
+                  assesses: ["u-8-1-5c"],
                   prompt: "Tạo scheduler cho phép tối đa `3` epoch `val_loss` không cải thiện rồi tự giảm một nửa `lr` ở epoch không cải thiện kế tiếp:",
                   codeTemplate:
                         'scheduler = optim.lr_scheduler.___BLANK___(optimizer, mode="min", factor=0.5, patience=3)\nscheduler.step(val_loss)',
@@ -1776,35 +2197,20 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "concept",
-                  prerequisites: ["u-8-2-2", "u-8-2-2a"],
-                  assesses: ["u-8-2-2", "u-8-2-2a"],
-                  prompt: "Tắt ngẫu nhiên toàn bộ từng kênh 2D để chống học vẹt và ép mọi kích thước `(H, W)` về `(1, 1)` ở cuối phần trích xuất đặc trưng:",
-                  codeTemplate:
-                        "self.drop = nn.___BLANK___(0.2)\nself.global_pool = nn.___BLANK___((1, 1))",
-                  answer: "Dropout2d",
-                  blanks: [
-                        {
-                              id: "b1",
-                              answer: "Dropout2d",
-                              hint: "Lớp tắt ngẫu nhiên nguyên kênh bản đồ đặc trưng 2D",
-                        },
-                        {
-                              id: "b2",
-                              answer: "AdaptiveAvgPool2d",
-                              hint: "Lớp pooling tự tính cửa sổ đưa H×W về (1, 1)",
-                        },
-                  ],
-                  inputMode: "token-bank",
+                  prerequisites: ["u-8-2-2d"],
+                  assesses: ["u-8-2-2d"],
+                  prompt: "Chọn lớp pooling đưa mọi kích thước không gian `(H, W)` về đúng `(1, 1)` cho mỗi kênh:",
+                  codeTemplate: "pool = nn.___BLANK___((1, 1))",
+                  answer: "AdaptiveAvgPool2d",
                   choices: [
-                        "Dropout2d",
                         "AdaptiveAvgPool2d",
-                        "Dropout",
                         "MaxPool2d",
+                        "Dropout2d",
                         "BatchNorm2d",
                   ],
-                  hint: "Lớp regularization cho bản đồ 2D và lớp pooling thích nghi đầu ra `(1, 1)`.",
+                  hint: "Tham số của lớp là kích thước đầu ra mong muốn.",
                   explanation:
-                        "`Dropout2d(0.2)` tắt ngẫu nhiên cả kênh 2D và `AdaptiveAvgPool2d((1, 1))` cố định đầu ra `(B, C, 1, 1)`.",
+                        "`nn.AdaptiveAvgPool2d((1, 1))` tự chọn vùng lấy trung bình để mỗi kênh còn đúng một giá trị.",
             },
             {
                   id: "fb-8-2-2b",
@@ -1813,8 +2219,8 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "concept",
-                  prerequisites: ["u-8-2-2b"],
-                  assesses: ["u-8-2-2b"],
+                  prerequisites: ["u-8-2-2e"],
+                  assesses: ["u-8-2-2e"],
                   prompt: "Đếm tổng số tham số có thể huấn luyện (đang bật tính đạo hàm) của mô hình `model`:",
                   codeTemplate:
                         "total = sum(p.___BLANK___() for p in model.parameters() if p.___BLANK___)",
@@ -1891,41 +2297,57 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                         "Mặc định `nn.LSTM` kỳ vọng `(Time, Batch, Dim)`; phải đặt `batch_first=True` để khớp `(Batch, Time, Dim)`.",
             },
             {
+                  id: "fb-8-3-1a-collate",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-3-1c", "u-8-3-1a"],
+                  assesses: ["u-8-3-1a"],
+                  prompt: "Chỉ định hàm gom tùy chỉnh để đệm các mẫu có độ dài khác nhau thành batch:",
+                  codeTemplate:
+                        "loader = DataLoader(ds, batch_size=2, collate_fn=___BLANK___)",
+                  answer: "pad_collate",
+                  choices: [
+                        "pad_collate",
+                        "pad_sequence",
+                        "batch_first",
+                        "shuffle",
+                  ],
+                  hint: "Đây là tên hàm tùy chỉnh được truyền cho `DataLoader`, không phải hàm đệm trong PyTorch.",
+                  explanation:
+                        "`collate_fn` nhận các mẫu đã lấy từ Dataset và thay thế cách gom mặc định. Ở đây `pad_collate` gọi `pad_sequence` để đệm các mẫu trước khi trả batch.",
+            },
+            {
                   id: "fb-8-3-1",
                   notebookId: "urbansound8k",
                   cellIndex: 17,
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
                   questionType: "concept",
-                  prerequisites: ["u-8-3-1", "u-8-3-1a"],
-                  assesses: ["u-8-3-1", "u-8-3-1a"],
-                  prompt: "Tạo `DataLoader` không xáo trộn cho tập kiểm thử và gắn hàm đệm batch tùy biến:",
+                  prerequisites: ["u-8-3-1c"],
+                  assesses: ["u-8-3-1c"],
+                  prompt: "Tạo `DataLoader` cho tập kiểm thử theo thứ tự ban đầu và giữ lại batch cuối dù batch đó chưa đủ 32 mẫu:",
                   codeTemplate:
-                        "test_loader = DataLoader(test_ds, batch_size=32, ___BLANK___=False, ___BLANK___=pad_collate)",
-                  answer: "shuffle",
+                        "test_loader = DataLoader(test_ds, batch_size=32, shuffle=___BLANK___, drop_last=___BLANK___)",
+                  answer: "False",
                   blanks: [
                         {
                               id: "b1",
-                              answer: "shuffle",
-                              hint: "Tham số bật/tắt xáo trộn thứ tự mẫu mỗi epoch",
+                              answer: "False",
+                              hint: "Tắt xáo trộn để giữ thứ tự của tập kiểm thử",
                         },
                         {
                               id: "b2",
-                              answer: "collate_fn",
-                              hint: "Tham số truyền hàm tự ghép list mẫu thành batch tensor",
+                              answer: "False",
+                              hint: "Không loại batch cuối chưa đủ cỡ",
                         },
                   ],
                   inputMode: "token-bank",
-                  choices: [
-                        "shuffle",
-                        "collate_fn",
-                        "drop_last",
-                        "num_workers",
-                        "pin_memory",
-                  ],
-                  hint: "Tham số xáo trộn cần đặt `False` trên test và tham số hàm ghép batch.",
+                  choices: ["False", "True"],
+                  hint: "Tắt việc xáo trộn và không loại bỏ batch cuối.",
                   explanation:
-                        "`shuffle=False` giữ nguyên thứ tự đối chiếu file test còn `collate_fn=pad_collate` xử lý chuỗi dài ngắn khác nhau.",
+                        "`shuffle=False` giữ thứ tự mẫu; `drop_last=False` giữ cả batch cuối nếu nó có ít hơn 32 mẫu.",
             },
             {
                   id: "fb-8-3-1b",

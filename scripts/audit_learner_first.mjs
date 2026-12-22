@@ -307,7 +307,7 @@ const CONCEPT_DETECTORS = [
     key: 'torch_tensor_ops',
     label: 'torch.Tensor / torch.randn',
     regex: /\btorch\.(Tensor|tensor|randn|ones|zeros)\s*\(/,
-    taughtByCardIds: ['u-8-1-2', 'u-8-1-2d'],
+    taughtByCardIds: ['u-8-1-2', 'u-8-1-2d', 'u-8-1-2e'],
   },
   {
     key: 'torch_conv2d',
@@ -319,7 +319,7 @@ const CONCEPT_DETECTORS = [
     key: 'torch_dataloader',
     label: 'DataLoader',
     regex: /\bDataLoader\s*\(/,
-    taughtByCardIds: ['u-8-3-1'],
+    taughtByCardIds: ['u-8-3-1', 'u-8-3-1c'],
   },
 ];
 
@@ -815,7 +815,7 @@ function runCoverageMatrixAudit(stageBundles, walkthroughs) {
           detail: `Thẻ ${cid} thuộc Stage ${card.stageOrder}, không phải Stage ${stageOrder}`,
         });
       }
-      const isExtCard = card.term.includes('[Mở rộng]') || card.lessonGroup === '1.5';
+      const isExtCard = stageOrder === 8 ? card.tier === 'later' : card.term.includes('[Mở rộng]') || card.lessonGroup === '1.5';
       if (levelCell === 'Core' && isExtCard) {
         errors.push({
           kind: 'matrix_level_mismatch',
