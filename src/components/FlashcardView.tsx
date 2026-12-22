@@ -35,6 +35,7 @@ export function FlashcardView({
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [flipped, setFlipped] = useState<boolean>(false);
+  const [revealExampleOutput, setRevealExampleOutput] = useState<boolean>(false);
 
   const visibleCards = cards.filter((c) => {
     const status = normalizeMasteryStatus(mastery[c.id]);
@@ -49,6 +50,7 @@ export function FlashcardView({
 
   useEffect(() => {
     setFlipped(false);
+    setRevealExampleOutput(false);
   }, [activeCard?.id]);
 
   const handleMark = (status: FlashcardMasteryStatus) => {
@@ -252,37 +254,75 @@ export function FlashcardView({
                   </details>
                 )}
 
-                <div className="space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    3. Cơ chế dữ liệu (Trước → Sau)
-                  </div>
-                  {activeCard.dataMechanism && (
-                    <DataMechanismBox text={activeCard.dataMechanism} />
-                  )}
-                  <CodeBlock code={activeCard.exampleFromNotebook} compact />
-                  {(activeCard.exampleOutput || activeCard.exampleImage) && (
-                    <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
-                      <div className="border-b border-slate-800 bg-slate-900/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Output
+                {(() => {
+                  const hasOutput = Boolean(activeCard.exampleOutput || activeCard.exampleImage);
+                  return (
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        3. Code ví dụ &amp; Cơ chế
                       </div>
-                      {activeCard.exampleOutput && (
-                        <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-                          {activeCard.exampleOutput}
-                        </pre>
+                      <CodeBlock code={activeCard.exampleFromNotebook} compact />
+                      {hasOutput && (
+                        revealExampleOutput ? (
+                          <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
+                            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3 py-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                Output
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setRevealExampleOutput(false);
+                                }}
+                                className="text-[11px] font-semibold text-slate-400 hover:text-slate-200"
+                              >
+                                Ẩn Output
+                              </button>
+                            </div>
+                            {activeCard.exampleOutput && (
+                              <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                                {activeCard.exampleOutput}
+                              </pre>
+                            )}
+                            {activeCard.exampleImage && (
+                              <div className="border-t border-slate-800/80 bg-white p-2">
+                                <img
+                                  src={activeCard.exampleImage}
+                                  alt={`Biểu đồ minh họa: ${activeCard.term}`}
+                                  className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                                  loading="lazy"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRevealExampleOutput(true);
+                            }}
+                            className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
+                          >
+                            <span>Tự nhẩm kết quả trước khi xem →</span>
+                            <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">
+                              Xem Output
+                            </span>
+                          </button>
+                        )
                       )}
-                      {activeCard.exampleImage && (
-                        <div className="border-t border-slate-800/80 bg-white p-2">
-                          <img
-                            src={activeCard.exampleImage}
-                            alt={`Biểu đồ minh họa: ${activeCard.term}`}
-                            className="mx-auto max-h-72 w-auto rounded-lg object-contain"
-                            loading="lazy"
-                          />
+                      {activeCard.dataMechanism && (!hasOutput || revealExampleOutput) && (
+                        <div className="space-y-1.5 pt-1">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                            Cơ chế từng bước (Trước → Sau)
+                          </div>
+                          <DataMechanismBox text={activeCard.dataMechanism} />
                         </div>
                       )}
                     </div>
-                  )}
-                </div>
+                  );
+                })()}
 
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                   <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">
@@ -310,30 +350,21 @@ export function FlashcardView({
 
                 {activeCard.realWorldLink && (() => {
                   const { cleanText, refs } = parseRealWorldLink(activeCard.realWorldLink);
-                  if (refs.length > 0) {
-                    return (
-                      <details
-                        onClick={(e) => e.stopPropagation()}
-                        className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5"
-                      >
-                        <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                          5. Liên hệ Notebook (mở rộng tùy chọn)
-                        </summary>
-                        <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
-                          {renderInlinePrompt(cleanText)}
-                        </p>
-                      </details>
-                    );
-                  }
                   return (
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-                      <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                        5. Liên hệ thực tế
-                      </div>
-                      <p className="text-sm leading-relaxed text-emerald-950">
+                    <details
+                      key={`${activeCard.id}-rw`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5"
+                    >
+                      <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        {refs.length > 0
+                          ? '5. Liên hệ Notebook (mở rộng tùy chọn)'
+                          : '5. Liên hệ thực tế & Notebook (mở rộng tùy chọn)'}
+                      </summary>
+                      <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
                         {renderInlinePrompt(cleanText)}
                       </p>
-                    </div>
+                    </details>
                   );
                 })()}
               </div>

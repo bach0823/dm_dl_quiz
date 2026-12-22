@@ -892,59 +892,70 @@ export function LessonPlayer({
                 </details>
               )}
 
-              <div className="space-y-2">
-                <span className="block px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  3. Cơ chế dữ liệu (Trước → Sau)
-                </span>
-                {currentStep.card.dataMechanism && (
-                  <DataMechanismBox text={currentStep.card.dataMechanism} />
-                )}
-                <CodeBlock code={currentStep.card.exampleFromNotebook} compact />
-                {(currentStep.card.exampleOutput || currentStep.card.exampleImage) && (
-                  revealExampleOutput ? (
-                    <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
-                      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3 py-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Output
-                        </span>
+              {(() => {
+                const card = currentStep.card;
+                const hasOutput = Boolean(card.exampleOutput || card.exampleImage);
+                return (
+                  <div className="space-y-2">
+                    <span className="block px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      3. Code ví dụ &amp; Cơ chế
+                    </span>
+                    <CodeBlock code={card.exampleFromNotebook} compact />
+                    {hasOutput && (
+                      revealExampleOutput ? (
+                        <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
+                          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3 py-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                              Output
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setRevealExampleOutput(false)}
+                              className="text-[11px] font-semibold text-slate-400 hover:text-slate-200"
+                            >
+                              Ẩn Output
+                            </button>
+                          </div>
+                          {card.exampleOutput && (
+                            <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                              {card.exampleOutput}
+                            </pre>
+                          )}
+                          {card.exampleImage && (
+                            <div className="border-t border-slate-800/80 bg-white p-2">
+                              <img
+                                src={card.exampleImage}
+                                alt={`Biểu đồ minh họa: ${card.term}`}
+                                className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                                loading="lazy"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => setRevealExampleOutput(false)}
-                          className="text-[11px] font-semibold text-slate-400 hover:text-slate-200"
+                          onClick={() => setRevealExampleOutput(true)}
+                          className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
                         >
-                          Ẩn Output
+                          <span>Tự nhẩm kết quả trước khi xem →</span>
+                          <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">
+                            Xem Output
+                          </span>
                         </button>
+                      )
+                    )}
+                    {card.dataMechanism && (!hasOutput || revealExampleOutput) && (
+                      <div className="space-y-1.5 pt-1">
+                        <span className="block px-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                          Cơ chế từng bước (Trước → Sau)
+                        </span>
+                        <DataMechanismBox text={card.dataMechanism} />
                       </div>
-                      {currentStep.card.exampleOutput && (
-                        <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-                          {currentStep.card.exampleOutput}
-                        </pre>
-                      )}
-                      {currentStep.card.exampleImage && (
-                        <div className="border-t border-slate-800/80 bg-white p-2">
-                          <img
-                            src={currentStep.card.exampleImage}
-                            alt={`Biểu đồ minh họa: ${currentStep.card.term}`}
-                            className="mx-auto max-h-72 w-auto rounded-lg object-contain"
-                            loading="lazy"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setRevealExampleOutput(true)}
-                      className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
-                    >
-                      <span>Tự nhẩm kết quả trước khi xem →</span>
-                      <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">
-                        Xem Output
-                      </span>
-                    </button>
-                  )
-                )}
-              </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               <ConceptVisual cardId={currentStep.card.id} />
 
@@ -1008,23 +1019,18 @@ export function LessonPlayer({
                     )}
                   </>
                 );
-                if (refs.length > 0 && roadmapScope === 'all') {
-                  return (
-                    <details className="rounded-r-xl border-l-4 border-emerald-400 bg-emerald-50/50 px-3.5 py-2.5">
-                      <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                        5. Liên hệ Notebook (mở rộng tùy chọn)
-                      </summary>
-                      <div className="mt-2">{body}</div>
-                    </details>
-                  );
-                }
                 return (
-                  <div className="border-l-4 border-emerald-400 bg-emerald-50/60 px-3.5 py-2.5 rounded-r-xl">
-                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                      5. Liên hệ thực tế &amp; Chuyển giao Notebook
-                    </span>
-                    {body}
-                  </div>
+                  <details
+                    key={`${currentStep.card.id}-rw`}
+                    className="rounded-r-xl border-l-4 border-emerald-400 bg-emerald-50/50 px-3.5 py-2.5"
+                  >
+                    <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                      {refs.length > 0 && roadmapScope === 'all'
+                        ? '5. Liên hệ Notebook (mở rộng tùy chọn)'
+                        : '5. Liên hệ thực tế & Notebook (mở rộng tùy chọn)'}
+                    </summary>
+                    <div className="mt-2">{body}</div>
+                  </details>
                 );
               })()}
             </div>

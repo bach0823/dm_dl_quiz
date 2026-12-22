@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { BookOpen, X, AlertTriangle } from 'lucide-react';
 import type { FlashcardItem } from '../data/curriculum';
 import { DIFFICULTY_META, FLASHCARD_MAP, TOPIC_META } from '../lib/curriculumHelper';
@@ -47,7 +48,15 @@ interface PrerequisiteDrawerProps {
 }
 
 export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
+  const [revealExampleOutput, setRevealExampleOutput] = useState(false);
+
+  useEffect(() => {
+    setRevealExampleOutput(false);
+  }, [card?.id]);
+
   if (!card) return null;
+
+  const hasOutput = Boolean(card.exampleOutput || card.exampleImage);
 
   const topicMeta = TOPIC_META[card.topic];
   const diffMeta = DIFFICULTY_META[card.difficulty];
@@ -109,30 +118,59 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
 
           <div className="space-y-2">
             <h4 className="px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              3. Cơ chế dữ liệu (Trước → Sau)
+              3. Code ví dụ &amp; Cơ chế
             </h4>
-            {card.dataMechanism && <DataMechanismBox text={card.dataMechanism} />}
             <CodeBlock code={card.exampleFromNotebook} compact />
-            {(card.exampleOutput || card.exampleImage) && (
-              <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
-                <div className="border-b border-slate-800 bg-slate-900/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Output
-                </div>
-                {card.exampleOutput && (
-                  <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
-                    {card.exampleOutput}
-                  </pre>
-                )}
-                {card.exampleImage && (
-                  <div className="border-t border-slate-800/80 bg-white p-2">
-                    <img
-                      src={card.exampleImage}
-                      alt={`Biểu đồ minh họa: ${card.term}`}
-                      className="mx-auto max-h-72 w-auto rounded-lg object-contain"
-                      loading="lazy"
-                    />
+            {hasOutput && (
+              revealExampleOutput ? (
+                <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
+                  <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3 py-1">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Output
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setRevealExampleOutput(false)}
+                      className="text-[11px] font-semibold text-slate-400 hover:text-slate-200"
+                    >
+                      Ẩn Output
+                    </button>
                   </div>
-                )}
+                  {card.exampleOutput && (
+                    <pre className="code-scroll overflow-x-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                      {card.exampleOutput}
+                    </pre>
+                  )}
+                  {card.exampleImage && (
+                    <div className="border-t border-slate-800/80 bg-white p-2">
+                      <img
+                        src={card.exampleImage}
+                        alt={`Biểu đồ minh họa: ${card.term}`}
+                        className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                        loading="lazy"
+                      />
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setRevealExampleOutput(true)}
+                  className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
+                >
+                  <span>Tự nhẩm kết quả trước khi xem →</span>
+                  <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">
+                    Xem Output
+                  </span>
+                </button>
+              )
+            )}
+            {card.dataMechanism && (!hasOutput || revealExampleOutput) && (
+              <div className="space-y-1.5 pt-1">
+                <span className="block px-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+                  Cơ chế từng bước (Trước → Sau)
+                </span>
+                <DataMechanismBox text={card.dataMechanism} />
               </div>
             )}
           </div>
@@ -147,16 +185,38 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
             <div className="text-amber-950">{renderStructuredCardText(card.beginnerGotcha)}</div>
           </div>
 
-          {card.realWorldLink && (
-            <div className="rounded-r-xl border-l-4 border-emerald-400 bg-emerald-50/60 px-3.5 py-2.5">
-              <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                5. Liên hệ thực tế
-              </h4>
-              <p className="text-sm leading-relaxed text-emerald-950">
-                {renderInlinePrompt(parseRealWorldLink(card.realWorldLink).cleanText)}
-              </p>
-            </div>
+          {card.advancedNote && (
+            <details
+              key={`${card.id}-adv`}
+              className="rounded-r-xl border-l-4 border-violet-400 bg-violet-50/60 px-3.5 py-2"
+            >
+              <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-violet-800">
+                Mở rộng &amp; Ghi chú nâng cao (tùy chọn)
+              </summary>
+              <div className="mt-1.5 text-violet-950">
+                {renderStructuredCardText(card.advancedNote)}
+              </div>
+            </details>
           )}
+
+          {card.realWorldLink && (() => {
+            const { cleanText, refs } = parseRealWorldLink(card.realWorldLink);
+            return (
+              <details
+                key={`${card.id}-rw`}
+                className="rounded-r-xl border-l-4 border-emerald-400 bg-emerald-50/60 px-3.5 py-2.5"
+              >
+                <summary className="cursor-pointer select-none text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                  {refs.length > 0
+                    ? '5. Liên hệ Notebook (mở rộng tùy chọn)'
+                    : '5. Liên hệ thực tế & Notebook (mở rộng tùy chọn)'}
+                </summary>
+                <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
+                  {renderInlinePrompt(cleanText)}
+                </p>
+              </details>
+            );
+          })()}
         </div>
       </div>
     </div>
