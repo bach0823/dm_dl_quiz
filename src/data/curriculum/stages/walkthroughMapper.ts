@@ -47,13 +47,13 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
     stageOrder: 5,
     lessonGroup: '5.1',
     topic: 'seaborn_viz',
-    prerequisites: ['u-0-3-3', 'u-3-2-2', 'u-3-2-4', 'u-5-1-1'],
+    prerequisites: ['u-0-3-3', 'u-3-2-2', 'u-5-1-1'],
   },
   'wt-viz-complete': {
     stageOrder: 5,
     lessonGroup: '5.1',
     topic: 'seaborn_viz',
-    prerequisites: ['u-3-2-2', 'u-3-2-4', 'u-5-1-1', 'u-5-1-2'],
+    prerequisites: ['u-3-2-2', 'u-5-1-1', 'u-5-1-2'],
   },
   'wt-inc-cell25': {
     stageOrder: 6,
