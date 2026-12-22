@@ -1664,18 +1664,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-1-1-1"],
                   assesses: ["u-1-1-1"],
-                  prompt: "Đoạn code dưới đây in ra kết quả nào ở dòng cuối cùng?",
+                  prompt: "Một bộ lọc giữ các nhãn không rỗng. Sau khi tạo danh sách, biến `label` bên ngoài comprehension còn giá trị nào và danh sách nào được in?",
                   codeSnippet:
-                        "x = 99\nvals = [x * 2 for x in range(3)]\nprint(x, vals)",
+                        'label = "outside"\nlabels = ["ready", "", "retry"]\naccepted = [label for label in labels if label]\nprint(label, accepted)',
                   options: [
-                        "2 [0, 1, 2]",
-                        "2 [0, 2, 4]",
-                        "99 [0, 2, 4]",
-                        "99 [0, 1, 2]",
+                        "outside ['ready', 'retry']",
+                        "retry ['ready', 'retry']",
+                        "outside ['ready', '', 'retry']",
+                        "NameError vì `label` không còn tồn tại",
                   ],
-                  correctIndex: 2,
+                  correctIndex: 0,
                   explanation:
-                        "Biến `x` trong list comprehension Python 3 có phạm vi cục bộ riêng nên không làm thay đổi biến `x = 99` ở bên ngoài.",
+                        '`if label` ở cuối comprehension loại chuỗi rỗng. Biến lặp của list comprehension có phạm vi riêng nên `label` bên ngoài vẫn là `"outside"`.',
             },
             {
                   id: "q-1-1-1-b",
@@ -1685,18 +1685,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-1-1-1"],
                   assesses: ["u-1-1-1"],
-                  prompt: "Kết quả của comprehension kết hợp điều kiện trước `for` dưới đây là gì?",
+                  prompt: "Một báo cáo cần giữ lại nhãn có nội dung và thay nhãn rỗng bằng `'(missing)'`. Kết quả của hai comprehension là gì?",
                   codeSnippet:
-                        "res = [v if v > 0 else 0 for v in [-3, 2, -1, 4]]\nprint(res)",
+                        'states = ["ok", "", "hold"]\nkept = [state for state in states if state]\nfilled = [state if state else "(missing)" for state in states]\nprint(kept, filled)',
                   options: [
-                        "[-3, 2, -1, 4]",
-                        "SyntaxError",
-                        "[2, 4]",
-                        "[0, 2, 0, 4]",
+                        "['ok', 'hold'] ['ok', '(missing)', 'hold']",
+                        "['ok', '(missing)', 'hold'] ['ok', '(missing)', 'hold']",
+                        "['ok', 'hold'] ['ok', 'hold']",
+                        "SyntaxError vì comprehension không nhận được hai dạng `if`",
                   ],
-                  correctIndex: 3,
+                  correctIndex: 0,
                   explanation:
-                        "Biểu thức ternary đứng trước `for` biến đổi mọi phần tử (giữ nguyên số dương và thay số âm thành `0`) chứ không lọc bỏ phần tử âm.",
+                        "`if state` ở cuối lọc bỏ chuỗi rỗng; biểu thức `state if state else ...` đứng trước `for` vẫn tạo một kết quả cho mỗi đầu vào và thay chuỗi rỗng.",
             },
             {
                   id: "q-1-1-2-a",
@@ -1707,18 +1707,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-1-1-2"],
                   assesses: ["u-1-1-2"],
-                  prompt: "Thứ tự danh sách sau khi gọi `sorted` với `key=lambda` là gì?",
+                  prompt: "Một danh sách hồ sơ cần được sắp theo độ dài tên, ngắn trước. `key` nhận giá trị nào cho mỗi hồ sơ và kết quả tên là gì?",
                   codeSnippet:
-                        'items = [("cat", 0.6), ("dog", 0.9), ("bird", 0.8)]\nout = sorted(items, key=lambda x: x[1])\nprint([name for name, _ in out])',
+                        'rows = [("Mina", 8), ("Bo", 5), ("Anya", 7)]\nranked = sorted(rows, key=lambda row: len(row[0]))\nprint([name for name, _ in ranked])',
                   options: [
-                        "['cat', 'bird', 'dog']",
-                        "['dog', 'bird', 'cat']",
-                        "['bird', 'cat', 'dog']",
-                        "['cat', 'dog', 'bird']",
+                        "['Bo', 'Anya', 'Mina'] nếu nhầm khóa thành điểm số",
+                        "['Bo', 'Mina', 'Anya'] vì khóa là độ dài tên",
+                        "['Mina', 'Anya', 'Bo'] vì `sorted` giữ nguyên thứ tự đầu vào",
+                        "TypeError vì `lambda` không thể làm khóa cho `sorted`",
                   ],
-                  correctIndex: 0,
+                  correctIndex: 1,
                   explanation:
-                        "`lambda x: x[1]` lấy phần tử số điểm (`0.6`, `0.9`, `0.8`) làm khóa sắp xếp tăng dần mặc định nên thứ tự là `cat`, `bird`, `dog`.",
+                        "`sorted` gọi `lambda row: len(row[0])` trên từng tuple; khóa lần lượt là `4`, `2`, `4`, nên `Bo` đứng trước và hai tên dài bằng nhau giữ thứ tự tương đối ban đầu.",
             },
             {
                   id: "q-1-1-3-a",
@@ -1750,18 +1750,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-1-2-1"],
                   assesses: ["u-1-2-1"],
-                  prompt: "Kết quả in ra của đoạn code dùng `iter()` và `next()` dưới đây là gì?",
+                  prompt: "Đoạn code lấy một phần tử, duyệt phần còn lại rồi hỏi iterator lần nữa với giá trị mặc định. Kết quả là gì?",
                   codeSnippet:
-                        "it = iter([10, 20, 30])\nprint(next(it), list(it))",
+                        'it = iter(["first", "second"])\nfirst = next(it)\nrest = list(it)\nagain = next(it, "done")\nprint(first, rest, again)',
                   options: [
-                        "StopIteration",
-                        "10 [10, 20, 30]",
-                        "10 [20, 30]",
-                        "30 []",
+                        "first ['first', 'second'] done",
+                        "first ['second'] done",
+                        "first ['second'] StopIteration",
+                        "second ['first'] done",
                   ],
-                  correctIndex: 2,
+                  correctIndex: 1,
                   explanation:
-                        "Lời gọi `next(it)` đẩy con trỏ của iterator qua phần tử đầu tiên `10` và trả về `10`; ngay sau đó `list(it)` tiếp tục lấy nốt các phần tử còn lại từ vị trí hiện tại nên cho `[20, 30]` (iterator không quay ngược lại đầu).",
+                        '`next(it)` tiêu thụ `"first"`; `list(it)` tiếp tục từ vị trí hiện tại và lấy `"second"`. Iterator đã cạn nên `next(it, "done")` trả về giá trị mặc định.',
             },
             {
                   id: "q-1-2-2-a",
@@ -1792,13 +1792,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-1-2-3c"],
                   assesses: ["u-1-2-3c"],
-                  prompt: "Kết quả in ra từ bẫy vòng lặp closure bên dưới là gì?",
+                  prompt: "Một danh sách callback được tạo trong vòng lặp. Vì sao gọi các callback sau vòng lặp lại không trả về từng tên thao tác tương ứng?",
                   codeSnippet:
-                        "fns = [lambda: i for i in range(3)]\nprint([fn() for fn in fns])",
-                  options: ["[2, 2, 2]", "[0, 0, 0]", "[3, 3, 3]", "[0, 1, 2]"],
-                  correctIndex: 0,
+                        'actions = [lambda: name for name in ["read", "save", "close"]]\nprint([action() for action in actions])',
+                  options: [
+                        "['read', 'save', 'close'] vì mỗi lambda lưu bản sao giá trị lúc tạo",
+                        "['close', 'close', 'close'] vì các lambda cùng đọc biến đóng sau khi vòng lặp kết thúc",
+                        "['read', 'read', 'read'] vì lambda luôn đọc phần tử đầu tiên",
+                        "NameError vì tên `name` chỉ có trong vòng lặp",
+                  ],
+                  correctIndex: 1,
                   explanation:
-                        "Do late-binding, cả 3 `lambda` đều tra biến `i` tại thời điểm chạy hàm (sau khi vòng lặp đã xong với `i = 2`), nên trả về `[2, 2, 2]`.",
+                        'Các hàm giữ liên kết tới cùng tên `name`, không chụp giá trị ngay lúc tạo. Khi được gọi sau vòng lặp, tên đó đang mang giá trị cuối cùng là `"close"`.',
             },
             {
                   id: "q-1-2-3-b",
@@ -1831,10 +1836,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-2-4b"],
                   prompt: "Tác dụng chính của `@functools.wraps(fn)` khi viết decorator là gì?",
                   options: [
-                        "Chuyển hàm được bọc thành một generator function chạy lười qua từng phần tử",
-                        "Cho phép decorator tự động ghi toàn bộ kết quả hàm vào bộ nhớ cache",
-                        "Giữ `__name__` và docstring gốc cho hàm wrapper",
-                        "Tự động bắt mọi ngoại lệ bên trong hàm gốc và thử chạy lại từ đầu",
+                        "Giữ `__name__` và docstring gốc trên hàm sau khi decorator thay nó bằng wrapper",
+                        "Cho phép wrapper nhận keyword arguments dù chữ ký của wrapper không có `**kwargs`",
+                        "Lưu kết quả các lần gọi để lần sau bỏ qua việc chạy hàm gốc",
+                        "Bắt ngoại lệ từ hàm gốc rồi chạy lại hàm với cùng đối số",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -1849,8 +1854,14 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-2-5b"],
                   assesses: ["u-1-2-5b"],
                   prompt: "Lời gọi nào dưới đây sẽ gây lỗi `TypeError: unhashable type` với `@lru_cache`?",
-                  codeSnippet:
-                        "from functools import lru_cache\n@lru_cache(maxsize=32)\ndef total(seq): return sum(seq)",
+                  codeSnippet: `from functools import lru_cache
+@lru_cache(maxsize=32)
+def total(seq): return sum(seq)
+for seq in [(), (1, 2, 3), range(3), [1, 2, 3]]:
+    try:
+        print(type(seq).__name__, total(seq))
+    except TypeError:
+        print(type(seq).__name__, "TypeError")`,
                   options: [
                         "total(())",
                         "total((1, 2, 3))",
@@ -1869,18 +1880,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-1-2-6"],
                   assesses: ["u-1-2-6"],
-                  prompt: "Hàm `@contextmanager` dưới đây gặp rủi ro gì khi khối lệnh bên trong `with` ném ra ngoại lệ?",
+                  prompt: "Nếu thân khối `with` phát sinh lỗi, điều gì cho thấy việc dọn dẹp sau `yield` không được bảo đảm trong generator này?",
                   codeSnippet:
-                        "@contextmanager\ndef open_res():\n    res = acquire()\n    yield res\n    res.close()",
+                        'from contextlib import contextmanager\n@contextmanager\ndef session():\n    print("opened")\n    yield\n    print("closed")\ntry:\n    with session():\n        raise ValueError("bad input")\nexcept ValueError:\n    print("caught")',
                   options: [
-                        "`res.close()` sẽ bị bỏ qua vì chưa bọc `try ... finally`",
-                        "Từ khóa `yield` không trả về được giá trị cho biến đứng sau `as` trong `with`",
-                        "Hàm gắn `@contextmanager` bắt buộc phải chứa ít nhất hai lệnh `yield` riêng",
-                        "Lệnh `yield res` sẽ tự động đóng tài nguyên `res` hai lần liên tiếp nhau",
+                        "Chỉ in `opened` rồi `caught`; lỗi được ném tại `yield` nên dòng `closed` bị bỏ qua",
+                        "In `opened`, `closed`, rồi `caught` vì dòng sau `yield` luôn chạy dù không có `finally`",
+                        "Chỉ in `closed` vì `yield` chuyển thẳng tới cuối hàm trước khi vào thân `with`",
+                        "Không in gì vì `@contextmanager` không cho phép thân `with` ném ngoại lệ",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "Khi ngoại lệ văng ra tại `yield`, phần code phía sau nếu không đặt trong khối `finally:` sẽ bị bỏ qua không dọn dẹp tài nguyên.",
+                        "Khi thân `with` ném `ValueError`, ngoại lệ được chuyển trở lại generator tại `yield`. Do dòng dọn dẹp không nằm trong `finally`, nó không chạy; khối `except` bắt lỗi và in `caught`.",
             },
             {
                   id: "q-1-3-1-a",
@@ -1929,7 +1940,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 3,
                   explanation:
-                        'Thành viên `Enum` thường là một đối tượng riêng nên `== "train"` trả `False`, chỉ khi đọc `.value` (hoặc dùng `StrEnum`) mới bằng `"train"`.',
+                        'Thành viên `Enum` thường là một đối tượng riêng nên `== "train"` trả `False`; đọc `.value` để lấy chuỗi `"train"` được gán cho thành viên.',
             },
             {
                   id: "q-1-3-4-a",
@@ -1962,10 +1973,10 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-5"],
                   prompt: 'Vì sao gọi `logging.info("Model saved")` sau `import logging` lại không in gì ra màn hình?',
                   options: [
-                        "Chuỗi truyền vào `logging.info` bắt buộc chứa ký tự format phần trăm `%s`",
-                        "Ngưỡng mặc định là `WARNING` nên bỏ qua `INFO`",
-                        "Hàm `logging.info` chỉ ghi vào tệp tin chứ không bao giờ xuất ra màn hình",
-                        "Bắt buộc phải gọi thêm hàm `logging.flush()` ngay sau mỗi lần ghi log ra console",
+                        "`INFO` thấp hơn ngưỡng mặc định `WARNING`, nên bản ghi bị lọc trước khi xuất",
+                        "`logging.info` chỉ hoạt động khi nội dung có placeholder `%s`",
+                        "`logging.info` ghi riêng vào file nên terminal không thể hiển thị nó",
+                        "Mỗi lời gọi `logging.info` cần kèm `force=True` để bật mức INFO",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -1998,9 +2009,9 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-7"],
                   assesses: ["u-1-3-7"],
-                  prompt: "Nếu chạy `python train.py --epochs 20` với khai báo bên dưới thì biến `args.epochs` có vấn đề gì?",
+                  prompt: "Khi nhận `--epochs 20` mà không khai báo `type=int`, giá trị `args.epochs` có kiểu gì và vì sao có thể gây lỗi khi truyền vào `range`?",
                   codeSnippet:
-                        'parser.add_argument("--epochs", default=10)\nargs = parser.parse_args()',
+                        'import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument("--epochs", default=10)\nargs = parser.parse_args(["--epochs", "20"])\nprint(type(args.epochs).__name__, args.epochs)',
                   options: [
                         "`args.epochs` luôn giữ nguyên giá trị `10` vì `default` ghi đè mọi tham số truyền vào",
                         '`argparse` ném ngoại lệ `ValueError` do khai báo cờ bị thiếu `action="store"`',
@@ -2115,17 +2126,24 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-5-2"],
                   assesses: ["u-1-5-2"],
                   prompt: "Đoạn code bất đồng bộ dưới đây bị chậm gấp 3 lần kỳ vọng vì lỗi nào?",
-                  codeSnippet:
-                        "import asyncio, time\nasync def job():\n    time.sleep(1)\n    return 1\nasync def main():\n    return await asyncio.gather(job(), job(), job())",
+                  codeSnippet: `import asyncio, time
+async def job():
+    time.sleep(0.05)
+    return 1
+async def main():
+    return await asyncio.gather(job(), job(), job())
+start = time.perf_counter()
+print(asyncio.run(main()))
+print(time.perf_counter() - start >= 0.15)`,
                   options: [
-                        "Hàm `time.sleep(1)` chặn đồng bộ nên làm đóng băng toàn bộ event loop",
+                        "Hàm `time.sleep(0.05)` chặn đồng bộ nên làm đóng băng toàn bộ event loop",
                         "`asyncio.gather` luôn chạy các tác vụ lần lượt nối tiếp nhau",
                         "Thiếu từ khóa `await` trước lệnh `return 1` bên trong hàm `job`",
                         "Cần bọc thêm `list(...)` quanh lời gọi `asyncio.gather(...)`",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`time.sleep(1)` khóa luồng duy nhất của event loop suốt 1 giây mỗi lần gọi; phải thay bằng `await asyncio.sleep(1)` mới nhường quyền chạy xen kẽ.",
+                        "`time.sleep(...)` chặn luồng duy nhất của event loop trong mỗi lần gọi; phải thay bằng `await asyncio.sleep(...)` mới nhường quyền chạy xen kẽ.",
             },
             {
                   id: "q-1-2-1b-a",
@@ -2158,7 +2176,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-3-1c"],
                   prompt: "Vì sao biến `shuffled` sau dòng lệnh dưới đây lại mang giá trị `None`?",
                   codeSnippet:
-                        "import random\nxs = [1, 2, 3, 4]\nshuffled = random.shuffle(xs)",
+                        "import random\nxs = [1, 2, 3, 4]\nshuffled = random.shuffle(xs)\nprint(shuffled, xs)",
                   options: [
                         "Chưa gọi `random.seed(42)` trước khi dùng `random.shuffle`",
                         "Hàm `random.shuffle` chỉ nhận `tuple` chứ không nhận `list`",
@@ -2337,16 +2355,16 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-1-5-1", "u-1-5-1b"],
                   assesses: ["u-1-5-1", "u-1-5-1b"],
-                  prompt: "Khi dùng `ProcessPoolExecutor` trên Windows để chạy song song hàm `heavy(n)` ở cấp mô-đun, vì sao bắt buộc đặt lời gọi trong khối `if __name__ == \"__main__\":` (và khi nào nên đổi sang `ThreadPoolExecutor`)?",
+                  prompt: 'Khi dùng `ProcessPoolExecutor` trên Windows để chạy song song hàm `heavy(n)` ở cấp mô-đun, vì sao bắt buộc đặt lời gọi trong khối `if __name__ == "__main__":` (và khi nào nên đổi sang `ThreadPoolExecutor`)?',
                   options: [
                         "Thiếu guard sẽ đẻ tiến trình vô hạn khi import lại; tác vụ chờ mạng/đĩa dùng `ThreadPoolExecutor` nhẹ hơn",
-                        "Vì `if __name__ == \"__main__\":` giúp `ThreadPoolExecutor` tắt hẳn khóa GIL trên mọi nhân CPU vật lý",
+                        'Vì `if __name__ == "__main__":` giúp `ThreadPoolExecutor` tắt hẳn khóa GIL trên mọi nhân CPU vật lý',
                         "Vì `ProcessPoolExecutor` chỉ chạy được hàm `lambda` vô danh nếu người viết thiếu khối điều kiện `__main__`",
                         "Vì trên hệ điều hành Windows, `ThreadPoolExecutor` cũng tự động nhân bản tiến trình mới giống `ProcessPoolExecutor`",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "Windows dùng cơ chế `spawn` nên mỗi tiến trình con sẽ nạp lại file từ đầu; thiếu `if __name__ == \"__main__\":` sẽ tạo tiến trình đệ quy vô hạn. Với tác vụ chờ I/O (tải web, đọc nhiều tệp), `ThreadPoolExecutor` phù hợp và ít tốn RAM hơn.",
+                        'Windows dùng cơ chế `spawn` nên mỗi tiến trình con sẽ nạp lại file từ đầu; thiếu `if __name__ == "__main__":` sẽ tạo tiến trình đệ quy vô hạn. Với tác vụ chờ I/O (tải web, đọc nhiều tệp), `ThreadPoolExecutor` phù hợp và ít tốn RAM hơn.',
             },
             {
                   id: "q-1-2-1d-a",
@@ -2376,7 +2394,8 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-2-3"],
                   assesses: ["u-1-2-3"],
                   prompt: "Dựa vào quy tắc LEGB và Closure, đoạn code dưới đây in ra kết quả nào?",
-                  codeSnippet: "def make_mul(k):\n    def mul(x):\n        return x * k\n    return mul\ntimes3 = make_mul(3)\nprint(times3(5))",
+                  codeSnippet:
+                        "def make_mul(k):\n    def mul(x):\n        return x * k\n    return mul\ntimes3 = make_mul(3)\nprint(times3(5))",
                   options: ["`NameError`", "`15`", "`8`", "`None`"],
                   correctIndex: 1,
                   explanation:
@@ -2410,7 +2429,8 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-4-3b"],
                   assesses: ["u-1-4-3b"],
                   prompt: "Cho lớp `Box` có cả `__str__` và `__repr__`. Kết quả in ra của `print(b, [b])` là gì?",
-                  codeSnippet: 'class Box:\n    def __str__(self): return "Hộp"\n    def __repr__(self): return "Box()"\nb = Box()\nprint(b, [b])',
+                  codeSnippet:
+                        'class Box:\n    def __str__(self): return "Hộp"\n    def __repr__(self): return "Box()"\nb = Box()\nprint(b, [b])',
                   options: [
                         "`Box() [Box()]`",
                         "`Hộp [Hộp]`",
@@ -2468,8 +2488,14 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-3-1h"],
                   assesses: ["u-1-3-1h"],
                   prompt: "Khi thêm phần tử thứ 4 vào `deque` giới hạn `maxlen=3`, kết quả in ra là gì?",
-                  codeSnippet: "from collections import deque\nq = deque([10, 20, 30], maxlen=3)\nq.append(40)\nprint(list(q))",
-                  options: ["`[10, 20, 30]`", "`[10, 20, 40]`", "`[20, 30, 40]`", "`IndexError`"],
+                  codeSnippet:
+                        "from collections import deque\nq = deque([10, 20, 30], maxlen=3)\nq.append(40)\nprint(list(q))",
+                  options: [
+                        "`[10, 20, 30]`",
+                        "`[10, 20, 40]`",
+                        "`[20, 30, 40]`",
+                        "`IndexError`",
+                  ],
                   correctIndex: 2,
                   explanation:
                         "`deque(..., maxlen=3)` giữ tối đa 3 phần tử gần nhất: khi `.append(40)` vào cuối, phần tử cũ nhất `10` ở đầu tự động bị đẩy ra.",
@@ -2501,7 +2527,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-1-3-1f"],
                   assesses: ["u-1-3-1f"],
-                  prompt: "Đoạn lệnh `warnings.filterwarnings(\"ignore\")` ở đầu notebook thực chất làm gì?",
+                  prompt: 'Đoạn lệnh `warnings.filterwarnings("ignore")` ở đầu notebook thực chất làm gì?',
                   options: [
                         "Ẩn các thông báo `Warning` chứ không tắt các `Exception` lỗi thật",
                         "Chặn toàn bộ `ValueError` và `KeyError` giúp notebook không bao giờ dừng vì lỗi",
@@ -2510,7 +2536,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`warnings.filterwarnings(\"ignore\")` chỉ lọc hiển thị cảnh báo; các ngoại lệ thực sự (`Exception`) vẫn văng lỗi bình thường.",
+                        '`warnings.filterwarnings("ignore")` chỉ lọc hiển thị cảnh báo; các ngoại lệ thực sự (`Exception`) vẫn văng lỗi bình thường.',
             },
             {
                   id: "q-1-3-1d-a",
@@ -2520,11 +2546,11 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-1-3-1d"],
                   assesses: ["u-1-3-1d"],
-                  prompt: "Vì sao gọi ngay `re.search(r\"\\d+\", text).group()` rất dễ gây lỗi `AttributeError` trên dữ liệu thật?",
+                  prompt: 'Vì sao gọi ngay `re.search(r"\\d+", text).group()` rất dễ gây lỗi `AttributeError` trên dữ liệu thật?',
                   options: [
                         "Vì `re.search` trả về `list` nên không có phương thức `.group()`",
                         "Vì nếu chuỗi không có chữ số nào, `re.search` trả về `None` và `None.group()` báo lỗi",
-                        "Vì `re.search` đòi hỏi chuỗi mẫu phải viết bằng f-string thay vì raw string `r\"...\"`",
+                        'Vì `re.search` đòi hỏi chuỗi mẫu phải viết bằng f-string thay vì raw string `r"..."`',
                         "Vì `.group()` chỉ hoạt động sau khi đã chạy `re.sub` trước đó",
                   ],
                   correctIndex: 1,
@@ -2558,16 +2584,18 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-1-3-1i"],
                   assesses: ["u-1-3-1i"],
-                  prompt: "Khi gọi `subprocess.run([\"git\", \"status\"], capture_output=True, text=True, check=True)`, hai tham số `text=True` và `check=True` có tác dụng gì?",
+                  prompt: "Đoạn code minh họa hai tác dụng nào của `text=True` và `check=True`?",
+                  codeSnippet:
+                        'import subprocess, sys\nok = subprocess.run([sys.executable, "-c", "print(\\\"ready\\\")"], capture_output=True, text=True, check=True)\ntry:\n    subprocess.run([sys.executable, "-c", "raise SystemExit(2)"], capture_output=True, text=True, check=True)\nexcept subprocess.CalledProcessError as err:\n    print(type(ok.stdout).__name__, ok.stdout.strip(), err.returncode)',
                   options: [
-                        "Gộp thư mục hiện tại vào file zip và chạy lệnh bên trong shell ẩn của hệ thống",
-                        "Chạy lệnh ở chế độ nền và tự động bỏ qua mã thoát lỗi của hệ điều hành",
-                        "Chỉ cho phép chạy các lệnh văn bản trên Windows, không chạy được trên Linux",
-                        "Giải mã output về `str` và ném `CalledProcessError` nếu lệnh thất bại",
+                        "`text=True` cho stdout dạng `str`; `check=True` ném `CalledProcessError` khi tiến trình con trả mã lỗi",
+                        "`text=True` bỏ qua stdout; `check=True` đổi mã lỗi thành mã thành công",
+                        "`text=True` chạy lệnh trong shell; `check=True` bắt buộc lệnh phải có giao diện đồ họa",
+                        "Cả hai chỉ quyết định thứ tự các tiến trình con được chạy",
                   ],
-                  correctIndex: 3,
+                  correctIndex: 0,
                   explanation:
-                        "`text=True` trả `res.stdout` dạng `str` thay vì `bytes`, còn `check=True` bảo đảm phát hiện ngay khi tiến trình con trả mã thoát khác `0`.",
+                        "Lệnh thành công trả `stdout` dạng chuỗi nhờ `text=True`. Lệnh thứ hai kết thúc với mã `2`; `check=True` biến mã khác `0` thành `CalledProcessError`, được khối `except` bắt lại.",
             },
             {
                   id: "q-1-3-6b-a",
@@ -2594,11 +2622,16 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   difficulty: "advanced",
                   topic: "python_intermediate",
                   questionType: "trace",
-                  prerequisites: ["u-1-1-1b", "u-1-2-1", "u-1-3-1h", "u-1-4-3e"],
+                  prerequisites: [
+                        "u-1-1-1b",
+                        "u-1-2-1",
+                        "u-1-3-1h",
+                        "u-1-4-3e",
+                  ],
                   assesses: ["u-1-3-1h", "u-1-4-3e"],
                   prompt: "Đọc đoạn chương trình Python Intermediate tổng hợp (không gắn notebook) bên dưới. Kết quả in ra màn hình là gì?",
                   codeSnippet:
-                        "from collections import deque, namedtuple\n\nJob = namedtuple(\"Job\", [\"name\", \"ms\"])\n\nclass BatchStream:\n    def __init__(self, jobs):\n        self._q = deque(jobs, maxlen=2)\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if not self._q:\n            raise StopIteration\n        return self._q.popleft()\n\njobs = [Job(\"a\", 10), Job(\"b\", 25), Job(\"c\", 40)]\nstream = BatchStream(jobs)\ntotals = {j.name: j.ms for j in stream}\nprint(totals)",
+                        'from collections import deque, namedtuple\n\nJob = namedtuple("Job", ["name", "ms"])\n\nclass BatchStream:\n    def __init__(self, jobs):\n        self._q = deque(jobs, maxlen=2)\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if not self._q:\n            raise StopIteration\n        return self._q.popleft()\n\njobs = [Job("a", 10), Job("b", 25), Job("c", 40)]\nstream = BatchStream(jobs)\ntotals = {j.name: j.ms for j in stream}\nprint(totals)',
                   options: [
                         "`{'a': 10, 'b': 25, 'c': 40}`",
                         "`{'b': 25, 'c': 40}`",
@@ -2619,7 +2652,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   assesses: ["u-1-4-2c", "u-1-4-3f"],
                   prompt: "Cho lớp `C(A, B)` kế thừa `A` trước `B` và lớp `Point` cài `__eq__`. Kết quả của `C.__mro__[1].__name__` và `Point(1, 2) == Point(1, 2)` là gì?",
                   codeSnippet:
-                        'class Base:\n    pass\nclass A(Base): pass\nclass B(Base): pass\nclass C(A, B): pass\nclass Point:\n    def __init__(self, x, y): self.x, self.y = x, y\n    def __eq__(self, other): return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)\nprint(C.__mro__[1].__name__, Point(1, 2) == Point(1, 2))',
+                        "class Base:\n    pass\nclass A(Base): pass\nclass B(Base): pass\nclass C(A, B): pass\nclass Point:\n    def __init__(self, x, y): self.x, self.y = x, y\n    def __eq__(self, other): return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)\nprint(C.__mro__[1].__name__, Point(1, 2) == Point(1, 2))",
                   options: [
                         "`B False` (Python luôn ưu tiên lớp đứng cuối danh sách kế thừa)",
                         "`A True`",
@@ -2628,7 +2661,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 1,
                   explanation:
-                        "Theo thứ tự phân giải phương thức `__mro__` (C3 Linearization), `C.__mro__` là `(C, A, B, Base, object)` nên phần tử index `1` là `A`; và `__eq__` so sánh theo cặp giá trị `(x, y)` nên trả `True`.",
+                        "Thứ tự `__mro__` của `C` là `(C, A, B, Base, object)` nên index `1` là `A`; `__eq__` so sánh cặp `(x, y)` theo giá trị nên trả `True`.",
             },
             {
                   id: "q-1-3-3b-types",
@@ -2660,12 +2693,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prompt: "Khi gắn decorator `@mark` và gọi `add_one(5)`, kết quả in ra màn hình là gì?",
                   codeSnippet:
                         'def mark(fn):\n    def wrapper(x):\n        print("before")\n        return fn(x)\n    return wrapper\n@mark\ndef add_one(x):\n    return x + 1\nprint(add_one(5))',
-                  options: [
-                        "6\nbefore",
-                        "before\n6",
-                        "before\n5",
-                        "TypeError",
-                  ],
+                  options: ["6\nbefore", "before\n6", "before\n5", "TypeError"],
                   correctIndex: 1,
                   explanation:
                         "`@mark` thay `add_one` bằng `wrapper`, nên khi gọi `add_one(5)` thân `wrapper` in `before` trước rồi gọi `fn(5)` trả về `6`.",
@@ -2749,6 +2777,384 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   correctIndex: 0,
                   explanation:
                         "`pytest` chạy trực tiếp các hàm `test_*` dùng `assert`, còn `unittest` có sẵn trong thư viện chuẩn dùng lớp kế thừa `unittest.TestCase` và `self.assertEqual(...)`.",
+            },
+            {
+                  id: "q-1-2-1b-lazy",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-2-1b"],
+                  assesses: ["u-1-2-1b"],
+                  prompt: "Hàm generator chỉ bắt đầu chạy phần thân ở thời điểm nào, và lần gọi `next` đầu tiên in ra gì?",
+                  codeSnippet: `def values():
+    print("started")
+    yield 3
+    print("resumed")
+    yield 5
+g = values()
+print("made")
+print(next(g))`,
+                  options: [
+                        "started\nmade\n3",
+                        "made\nstarted\n3",
+                        "made\n3\nresumed",
+                        "TypeError vì `values()` chưa trả về list",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Gọi `values()` chỉ tạo generator nên trước hết in `made`. `next(g)` mới chạy thân hàm tới `yield 3`, in `started` rồi tạm dừng; `resumed` chưa chạy.",
+            },
+            {
+                  id: "q-1-2-4-keyword",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-1-3", "u-1-2-4"],
+                  assesses: ["u-1-2-4"],
+                  prompt: "Một decorator định dùng được cho hàm nhận keyword argument nhưng wrapper bên dưới có lỗi gì?",
+                  codeSnippet: `def dec(fn):
+    def wrapper(value):
+        return fn(value)
+    return wrapper
+@dec
+def label(text):
+    return text.upper()
+print(label(text="ready"))`,
+                  options: [
+                        "Wrapper chỉ nhận đối số vị trí nên lời gọi `label(text=...)` gây `TypeError` trước khi vào hàm gốc",
+                        "`@dec` đổi `text` thành biến toàn cục nên `upper()` gây `NameError`",
+                        "Hàm gốc không thể khai báo keyword-only parameter khi được trang trí",
+                        "Wrapper phải dùng `yield` vì decorator không thể trả về chuỗi",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Lời gọi qua tên `label` thực chất đi vào `wrapper`, có chữ ký chỉ nhận `value`. Để chuyển tiếp cả đối số vị trí và theo tên, wrapper cần nhận `*args, **kwargs` và gọi `fn(*args, **kwargs)`.",
+            },
+            {
+                  id: "q-1-4-2a-override",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-4-2", "u-1-4-2a"],
+                  assesses: ["u-1-4-2a"],
+                  prompt: "Lớp con ghi đè `status` nhưng không gọi phương thức lớp cha. Kết quả của lời gọi trên đối tượng `Child` là gì?",
+                  codeSnippet: `class Reader:
+    def status(self):
+        return "base"
+class Child(Reader):
+    def status(self):
+        return "cached"
+print(Child().status())`,
+                  options: ["base", "cached", "None", "AttributeError"],
+                  correctIndex: 1,
+                  explanation:
+                        "`Child` định nghĩa lại phương thức cùng tên nên Python gọi phiên bản trên lớp con trước. Vì phương thức này không gọi `super().status()`, kết quả chỉ là `cached`.",
+            },
+            {
+                  id: "q-1-4-4b-mangle",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-4-2", "u-1-4-4b"],
+                  assesses: ["u-1-4-4b"],
+                  prompt: "Hai phương thức cùng dùng `self.__label`. Những tên thuộc tính nào được tạo sau khi `Child` gọi `set_label`?",
+                  codeSnippet: `class Parent:
+    def __init__(self):
+        self.__label = "parent"
+class Child(Parent):
+    def set_label(self):
+        self.__label = "child"
+obj = Child()
+obj.set_label()
+print(obj._Parent__label, obj._Child__label)`,
+                  options: [
+                        "parent child",
+                        "child child",
+                        "parent parent",
+                        "AttributeError vì `__label` bị khóa khỏi lớp con",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Python đổi `__label` theo tên lớp khai báo nó: trong `Parent` thành `_Parent__label`, còn trong `Child` thành `_Child__label`. Hai trường tồn tại riêng, không ghi đè nhau.",
+            },
+            {
+                  id: "q-1-4-3b-nested",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-4-3b"],
+                  assesses: ["u-1-4-3b"],
+                  prompt: "Khi in một dictionary chứa đối tượng `Run`, phương thức hiển thị nào được dùng cho giá trị của nó?",
+                  codeSnippet: `class Run:
+    def __str__(self):
+        return "human-readable"
+    def __repr__(self):
+        return "Run(id=4)"
+print({"latest": Run()})`,
+                  options: [
+                        "{'latest': human-readable} vì dictionary gọi `__str__`",
+                        "{'latest': Run(id=4)} vì đối tượng lồng trong dictionary dùng `__repr__`",
+                        "{'latest': <Run object>} vì dictionary bỏ qua cả hai phương thức",
+                        "TypeError vì dictionary không thể chứa đối tượng tự tạo",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Khi hiển thị đối tượng nằm bên trong cấu trúc như `dict`, Python dùng `__repr__` của đối tượng để tạo phần biểu diễn kỹ thuật.",
+            },
+            {
+                  id: "q-1-4-3c-call",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-4-1", "u-1-4-3c"],
+                  assesses: ["u-1-4-3c"],
+                  prompt: "Một `UnitFormatter` lưu đơn vị trong đối tượng. Lời gọi `fmt(125)` sẽ chạy phần nào và trả kết quả gì?",
+                  codeSnippet: `class UnitFormatter:
+    def __init__(self, unit):
+        self.unit = unit
+    def __call__(self, value):
+        return f"{value} {self.unit}"
+fmt = UnitFormatter("ms")
+print(fmt(125))`,
+                  options: [
+                        "Chạy `__init__` lần nữa và in `ms`",
+                        "Chạy `__call__` trên đối tượng `fmt` và in `125 ms`",
+                        "Báo `TypeError` vì chỉ tên lớp mới gọi được bằng ngoặc tròn",
+                        "Chạy `__repr__` và in `UnitFormatter(ms)`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        '`UnitFormatter("ms")` đã tạo đối tượng và chạy `__init__`. Sau đó `fmt(125)` gọi `fmt.__call__(125)`, dùng đơn vị đã lưu để trả chuỗi `125 ms`.',
+            },
+            {
+                  id: "q-1-3-1-alias",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-1"],
+                  assesses: ["u-1-3-1"],
+                  prompt: "Sau khi import module `statistics` bằng bí danh `stats`, dòng nào đúng để tính trung bình?",
+                  codeSnippet: `import statistics as stats
+print(stats.mean([2, 4, 9]))`,
+                  options: [
+                        "5",
+                        "5.0",
+                        "15",
+                        "NameError vì hàm `mean` chưa được import riêng",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`import statistics as stats` đặt tên module hiện tại là `stats`; gọi `stats.mean(...)` truy cập hàm trong module và phép trung bình của các số này là `5`.",
+            },
+            {
+                  id: "q-1-3-1b-missing",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-1b"],
+                  assesses: ["u-1-3-1b"],
+                  prompt: "Đọc một nhãn chưa có trong `Counter` có thêm khóa đó vào bảng đếm không? Hãy chọn kết quả đúng.",
+                  codeSnippet: `from collections import Counter
+counts = Counter(["owl", "cat", "owl"])
+missing = counts["fox"]
+print(missing, "fox" in counts)`,
+                  options: ["0 False", "0 True", "KeyError", "None False"],
+                  correctIndex: 0,
+                  explanation:
+                        '`Counter` trả `0` khi đọc khóa chưa có nhưng không tự thêm khóa đó, nên `"fox" in counts` vẫn là `False`.',
+            },
+            {
+                  id: "q-1-3-1n-read",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-3-1n"],
+                  assesses: ["u-1-3-1n"],
+                  prompt: "Một đoạn kiểm tra sự tồn tại vô tình truy cập `groups[key]`. Trạng thái của `defaultdict` sau đó là gì?",
+                  codeSnippet: `from collections import defaultdict
+groups = defaultdict(list)
+_ = groups["unassigned"]
+print(dict(groups))`,
+                  options: [
+                        "{} vì đọc khóa thiếu không đổi dictionary",
+                        "{'unassigned': []} vì truy cập khóa thiếu gọi hàm tạo `list`",
+                        "{'unassigned': None} vì mặc định của `defaultdict` là `None`",
+                        "KeyError vì `list` chưa được khởi tạo",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        'Khi truy cập `groups["unassigned"]`, `defaultdict(list)` gọi `list()` để tạo `[]` và gắn giá trị đó vào khóa mới, dù kết quả không được dùng.',
+            },
+            {
+                  id: "q-1-3-1c-seed",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-1c"],
+                  assesses: ["u-1-3-1c"],
+                  prompt: "Muốn hai lượt chạy cùng một phép lấy số giả ngẫu nhiên cho ra cùng kết quả, cần đặt seed thế nào?",
+                  codeSnippet: `import random
+random.seed(17)
+first = random.randint(1, 10)
+random.seed(17)
+second = random.randint(1, 10)
+print(first == second)`,
+                  options: [
+                        "True",
+                        "False",
+                        "TypeError vì seed chỉ dùng với shuffle",
+                        "Không xác định vì randint không dùng seed",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Đặt lại cùng `random.seed(17)` trước mỗi lượt khởi động bộ sinh từ cùng trạng thái, nên cùng lời gọi `randint` tạo cùng số giả ngẫu nhiên.",
+            },
+            {
+                  id: "q-1-3-1e-clock",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "confusable",
+                  prerequisites: ["u-1-3-1e"],
+                  assesses: ["u-1-3-1e"],
+                  prompt: "Cần đo thời lượng một đoạn xử lý bằng hiệu giữa hai mốc, trong khi đồng hồ hệ thống có thể được chỉnh. Lựa chọn nào phù hợp nhất?",
+                  options: [
+                        "Dùng `time.time()` vì nó là bộ đếm đơn điệu",
+                        "Dùng `time.perf_counter()` ở cả đầu và cuối rồi lấy hiệu",
+                        "Dùng `time.sleep()` để nhận thời lượng thực thi",
+                        "Lấy một giá trị `time.time()` duy nhất sau khi chạy",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`perf_counter()` là bộ đếm đơn điệu dùng để đo khoảng thời gian. `time.time()` là mốc đồng hồ hệ thống nên có thể bị điều chỉnh.",
+            },
+            {
+                  id: "q-1-3-1f-warn",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "confusable",
+                  prerequisites: ["u-1-3-1f"],
+                  assesses: ["u-1-3-1f"],
+                  prompt: "Một thư viện gọi `warnings.warn(...)`. Nếu không có bộ lọc biến cảnh báo thành lỗi, chương trình sẽ làm gì tiếp?",
+                  options: [
+                        "Phát cảnh báo nhưng vẫn tiếp tục chạy lệnh sau đó",
+                        "Ném ngoại lệ ngay như `raise Warning(...)` và dừng luồng xử lý",
+                        "Âm thầm bỏ qua cảnh báo nếu chưa bật bộ lọc `ignore`",
+                        "Chuyển thông báo thành bản ghi `logging.info`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`warnings.warn(...)` phát thông báo cảnh báo, khác với `raise` ngoại lệ làm luồng xử lý bị ngắt. Trong điều kiện mặc định của câu hỏi, chương trình tiếp tục.",
+            },
+            {
+                  id: "q-1-3-1d-first",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-1d"],
+                  assesses: ["u-1-3-1d"],
+                  prompt: "`re.search` tìm mẫu ở giữa chuỗi, không chỉ ở đầu. Đoạn code dưới đây in ra gì?",
+                  codeSnippet: `import re
+match = re.search(r"error", "status: error 42")
+print(match.group())`,
+                  options: ["status", "error", "42", "None"],
+                  correctIndex: 1,
+                  explanation:
+                        "`re.search` dò mẫu trong toàn chuỗi và trả Match đầu tiên. `group()` lấy chính đoạn khớp là `error`.",
+            },
+            {
+                  id: "q-1-3-1d2-sub",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-1d2"],
+                  assesses: ["u-1-3-1d2"],
+                  prompt: "Chuẩn hóa một hay nhiều khoảng trắng liên tiếp thành dấu gạch ngang bằng `re.sub`. Chuỗi kết quả là gì?",
+                  codeSnippet: `import re
+text = "run   12\\tfiles"
+print(re.sub(r"\\s+", "-", text))`,
+                  options: [
+                        "run-12-files",
+                        "run---12\\tfiles",
+                        "run 12 files",
+                        "['run', '12', 'files']",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Mẫu `\\s+` khớp mỗi dãy gồm một hoặc nhiều ký tự khoảng trắng; `re.sub` thay từng dãy đó bằng một dấu `-` và trả chuỗi mới.",
+            },
+            {
+                  id: "q-1-3-2b-first",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-2b"],
+                  assesses: ["u-1-3-2b"],
+                  prompt: "`itertools.product` phát các cặp theo thứ tự nào trong ba lần lấy đầu?",
+                  codeSnippet: `import itertools
+pairs = itertools.product(["cpu", "gpu"], [16, 32])
+print(next(pairs), next(pairs), next(pairs))`,
+                  options: [
+                        "('cpu', 16) ('gpu', 16) ('cpu', 32)",
+                        "('cpu', 16) ('cpu', 32) ('gpu', 16)",
+                        "('gpu', 32) ('gpu', 16) ('cpu', 32)",
+                        "TypeError vì `product` cần list đã ghép sẵn",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`product` giữ mỗi giá trị của iterable thứ nhất trong khi lần lượt đi qua iterable thứ hai, rồi mới chuyển sang giá trị tiếp theo của iterable thứ nhất.",
+            },
+            {
+                  id: "q-1-3-6-assert",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-6"],
+                  assesses: ["u-1-3-6"],
+                  prompt: "Trong một hàm test dùng `assert actual == expected`, điều gì xảy ra khi hai giá trị không bằng nhau?",
+                  options: [
+                        "Test báo thất bại vì assertion phát sinh `AssertionError`",
+                        "Test trả về `False` nhưng vẫn được xem là thành công",
+                        "Python tự đổi `expected` thành giá trị thực tế",
+                        "Hàm test bị bỏ qua vì không dùng `unittest.TestCase`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Một `assert` sai phát sinh `AssertionError`; pytest nhận lỗi đó và đánh dấu test thất bại, nhờ vậy lỗi không bị hiểu nhầm thành kết quả hợp lệ.",
+            },
+            {
+                  id: "q-1-3-7b-total",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-7b"],
+                  assesses: ["u-1-3-7b"],
+                  prompt: "Khi bọc một generator chưa biết trước độ dài bằng `tqdm`, truyền `total=n` giúp ích gì?",
+                  options: [
+                        "Cung cấp tổng số phần tử để thanh tiến độ tính phần trăm và thời gian ước tính",
+                        "Buộc generator tạo sẵn list có `n` phần tử trong bộ nhớ",
+                        "Giới hạn số phần tử được đưa vào vòng lặp còn `n`",
+                        "Chạy generator song song trên `n` luồng",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Generator có thể không khai báo độ dài. `total=n` cung cấp số lượng dự kiến cho thanh tiến độ; nó không đổi dữ liệu mà generator phát ra.",
             },
       ],
       fillBlanks: [
@@ -3436,11 +3842,20 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-2-1d"],
                   assesses: ["u-1-2-1d"],
                   prompt: "Ủy quyền cho generator ngoài phát toàn bộ giá trị từ generator con `sub()`:",
-                  codeTemplate: "def outer():\n    ___BLANK___ ___BLANK___ sub()",
+                  codeTemplate:
+                        "def outer():\n    ___BLANK___ ___BLANK___ sub()",
                   answer: "yield",
                   blanks: [
-                        { id: "b1", answer: "yield", hint: "Từ khóa phát giá trị của generator" },
-                        { id: "b2", answer: "from", hint: "Từ khóa ủy quyền tới iterable con" },
+                        {
+                              id: "b1",
+                              answer: "yield",
+                              hint: "Từ khóa phát giá trị của generator",
+                        },
+                        {
+                              id: "b2",
+                              answer: "from",
+                              hint: "Từ khóa ủy quyền tới iterable con",
+                        },
                   ],
                   inputMode: "token-bank",
                   choices: ["yield", "from", "return", "in", "next"],
@@ -3461,11 +3876,25 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "class Guard:\n    def ___BLANK___(self): return self\n    def ___BLANK___(self, exc_type, exc_val, exc_tb): pass",
                   answer: "__enter__",
                   blanks: [
-                        { id: "b1", answer: "__enter__", hint: "Chạy lúc bước vào khối with" },
-                        { id: "b2", answer: "__exit__", hint: "Chạy lúc thoát khỏi khối with" },
+                        {
+                              id: "b1",
+                              answer: "__enter__",
+                              hint: "Chạy lúc bước vào khối with",
+                        },
+                        {
+                              id: "b2",
+                              answer: "__exit__",
+                              hint: "Chạy lúc thoát khỏi khối with",
+                        },
                   ],
                   inputMode: "token-bank",
-                  choices: ["__enter__", "__exit__", "__init__", "__call__", "__iter__"],
+                  choices: [
+                        "__enter__",
+                        "__exit__",
+                        "__init__",
+                        "__call__",
+                        "__iter__",
+                  ],
                   hint: "Cặp dunder mở và dọn dẹp ngữ cảnh của câu lệnh `with`.",
                   explanation:
                         "`__enter__` chạy khi vào khối `with` (giá trị trả về gắn cho biến sau `as`), còn `__exit__` luôn chạy khi thoát khối.",
@@ -3483,11 +3912,25 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "class CounterSeq:\n    def ___BLANK___(self): return CounterIter(self.n)\nclass CounterIter:\n    def __next__(self):\n        if self.i >= self.n: raise ___BLANK___",
                   answer: "__iter__",
                   blanks: [
-                        { id: "b1", answer: "__iter__", hint: "Phương thức trả về đối tượng iterator cho vòng for" },
-                        { id: "b2", answer: "StopIteration", hint: "Ngoại lệ báo hiệu kết thúc lặp" },
+                        {
+                              id: "b1",
+                              answer: "__iter__",
+                              hint: "Phương thức trả về đối tượng iterator cho vòng for",
+                        },
+                        {
+                              id: "b2",
+                              answer: "StopIteration",
+                              hint: "Ngoại lệ báo hiệu kết thúc lặp",
+                        },
                   ],
                   inputMode: "token-bank",
-                  choices: ["__iter__", "StopIteration", "__next__", "__len__", "ValueError"],
+                  choices: [
+                        "__iter__",
+                        "StopIteration",
+                        "__next__",
+                        "__len__",
+                        "ValueError",
+                  ],
                   hint: "Giao thức lặp chuẩn của class Python.",
                   explanation:
                         "`__iter__` tạo iterator mới cho mỗi lượt duyệt, còn `__next__` ném `StopIteration` khi đã hết phần tử.",
@@ -3501,12 +3944,13 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-3-1d2"],
                   assesses: ["u-1-3-1d2"],
                   prompt: "Trích xuất danh sách mọi cụm chữ số xuất hiện trong chuỗi tên tệp `name` bằng `re`:",
-                  codeTemplate: 'import re\nnums = re.___BLANK___(r"\\d+", name)',
+                  codeTemplate:
+                        'import re\nnums = re.___BLANK___(r"\\d+", name)',
                   answer: "findall",
                   choices: ["findall", "search", "sub", "split"],
                   hint: "Hàm `re` trả về `list` chứa toàn bộ các đoạn khớp mẫu.",
                   explanation:
-                        "`re.findall(r\"\\d+\", name)` trả về toàn bộ các chuỗi số tìm thấy dưới dạng `list[str]`.",
+                        '`re.findall(r"\\d+", name)` trả về toàn bộ các chuỗi số tìm thấy dưới dạng `list[str]`.',
             },
             {
                   id: "fb-1-3-3b",
@@ -3517,7 +3961,8 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-3-3a"],
                   assesses: ["u-1-3-3a"],
                   prompt: "Khai báo hàm `load_cfg` trả về `dict[str, int]` hoặc `None` theo Type Hint Python 3.10+:",
-                  codeTemplate: "def load_cfg(path: str) -> dict[str, int] ___BLANK___ None:",
+                  codeTemplate:
+                        "def load_cfg(path: str) -> dict[str, int] ___BLANK___ None:",
                   answer: "|",
                   choices: ["|", "or", "&", ","],
                   hint: "Toán tử hợp (Union) nối nhiều kiểu dữ liệu hợp lệ trong Type Hint hiện đại.",
@@ -3533,9 +3978,15 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-1-3-6b"],
                   assesses: ["u-1-3-6b"],
                   prompt: "Xác nhận hàm `parse_pos(-1)` ném đúng ngoại lệ `ValueError` trong `unittest.TestCase`:",
-                  codeTemplate: 'with self.___BLANK___(ValueError):\n    parse_pos("-1")',
+                  codeTemplate:
+                        'with self.___BLANK___(ValueError):\n    parse_pos("-1")',
                   answer: "assertRaises",
-                  choices: ["assertRaises", "assertEqual", "assertAlmostEqual", "subTest"],
+                  choices: [
+                        "assertRaises",
+                        "assertEqual",
+                        "assertAlmostEqual",
+                        "subTest",
+                  ],
                   hint: "Context manager của `unittest.TestCase` kiểm tra ngoại lệ mong đợi.",
                   explanation:
                         "`with self.assertRaises(ValueError):` đảm bảo test chỉ đạt khi khối bên trong ném ra `ValueError`.",
@@ -3570,7 +4021,13 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         },
                   ],
                   inputMode: "token-bank",
-                  choices: ["__init__.py", "namedtuple", "shutil.copy", "defaultdict", "__main__.py"],
+                  choices: [
+                        "__init__.py",
+                        "namedtuple",
+                        "shutil.copy",
+                        "defaultdict",
+                        "__main__.py",
+                  ],
                   hint: "Tên file khởi tạo gói trong thư mục package, cấu trúc tuple có tên trường trong collections, và hàm sao chép trong module shutil.",
                   explanation:
                         "`__init__.py` biến thư mục thành package; `namedtuple` giúp truy cập trường bằng `.path`/`.sr`; `shutil.copy(src, dst)` sao chép tệp giữ nguyên nội dung.",
@@ -3669,9 +4126,21 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   solutionCode:
                         "def passing_map(records, threshold=50):\n    return {name: score for name, score in records if score >= threshold}\n",
                   testCases: [
-                        { label: "Lọc ngưỡng mặc định 50", callCode: 'passing_map([("An", 80), ("Binh", 45), ("Chi", 50)])', expected: { An: 80, Chi: 50 } },
-                        { label: "Ngưỡng cao hơn", callCode: 'passing_map([("An", 80), ("Chi", 92)], 90)', expected: { Chi: 92 } },
-                        { label: "Không ai đạt", callCode: 'passing_map([("An", 30)], 50)', expected: {} },
+                        {
+                              label: "Lọc ngưỡng mặc định 50",
+                              callCode: 'passing_map([("An", 80), ("Binh", 45), ("Chi", 50)])',
+                              expected: { An: 80, Chi: 50 },
+                        },
+                        {
+                              label: "Ngưỡng cao hơn",
+                              callCode: 'passing_map([("An", 80), ("Chi", 92)], 90)',
+                              expected: { Chi: 92 },
+                        },
+                        {
+                              label: "Không ai đạt",
+                              callCode: 'passing_map([("An", 30)], 50)',
+                              expected: {},
+                        },
                   ],
                   hint: "Cú pháp: `{name: score for name, score in records if score >= threshold}`.",
                   explanation:
@@ -3690,9 +4159,21 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   solutionCode:
                         "def top_scaled(factor, *nums):\n    return sorted([x * factor for x in nums], reverse=True)\n",
                   testCases: [
-                        { label: "Nhiều đối số vị trí", callCode: "top_scaled(2, 3, 1, 5)", expected: [10, 6, 2] },
-                        { label: "Không truyền nums nào", callCode: "top_scaled(10)", expected: [] },
-                        { label: "Hệ số âm đảo thứ tự", callCode: "top_scaled(-1, 1, 4, 2)", expected: [-1, -2, -4] },
+                        {
+                              label: "Nhiều đối số vị trí",
+                              callCode: "top_scaled(2, 3, 1, 5)",
+                              expected: [10, 6, 2],
+                        },
+                        {
+                              label: "Không truyền nums nào",
+                              callCode: "top_scaled(10)",
+                              expected: [],
+                        },
+                        {
+                              label: "Hệ số âm đảo thứ tự",
+                              callCode: "top_scaled(-1, 1, 4, 2)",
+                              expected: [-1, -2, -4],
+                        },
                   ],
                   hint: "`*nums` thu mọi đối số dư thành `tuple`; dùng list comprehension `[x * factor for x in nums]` rồi `sorted(..., reverse=True)`.",
                   explanation:
@@ -3711,9 +4192,21 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   solutionCode:
                         "def make_affine(scale, bias=0):\n    def apply(x):\n        return x * scale + bias\n    return apply\n",
                   testCases: [
-                        { label: "Nhân đôi cộng 1", callCode: "fn = make_affine(2, 1); fn(5)", expected: 11 },
-                        { label: "Chỉ truyền scale", callCode: "fn = make_affine(3); fn(4)", expected: 12 },
-                        { label: "Hai closure độc lập", callCode: "f1 = make_affine(2, 0); f2 = make_affine(10, -5); [f1(3), f2(3)]", expected: [6, 25] },
+                        {
+                              label: "Nhân đôi cộng 1",
+                              callCode: "fn = make_affine(2, 1); fn(5)",
+                              expected: 11,
+                        },
+                        {
+                              label: "Chỉ truyền scale",
+                              callCode: "fn = make_affine(3); fn(4)",
+                              expected: 12,
+                        },
+                        {
+                              label: "Hai closure độc lập",
+                              callCode: "f1 = make_affine(2, 0); f2 = make_affine(10, -5); [f1(3), f2(3)]",
+                              expected: [6, 25],
+                        },
                   ],
                   hint: "Bên trong `make_affine`, định nghĩa `def apply(x): return x * scale + bias` rồi `return apply` (không có `()`).",
                   explanation:
@@ -3732,8 +4225,16 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   solutionCode:
                         "class Tracker:\n    def __init__(self):\n        self.values = []\n\n    def add(self, v):\n        self.values.append(v)\n        return self\n\n    def mean(self):\n        if not self.values:\n            return 0.0\n        return sum(self.values) / len(self.values)\n",
                   testCases: [
-                        { label: "Method chaining .add().add().mean()", callCode: "t = Tracker(); t.add(10).add(20).add(30).mean()", expected: 20.0 },
-                        { label: "Tracker rỗng trả 0.0", callCode: "t = Tracker(); t.mean()", expected: 0.0 },
+                        {
+                              label: "Method chaining .add().add().mean()",
+                              callCode: "t = Tracker(); t.add(10).add(20).add(30).mean()",
+                              expected: 20.0,
+                        },
+                        {
+                              label: "Tracker rỗng trả 0.0",
+                              callCode: "t = Tracker(); t.mean()",
+                              expected: 0.0,
+                        },
                   ],
                   hint: "Trong `add(self, v)`, gọi `self.values.append(v)` và `return self` để nối tiếp `.add(...).add(...)`.",
                   explanation:
@@ -3752,9 +4253,21 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   solutionCode:
                         "class Window:\n    def __init__(self, items):\n        self.items = list(items)\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, idx):\n        return self.items[idx]\n",
                   testCases: [
-                        { label: "Đo độ dài qua len(w)", callCode: "w = Window([10, 20, 30]); len(w)", expected: 3 },
-                        { label: "Lấy phần tử cuối qua w[-1]", callCode: "w = Window([10, 20, 30]); w[-1]", expected: 30 },
-                        { label: "Window rỗng", callCode: "w = Window([]); len(w)", expected: 0 },
+                        {
+                              label: "Đo độ dài qua len(w)",
+                              callCode: "w = Window([10, 20, 30]); len(w)",
+                              expected: 3,
+                        },
+                        {
+                              label: "Lấy phần tử cuối qua w[-1]",
+                              callCode: "w = Window([10, 20, 30]); w[-1]",
+                              expected: 30,
+                        },
+                        {
+                              label: "Window rỗng",
+                              callCode: "w = Window([]); len(w)",
+                              expected: 0,
+                        },
                   ],
                   hint: "`def __len__(self): return len(self.items)` và `def __getitem__(self, idx): return self.items[idx]`.",
                   explanation:
@@ -3773,12 +4286,20 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   solutionCode:
                         'def rank_names(rows):\n    ordered = sorted(rows, key=lambda r: r["score"], reverse=True)\n    return [r["name"] for r in ordered]\n',
                   testCases: [
-                        { label: "Xếp hạng 3 học viên", callCode: 'rank_names([{"name": "An", "score": 70}, {"name": "Binh", "score": 95}, {"name": "Chi", "score": 85}])', expected: ["Binh", "Chi", "An"] },
-                        { label: "Danh sách rỗng", callCode: "rank_names([])", expected: [] },
+                        {
+                              label: "Xếp hạng 3 học viên",
+                              callCode: 'rank_names([{"name": "An", "score": 70}, {"name": "Binh", "score": 95}, {"name": "Chi", "score": 85}])',
+                              expected: ["Binh", "Chi", "An"],
+                        },
+                        {
+                              label: "Danh sách rỗng",
+                              callCode: "rank_names([])",
+                              expected: [],
+                        },
                   ],
                   hint: 'Dùng `sorted(rows, key=lambda r: r["score"], reverse=True)` rồi trích `[r["name"] for r in ordered]`.',
                   explanation:
-                        "`lambda r: r[\"score\"]` chỉ định khóa sắp xếp cho từng dictionary trong danh sách mà không làm thay đổi list `rows` gốc.",
+                        '`lambda r: r["score"]` chỉ định khóa sắp xếp cho từng dictionary trong danh sách mà không làm thay đổi list `rows` gốc.',
             },
       ],
 };

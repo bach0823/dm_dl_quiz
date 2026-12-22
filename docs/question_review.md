@@ -67,3 +67,71 @@ No card-based lesson has more than five trailing questions. Lesson 0.9 is cardle
 
 - No browser-based quiz interaction or real-learner test was performed; Python execution verifies behavior, not learner comprehension.
 - The existing 98-card title-to-content review queue from the strict audit was not addressed by this question-review task.
+
+## Stage 1 — Python Intermediate, OOP & Concurrency
+
+### Counts and changes
+
+Compared with the recorded starting `HEAD` `4c6d1806901d286906bf74344002428c29b533b7`, Stage 1 had 56 MCQs, 34 fill blanks, 4 reorders and 6 code practices (100 total). It now has 73 MCQs, 34 fill blanks, 4 reorders and 6 code practices (117 total). Ten existing MCQs were revised in place, 17 MCQs were added, and no questions were replaced or deleted. Stage 1 has 63 cards (45 `core`, 18 `later`); every core card has at least two directly assessed questions and every later card at least one.
+
+| Type          | Before | Revised | Added | Replaced/deleted | After |
+| ------------- | -----: | ------: | ----: | ---------------: | ----: |
+| MCQ           |     56 |      10 |    17 |                0 |    73 |
+| Fill blank    |     34 |       0 |     0 |                0 |    34 |
+| Reorder       |      4 |       0 |     0 |                0 |     4 |
+| Code practice |      6 |       0 |     0 |                0 |     6 |
+| Total         |    100 |      10 |    17 |                0 |   117 |
+
+Revised IDs (IDs retained):
+
+`q-1-1-1-a`, `q-1-1-1-b`, `q-1-1-2-a`, `q-1-2-1-a`, `q-1-2-3-a`, `q-1-2-4-a`, `q-1-2-6-a`, `q-1-3-5-a`, `q-1-3-7-a`, `q-1-3-1i-a`.
+
+New IDs:
+
+`q-1-2-1b-lazy`, `q-1-2-4-keyword`, `q-1-4-2a-override`, `q-1-4-4b-mangle`, `q-1-4-3b-nested`, `q-1-4-3c-call`, `q-1-3-1-alias`, `q-1-3-1b-missing`, `q-1-3-1n-read`, `q-1-3-1c-seed`, `q-1-3-1e-clock`, `q-1-3-1f-warn`, `q-1-3-1d-first`, `q-1-3-1d2-sub`, `q-1-3-2b-first`, `q-1-3-6-assert`, `q-1-3-7b-total`.
+
+No Stage 1 card content needed correction to make these questions answerable. No UI or Stage 2–8 content/code-practice data was changed.
+
+### Question and code review
+
+The Stage 1 cards and questions were reviewed against each assessed card's main `meaning`, `beginnerGotcha` and example; `advancedNote` was not used as a prerequisite for core questions. Revised/new prompts use new situations and target distinctions such as lazy generator start, wrapper keyword forwarding, instance/class attribute lookup, name mangling, `__repr__` in containers, standard-library edge cases and callable objects. Existing IDs and their tested misconception/bait were retained when revising.
+
+Committed runner: `node scripts/run_stage1_question_snippets.mjs`. It executed all 43 MCQ `codeSnippet`s, all 34 fill-blank templates populated from their declared answer slots, and all 4 reorder questions in their correct order. Small explicit fixtures were supplied only for names/files the prompt presupposes; `fb-1-3-3b` received a `pass` body solely to make its function-signature fragment executable. The 43 MCQ runs confirmed their selected answers. Expected exceptions, checked against the prompt and explanation, were `TypeError` in `q-1-1-3-a`, `q-1-2-4-keyword`, `q-1-4-1b-a` and `q-1-4-4-b`; `UnboundLocalError` in `q-1-2-3-b`; `ValueError` in `q-1-3-4-a`; and `AttributeError` in `q-1-4-2-a`. `q-1-3-1b-a` prints `None` for the shuffled variable; the list order is intentionally nondeterministic and is not part of the answer.
+
+`fb-1-3-6` was executed but could not complete because this environment has no installed `pytest` module (`ModuleNotFoundError`). The remaining filled templates and all correct-order reorder programs executed without an exception. Six existing CodePractice solutions/test sets were independently exercised by the curriculum-integrity verifier; see Validation.
+
+The 30 MCQs without standalone code were checked directly against their cards and explanations rather than sent to Python: `q-1-2-4-a`, `q-1-3-1-a`, `q-1-3-2-a`, `q-1-3-5-a`, `q-1-3-6-a`, `q-1-4-1-a`, `q-1-4-3-a`, `q-1-4-4-a`, `q-1-5-1-a`, `q-1-4-6-a`, `q-1-3-2-b`, `q-1-3-7-b`, `q-1-4-3-b`, `q-1-5-1-b`, `q-1-2-1d-a`, `q-1-4-2b-a`, `q-1-4-3e-a`, `q-1-3-1g-a`, `q-1-3-1e-a`, `q-1-3-1f-a`, `q-1-3-1d-a`, `q-1-3-3b-a`, `q-1-3-6b-a`, `q-1-3-3b-types`, `q-1-3-1-b`, `q-1-3-6-b`, `q-1-3-1e-clock`, `q-1-3-1f-warn`, `q-1-3-6-assert`, `q-1-3-7b-total`. These are concept/diagram/error-report prompts with no executable standalone `codeSnippet` field.
+
+The fill-blank audit found no supplied blanks and no mismatch between `___BLANK___` placeholders and declared answer slots. Coverage was updated in `M-S1-02`, `M-S1-03` and `M-S1-04` in `docs/curriculum_coverage_matrix.md`.
+
+### Interleaving review
+
+Measured by building the Stage 1 roadmap with `buildRoadmapStages` and counting quiz steps after the final card/walkthrough in each lesson:
+
+| Lesson                     | Trailing questions | Total quiz steps |
+| -------------------------- | -----------------: | ---------------: |
+| 1.1                        |                  0 |                8 |
+| 1.2                        |                  2 |               10 |
+| 1.2b                       |                  2 |               13 |
+| 1.3                        |                  0 |               18 |
+| 1.3b                       |                  1 |               10 |
+| 1.4                        |                  2 |               28 |
+| 1.4b                       |                  2 |               19 |
+| 1.5                        |                  3 |                6 |
+| 1.9 module quiz (cardless) |                 13 |               13 |
+
+No card-based lesson has more than five trailing questions. The cardless 1.9 module quiz is intentionally presented as a block, so its 13 questions remain together at the end.
+
+### Validation
+
+- `npm run build`: passed (`tsc -b` and Vite production build); Vite retained its large-chunk advisory (2,483.83 kB minified JS, above the 500 kB threshold).
+- `node scripts/audit_learner_first.mjs --strict`: passed; `coverageMatrixErrors=0`, `contentQualityIssues=0`, `duplicateIds=0`, `brokenPrereqs=0`, `forwardRefs=0`, `sequenceIssues=0`, `regressionErrors=0`. The non-blocking title-to-content review queue remains 98 cards.
+- `node scripts/verify_curriculum_integrity.mjs --require-tier-stages=1 --require-clean-stages=1 --require-assesses-stages=1 --py-stages=1`: passed; duplicate/reference/roadmap-tier-unlock errors all 0, Stage 1 Python card examples `63/63`, skipped `0`, failures `0`; CodePractice test cases `16/16`, failures `0`.
+- `node scripts/audit_stage1_question_coverage.mjs`: passed; current counts match the table, no core/later quota gaps, no fill-blank placeholder/slot mismatches. No card-based lesson exceeds five trailing questions; the 13-question 1.9 module quiz is cardless by design.
+- `node scripts/run_stage1_question_snippets.mjs`: exited successfully after running 43 MCQ snippets, 34 completed fill-blank templates and 4 correct-order reorder snippets. The `pytest.approx` template `fb-1-3-6` could not complete because `pytest` is not installed (`ModuleNotFoundError`); all other fill-blank and reorder executions completed, and MCQ expected exceptions are enumerated above.
+- `git diff --check`: passed; only LF-to-CRLF working-copy warnings were emitted.
+
+### Not done / uncertainty
+
+- `fb-1-3-6` remains unverified at runtime in this environment because `pytest` is not installed; the intended `pytest.approx` expression was not substituted with a fake implementation.
+- No browser-based learner interaction or real-learner study was performed; code execution confirms runtime behavior, not learner comprehension.
