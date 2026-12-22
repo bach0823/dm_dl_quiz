@@ -259,7 +259,7 @@ const CONCEPT_DETECTORS = [
     key: 'np_transpose_axes',
     label: 'np.transpose(arr, axes)',
     regex: /\bnp\.transpose\s*\(/,
-    taughtByCardIds: ['u-2-2-1'],
+    taughtByCardIds: ['u-2-2-1e'],
   },
   {
     key: 'np_round_allclose',
