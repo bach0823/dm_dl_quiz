@@ -461,11 +461,11 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
       const others = labelsDesc.filter((_, i) => i !== ans);
       const { options, correctIndex } = rotateOptions(correct, [others[0], others[1], '`NaN`'], v);
       return {
-        prompt: `[Biến thể Trace] Với \`q1 = ${q1}\`, \`q2 = ${q2}\`, người có \`PERNP = ${p}\` nhận nhãn nào sau đoạn code gán tuần tự?`,
-        codeSnippet: `labels = pd.Series(2, index=data.index)\nlabels[data["PERNP"] <= ${q2}] = 1\nlabels[data["PERNP"] <= ${q1}] = 0`,
+        prompt: `[Biến thể Trace] Dùng ranh giới cố định \`[0, ${q1}, ${q2}, 100000]\` với \`pd.cut\`. Giá trị PERNP=${p} nhận nhãn nào?`,
+        codeSnippet: `import pandas as pd\nresult = pd.cut(pd.Series([${p}]), bins=[0, ${q1}, ${q2}, 100000], labels=[0, 1, 2])`,
         options,
         correctIndex,
-        explanation: `Vì dòng <= q1 chạy sau dòng <= q2 nên giá trị <= ${q1} nhận 0, khoảng (${q1}, ${q2}] nhận 1, và > ${q2} giữ nguyên 2.`,
+        explanation: `\`pd.cut\` dùng các mốc giá trị cố định; mặc định khoảng đóng ở bên phải, nên ranh giới ${q1} thuộc khoảng đầu, ${q2} thuộc khoảng giữa, còn ${p} được gán nhãn ${ans}.`,
       };
     },
   },

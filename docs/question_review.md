@@ -229,3 +229,41 @@ Measured from `buildRoadmapStages({}, "all", false)`, which uses `buildInterleav
 ### Not done / uncertainty
 
 No browser-based interaction or learner study was performed. The Python run validates behavior in the recorded environment, not comprehension across environments or by first-time learners. The 9-item `5.2` module quiz remains a deliberate question-only block; the card-based lesson stays below the requested five-trailing-question threshold.
+
+## Stage 4 — Pandas question review (2026-12-23)
+
+### Counts and changes
+
+Baseline recorded before edits at HEAD `bf9e2d02d1428bd752a37929fdb63ff7423a088c`: 38 MCQs, 24 fill blanks, 2 reorder questions and 0 CodePractice questions (64 total). The final bank has 47 MCQs, 24 fill blanks, 2 reorder questions and 0 CodePractice questions (73 total). Eight existing MCQs were revised in place and nine MCQs were added; no question was deleted or replaced, and existing IDs were retained.
+
+| Type          | Before | Revised | Added | Replaced/deleted | After |
+| ------------- | -----: | ------: | ----: | ---------------: | ----: |
+| MCQ           |     38 |       8 |     9 |                0 |    47 |
+| Fill blank    |     24 |       0 |     0 |                0 |    24 |
+| Reorder       |      2 |       0 |     0 |                0 |     2 |
+| Code practice |      0 |       0 |     0 |                0 |     0 |
+| Total         |     64 |       8 |     9 |                0 |    73 |
+
+Revised MCQ IDs: `q-4-2-4-a`, `q-4-2-5-a`, `q-4-2-6-a`, `q-4-3-1-a`, `q-4-3-2-a`, `q-4-3-3-b`, `q-4-3-6-a` and `q-4-3-4-c`. Added MCQ IDs: `q-4-1-1-labels`, `q-4-1-2-header`, `q-4-1-1c-head-shape`, `q-4-1-2d-numeric`, `q-4-1-2c-series`, `q-4-1-1d-assignment-align`, `q-4-2-2c-drop-column`, `q-4-3-2d-csv-header` and `q-4-3-4f-concat-align`. No fill blank or reorder IDs changed; no item was deleted. Six generated variants `var-pd-quantile-v0` through `var-pd-quantile-v5` were revised in the parameterized generator; the generated variant count remains 18. No Stage 4 card, UI or CodePractice data was changed. `M-S4-01`, `M-S4-02a` and `M-S4-03` now list the added direct-assessment IDs.
+
+### Question and code review
+
+Core questions assess material taught in the cards' main content; none relies on `advancedNote`. The revised `q-4-3-4-c` now tests the taught distinction between `pivot_table(..., aggfunc="mean")` for numeric measurements and `crosstab` for pair counts, rather than relying on `df.pivot` from an advanced note. New contexts check Index labels/alignment, CSV headers, Series-vs-DataFrame shape, safe column removal, CSV export, and horizontal concat alignment. The six `var-pd-quantile` variants now apply fixed `pd.cut` boundaries instead of only testing sequential label assignment. No fill-blank question was changed or added.
+
+Committed runner: `node scripts/run_stage4_question_snippets.mjs`. It executes every MCQ snippet or prompt-derived fixture, all fill blanks after inserting every declared answer, both reorder items in canonical order, and all 18 generated variants. It prints the selected answer and captured output/error for review; expected errors are `ValueError` in `q-4-1-1-df`, `q-4-2-1-a`, `q-4-2-3-a` and `fb-4-2-2`, `AttributeError` in `q-4-2-3b-a`, and `KeyError` in `q-4-3-5-a`. Runtime: Python 3.13.7 and Pandas 3.0.5. No snippet was intentionally skipped.
+
+### Interleaving review
+
+Measured from the Stage 4 roadmap produced by `buildRoadmapStages()`, which invokes `buildInterleavedSteps`. Trailing quiz counts are `4.1=0`, `4.2=3`, `4.2b=2`, `4.3=0` and `4.3b=4`; no card-based lesson exceeds five. Cardless module quiz `4.6` has 14 trailing questions, an intentional question-only block.
+
+### Validation
+
+- `node scripts/run_stage4_question_snippets.mjs` — PASS: 47 MCQs (13 standalone snippets and 34 prompt-derived fixtures), 24 completed fill blanks, 2 reorder items and 18 generated variants executed; no snippet skipped and no unexpected/missing exception mismatch; core quota gaps `none`, later-card gaps `none`; no CodePractice items were added. The runner reports only `4.6` above five trailing questions.
+- `npm run build` — PASS (`tsc -b` and Vite production build); Vite emitted the existing >500 kB chunk-size advisory (2,536.22 kB minified JS).
+- `node scripts/audit_learner_first.mjs --strict` — PASS (exit 0): `coverageMatrixErrors=0`, `untestedExampleTokensInExercises=0`, `cardsWithoutExercises=0`, `contentQualityIssues=0`, `duplicateIds=0`, `brokenPrereqs=0`, `forwardRefs=0`, `sequenceIssues=0`, `regressionErrors=0`.
+- `node scripts/verify_curriculum_integrity.mjs --require-tier-stages=4 --require-clean-stages=4 --require-assesses-stages=4 --py-stages=4` — PASS: Stage 4 Python examples `41/41`, skipped `0`, failures `0`; duplicate/reference/roadmap-tier-unlock errors `0`; CodePractice tests `0/0`.
+- `git diff --check` — PASS (no whitespace errors).
+
+### Not done / uncertainty
+
+No browser-based learner interaction or real-learner study was performed. Executed outputs validate runtime behavior in the recorded Python/Pandas environment, not learner comprehension across environments.

@@ -1111,8 +1111,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   realWorldRefs: [
                         { nbId: "income_prediction", cells: [34, 38] },
                   ],
-            }
-
+            },
       ],
       mcqs: [
             {
@@ -1331,17 +1330,17 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-4-2-4"],
                   assesses: ["u-4-2-4"],
-                  prompt: "Chọn tất cả phát biểu đúng khi so sánh `pd.cut` và `pd.qcut`:",
+                  prompt: "Chọn tất cả phát biểu đúng về cách chia nhóm bằng `pd.cut(...)` và `pd.qcut(...)`:",
                   options: [
-                        "`pd.cut(s, bins=[0, 18, 60, 100])` chia theo các mốc giá trị cố định do bạn chỉ định",
-                        "`pd.qcut(s, q=3)` chia theo phân vị sao cho số mẫu trong 3 nhóm gần bằng nhau",
-                        "Trong ML, nên chạy `pd.qcut` trên cả bảng trước khi chia Train/Test để tránh lệch mốc",
-                        "Nếu phân phối quá lệch có thể xuất hiện bin có 0 hoặc rất ít phần tử trong `pd.cut`",
+                        "`pd.cut` đặt ranh giới theo các mốc giá trị đã chỉ định",
+                        "`pd.qcut(s, q=3)` chọn ranh giới theo phân vị để số mẫu mỗi nhóm gần bằng nhau",
+                        "Khi phân phối lệch, `pd.cut` vẫn cân bằng số mẫu giữa các khoảng",
+                        "Giá trị nằm ngoài các mép `bins` của `pd.cut` không được xếp vào khoảng và thành `NaN`",
                   ],
                   correctIndex: 0,
                   correctIndices: [0, 1, 3],
                   explanation:
-                        "Chạy `pd.qcut` trên toàn bảng trước khi chia tập sẽ rò rỉ phân phối tập test vào ngưỡng chia (`Data Leakage`); cần tính phân vị trên `train` riêng.",
+                        "`pd.cut` dùng ngưỡng giá trị cố định và có thể trả `NaN` nếu giá trị nằm ngoài mép `bins`; `pd.qcut` chọn ngưỡng theo phân vị để số mẫu giữa các nhóm gần bằng nhau.",
             },
             {
                   id: "q-4-2-5-a",
@@ -1351,16 +1350,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-4-2-5"],
                   assesses: ["u-4-2-5"],
-                  prompt: "Với `s = pd.Series([10, 20, 30, 40])`, kết quả của `s.rolling(2).mean().tolist()` là gì?",
+                  prompt: "Một cảm biến cần trung bình của 3 lần đo gần nhất, tính cả lần đo hiện tại. Kết quả `s.rolling(3).mean().tolist()` là gì nếu `s = pd.Series([6, 18, 12, 30])`?",
                   options: [
-                        "[nan, 10.0, 20.0, 30.0]",
-                        "[15.0, 25.0, 35.0, nan]",
-                        "[10.0, 15.0, 25.0, 35.0]",
-                        "[nan, 15.0, 25.0, 35.0]",
+                        "`[nan, nan, 12.0, 20.0]`",
+                        "`[8.0, 15.0, 20.0, nan]`",
+                        "`[6.0, 18.0, 12.0, 20.0]`",
+                        "`[nan, 12.0, 20.0, 30.0]`",
                   ],
-                  correctIndex: 3,
+                  correctIndex: 0,
                   explanation:
-                        "Cửa sổ kích thước `2` chưa đủ 2 phần tử ở vị trí đầu (`NaN`), từ vị trí thứ 2 tính `(10+20)/2 = 15.0`, `(20+30)/2 = 25.0`, `(30+40)/2 = 35.0`.",
+                        "Cần đủ 3 giá trị mới có kết quả: hai vị trí đầu là `NaN`; sau đó `(6+18+12)/3 = 12.0` và `(18+12+30)/3 = 20.0`.",
             },
             {
                   id: "q-4-2-6-a",
@@ -1370,16 +1369,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-6"],
                   assesses: ["u-4-2-6"],
-                  prompt: 'Chuyện gì xảy ra khi tạo `pd.Categorical(["Low", "High", "Ultra"], categories=["Low", "High"], ordered=True)`?',
+                  prompt: 'Một cột có `pd.Categorical(["bronze", "platinum", "silver"], categories=["bronze", "silver"], ordered=True)`. Giá trị nào bị mất thành `NaN`?',
                   options: [
-                        'Phần tử `"Ultra"` không có trong `categories` bị chuyển thành `NaN`',
-                        "Pandas tự động sắp xếp lại theo thứ tự bảng chữ cái",
-                        'Lệnh báo `KeyError: "Ultra"` ngay lập tức',
-                        'Phần tử `"Ultra"` tự động được thêm vào cuối danh sách categories',
+                        'Chỉ `"platinum"`, vì nhãn này không có trong danh sách `categories`',
+                        'Cả `"bronze"` và `"silver"`, vì danh sách phải được sắp xếp chữ cái',
+                        "Không giá trị nào; Pandas thêm nhãn mới vào categories",
+                        "Cả ba giá trị, vì `ordered=True` không nhận chuỗi",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "Mọi giá trị không nằm trong `categories` đều biến thành `NaN` một cách âm thầm khi chuyển sang `Categorical`.",
+                        'Khi tạo `Categorical`, giá trị không có trong `categories` như `"platinum"` được chuyển thành `NaN`; các giá trị đã khai báo vẫn được giữ.',
             },
             {
                   id: "q-4-3-1-a",
@@ -1390,11 +1389,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-4-3-1"],
                   assesses: ["u-4-3-1"],
-                  prompt: 'Cho `s = pd.Series([1, 2, 99])` và `d = {1: "A", 2: "B"}`. Phần tử thứ 3 của `s.map(d)` và `s.replace(d)` lần lượt là gì?',
-                  options: ["NaN và NaN", "NaN và 99", "99 và NaN", "99 và 99"],
+                  prompt: "Một bảng mã chỉ ánh xạ `41` và `72`, còn mã `99` cần được giữ nguyên để kiểm tra sau. Nên dùng phép nào để thay các mã đã biết mà không làm mất `99`?",
+                  options: [
+                        "`codes.map(lookup)`, vì mã chưa có khóa được giữ nguyên",
+                        "`codes.replace(lookup)`, vì mã chưa khớp vẫn giữ giá trị cũ",
+                        "`codes.reindex(lookup)`, vì nó thay các giá trị theo từ điển",
+                        "`codes.astype(str)`, vì chuyển kiểu sẽ tra các nhãn đã khai báo",
+                  ],
                   correctIndex: 1,
                   explanation:
-                        "`.map(d)` biến các giá trị không có khóa trong `d` thành `NaN`, còn `.replace(d)` chỉ thay những giá trị khớp và giữ nguyên `99`.",
+                        "`.replace(lookup)` chỉ thay các giá trị khớp khóa và giữ nguyên mã chưa khớp. `.map(lookup)` biến mã chưa có khóa như `99` thành `NaN`.",
             },
             {
                   id: "q-4-3-1-b",
@@ -1419,11 +1423,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-4-3-2b"],
                   assesses: ["u-4-3-2b"],
-                  prompt: "Cho Series `s = pd.Series([0.5, 0.2, 0.8], index=[10, 20, 30])`. Giá trị của `s.idxmin()` là bao nhiêu?",
-                  options: ["0.2", "1", "20", "10"],
+                  prompt: 'Một Series điểm có `s = pd.Series([72, 44, 91], index=["run-A", "run-F", "run-K"])`. `s.idxmin()` trả về gì?',
+                  options: [
+                        "Giá trị nhỏ nhất `44`",
+                        "Vị trí nguyên `1`",
+                        'Nhãn hàng `"run-F"`',
+                        'Nhãn hàng `"run-A"`',
+                  ],
                   correctIndex: 2,
                   explanation:
-                        "`idxmin()` trả về **nhãn Index** tại vị trí giá trị nhỏ nhất (`0.2`), tức nhãn `20` (không phải giá trị `0.2` hay vị trí `1`).",
+                        '`.idxmin()` trả về nhãn Index ở hàng có giá trị nhỏ nhất. Giá trị nhỏ nhất là `44`, nằm tại nhãn `"run-F"`; kết quả không phải giá trị hay vị trí của nó.',
             },
             {
                   id: "q-4-3-2-b",
@@ -1471,14 +1480,14 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-4-3-3"],
                   assesses: ["u-4-3-3"],
-                  prompt: "Trên bảng có nhiều cột lồng cấp, phương thức `.stack()` thực hiện thao tác xoay chiều nào?",
+                  prompt: "Sau khi `unstack()` tạo bảng rộng từ `MultiIndex`, muốn đưa một cấp cột trở lại thành cấp Index hàng để có dạng dài hơn, phương thức nào phù hợp?",
                   options: [
-                        "Gộp toàn bộ các cấp Index thành 1 cột chuỗi duy nhất",
-                        "Đưa một cấp của cột xuống làm cấp chỉ mục hàng (ngang → dọc)",
-                        "Đảo ngược thứ tự từ trên xuống dưới của mọi dòng dữ liệu",
-                        "Xóa hoàn toàn các cấp Index và đánh lại số `0..N-1`",
+                        "`.stack()`",
+                        "`.swaplevel()`",
+                        "`.xs(key, level=...)`",
+                        "`.reset_index()`",
                   ],
-                  correctIndex: 1,
+                  correctIndex: 0,
                   explanation:
                         "`.stack()` gập một cấp cột xuống thành cấp Index hàng (làm bảng dài ra theo chiều dọc), ngược chiều với `.unstack()`.",
             },
@@ -1568,7 +1577,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-4-3-6", "u-4-1-1c"],
                   assesses: ["u-4-3-6"],
-                  prompt: "Khi muốn biết chính xác tổng dung lượng RAM thực tế mà toàn bộ `DataFrame` (bao gồm cả dữ liệu chuỗi ký tự bên trong các cột `object`/`str` và Index) đang chiếm, cần dùng câu lệnh nào?",
+                  prompt: "Muốn ước lượng số byte Pandas ghi nhận cho các cột chuỗi cùng Index của `df`, bao gồm nội dung chuỗi thay vì chỉ phần tham chiếu, nên gọi biểu thức nào?",
                   options: [
                         "`df.dtypes.value_counts()`",
                         "`df.memory_usage()` (mặc định)",
@@ -1577,7 +1586,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 2,
                   explanation:
-                        "Nếu thiếu `deep=True`, Pandas chỉ cộng kích thước con trỏ mà bỏ qua phần dữ liệu chuỗi ký tự nằm bên dưới.",
+                        "`memory_usage(deep=True)` tính sâu hơn cho các giá trị chuỗi/object; `.sum()` cộng các cột và Index. Đây là ước lượng bộ nhớ mà Pandas báo, không phải tổng RAM của tiến trình Python.",
             },
             {
                   id: "q-4-3-7-a",
@@ -1702,16 +1711,16 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-4-3-4"],
                   assesses: ["u-4-3-4"],
-                  prompt: 'Khi xoay bảng dài sang bảng 2D theo cặp `(index="grp", columns="cls")`, khi nào bắt buộc dùng `pd.pivot_table(..., aggfunc="mean")` thay cho `df.pivot(...)`?',
+                  prompt: "Mỗi dòng trong nhật ký bảo trì là một phiếu, có `team`, `shift` và số phút xử lý `mins`. Một cặp tổ-kíp có thể xuất hiện trên nhiều dòng. Muốn bảng 2D thể hiện **thời gian xử lý trung bình** theo tổ và kíp (không phải số phiếu), cách nào phù hợp?",
                   options: [
-                        "Khi bảng chỉ có 1 cột số duy nhất để điền giá trị",
-                        "Khi có nhiều dòng trùng cặp `(grp, cls)` cần gộp lại thay vì bị báo `ValueError`",
-                        "Khi muốn giữ nguyên các ô `NaN` và không cho phép điền `fill_value=0`",
-                        "Khi chỉ muốn đếm tần suất xuất hiện và không có cột giá trị số",
+                        '`pd.crosstab(df["team"], df["shift"])` vì nó tổng hợp cột `mins` cho từng ô',
+                        '`pd.pivot_table(df, index="team", columns="shift", values="mins", aggfunc="mean")`',
+                        '`pd.pivot_table(df, index="team", columns="shift", values="mins", aggfunc="sum")` vì mỗi ô cần gộp các phút xử lý',
+                        '`df.groupby(["team", "shift"]).size().unstack()` vì số dòng trong mỗi nhóm chính là thời gian trung bình',
                   ],
                   correctIndex: 1,
                   explanation:
-                        "`df.pivot` không biết cách gộp nhiều dòng có cùng khóa `(index, columns)` nên sẽ ném `ValueError: Index contains duplicate entries`; `pd.pivot_table` hỗ trợ `aggfunc` (`mean`, `sum`, `median`...) và `fill_value`.",
+                        '`pivot_table` với `values="mins"` và `aggfunc="mean"` gộp thời lượng của các phiếu trùng tổ-kíp thành trung bình. `crosstab` và `groupby(...).size()` đếm phiếu; `aggfunc="sum"` cộng thời lượng, không tính trung bình.',
             },
             {
                   id: "q-4-1-1c-a",
@@ -1828,6 +1837,190 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   correctIndex: 0,
                   explanation:
                         '`pd.to_numeric(..., errors="coerce")` biến `"bad"` thành `NaN`, rồi `.dropna(subset=["pay"])` loại dòng đó; `.assign(double_pay=...)` nhân đôi `[200.0, 400.0, 160.0]`; trung bình `IT = (200+400)/2 = 300.0`, `HR = 160.0`.',
+            },
+            {
+                  id: "q-4-1-1-labels",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-1"],
+                  assesses: ["u-4-1-1"],
+                  prompt: "Một lần chạy có giá trị `81` trong Series dưới đây. Theo Index, nhãn hàng của giá trị đó là gì?",
+                  codeSnippet:
+                        'import pandas as pd\ns = pd.Series([64, 81], index=["run-B", "run-D"])\nprint(s)',
+                  options: ["`run-B`", "`run-D`", "`1`", "`81`"],
+                  correctIndex: 1,
+                  explanation:
+                        "Index gắn nhãn hàng theo thứ tự với các giá trị: `64` mang nhãn `run-B`, còn `81` mang nhãn `run-D`. Nhãn này không phải vị trí số của phần tử.",
+            },
+            {
+                  id: "q-4-1-2-header",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-2"],
+                  assesses: ["u-4-1-2"],
+                  prompt: "Với CSV có dòng đầu `sku,stock` và dòng dữ liệu `pen,12`, Pandas hiểu bảng sau `pd.read_csv` như thế nào?",
+                  codeSnippet:
+                        'import io, pandas as pd\ncsv_text = "sku,stock\\npen,12"\ndf = pd.read_csv(io.StringIO(csv_text))\nprint(df)',
+                  options: [
+                        "Hai cột `sku`, `stock` và một hàng dữ liệu `pen`, `12`",
+                        "Một cột duy nhất có tên `sku,stock` và hai hàng văn bản",
+                        "Ba cột `0`, `1`, `2` vì dấu phẩy tạo cột riêng cho từng ký tự",
+                        "Một `Series` có hai giá trị nhưng không có tên cột",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`read_csv` dùng hàng tiêu đề để đặt tên cột; hàng tiếp theo trở thành bản ghi có `sku=pen` và `stock=12`.",
+            },
+            {
+                  id: "q-4-1-1c-head-shape",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-1c"],
+                  assesses: ["u-4-1-1c"],
+                  prompt: "Lệnh `head(2)` xem hai hàng đầu mà không đổi kích thước bảng gốc. Hai shape in ra lần lượt là gì?",
+                  codeSnippet:
+                        'import pandas as pd\ndf = pd.DataFrame({"a": [2, 4, 6, 8], "b": [1, 3, 5, 7]})\nprint(df.head(2).shape, df.shape)',
+                  options: [
+                        "`(2, 2)` rồi `(4, 2)`",
+                        "`(4, 2)` rồi `(4, 2)`",
+                        "`(2, 2)` rồi `(2, 2)`",
+                        "`(2, 4)` rồi `(4, 2)`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`head(2)` trả về phần xem trước gồm 2 hàng và 2 cột; nó không sửa `df`, vốn vẫn có shape `(4, 2)`.",
+            },
+            {
+                  id: "q-4-1-2d-numeric",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-2d"],
+                  assesses: ["u-4-1-2d"],
+                  prompt: "Bảng `df` có cột phân loại `site` và cột số `tries`. Sau `df.describe()`, cột nào xuất hiện trong bảng thống kê mặc định?",
+                  codeSnippet:
+                        'import pandas as pd\ndf = pd.DataFrame({"site": ["north", "south", "north"], "tries": [2, 5, 3]})\nprint(df.describe().columns.tolist())',
+                  options: [
+                        "`['site']`",
+                        "`['tries']`",
+                        "`['site', 'tries']`",
+                        "`['count', 'mean', 'min', 'max']`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Mặc định `describe()` tóm tắt các cột số, nên `tries` xuất hiện còn `site` dạng chữ không có trong bảng kết quả.",
+            },
+            {
+                  id: "q-4-1-2c-series",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-2c"],
+                  assesses: ["u-4-1-2c"],
+                  prompt: 'Cần lấy một cột nhiệt độ dưới dạng `Series` 1D. `df["temp"]` cho kiểu và shape nào?',
+                  codeSnippet:
+                        'import pandas as pd\ndf = pd.DataFrame({"temp": [19, 22], "site": ["N", "S"]})\nselected = df["temp"]\nprint(type(selected).__name__, selected.shape)',
+                  options: [
+                        "`Series (2,)`",
+                        "`DataFrame (2, 1)`",
+                        "`list (2,)`",
+                        "`DataFrame (1, 2)`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        'Một tên cột đơn trong `df["temp"]` trả về `Series` 1D; hai cột vuông `df[["temp"]]` mới giữ kết quả dạng `DataFrame` 2D.',
+            },
+            {
+                  id: "q-4-1-1d-assignment-align",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-1-1d"],
+                  assesses: ["u-4-1-1d"],
+                  prompt: "Khi gán Series vào cột `rating`, Pandas căn theo Index. Danh sách giá trị của cột sau phép gán là gì?",
+                  codeSnippet:
+                        'import pandas as pd\ndf = pd.DataFrame({"name": ["A", "B"]}, index=[12, 25])\nrating = pd.Series([0.8, 0.2], index=[25, 12])\ndf["rating"] = rating\nprint(df["rating"].tolist())',
+                  options: [
+                        "`[0.8, 0.2]`",
+                        "`[0.2, 0.8]`",
+                        "`[nan, nan]`",
+                        "`ValueError` vì Index không cùng thứ tự",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Pandas khớp theo nhãn: hàng Index `12` nhận `0.2`, còn hàng Index `25` nhận `0.8`. Cùng số hàng không có nghĩa là gán theo vị trí.",
+            },
+            {
+                  id: "q-4-2-2c-drop-column",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-2-2c"],
+                  assesses: ["u-4-2-2c"],
+                  prompt: "Sau khi bỏ cột debug bằng `.drop(columns=[...])`, bảng gốc còn cột nào?",
+                  codeSnippet:
+                        'import pandas as pd\ndf = pd.DataFrame({"id": [1, 2], "debug": [7, 8], "score": [5, 6]})\nreduced = df.drop(columns=["debug"])\nprint(list(reduced.columns), list(df.columns))',
+                  options: [
+                        "`['id', 'score']`; bảng gốc vẫn có `debug`",
+                        "`['id', 'score']`; bảng gốc cũng mất `debug`",
+                        "`['id', 'debug', 'score']`; cả hai bảng giữ nguyên cột",
+                        "`['id']`; `.drop(columns=...)` xóa mọi cột không phải khóa",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`.drop(columns=...)` trả về bảng mới đã bỏ cột được chỉ định; nếu không gán lại biến `df`, bảng gốc vẫn giữ `debug`.",
+            },
+            {
+                  id: "q-4-3-2d-csv-header",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "pandas_dm",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-4-3-2d"],
+                  assesses: ["u-4-3-2d"],
+                  prompt: "Muốn xuất CSV chỉ gồm các cột dữ liệu `item,count`, không thêm Index hàng vào đầu mỗi dòng, cần chọn cách nào?",
+                  codeSnippet:
+                        'import pandas as pd\ndf = pd.DataFrame({"item": ["tea"], "count": [2]}, index=["row-X"])\ncsv_text = df.to_csv(index=False)\nprint(csv_text.splitlines()[0], csv_text.splitlines()[1], sep=" | ")',
+                  options: [
+                        "`df.to_csv(index=False)`: giữ tiêu đề và dữ liệu, bỏ nhãn Index",
+                        "`df.to_csv(index=True)`: giữ nhãn Index nhưng đổi tên nó thành `item`",
+                        "`df.reset_index()`: xuất CSV mà không cần gọi `to_csv`",
+                        "`df.to_csv(header=False)`: giữ Index và bỏ tên các cột",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`index=False` không ghi nhãn Index ra CSV; tiêu đề cột và các giá trị trong `DataFrame` vẫn được xuất.",
+            },
+            {
+                  id: "q-4-3-4f-concat-align",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pandas_dm",
+                  questionType: "trace",
+                  prerequisites: ["u-4-3-4f"],
+                  assesses: ["u-4-3-4f"],
+                  prompt: "Vì sao một số ô bị thiếu khi nối ngang hai bảng bằng `pd.concat(..., axis=1)` dưới đây?",
+                  codeSnippet:
+                        'import pandas as pd\nleft = pd.DataFrame({"name": ["Mia", "Noah"]}, index=["u1", "u2"])\nright = pd.DataFrame({"passed": [True, False]}, index=["u2", "u3"])\ncombined = pd.concat([left, right], axis=1)\nprint(combined.loc["u1", "passed"], combined.loc["u2", "passed"], combined.loc["u3", "name"])',
+                  options: [
+                        "`concat` căn theo Index; nhãn chỉ có ở một bảng tạo ô thiếu",
+                        "`concat` ghép theo vị trí hàng nên các bảng phải có cùng Index",
+                        "`axis=1` xóa hàng không trùng Index trước khi ghép",
+                        "`concat` ghép theo giá trị trong cột `name` dù không có khóa chung",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Khi `axis=1`, `concat` căn chỉnh theo nhãn Index. `u1` không có trong bảng phải và `u3` không có trong bảng trái nên các ô tương ứng bị thiếu.",
             },
       ],
       fillBlanks: [
