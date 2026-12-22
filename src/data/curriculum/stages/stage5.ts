@@ -423,19 +423,68 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-0"],
                   assesses: ["u-5-1-0"],
-                  prompt: "Hai bảng sau được tạo bằng `pd.DataFrame`. Phát biểu nào phân biệt đúng hai cách bố trí bảng?",
+                  prompt: "Hai bảng biểu diễn nhiệt độ và độ ẩm của một trạm. Cách mô tả nào phân biệt đúng long-form với wide-form?",
                   codeSnippet:
-                        'long = pd.DataFrame({"sample": [1, 1], "period": ["before", "after"], "score": [5, 7]})\n' +
-                        'wide = pd.DataFrame({"sample": [1], "before": [5], "after": [7]})',
+                        "import pandas as pd\n" +
+                        'long = pd.DataFrame({"station": ["A", "A"], "measure": ["temp", "humidity"], "value": [18, 65]})\n' +
+                        'wide = pd.DataFrame({"station": ["A"], "temp": [18], "humidity": [65]})',
                   options: [
-                        "Long-form có một hàng cho mỗi phép đo; wide-form đặt các giá trị `before` và `after` thành các cột.",
-                        "Long-form chỉ chứa số, còn wide-form chỉ chứa chữ.",
-                        "Wide-form luôn có nhiều hàng hơn long-form.",
-                        "Hai dạng không thể biểu diễn cùng một dữ liệu.",
+                        "Long-form có một hàng cho mỗi phép đo với tên phép đo và giá trị ở các cột; wide-form trải các phép đo thành cột riêng.",
+                        "Long-form có một hàng cho mỗi trạm; wide-form có một hàng cho mỗi phép đo.",
+                        "Long-form được nhận ra vì cột dữ liệu là số; wide-form vì cột dữ liệu là chữ.",
+                        "Long-form đặt tên phép đo thành cột; wide-form đặt tên phép đo thành giá trị trong một cột chung.",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "Long-form đặt từng phép đo ở một hàng; wide-form trải các giá trị của biến đo thành các cột. Hai dạng có thể lưu cùng thông tin nhưng tổ chức theo cách khác nhau.",
+                        "Trong bảng long, mỗi phép đo chiếm một hàng và loại phép đo nằm trong cột `measure`; bảng wide đặt mỗi loại phép đo thành một cột. Khác biệt nằm ở cách bố trí, không phải kiểu dữ liệu hay số hàng.",
+            },
+            {
+                  id: "q-5-1-0-observations",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-5-1-0"],
+                  assesses: ["u-5-1-0"],
+                  prompt: "Một bảng ghi mỗi lần nghe thử trên một thiết bị thành một hàng. Hai hàng đầu có cùng `clip` nhưng khác `device`. Kết luận nào hợp lý về các hàng đó?",
+                  codeSnippet:
+                        "import pandas as pd\n" +
+                        'listening = pd.DataFrame({"clip": ["rain", "rain", "bell"], "device": ["phone", "speaker", "phone"], "loudness": [32, 28, 41]})\n' +
+                        'print("Rows:", len(listening))',
+                  options: [
+                        "Có ba phép đo; hai hàng đầu vẫn là hai quan sát vì chúng ứng với thiết bị khác nhau.",
+                        "Có hai phép đo vì hai hàng đầu dùng cùng một `clip`.",
+                        "Hai hàng đầu là bản sao nên một hàng cần bỏ, dù `device` khác nhau.",
+                        "Long-form có một hàng cho mỗi clip; các thiết bị phải trải thành các cột riêng.",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Long-form lưu từng phép đo thành một hàng. Cùng `clip` không làm hai hàng thành bản sao khi `device` khác nhau và tạo ra hai phép đo riêng.",
+            },
+            {
+                  id: "q-5-1-0b-mapping",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "confusable",
+                  prerequisites: ["u-5-1-0b", "u-5-1-1"],
+                  assesses: ["u-5-1-0b"],
+                  prompt: "Trong lời gọi dưới đây, cách hiểu nào đúng về `x`, `hue` và `ax`?",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"kind": ["tea", "tea", "coffee"], "split": ["train", "valid", "train"]})\n' +
+                        "fig, axes = plt.subplots(1, 2)\n" +
+                        'sns.countplot(data=df, x="kind", hue="split", ax=axes[1], legend=False)\n' +
+                        'print("Axes:", len(fig.axes))',
+                  options: [
+                        "`x` và `hue` là tên cột trong `df`; `ax` chọn Axes để vẽ biểu đồ.",
+                        "`x` là một giá trị bên trong cột; `hue` chọn Axes còn `ax` chọn nhóm màu.",
+                        "`x` chọn Axes; `hue` là cột số để tính trung bình còn `ax` là DataFrame.",
+                        "`hue` là cột trên trục ngang; `x` chọn nhóm màu còn `ax` tạo Figure riêng.",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        '`data=df` cung cấp bảng, `x="kind"` và `hue="split"` tham chiếu tới tên cột, còn `ax=axes[1]` chọn ô vẽ đã tạo. `legend=False` ẩn chú giải mà không bỏ nhóm màu.',
             },
             {
                   id: "q-5-1-1-a",
@@ -446,16 +495,20 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-0b"],
                   assesses: ["u-5-1-1"],
-                  prompt: 'Chuyện gì xảy ra khi gọi `sns.countplot(data=df, x="class", y="count")`?',
+                  prompt: "Một người muốn đếm số dòng theo `kind` nhưng truyền cả `x` lẫn `y` vào `countplot`. Cách sửa nào vẫn đếm dòng theo danh mục `kind`?",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns\n" +
+                        'df = pd.DataFrame({"kind": ["maple", "maple"], "count": [7, 9]})\n' +
+                        'sns.countplot(data=df, x="kind", y="count")',
                   options: [
-                        "Tự động gộp hai cột rồi chuyển sang biểu đồ nhiệt hai chiều",
-                        'Bỏ qua tham số `y="count"` và chỉ đếm tần suất trên cột `"class"`',
-                        "Báo `TypeError` vì `countplot` chỉ nhận trục `x` hoặc trục `y` để tự đếm",
-                        'Vẽ thành công cột đứng lấy chiều cao theo giá trị cột `"count"`',
+                        'Giữ `x="kind"` và bỏ `y="count"` khỏi lời gọi `countplot`.',
+                        'Đổi thành `sns.countplot(data=df, y="count")` vì cột số nên đặt ở trục dọc.',
+                        'Giữ `x="kind"` và chuyển `count` thành `hue` để tách màu theo từng giá trị.',
+                        'Đổi thành `sns.countplot(data=df, x="count")` để đếm các giá trị trong cột `count`.',
                   ],
-                  correctIndex: 2,
+                  correctIndex: 0,
                   explanation:
-                        "`countplot` tự đếm số dòng xuất hiện của một cột danh mục nên chỉ nhận `x=` (cột đứng) hoặc `y=` (cột ngang); truyền cả hai trục cùng lúc gây `TypeError`. Nếu muốn vẽ chiều cao cột theo giá trị số có sẵn trên cột `y`, phải dùng `sns.barplot`.",
+                        '`countplot` tự đếm hàng theo một cột danh mục; để đếm theo `kind`, giữ `x="kind"` và không truyền thêm `y`.',
             },
             {
                   id: "q-5-1-1b-a",
@@ -465,16 +518,46 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-1b", "u-5-1-1c"],
                   assesses: ["u-5-1-1c"],
-                  prompt: 'Khi `sns.kdeplot(..., hue="group", common_norm=False)` vẽ các nhóm, phát biểu nào đúng về đường cong?',
+                  prompt: 'Một KDE dùng `hue="set"` và `common_norm=False`. Phát biểu nào mô tả đúng điều được chuẩn hóa?',
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"width": [1.0, 1.4, 1.8, 2.1, 3.0, 3.4, 3.8], "set": ["A", "A", "A", "A", "B", "B", "B"]})\n' +
+                        "fig, ax = plt.subplots()\n" +
+                        'sns.kdeplot(data=df, x="width", hue="set", common_norm=False, ax=ax)',
                   options: [
-                        "Đường cong ước lượng nơi giá trị tập trung dày hay thưa; mỗi nhóm được chuẩn hóa riêng để diện tích dưới đường bằng 1.",
-                        "Mỗi đường cong đếm số hàng, nên diện tích bằng đúng số mẫu trong nhóm.",
-                        "Hàm chỉ nhận nhãn chữ vì đường cong thể hiện số lượng từng danh mục.",
-                        "`common_norm=False` gộp mọi nhóm thành một đường và bỏ qua `hue`.",
+                        "Mỗi nhóm được chuẩn hóa riêng; diện tích dưới từng đường mật độ bằng 1.",
+                        "Mỗi đường có diện tích bằng số hàng của nhóm đó.",
+                        "Các nhóm được gộp thành một đường nên không thể so sánh riêng hình dạng.",
+                        "Đường biểu diễn số lần xuất hiện của từng nhãn chữ thay vì phân bố của cột số.",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "KDE ước lượng mật độ từ dữ liệu số, không đếm từng hàng như histogram. Với `common_norm=False`, mỗi nhóm được chuẩn hóa riêng để so sánh hình dạng phân bố.",
+                        "KDE ước lượng mật độ từ cột số `width`. Với `common_norm=False`, từng nhóm `set` được chuẩn hóa riêng nên diện tích mỗi đường bằng 1, không phải số mẫu trong nhóm.",
+            },
+            {
+                  id: "q-5-1-1b-b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "confusable",
+                  prerequisites: ["u-5-1-1b", "u-5-1-1"],
+                  assesses: ["u-5-1-1b"],
+                  prompt: "Đoạn vẽ `delay` thành 3 khoảng cho biết điều gì về số mẫu và các cột?",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"delay": [2, 4, 4, 7, 10, 12]})\n' +
+                        "fig, ax = plt.subplots()\n" +
+                        'sns.histplot(data=df, x="delay", bins=3, ax=ax)\n' +
+                        'print("Rows:", len(df))',
+                  options: [
+                        "Có 3 khoảng; chiều cao mỗi cột đếm số mẫu trong khoảng đó, còn tổng số mẫu vẫn là 6.",
+                        "Biểu đồ dùng ba hàng đầu vì `bins=3` giới hạn số hàng được vẽ.",
+                        "Mỗi giá trị `delay` riêng biệt tạo một cột, bất kể `bins=3`.",
+                        "Mỗi cột có chiều cao là trung bình `delay` trong khoảng thay vì số mẫu.",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`bins=3` chia dải giá trị số thành ba khoảng. `histplot` đếm các hàng rơi vào từng khoảng; đặt số khoảng không loại bỏ hàng khỏi dữ liệu.",
             },
             {
                   id: "q-5-1-2-a",
@@ -485,16 +568,21 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-5-1-3"],
                   assesses: ["u-5-1-3"],
-                  prompt: 'Vì sao vẽ ma trận số đã chuẩn hóa `cm_norm` với `sns.heatmap(cm_norm, annot=True, fmt="d")` lại bị `ValueError`?',
+                  prompt: 'Vì sao `sns.heatmap(cm_norm, annot=True, fmt="d")` không thể định dạng đúng các tỷ lệ thập phân trong `cm_norm`?',
+                  codeSnippet:
+                        "import numpy as np, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        "cm_norm = np.array([[0.75, 0.25], [0.40, 0.60]])\n" +
+                        "fig, ax = plt.subplots()\n" +
+                        'sns.heatmap(cm_norm, annot=True, fmt="d", ax=ax)',
                   options: [
-                        "Tham số `annot=True` không tương thích với đối tượng `Axes` của Matplotlib",
-                        "Ma trận 2D truyền vào `sns.heatmap` bắt buộc có kích thước khác 10×10",
-                        "Thiếu từ khóa `data=cm_norm` nên hàm hiểu nhầm đây là bảng màu rời rạc",
-                        'Mã `"d"` chỉ định dạng số nguyên, không hợp với số thực trong `cm_norm`',
+                        "Mảng NumPy 2D không hỗ trợ ghi nhãn bằng `annot=True`; cần đổi sang DataFrame.",
+                        '`fmt="d"` yêu cầu số nguyên, còn các giá trị trong `cm_norm` là số thực.',
+                        "`heatmap` cần ma trận vuông để ghi nhãn số vào từng ô.",
+                        "Thiếu `cmap=`, nên hàm không biết cách chuyển số thành màu.",
                   ],
-                  correctIndex: 3,
+                  correctIndex: 1,
                   explanation:
-                        '`fmt="d"` định dạng số nguyên (integer) nên không thể hiển thị các giá trị `float` (`0.00..1.00`) trong `cm_norm`. Với ma trận chuẩn hóa tỷ lệ, phải đổi thành `fmt=".2f"`.',
+                        '`fmt="d"` là định dạng số nguyên. Ma trận chứa `float`, nên định dạng đó không khớp kiểu giá trị; dùng `fmt=".2f"` để hiển thị hai chữ số thập phân.',
             },
             {
                   id: "q-5-1-2-b",
@@ -511,11 +599,17 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   ],
                   assesses: ["u-5-1-2", "u-5-1-2c"],
                   prompt: "Chọn tất cả phát biểu đúng về `sns.boxplot` và `sns.barplot`:",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"group": ["A", "A", "A", "B", "B"], "score": [2, 4, 9, 5, 7]})\n' +
+                        "fig, axes = plt.subplots(1, 2)\n" +
+                        'sns.boxplot(data=df, x="group", y="score", ax=axes[0])\n' +
+                        'sns.barplot(data=df, x="group", y="score", ax=axes[1])',
                   options: [
-                        "`sns.boxplot` hiển thị trung vị, khoảng từ Q1 đến Q3 và các điểm vượt quá râu.",
-                        "`sns.barplot` lấy số hàng trong nhóm làm chiều cao thanh.",
-                        "`sns.boxplot` đếm số dòng của từng danh mục giống `sns.countplot`.",
-                        "`hue=` có thể tách các nhóm màu trên cả `boxplot` lẫn `barplot`.",
+                        "`sns.boxplot` tóm tắt phân bố bằng trung vị, Q1, Q3 và các điểm nằm ngoài râu.",
+                        "`sns.barplot` dùng số hàng trong mỗi nhóm làm chiều cao thanh.",
+                        "`sns.boxplot` đếm hàng theo danh mục giống `sns.countplot`.",
+                        "`hue=` có thể chia nhóm bằng màu trên cả `boxplot` và `barplot`.",
                   ],
                   correctIndex: 0,
                   correctIndices: [0, 3],
@@ -530,16 +624,71 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-5-1-2b", "u-5-1-2d"],
                   assesses: ["u-5-1-2b", "u-5-1-2d"],
-                  prompt: "Khi nào nên ưu tiên `sns.scatterplot` thay vì `sns.lineplot`?",
+                  prompt: "Một bảng có chiều cao và cân nặng của nhiều người khác nhau; mỗi người là một phép đo riêng, không phải một mốc trong tiến trình. Nên chọn biểu đồ nào để xem quan hệ giữa hai cột?",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'people = pd.DataFrame({"height_cm": [158, 171, 180], "mass_kg": [54, 68, 82]})\n' +
+                        'weekly = pd.DataFrame({"week": [1, 2, 3], "avg_mass": [60, 61, 63]})\n' +
+                        "fig, axes = plt.subplots(1, 2)\n" +
+                        'sns.scatterplot(data=people, x="height_cm", y="mass_kg", ax=axes[0])\n' +
+                        'sns.lineplot(data=weekly, x="week", y="avg_mass", marker="o", ax=axes[1])',
                   options: [
-                        "Khi mỗi điểm là một phép đo riêng lẻ, chẳng hạn chiều cao của từng người, và không cần nối theo thứ tự.",
-                        "Khi đếm số lượng từng nhãn phân loại trong cột danh mục `class`.",
-                        "Khi theo dõi nhiệt độ thay đổi theo từng giờ và muốn nối các mốc theo thứ tự.",
-                        "Khi tô màu bảng số 2D và ghi giá trị vào giữa từng ô.",
+                        "`sns.scatterplot`, vì mỗi hàng là một điểm rời và không có thứ tự tiến trình cần nối.",
+                        "`sns.lineplot`, vì cả hai cột là số nên cần sắp xếp chúng rồi nối thành đường.",
+                        "`sns.barplot`, vì hai cột số được dùng làm hai nhóm để đếm hàng.",
+                        "`sns.countplot`, vì mỗi người là một nhãn danh mục cần đếm.",
                   ],
                   correctIndex: 0,
                   explanation:
                         "`scatterplot` giữ từng điểm rời tại tọa độ `(x, y)` để quan sát quan hệ hoặc cụm; `lineplot` nối các điểm theo thứ tự có ý nghĩa như thời gian.",
+            },
+            {
+                  id: "q-5-1-2c-mean",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "trace",
+                  prerequisites: ["u-5-1-2c"],
+                  assesses: ["u-5-1-2c"],
+                  prompt: "Dựa vào lời gọi `barplot`, chiều cao thanh của mỗi `crew` là bao nhiêu?",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"crew": ["A", "A", "A", "B"], "minutes": [2, 4, 9, 5]})\n' +
+                        "fig, ax = plt.subplots()\n" +
+                        'sns.barplot(data=df, x="crew", y="minutes", ax=ax)',
+                  options: [
+                        "Cả A và B đều có chiều cao 5 vì thanh biểu diễn trung bình `minutes` trong nhóm.",
+                        "A cao 3 và B cao 1 vì thanh biểu diễn số hàng của mỗi nhóm.",
+                        "A cao 15 và B cao 5 vì thanh biểu diễn tổng `minutes`.",
+                        "A cao 4 và B cao 5 vì thanh biểu diễn trung vị của nhóm.",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`barplot` dùng trung bình của `y` theo từng nhóm `x`: nhóm A có `(2 + 4 + 9) / 3 = 5`, nhóm B có `5 / 1 = 5`. Số hàng khác nhau không làm thanh biểu diễn số đếm.",
+            },
+            {
+                  id: "q-5-1-2d-duplicate-x",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "trace",
+                  prerequisites: ["u-5-1-2d"],
+                  assesses: ["u-5-1-2d"],
+                  prompt: "Đường `lineplot` đi qua các tọa độ nào sau khi xử lý những hàng có cùng `epoch`?",
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        'df = pd.DataFrame({"epoch": [5, 3, 3], "loss": [5, 4, 8]})\n' +
+                        "fig, ax = plt.subplots()\n" +
+                        'sns.lineplot(data=df, x="epoch", y="loss", marker="o", ax=ax)',
+                  options: [
+                        "`(3, 6)` rồi `(5, 5)`: giá trị lặp ở epoch 3 được lấy trung bình và các điểm được sắp theo x.",
+                        "`(5, 5)`, `(3, 4)`, `(3, 8)`: mỗi hàng tạo một điểm theo thứ tự bảng.",
+                        "`(3, 12)` rồi `(5, 5)`: các giá trị loss cùng epoch được cộng lại.",
+                        "`(3, 4)` rồi `(5, 5)`: ở epoch 3 chỉ hàng xuất hiện trước được dùng.",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`lineplot` mặc định gộp các hàng trùng `x` bằng trung bình `y`: epoch 3 có `(4 + 8) / 2 = 6`. Các điểm sau đó được sắp theo `epoch` trước khi nối.",
             },
             {
                   id: "q-5-1-3-b",
@@ -549,16 +698,21 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-5-1-3"],
                   assesses: ["u-5-1-3"],
-                  prompt: "Tham số nào bật việc in giá trị số lên giữa mỗi ô của `sns.heatmap(...)`?",
+                  prompt: "Một heatmap có màu và thanh chú giải nhưng không có con số trong các ô. Cần đổi thiết lập nào để hiện giá trị?",
+                  codeSnippet:
+                        "import numpy as np, seaborn as sns, matplotlib.pyplot as plt\n" +
+                        "counts = np.array([[8, 2], [3, 7]])\n" +
+                        "fig, ax = plt.subplots()\n" +
+                        'sns.heatmap(counts, annot=False, fmt="d", cmap="Blues", cbar=True, ax=ax)',
                   options: [
-                        "annot=True",
-                        'fmt=".2f"',
-                        'cmap="Greens"',
-                        "cbar=True",
+                        "Đặt `annot=True` để ghi giá trị vào từng ô.",
+                        'Đặt `fmt="d"` để tự bật phần ghi số trong các ô.',
+                        'Đặt `cmap="Blues"` để hiện các giá trị bên cạnh màu.',
+                        "Đặt `cbar=False` để chuyển thanh chú giải thành chữ trong ô.",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`annot=True` (viết tắt của annotate) bật hiển thị chữ số trên từng ô; `fmt=` chỉ định định dạng số; `cmap=` chọn bảng màu; `cbar=True` bật thanh chú giải màu bên cạnh.",
+                        "`annot=True` bật chữ số bên trong từng ô. `fmt=` chỉ định cách định dạng số, `cmap=` chọn dải màu và `cbar=True` hiện thanh chú giải màu.",
             },
             {
                   id: "q-5-1-4-a",
@@ -569,13 +723,18 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-5-1-4"],
                   assesses: ["u-5-1-4"],
                   prompt: 'Khi dùng `sns.relplot` với `col="split"`, phát biểu nào sau đây là đúng?',
+                  codeSnippet:
+                        "import pandas as pd, seaborn as sns\n" +
+                        'df = pd.DataFrame({"hours": [1, 2, 3, 1, 2, 3], "score": [50, 58, 65, 54, 62, 70], "split": ["A", "A", "A", "B", "B", "B"]})\n' +
+                        'g = sns.relplot(data=df, x="hours", y="score", col="split", kind="scatter")\n' +
+                        'print("Grid:", g.axes.shape)',
                   options: [
-                        "Có thể truyền `ax=axes[0]` để nhét trực tiếp vào ô con của `plt.subplots` giống `scatterplot`",
-                        "Hàm trả về `FacetGrid` quản lý lưới ô và tạo một cột biểu đồ cho mỗi giá trị khác nhau của `split`",
-                        "`sns.heatmap` là hàm Figure-level nên bắt buộc dùng `col=` thay vì `ax=`",
-                        "Tham số `col=` tô màu các nhóm trong cùng một ô, giống như `hue=`",
+                        "`relplot` trả về một `FacetGrid` với một ô cho mỗi giá trị `split`; `col` chia ô theo cột.",
+                        "`relplot` trả về một `Axes`; `col` chọn một `Axes` có sẵn trong `plt.subplots`.",
+                        "`col` tạo màu khác nhau trong cùng một ô, còn `hue` mới chia biểu đồ thành nhiều ô.",
+                        "Mỗi giá trị `split` tạo một Figure riêng chứ không thuộc cùng một lưới.",
                   ],
-                  correctIndex: 1,
+                  correctIndex: 0,
                   explanation:
                         '`sns.relplot` tự tạo `Figure`/`FacetGrid`; `col="split"` tạo một cột ô cho mỗi giá trị của `split`. Khác với `scatterplot`, nó không vẽ vào một `Axes` được truyền qua `ax=`.',
             },
@@ -590,20 +749,20 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-0", "u-5-1-1", "u-5-1-0b"],
                   assesses: ["u-5-1-1", "u-5-1-0b"],
-                  prompt: 'Vẽ biểu đồ đếm số lượng từng lớp `"class"` tách màu riêng theo từng lớp (tắt hộp chú thích thừa) vào ô trái `axes[0]`:',
+                  prompt: "Vẽ thanh ngang đếm số lần mỗi loài xuất hiện và tách màu theo phần dữ liệu:",
                   codeTemplate:
-                        'sns.___BLANK___(data=metadata, x="class", ___BLANK___="class", legend=False, ax=axes[0])',
+                        'sns.___BLANK___(data=clips, y="species", ___BLANK___="partition")',
                   answer: "countplot",
                   blanks: [
                         {
                               id: "b1",
                               answer: "countplot",
-                              hint: "Hàm Seaborn tự đếm tần suất từng danh mục",
+                              hint: "Hàm này tự đếm các hàng theo nhãn danh mục.",
                         },
                         {
                               id: "b2",
                               answer: "hue",
-                              hint: "Tham số chia màu theo tên cột",
+                              hint: "Tham số chia màu theo một cột nhóm.",
                         },
                   ],
                   inputMode: "token-bank",
@@ -614,9 +773,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "palette",
                         "boxplot",
                   ],
-                  hint: "Hàm đếm danh mục và tham số tách nhóm màu trong Seaborn.",
+                  hint: "Chọn hàm đếm danh mục và tham số nhóm màu.",
                   explanation:
-                        '`sns.countplot(..., hue="class", legend=False)` tự đếm từng nhãn `"class"` và gắn `hue="class"` để tách màu đúng chuẩn Seaborn 0.13+ mà không hiện legend trùng lặp.',
+                        '`countplot` tự đếm hàng theo `species`; `y=` đặt danh mục trên trục dọc để thanh nằm ngang, còn `hue="partition"` chia màu theo nhóm.',
             },
             {
                   id: "fb-5-1-1b",
@@ -626,22 +785,22 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-5-1-1b"],
                   assesses: ["u-5-1-1b"],
-                  prompt: 'Chia cột số `"duration"` thành 4 khoảng để xem số lượng mẫu trong từng khoảng:',
+                  prompt: "Dữ liệu có thời lượng số; cần gom các hàng thành khoảng để xem phân bố thay vì đếm từng giá trị riêng:",
                   codeTemplate:
-                        'sns.histplot(data=df, x="duration", bins=___BLANK___)',
-                  answer: "4",
+                        'sns.___BLANK___(data=trips, x="delay_min", bins=5)',
+                  answer: "histplot",
                   blanks: [
                         {
                               id: "b1",
-                              answer: "4",
-                              hint: "Số khoảng liền nhau cần tạo",
+                              answer: "histplot",
+                              hint: "Biểu đồ này gom cột số thành các khoảng liền nhau.",
                         },
                   ],
                   inputMode: "token-bank",
-                  choices: ["4", "2", "bins", "kde"],
-                  hint: "`bins` quy định số khoảng của histogram.",
+                  choices: ["histplot", "countplot", "boxplot", "scatterplot"],
+                  hint: "Chọn biểu đồ phân bố giá trị số theo các khoảng.",
                   explanation:
-                        "`bins=4` chia dải số thành bốn khoảng; `histplot` đếm số hàng rơi vào từng khoảng.",
+                        "`histplot` chia dải `delay_min` thành các khoảng rồi đếm số hàng rơi vào từng khoảng; nó không đếm từng giá trị danh mục riêng.",
             },
             {
                   id: "fb-5-1-2",
