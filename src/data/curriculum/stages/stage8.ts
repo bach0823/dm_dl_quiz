@@ -204,7 +204,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   signature:
                         "criterion = nn.CrossEntropyLoss() | loss = criterion(logits, labels) | probs = torch.softmax(logits, dim=1)",
                   meaning:
-                        "Trong phân loại nhiều lớp (như 10 loại âm thanh), đầu ra thô của tầng `Linear` cuối là **logits** — các số thực bất kỳ từ $-\\infty$ đến $+\\infty$ (điểm số càng cao nghĩa là mạng càng nghiêng về lớp đó). Hàm **`torch.softmax(logits, dim=1)`** chuyển các logits trên trục lớp (`dim=1`, từng mẫu riêng biệt) thành phân phối xác suất thuộc `[0, 1]` có tổng bằng `1`. Để đo sai lệch khi huấn luyện, ta dùng **`nn.CrossEntropyLoss()`**: nó lấy `-log(xác suất lớp đúng)` nên phạt rất nặng khi xác suất cho đáp án đúng tiến về `0`. (Để đọc số thực Python từ tensor 1 phần tử như `loss`, gọi **`.item()`**.)",
+                        "Trong phân loại nhiều lớp (như 10 loại âm thanh), đầu ra thô của tầng `Linear` cuối là **logits** — các số thực bất kỳ trong `(-∞, +∞)` (điểm số càng cao nghĩa là mạng càng nghiêng về lớp đó). Hàm **`torch.softmax(logits, dim=1)`** chuyển các logits trên trục lớp (`dim=1`, từng mẫu riêng biệt) thành phân phối xác suất thuộc `[0, 1]` có tổng bằng `1`. Để đo sai lệch khi huấn luyện, ta dùng **`nn.CrossEntropyLoss()`**: nó lấy `-log(xác suất lớp đúng)` nên phạt rất nặng khi xác suất cho đáp án đúng tiến về `0`. (Để đọc số thực Python từ tensor 1 phần tử như `loss`, gọi **`.item()`**.)",
                   why: "`nn.CrossEntropyLoss()` gộp sẵn `LogSoftmax + NLLLoss` bên trong nên tính đạo hàm ổn định số học hơn nhiều so với tự gọi `Softmax` rồi tính log rời: phép gộp dùng mẹo trừ `max(logits)` (log-sum-exp) để tránh `e^z` quá lớn gây tràn số `inf` và tránh `log(0)` sinh `-inf`/`NaN`.",
                   dataMechanism:
                         "`logits` shape `(2, 3)` (2 mẫu, 3 lớp) + `labels` kiểu `torch.long` (`int64`) shape `(2,)` chứa chỉ số lớp đúng (`[0, 1]`). `criterion(logits, labels)` trả về 1 tensor scalar (`loss = 0.1755`). Khi suy luận để đọc độ tự tin, mới gọi `torch.softmax(logits, dim=1)`.",
@@ -253,7 +253,10 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   signature:
                         "w = torch.tensor(..., requires_grad=True) → loss.backward() → w.grad → with torch.no_grad(): w -= lr * w.grad; w.grad.zero_()",
                   meaning:
-                        "**Autograd** là bộ máy tính đạo hàm tự động của PyTorch. Khi một tensor tham số có **`requires_grad=True`**, mọi phép toán chạy xuôi từ nó được ghi lại thành một **đồ thị tính toán**. Khi gọi **`loss.backward()`** trên một **tensor scalar** (tensor chỉ gồm đúng 1 số, shape `()`), cơ chế **Backpropagation** (lan truyền ngược theo Quy tắc Dây chuyền — Chain Rule) đi ngược đồ thị để tính đạo hàm `∂loss/∂w` và cộng dồn vào thuộc tính **`w.grad`**. Để tự cập nhật `w` theo độ dốc mà không bị Autograd ghi nhầm phép trừ vào đồ thị, ta bọc trong **`with torch.no_grad():`** (tạm tắt theo dõi đạo hàm), rồi gọi **`w.grad.zero_()`** để xóa `w.grad` về `0.0` trước lượt tiếp theo (ở bài sau, `Optimizer` sẽ tự động hóa bước cập nhật và xóa gradient này cho toàn bộ mạng).",
+                        "**Autograd** là bộ máy tính đạo hàm tự động của PyTorch:\n" +
+                        "• **`requires_grad=True`:** đánh dấu tensor tham số `w` cần ghi lại mọi phép toán chạy xuôi thành một đồ thị tính toán.\n" +
+                        "• **`loss.backward()`:** thực hiện lan truyền ngược (Chain Rule) từ `loss` dạng scalar `()` để tính đạo hàm `∂loss/∂w` và cộng dồn vào `w.grad`.\n" +
+                        "• **`with torch.no_grad():` & `w.grad.zero_()`:** tạm tắt theo dõi đạo hàm khi tự trừ `lr * w.grad`, rồi xóa `w.grad` về `0.0` trước lượt mới.",
                   why: "PyTorch chủ động cộng dồn gradient qua các lần `.backward()` (phục vụ kỹ thuật gom nhiều batch nhỏ). Nếu quên xóa gradient về `0`, đạo hàm các lượt trước chồng chất làm hướng cập nhật bị sai lệch hoàn toàn.",
                   dataMechanism:
                         "Với `w = 2.0` (`requires_grad=True`), `x_in = 3.0`, `y_true = 10.0`: `loss = (2*3 - 10)^2 = 16.0`. `loss.backward()` tính `∂loss/∂w = 2*(w*x_in - y_true)*x_in = 2*(-4)*3 = -24.0` lưu vào `w.grad`. Trong `with torch.no_grad():`, `w -= 0.05 * (-24.0)` dịch `w` từ `2.0` lên `3.2` (tiến sát nghiệm `10/3`), rồi `w.grad.zero_()` đưa `w.grad` về `0.0`.",
@@ -377,7 +380,9 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   signature:
                         'with torch.amp.autocast("cuda", enabled=use_cuda): ... | scaler.scale(loss).backward() → scaler.unscale_(opt) → scaler.step(opt) → scaler.update()',
                   meaning:
-                        'Mặc định PyTorch dùng số thực 32-bit (`float32`), tốn nhiều VRAM. **Mixed Precision (AMP)** dùng **`torch.amp.autocast("cuda", enabled=use_cuda)`** để tự chọn độ chính xác 16-bit cho những phép toán được hỗ trợ trong khi giữ `float32` ở phép toán cần độ chính xác cao (tham số **`enabled=use_cuda`** cho phép viết chung 1 đoạn code: `True` bật AMP trên GPU, `False` tự động trở về `float32` an toàn trên máy chỉ có CPU); trọng số mô hình thường vẫn lưu ở `float32`. Tuy nhiên `float16` dễ bị **underflow** (gradient rất nhỏ bị làm tròn thành đúng `0.0` khiến trọng số ngừng học), vì vậy **`GradScaler`** phóng đại `loss` trước `backward()`, đưa về tỷ lệ thật qua `scaler.unscale_(opt)`, cập nhật trọng số qua `scaler.step(opt)`, rồi gọi **`scaler.update()`** để tự điều chỉnh hệ số phóng đại cho bước sau (tăng hệ số nếu nhiều bước liền ổn định, hoặc giảm một nửa và bỏ qua bước cập nhật nếu gặp tràn số `inf`/`NaN`). Riêng kiểu **`bfloat16`** giữ nguyên 8 bit mũ như `float32` (dải giá trị rộng tương đương, chỉ giảm độ mịn phần thập phân) nên ít bị underflow như `float16` và thường không cần `GradScaler`.',
+                        '• **`torch.amp.autocast("cuda", enabled=use_cuda)`:** tự chọn độ chính xác 16-bit (`float16`) ở các phép toán phù hợp để tiết kiệm VRAM, vẫn giữ `float32` ở phép nhạy cảm (`enabled=use_cuda` giúp dùng chung 1 đoạn code cho cả CPU và GPU).\n' +
+                        "• **`GradScaler` (`scale`, `unscale_`, `step`, `update`):** phóng đại `loss` trước `backward()` để tránh gradient nhỏ bị làm tròn về `0.0` (**underflow** ở `float16`), đưa về tỷ lệ thật qua `unscale_(opt)` trước khi cập nhật/cắt gradient, rồi gọi `scaler.update()`.\n" +
+                        "• **Lưu ý `bfloat16`:** giữ nguyên 8 bit mũ như `float32` nên ít bị underflow và thường không cần `GradScaler`.",
                   why: "Có thể giảm bộ nhớ VRAM hoặc tăng tốc một số phép tính trên GPU tương thích; mức lợi ích phụ thuộc phần cứng, mô hình và batch size.",
                   dataMechanism:
                         '`with torch.amp.autocast("cuda"):` tính `out` ở nửa chính xác trên CUDA → `scaler.scale(loss).backward()` phóng đại gradient tránh về `0` → `scaler.unscale_(opt)` đưa gradient về tỷ lệ thật để `clip_grad_norm_` cắt đúng ngưỡng → `scaler.step(opt)` cập nhật và `scaler.update()` chỉnh hệ số phóng đại.',
@@ -1461,7 +1466,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`torch.randn` sinh số thực chuẩn tắc $N(0, 1)$; `.argmax(dim=1)` lấy chỉ số cột lớn nhất từng hàng cho shape `(4,)`; PyTorch không tự suy ra `.mean()` trên kiểu nguyên nên cần `.float().mean()`.",
+                        "`torch.randn` sinh số thực chuẩn tắc N(0, 1); `.argmax(dim=1)` lấy chỉ số cột lớn nhất từng hàng cho shape `(4,)`; PyTorch không tự suy ra `.mean()` trên kiểu nguyên nên cần `.float().mean()`.",
             },
             {
                   id: "q-8-2-2c-ml",
@@ -2123,7 +2128,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   choices: ["randn", "argmax", "ones", "max", "arange"],
                   hint: "Dùng `torch.randn` để tạo số ngẫu nhiên phân phối chuẩn và `.argmax(dim=1)` để chọn lớp điểm cao nhất.",
                   explanation:
-                        "`torch.randn(2, 3)` tạo Tensor từ phân phối chuẩn $N(0, 1)$, còn `logits.argmax(dim=1)` trả về chỉ số lớp có giá trị lớn nhất cho từng hàng.",
+                        "`torch.randn(2, 3)` tạo Tensor từ phân phối chuẩn N(0, 1), còn `logits.argmax(dim=1)` trả về chỉ số lớp có giá trị lớn nhất cho từng hàng.",
             },
             {
                   id: "fb-8-1-4-grad",

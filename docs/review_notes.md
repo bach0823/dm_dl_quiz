@@ -31,6 +31,10 @@ Tài liệu ghi nhận các quyết định ít thay đổi nhất trong quá tr
 ### Stage 7
 - `u-7-1-1` & `u-7-1-2b`: Làm gọn `meaning` theo cấu trúc bullet ngắn mà vẫn giữ giải thích ngắn cho `librosa.resample` và `zero_crossing_rate` theo yêu cầu độ phủ `M-S7-01`.
 
+### Stage 8
+- `ConceptVisual.tsx` (`u-8-1-4` vs `u-8-1-4b`): Tách minh họa chu trình 5 bước Optimizer (`zero_grad → model → loss → backward → step`) sang đúng thẻ `u-8-1-4b`, còn `u-8-1-4` hiển thị luồng Autograd 1 biến (`w → loss → backward → w.grad → no_grad → w.grad.zero_()`).
+- Làm gọn `u-8-1-4` và `u-8-1-6` thành các gạch đầu dòng ngắn gọn và thay ký hiệu LaTeX `$...$` ở `u-8-1-3`, `q-8-1-2d-a`, `fb-8-1-2d` bằng ký tự đọc trực tiếp.
+
 ## 2. Danh sách bài quá dài (> 7 thẻ — chưa đổi `lessonId`)
 - **Stage 0:** `0.1` (`12` thẻ), `0.1b` (`10` thẻ), `0.3` (`10` thẻ), `0.4c` (`9` thẻ).
 - **Stage 1:** `1.3` (`9` thẻ), `1.4` (`11` thẻ), `1.4b` (`8` thẻ).
@@ -38,3 +42,4 @@ Tài liệu ghi nhận các quyết định ít thay đổi nhất trong quá tr
 - **Stage 4:** `4.1` (`8` thẻ), `4.3` (`10` thẻ), `4.3b` (`8` thẻ).
 - **Stage 5:** `5.1` (`10` thẻ).
 - **Stage 6:** `6.1b` (`8` thẻ), `6.4` (`8` thẻ).
+- **Stage 8:** `8.1` (`8` thẻ), `8.3` (`10` thẻ).
