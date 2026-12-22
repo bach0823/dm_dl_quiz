@@ -352,3 +352,47 @@ Measured from `buildRoadmapStages()`, which invokes `buildInterleavedSteps`. Tra
 ### Not done / uncertainty
 
 No browser-based UI interaction or real-learner study was performed. Execution validates the recorded local Python/scikit-learn environment, not comprehension or compatibility across other package versions. Concept-only code fragments in prompts/options are not standalone programs; runnable `codeSnippet`, completed `codeTemplate` and reorder code were executed.
+
+## Stage 7 — Librosa audio question review (2026-12-23)
+
+### Counts and changes
+
+Baseline recorded at HEAD `38f72ba120b4a626933357d15e6b8cad715b624e`: 7 static MCQs, 4 fill blanks, 2 reorders and 0 CodePractice questions (13 static questions), plus 18 existing parameterized MCQ variants (31 total pool items). The updated bank has 13 static MCQs, 4 fill blanks, 2 reorders and 0 CodePractice questions (19 static questions), plus the same 18 parameterized variants (37 total pool items). Seven existing MCQs were revised in place and six MCQs were added. No question was replaced or deleted; existing IDs remain. No Stage 7 card, UI or CodePractice data was changed.
+
+| Type              | Before | Revised | Added | Replaced/deleted | After |
+| ----------------- | -----: | ------: | ----: | ---------------: | ----: |
+| Static MCQ        |      7 |       7 |     6 |                0 |    13 |
+| Parameterized MCQ |     18 |       0 |     0 |                0 |    18 |
+| Fill blank        |      4 |       0 |     0 |                0 |     4 |
+| Reorder           |      2 |       0 |     0 |                0 |     2 |
+| Code practice     |      0 |       0 |     0 |                0 |     0 |
+| Total pool items  |     31 |       7 |     6 |                0 |    37 |
+
+Revised MCQ IDs: `q-7-1-1-a`, `q-7-1-1-b`, `q-7-1-2-c`, `q-7-1-2-b`, `q-7-1-2-a`, `q-7-1-3-a` and `q-7-1-2a-stft`.
+
+New MCQ IDs: `q-7-1-1-mono`, `q-7-1-1-nyquist`, `q-7-1-2a-hop`, `q-7-1-2b-zcr`, `q-7-1-2d-hop` and `q-7-1-3d-octave`. No IDs were removed. `M-S7-01` now lists these six additions, and its Core API requirements no longer include `spectral_centroid` or `rms`, which appear only in an `advancedNote`; no question uses those notes.
+
+### Question and code review
+
+All ten Stage 7 cards and their existing questions were read directly. Revised questions retain their IDs and original tested distinctions while replacing implausible distractors or clarifying what is being tested. In particular, `q-7-1-1-a` no longer depends on `sr=None` from an `advancedNote`; it tests the sample-count versus duration trap for `fix_length` and the taught `resample` step. The truncation question still distinguishes cutting the tail from padding, selecting the start/end segment or resampling. STFT questions distinguish complex coefficients, magnitude, power, window stepping and time/frequency axes. MFCC tasks test reduction across frames and the separate per-frame `zero_crossing_rate`; Log-Mel display tests mismatched hop lengths; augmentation questions distinguish duration changes from pitch changes. Core questions use main-card content only. No card edits were necessary.
+
+All core cards have at least two directly assessed questions; no later cards exist in this Stage. There are no supplied fill-blank answers. No Stage 2–8 CodePractice task was added.
+
+### Executed question code
+
+Committed runner: `node scripts/run_stage7_question_snippets.mjs`. It executes every static MCQ `codeSnippet` with output/state assertions, all four completed fill-blank templates, both reorder programs in their correct order and all 18 generated Stage 7 parameterized MCQs. All 37 programs completed without an uncaught exception or skip under Python 3.13.7, NumPy 2.5.2, Librosa 1.0.1, SoundFile 0.14.0 and Matplotlib 3.11.2. The Nyquist fixture reports `7000 Hz` for a `9000 Hz` tone sampled at `16000 Hz`; the hop-mismatch display width ratio is `2.0`; the `pitch_shift` fixture shifts the composite signal down five semitones (dominant peak `165 Hz`) while retaining `(8000,)` shape.
+
+### Interleaving review
+
+Measured from `buildRoadmapStages()` (using `buildInterleavedSteps`). Card-based lessons have trailing questions `7.1=2` and `7.1b=1` (the latter is an existing inline spiral question); neither exceeds five. Cardless module quiz `7.3` has 10 trailing items and no card content, so it remains a question-only block and is not part of the card-based threshold.
+
+### Validation
+
+- `node scripts/run_stage7_question_snippets.mjs` — PASS: 13 static MCQ snippets, 4 completed fill blanks, 2 reorder programs and 18 parameterized snippets executed; no skips or failures. Direct-assessment gaps: core `none`, later `none`. Card-based lessons have no trailing count above five.
+- `npm run build` — PASS (`tsc -b` and Vite production build); Vite emitted its >500 kB chunk advisory (2,598.70 kB minified JS).
+- `npx tsc --noEmit` — PASS; no diagnostics.
+- `node scripts/audit_learner_first.mjs --strict` — PASS (exit 0): `coverageMatrixErrors=0`, `untestedExampleTokensInExercises=0`, `cardsWithoutExercises=0`, `contentQualityIssues=0`, `duplicateIds=0`, `brokenPrereqs=0`, `forwardRefs=0`, `sequenceIssues=0` and `regressionErrors=0`. The informational title-to-content review queue remains 98 cards across all stages.
+- `node scripts/verify_curriculum_integrity.mjs --require-tier-stages=7 --require-clean-stages=7 --require-assesses-stages=7 --py-stages=7` — PASS: Stage 7 Python examples `10/10`, skipped `0`, failures `0`; duplicate/reference/roadmap-tier-unlock errors `0`; CodePractice `0/0`. The command emitted one `numba` `RuntimeWarning: invalid value encountered in cast`; it did not cause an example failure and was not suppressed.
+- `git diff --check` — PASS; no whitespace errors (Git emitted LF-to-CRLF working-copy warnings).
+
+The `buildInterleavedSteps` measurement is included in the runner output: card-based `7.1` has 2 trailing questions and `7.1b` has 1 (an existing inline spiral item); the cardless `7.3` module quiz has 10 trailing items by design.
