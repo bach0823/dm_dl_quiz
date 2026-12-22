@@ -410,9 +410,26 @@ function checkCodePracticeSolutions(mod, opts) {
   if (cps.length === 0) return { checked: 0, passed: 0, failures: [] };
 
   const pyScript = `
-import json, sys
+import ast, json, sys
 
 items = json.loads(sys.stdin.read())
+
+def run_call_code(call_code, ns, filename):
+    tree = ast.parse(call_code, filename=filename, mode="exec")
+    if len(tree.body) > 1:
+        prefix = ast.Module(body=tree.body[:-1], type_ignores=[])
+        ast.fix_missing_locations(prefix)
+        exec(compile(prefix, filename, "exec"), ns)
+    if not tree.body:
+        return None
+    last = tree.body[-1]
+    if isinstance(last, ast.Expr):
+        expr = ast.Expression(body=last.value)
+        ast.fix_missing_locations(expr)
+        return eval(compile(expr, filename, "eval"), ns)
+    exec(compile(ast.Module(body=[last], type_ignores=[]), filename, "exec"), ns)
+    return None
+
 results = []
 for cp in items:
     for idx, tc in enumerate(cp["testCases"]):
@@ -423,7 +440,7 @@ for cp in items:
             exec(compile(cp["solutionCode"], f"{cp['id']}:sol:{idx}", "exec"), ns)
             if tc.get("expectedError"):
                 try:
-                    eval(compile(tc["callCode"], f"{cp['id']}:call:{idx}", "eval"), ns)
+                    run_call_code(tc["callCode"], ns, f"{cp['id']}:call:{idx}")
                     results.append({"id": f"{cp['id']}[{idx}]", "status": "fail", "reason": f"expected {tc['expectedError']} but succeeded"})
                 except Exception as exc:
                     if type(exc).__name__ == tc["expectedError"]:
@@ -431,7 +448,7 @@ for cp in items:
                     else:
                         results.append({"id": f"{cp['id']}[{idx}]", "status": "fail", "reason": f"expected {tc['expectedError']}, got {type(exc).__name__}"})
             else:
-                actual = eval(compile(tc["callCode"], f"{cp['id']}:call:{idx}", "eval"), ns)
+                actual = run_call_code(tc["callCode"], ns, f"{cp['id']}:call:{idx}")
                 if isinstance(actual, tuple):
                     actual = list(actual)
                 if actual == tc["expected"]:

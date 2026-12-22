@@ -198,7 +198,7 @@ const CONCEPT_DETECTORS = [
     key: 'functools_contextlib',
     label: 'functools / contextlib',
     regex: /\b(lru_cache|partial|contextmanager|wraps)\b/,
-    taughtByCardIds: ['u-1-2-4', 'u-1-2-5', 'u-1-2-5b', 'u-1-2-6'],
+    taughtByCardIds: ['u-1-2-4', 'u-1-2-4b', 'u-1-2-5', 'u-1-2-5b', 'u-1-2-6'],
   },
   {
     key: 'dataclass_decorator',
@@ -216,7 +216,7 @@ const CONCEPT_DETECTORS = [
     key: 'super_call',
     label: 'super()',
     regex: /\bsuper\s*\(/,
-    taughtByCardIds: ['u-1-4-2'],
+    taughtByCardIds: ['u-1-4-2', 'u-1-4-2a'],
   },
   {
     key: 'classmethod_staticmethod_property',
