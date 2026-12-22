@@ -134,13 +134,13 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
-          Hình dung: .shape cho biết cấu trúc hàng × cột × xấp
+          Hình dung: .shape cho biết kích thước 1D vs 2D (hàng × cột)
         </span>
         <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
           <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
             <div className="mb-1.5 font-mono font-bold text-indigo-800">1D: (3,)</div>
             <div className="flex gap-1 font-mono">
-              {['5', '8', '2'].map((n, i) => (
+              {['10', '20', '30'].map((n, i) => (
                 <span key={i} className="rounded border border-slate-300 bg-slate-50 px-2 py-1">
                   {n}
                 </span>
@@ -162,12 +162,41 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
           </div>
 
           <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
-            <div className="mb-1.5 font-mono font-bold text-indigo-800">4D: (B, C, H, W)</div>
-            <div className="font-mono text-[11px] leading-relaxed text-slate-700">
-              B = số ảnh trong 1 lượt
-              <br />C = số kênh màu (1 hoặc 3)
-              <br />H, W = cao × rộng
+            <div className="mb-1.5 font-mono font-bold text-indigo-800">2D cột: (3, 1)</div>
+            <div className="inline-grid grid-cols-1 gap-1 font-mono">
+              {['10', '20', '30'].map((n, i) => (
+                <span key={i} className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5">
+                  {n}
+                </span>
+              ))}
             </div>
+            <p className="mt-1.5 text-[11px] text-slate-500">Bảng 3 hàng × 1 cột</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-2-1-1b') {
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Xếp chồng bảng 2D thành 3D &amp; 4D
+        </span>
+        <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="mb-1 font-mono font-bold text-indigo-800">3D: (C, H, W)</div>
+            <p className="font-mono text-[11px] text-slate-700">
+              C = số lớp bảng 2D (vd 3 kênh màu RGB)
+              <br />H, W = số hàng × số cột mỗi lớp
+            </p>
+          </div>
+          <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
+            <div className="mb-1 font-mono font-bold text-indigo-800">4D: (B, C, H, W)</div>
+            <p className="font-mono text-[11px] text-slate-700">
+              B = số mẫu 3D gom thành 1 lô (batch)
+              <br />Mỗi mẫu bên trong giữ nguyên (C, H, W)
+            </p>
           </div>
         </div>
       </div>

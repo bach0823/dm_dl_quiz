@@ -267,11 +267,9 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   term: "Chuyển đổi kiểu dữ liệu (.astype()) & Bẫy độ chính xác float16",
                   signature: "arr.astype(float) | arr.astype(int) | np.float16 | arr.nbytes",
                   meaning:
-                        "Vì kích thước byte mỗi ô của một `ndarray` đã cố định, muốn đổi kiểu dữ liệu bạn phải tạo một mảng mới bằng **`.astype(kieu_moi)`**:\n" +
-                        "• **`.astype(kieu_moi)`**: cấp phát một **bản sao (copy)** hoàn toàn mới với kích thước ô mới (mảng gốc giữ nguyên `dtype` cũ).\n" +
-                        "• **Ép sang `float` trước khi chia**: đưa mảng đếm `int` sang `float` (`cm.astype(float) / 10`) để giữ kết quả thập phân.\n" +
-                        "• **Ép sang `int`**: cũng cắt cụt phần thập phân về phía `0` (vd `1.9 → 1`, `-2.7 → -2`), không làm tròn.\n" +
-                        "• **`float16` & `.nbytes`**: thuộc tính `.nbytes` cho biết tổng số byte RAM mảng chiếm dụng. `float16` dùng 2 byte/ô thay vì 4 byte/ô của `float32` (giảm `50%` `.nbytes`), nhưng độ chính xác hẹp — số nhỏ cỡ `1e-4` cộng vào `1.0` hay phép cộng nhiều bước dễ bị làm tròn mất độ chính xác.",
+                        "Muốn đổi kiểu dữ liệu của `ndarray`, ta dùng **`.astype(kieu_moi)`** để tạo một **bản sao (Copy)** với kích thước ô mới (mảng gốc giữ nguyên):\n" +
+                        "• **`.astype(float)` / `.astype(int)`:** chuyển mảng đếm nguyên sang thực trước khi chia, hoặc ép sang nguyên (cắt cụt phần thập phân về phía `0`, vd `-2.7 → -2`).\n" +
+                        "• **`float16` & `.nbytes`:** `.nbytes` là tổng số byte RAM mảng chiếm. `float16` (2 byte/ô) nhẹ một nửa so với `float32` (4 byte/ô) nhưng độ chính xác hẹp.",
                   why: "Biết cách chuyển `int → float` đúng lúc trước khi chuẩn hóa và cân nhắc đánh đổi RAM vs sai số khi cache đặc trưng `float16`.",
                   dataMechanism:
                         "`cm = np.array([[8, 2]])` (`int64`) → `cm_f = cm.astype(float)` tạo bản sao `float64` nên `cm.dtype` vẫn là `int64`, còn `cm_f / 10` ra `[[0.8, 0.2]]`. `f32` gồm 2 số `float32` chiếm `2 × 4 = 8` byte, chuyển sang `f16` chỉ còn `2 × 2 = 4` byte (`.nbytes`).",
@@ -618,7 +616,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                         "Trong NumPy, các phép toán `+`, `-`, `*`, `/`, `//` và **Ufuncs (Universal Functions)** như `np.abs`, `np.sqrt`, `np.exp`, `np.log` chạy bằng mã C đã biên dịch và tự động áp dụng phép tính lên **từng ô tương ứng (element-wise)** cùng lúc. Lưu ý phép chia thường `/` trên mảng nguyên vẫn trả về `float64`, còn chia lấy phần nguyên **`//`** làm tròn xuống (floor) và giữ kiểu nguyên nếu hai vế đều nguyên.",
                   why: "Thay thế vòng lặp Python chậm chạp bằng biểu thức toán mảng ngắn gọn, chạy nhanh gấp hàng chục đến hàng trăm lần trên dữ liệu lớn.",
                   dataMechanism:
-                        "`w = [1., 2., 3.]` và `x = [4., 5., 6.]`: `+`, `-`, `*`, `/` tính trên từng cặp vị trí (`1*4, 2*5, 3*6 → [4., 10., 18.]`); trên mảng nguyên `np.array([7, 8])`, `/ 2` ra `float64([3.5, 4.])` còn `// 2` ra `int64([3, 4])`; `np.abs` lấy trị tuyệt đối từng ô; `np.sqrt([4, 9])` lấy căn (`[2., 3.]`); `np.exp` tính $e^x$ và `np.log` tính $\\ln(x)$.",
+                        "`w = [1., 2., 3.]` và `x = [4., 5., 6.]`: `+`, `-`, `*`, `/` tính trên từng cặp vị trí (`1*4, 2*5, 3*6 → [4., 10., 18.]`); trên mảng nguyên `np.array([7, 8])`, `/ 2` ra `float64([3.5, 4.])` còn `// 2` ra `int64([3, 4])`; `np.abs` lấy trị tuyệt đối từng ô; `np.sqrt([4, 9])` lấy căn (`[2., 3.]`); `np.exp` tính e^x và `np.log` tính ln(x).",
                   exampleFromNotebook:
                         'import numpy as np\nw = np.array([1.0, 2.0, 3.0])\nx = np.array([4.0, 5.0, 6.0])\nints = np.array([7, 8])\nprint("+:", w + x, "-:", x - w)\nprint("*:", w * x, "/:", np.round(x / w, 2))\nprint("int / vs //:", ints / 2, ints // 2)\nprint("abs:", np.abs(np.array([-3, 0, 5])))\nprint("sqrt:", np.sqrt(np.array([4, 9])))\nprint("exp:", np.round(np.exp(np.array([0.0, 1.0])), 2))\nprint("log:", np.round(np.log(np.array([1.0, 2.0])), 2))',
                   exampleOutput:
@@ -748,20 +746,21 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "numpy_math",
                   term: "Chuẩn vector L2 (np.linalg.norm) & Chuẩn hóa đơn vị",
-                  signature: "np.linalg.norm(v) | v / np.linalg.norm(v) | norm(X, axis=1)",
+                  signature: "np.linalg.norm(v) | v / np.linalg.norm(v)",
                   meaning:
-                        "Hàm **`np.linalg.norm(v)`** tính **độ dài hình học (chuẩn L2 / Euclid)** của vector: căn bậc hai của tổng bình phương mọi tọa độ $\\sqrt{v_1^2 + v_2^2 + \\dots}$.\n" +
-                        "• **Chuẩn hóa đơn vị (L2 normalization)**: chia vector cho độ dài của chính nó (`v / np.linalg.norm(v)`) để đưa độ dài mới về đúng **`1.0`** mà vẫn giữ nguyên hướng.\n" +
-                        "• **Tính độ dài cho nhiều vector theo hàng**: với bảng `X` shape `(số_mẫu, số_chiều)`, truyền `axis=1` để tính riêng chuẩn của từng hàng thành mảng 1D `(số_mẫu,)` (cơ chế tham số `axis` sẽ học chi tiết ở Bài `2.4`).",
+                        "**`np.linalg.norm(v)`** tính **độ dài hình học (chuẩn L2 / Euclid)** của vector: căn bậc hai của tổng bình phương các tọa độ `sqrt(v1² + v2² + ...)`.\n" +
+                        "• **Chuẩn hóa đơn vị (L2 normalization):** chia vector cho độ dài của chính nó (`v / np.linalg.norm(v)`) để đưa độ dài mới về đúng **`1.0`** mà vẫn giữ nguyên hướng.",
                   why: "Đo khoảng cách Euclid (KNN) và chuẩn hóa vector đặc trưng về cùng độ dài `1.0` trước khi đo độ tương đồng góc (cosine similarity).",
                   dataMechanism:
                         "`v = [3.0, 4.0]` → `norm(v) = sqrt(3^2 + 4^2) = 5.0` → `unit = v / 5.0 = [0.6, 0.8]` → `norm(unit) = sqrt(0.36 + 0.64) = 1.0`.",
                   exampleFromNotebook:
-                        'import numpy as np\nv = np.array([3.0, 4.0])\nnorm_v = np.linalg.norm(v)\nunit_v = v / norm_v\nX = np.array([[3.0, 4.0], [0.0, 5.0]])\nprint("norm:", norm_v, "unit_v:", unit_v, "unit_norm:", np.linalg.norm(unit_v))\nprint("batch norms:", np.linalg.norm(X, axis=1))',
+                        'import numpy as np\nv = np.array([3.0, 4.0])\nnorm_v = np.linalg.norm(v)\nunit_v = v / norm_v\nprint("norm:", norm_v, "unit_v:", unit_v, "unit_norm:", np.linalg.norm(unit_v))',
                   exampleOutput:
-                        "norm: 5.0 unit_v: [0.6 0.8] unit_norm: 1.0\nbatch norms: [5. 5.]",
+                        "norm: 5.0 unit_v: [0.6 0.8] unit_norm: 1.0",
                   beginnerGotcha:
                         "Nếu vector toàn số `0.0` thì `norm(v) == 0.0` — phép chia `v / norm(v)` sẽ sinh `NaN`! Thực tế luôn cộng `1e-12` (hoặc `np.maximum(norm, 1e-12)`) dưới mẫu số.",
+                  advancedNote:
+                        "Khi đã học tham số `axis` ở bài `2.4`, bạn có thể tính chuẩn L2 cho từng hàng của bảng 2D `X` bằng `np.linalg.norm(X, axis=1)`.",
                   realWorldLink:
                         "Nền toán cho khoảng cách `KNN`, chuẩn hóa `L2` và `clip_grad_norm_` (`GĐ 8`).",
             },
@@ -778,17 +777,17 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   meaning:
                         "Ba phép toán cốt lõi trên **ma trận vuông `A`** trong gói `np.linalg`:\n" +
                         "• **`np.linalg.det(A)`**: tính **định thức** của `A`. Nếu `det(A) == 0` thì `A` bị **suy biến (singular)** — các hàng/cột phụ thuộc nhau nên không thể đảo ngược.\n" +
-                        "• **`np.linalg.inv(A)`**: tìm **ma trận nghịch đảo** $A^{-1}$ sao cho $A @ A^{-1} = I$ (ma trận đơn vị).\n" +
-                        "• **`np.linalg.solve(A, b)`**: giải trực tiếp hệ phương trình tuyến tính $Ax = b$ tìm vector nghiệm $x$.",
+                        "• **`np.linalg.inv(A)`**: tìm **ma trận nghịch đảo** `A_inv` sao cho `A @ A_inv = I` (ma trận đơn vị).\n" +
+                        "• **`np.linalg.solve(A, b)`**: giải trực tiếp hệ phương trình tuyến tính `A @ x = b` tìm vector nghiệm `x`.",
                   why: "Là nền toán để giải trực tiếp hồi quy tuyến tính (Normal Equation) và kiểm tra tính khả nghịch của ma trận trước khi biến đổi.",
                   dataMechanism:
-                        "Với hệ $2x_1 + x_2 = 1$ và $x_1 + 3x_2 = 2$: `det(A) = 2*3 - 1*1 = 5.0` (khác `0`, giải được). `solve(A, b)` tìm ra `x = [0.2, 0.6]`, kiểm tra `A @ x` ra đúng `[1., 2.]`. Tính `A_inv = np.linalg.inv(A)` rồi nhân `A @ A_inv` khớp `np.eye(2)` (`True` theo `np.allclose`), và `A_inv @ b` cũng ra `[0.2, 0.6]`.",
+                        "Với hệ `2*x1 + x2 = 1` và `x1 + 3*x2 = 2`: `det(A) = 2*3 - 1*1 = 5.0` (khác `0`, giải được). `solve(A, b)` tìm ra `x = [0.2, 0.6]`, kiểm tra `A @ x` ra đúng `[1., 2.]`. Tính `A_inv = np.linalg.inv(A)` rồi nhân `A @ A_inv` khớp `np.eye(2)` (`True` theo `np.allclose`), và `A_inv @ b` cũng ra `[0.2, 0.6]`.",
                   exampleFromNotebook:
                         'import numpy as np\nA = np.array([[2.0, 1.0], [1.0, 3.0]])\nb = np.array([1.0, 2.0])\nx = np.linalg.solve(A, b)\nA_inv = np.linalg.inv(A)\nprint("det:", np.round(np.linalg.det(A), 2))\nprint("solve:", np.round(x, 2), "check A@x:", np.round(A @ x, 2))\nprint("A@inv == I:", np.allclose(A @ A_inv, np.eye(2)), "inv@b:", np.round(A_inv @ b, 2))',
                   exampleOutput:
                         "det: 5.0\nsolve: [0.2 0.6] check A@x: [1. 2.]\nA@inv == I: True inv@b: [0.2 0.6]",
                   beginnerGotcha:
-                        "Khi giải hệ $Ax = b$, **luôn ưu tiên `np.linalg.solve(A, b)` thay cho `np.linalg.inv(A) @ b`** vì vừa nhanh hơn vừa ít tích tụ sai số làm tròn dấu phẩy động hơn. Gọi `inv(A)` khi `det(A) == 0` sẽ ném `LinAlgError`.",
+                        "Khi giải hệ `A @ x = b`, **luôn ưu tiên `np.linalg.solve(A, b)` thay cho `np.linalg.inv(A) @ b`** vì vừa nhanh hơn vừa ít tích tụ sai số làm tròn dấu phẩy động hơn. Gọi `inv(A)` khi `det(A) == 0` sẽ ném `LinAlgError`.",
                   realWorldLink:
                         "Nền giải nghiệm đóng hồi quy tuyến tính và kiểm tra suy biến ma trận.",
             },
@@ -803,9 +802,9 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   term: "[Mở rộng] Trị riêng & Vector riêng (np.linalg.eig)",
                   signature: "vals, vecs = np.linalg.eig(A) | vals[k] | vecs[:, k]",
                   meaning:
-                        "Khi nhân ma trận vuông `A` với một vector bất kỳ, vector đó thường bị xoay sang hướng khác. Tuy nhiên có những hướng đặc biệt $v$ mà khi nhân qua `A`, nó **không bị xoay mà chỉ co giãn** theo một hệ số $\\lambda$: $Av = \\lambda v$. Hàm **`np.linalg.eig(A)`** trả về cặp `(vals, vecs)`:\n" +
+                        "Khi nhân ma trận vuông `A` với một vector bất kỳ, vector đó thường bị xoay sang hướng khác. Nhưng có những hướng đặc biệt `v` mà khi nhân qua `A`, nó **không đổi hướng mà chỉ co giãn** theo hệ số `λ`: `A @ v = λ * v`. Hàm **`np.linalg.eig(A)`** trả về cặp `(vals, vecs)`:\n" +
                         "• **Vector riêng (`vecs`):** các hướng đặc biệt giữ nguyên phương.\n" +
-                        "• **Trị riêng (`vals`):** hệ số co giãn $\\lambda$ tương ứng trên mỗi hướng đó. Vì tổng quát một ma trận thực có thể có nghiệm phức (`complex`), ta thường lấy thuộc tính **`.real`** để trích phần thực khi `A` đối xứng (trị riêng đều là số thực).",
+                        "• **Trị riêng (`vals`):** hệ số co giãn `λ` tương ứng trên mỗi hướng đó. Với ma trận có nghiệm phức (`complex`), dùng **`.real`** để trích phần thực khi `A` đối xứng.",
                   why: "Là nền toán trực tiếp của thuật toán giảm chiều **PCA** (tìm các trục phương sai lớn nhất của dữ liệu).",
                   dataMechanism:
                         "`vals, vecs = np.linalg.eig(A)` giải nén tương thích cả NumPy 1.x lẫn 2.x, trả về mảng trị riêng `vals` và ma trận `vecs` (mỗi **cột** `[:, k]` là một vector riêng ứng với `vals[k]`). Với `A` đối xứng, `.real` lấy phần thực để in `[1.38 3.62]`. Với cột `0`, `A @ v0` khớp `lam0 * v0` theo `np.allclose`.",
@@ -1121,7 +1120,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   meaning:
                         "Hai công cụ xử lý dữ liệu lệch và giá trị ngoại lai (outlier):\n" +
                         "• **`np.median(x)` / `np.quantile(x, q)`**: lấy trung vị (`50%`) hoặc phân vị `q` (1 số từ `0.0` đến `1.0`, hoặc một danh sách như `[0.25, 0.75]` để lấy đồng thời nhiều mốc tứ phân vị Q1, Q3) sau khi sắp xếp dãy số — phản ánh tâm và độ trải dữ liệu ổn định hơn `mean` vì không bị kéo vọt lên bởi vài ngoại lai cực lớn.\n" +
-                        "• **`np.log1p(x)` ($= \\ln(1 + x)$)**: nén dải các giá trị không âm có độ chênh lớn (như thu nhập) về thang nhỏ hơn; nhờ cộng `1` trước khi lấy log tự nhiên nên `log1p(0) == 0.0` (tránh lỗi `log(0) = -inf`). Đây là biến đổi log tự nhiên, **không phải** công thức đổi sang decibel (dB).",
+                        "• **`np.log1p(x)` (`= ln(1 + x)`):** nén dải các giá trị không âm có độ chênh lớn (như thu nhập) về thang nhỏ hơn; nhờ cộng `1` trước khi lấy log tự nhiên nên `log1p(0) == 0.0` (tránh lỗi `log(0) = -inf`). Đây là biến đổi log tự nhiên, **không phải** công thức đổi sang decibel (dB).",
                   why: "Đánh giá tâm dữ liệu chính xác khi có ngoại lai và chia nhóm phân vị hoặc nén dải đặc trưng lệch phải trước khi huấn luyện.",
                   dataMechanism:
                         "`[10, 12, 11, 1000]` sắp lại là `[10, 11, 12, 1000]`: `mean = 258.25` bị kéo lệch hẳn lên, còn `median = (11 + 12) / 2 = 11.5` giữ đúng tâm. Gọi `np.quantile(vals, [0.25, 0.75])` trả về mảng 2 mốc `[10.75, 259.]`. `np.log1p([0, 99])` tính `ln(1) = 0.0` và `ln(100) ≈ 4.61`.",
