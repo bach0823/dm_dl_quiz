@@ -43,3 +43,13 @@ Tài liệu ghi nhận các quyết định ít thay đổi nhất trong quá tr
 - **Stage 5:** `5.1` (`10` thẻ).
 - **Stage 6:** `6.1b` (`8` thẻ), `6.4` (`8` thẻ).
 - **Stage 8:** `8.1` (`8` thẻ), `8.3` (`10` thẻ).
+u-5-1-0 | sửa | Giảm khẳng định tuyệt đối rằng long-form là chuẩn duy nhất.
+u-5-1-1 | sửa | Giữ lý do và liên hệ thực tế trong phạm vi đếm nhãn.
+u-5-1-1b | sửa | Bỏ kde=True vì KDE được dạy ở thẻ kế tiếp.
+u-5-1-1c | sửa | Sửa chuẩn hóa common_norm và chuyển cut sang advancedNote.
+u-5-1-2 | sửa | Loại ngữ cảnh Train/Val/Test chưa được dạy trước đó.
+u-5-1-2c | sửa | Ví dụ tập trung vào trung bình; errorbar chuyển sang advancedNote.
+u-5-1-2b | sửa | Chuyển alpha sang advancedNote, bỏ ngữ cảnh mô hình chưa học.
+u-5-1-2d | sửa | Dùng nhóm số đo có thứ tự thay cho thuật ngữ ML chưa dạy.
+u-5-1-3 | sửa | Gỡ df.corr và confusion matrix chưa học; giữ trọng tâm heatmap.
+u-5-1-4 | sửa | Thu hẹp trọng tâm relplot; API Figure-level khác chuyển sang advancedNote.
