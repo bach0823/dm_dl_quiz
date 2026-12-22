@@ -310,3 +310,45 @@ Measured from the Stage 4 roadmap produced by `buildRoadmapStages()`, which invo
 ### Not done / uncertainty
 
 No browser-based learner interaction or real-learner study was performed. Executed outputs validate runtime behavior in the recorded Python/Pandas environment, not learner comprehension across environments.
+
+## Stage 6 — Scikit-learn question review (2026-12-23)
+
+### Counts and changes
+
+Baseline recorded before Stage 6 edits at HEAD `db13e51c0ff67473e1ca17da336922ab3e25727b`: 52 MCQs, 26 fill blanks, 1 reorder and 0 CodePractice (79 static questions), plus 18 parameterized variants. The final bank has 93 MCQs, 26 fill blanks, 1 reorder and 0 CodePractice (120 static questions), plus the same 18 parameterized variants (138 total pool items). Sixteen existing MCQs and one existing fill-blank hint were revised in place; 41 MCQs were added. No question was replaced or deleted; all prior IDs remain.
+
+| Type          | Before | Revised | Added | Replaced/deleted | After |
+| ------------- | -----: | ------: | ----: | ---------------: | ----: |
+| MCQ           |     52 |      16 |    41 |                0 |    93 |
+| Fill blank    |     26 |       1 |     0 |                0 |    26 |
+| Reorder       |      1 |       0 |     0 |                0 |     1 |
+| Code practice |      0 |       0 |     0 |                0 |     0 |
+| Total static  |     79 |      17 |    41 |                0 |   120 |
+
+Revised MCQ IDs: `q-6-1-1-b`, `q-6-1-4b-a`, `q-6-2-1-a`, `q-6-2-3-a`, `q-6-2-3b-a`, `q-6-2-4-a`, `q-6-2-4b-a`, `q-6-3-1-a`, `q-6-3-3-b`, `q-6-4-4-b`, `q-6-4-5-a`, `q-6-1-3b-mf`, `q-6-3-1b-a`, `q-6-2-3d-perm`, `q-6-4-4-disp` and `q-6-2-1-linear`. Revised fill-blank ID: `fb-6-4-4` (hint wording only).
+
+New MCQ IDs: `q-6-1-3c-median`, `q-6-1-4-minmax-middle`, `q-6-1-4b-order-trace`, `q-6-1-4e-nominal`, `q-6-2-1-coef-intercept`, `q-6-2-1c-proba`, `q-6-2-3-leaf-regression`, `q-6-2-3e-plot-fitted`, `q-6-2-3f-permutation-drop`, `q-6-2-3g-column-shape`, `q-6-4-1-kfold-limits`, `q-6-4-1d-groups-source`, `q-6-4-1e-validation-shape`, `q-6-4-2b-fit-budget`, `q-6-4-4-confusion-cell`, `q-6-4-4f-support`, `q-6-4-4c-load-joblib`, `q-6-1-1b-random-state`, `q-6-1-1-fit-transform`, `q-6-1-2b-baseline-compare`, `q-6-1-3c-leakage`, `q-6-1-4-standardization`, `q-6-2-3-class-leaf`, `q-6-2-3c-svr`, `q-6-2-3d-causality`, `q-6-2-3e-feature-names`, `q-6-1-4b-nominal-trap`, `q-6-1-4e-fit-train`, `q-6-2-1-linear-combine`, `q-6-2-1c-predict-max`, `q-6-2-3f-correlated`, `q-6-4-4e-precision-recall`, `q-6-4-4-multiclass-cell`, `q-6-4-4f-averaging`, `q-6-2-3g-route-columns`, `q-6-4-1-kfold-shuffle`, `q-6-4-1d-group-splitter`, `q-6-4-1c-train-score`, `q-6-4-1e-curve-choice`, `q-6-4-2b-sampled-vs-grid` and `q-6-4-4c-save-pipeline`. No Stage 6 card or UI was changed, and no CodePractice question was added. The Stage 6 rows in `M-S6-01a`, `M-S6-01b`, `M-S6-02a`, `M-S6-02b` and `M-S6-04a` now include the added direct-question IDs. Every core card has at least three directly assessed questions after adding a distinct angle to each of the 15 core cards that had exactly two; all later cards have at least one direct assessment.
+
+### Question and code review
+
+Revised items retain their original IDs and traps while clarifying the requested operation, correcting misleading distractors/explanations, or fixing assessed-card links. Notable repairs include the estimator-method distinction (`q-6-1-1-b`), `OneHotEncoder` handling (`q-6-1-4b-a`), the Pipeline answer index (`q-6-2-3b-a`), silhouette interpretation (`q-6-3-1b-a`), and the balanced-class assessment link (`q-6-4-4-b`). New items use distinct data and situations rather than copying card examples: repeatable synthetic data, estimator method selection, baseline comparison, imputer leakage, scaler calculations, ordinal/one-hot encoding traps, linear-model equations, classifier/regressor leaf predictions, LogisticRegression probability selection, correlated feature importance, tree plot labels/colors, grouped and stratified validation decisions, validation-score interpretation, CV fit budgets and outputs, randomized-vs-grid search, confusion-matrix reading, per-class metrics/averaging and model loading. Fifteen core cards that previously had exactly two direct assessments each gained a third question on a separate main-card idea. Core questions rely on card main material rather than `advancedNote`; no fill-blank supplies any answer slot. The KFold item was revised to have exactly one unguaranteed property.
+
+### Executed question code
+
+Committed runner: `node scripts/run_stage6_question_snippets.mjs`. It imports the Stage 6 bundle and all parameterized variants; executes every static MCQ `codeSnippet`, every filled fill-blank template, the reorder's correct order, all 12 executable snippets from the Stage 6 generated variants, and validation checks for the six generated Train/Validation tables. It also checks selected output for trace snippets, direct-assessment quotas and roadmap interleaving. The `RandomizedSearchCV` fit-budget check runs the search and verifies the six candidates across four folds (24 CV fits). No code snippet failed or was skipped. The six validation-table variants contain no executable code; the runner independently parses each candidate and verifies the selected configuration has the highest Validation score.
+
+### Interleaving review
+
+Measured from `buildRoadmapStages()`, which invokes `buildInterleavedSteps`. Trailing quiz counts for card-based lessons are `6.1=0`, `6.1b=2`, `6.2=3`, `6.2b=1`, `6.3=3`, `6.4=1` and `6.4b=2`; none exceeds five. Cardless module quiz `6.8` has 14 trailing questions and no card content, so it is not included in the card-based threshold.
+
+### Validation
+
+- `node scripts/run_stage6_question_snippets.mjs` — PASS: 14 static MCQ snippets, 12 generated snippets, 26 completed fill blanks and 1 correct-order reorder executed; 6 generated validation tables checked; failures `0`; core/later direct-assessment gaps `none`; core cards exactly at two `none`; no card-based lesson above five trailing questions. Stage 6 counts: 93 MCQs, 26 fill blanks, 1 reorder, 0 CodePractice, plus 18 generated variants.
+- `npm run build` — PASS (`tsc -b` and Vite production build); Vite emitted the >500 kB chunk advisory (2,598.37 kB minified JS).
+- `node scripts/audit_learner_first.mjs --strict` — PASS (exit 0): `coverageMatrixErrors=0`, `untestedExampleTokensInExercises=0`, `cardsWithoutExercises=0`, `contentQualityIssues=0`, `duplicateIds=0`, `brokenPrereqs=0`, `forwardRefs=0`, `sequenceIssues=0` and `regressionErrors=0`.
+- `node scripts/verify_curriculum_integrity.mjs --require-tier-stages=6 --require-clean-stages=6 --require-assesses-stages=6 --py-stages=6` — PASS: duplicate/reference/roadmap-tier-unlock errors `0`; Stage 6 Python card examples `54/54`, skipped `0`, failures `0`; CodePractice tests `0/0`.
+- `git diff --check` — PASS (exit 0); only Git LF-to-CRLF working-copy warnings were emitted.
+
+### Not done / uncertainty
+
+No browser-based UI interaction or real-learner study was performed. Execution validates the recorded local Python/scikit-learn environment, not comprehension or compatibility across other package versions. Concept-only code fragments in prompts/options are not standalone programs; runnable `codeSnippet`, completed `codeTemplate` and reorder code were executed.

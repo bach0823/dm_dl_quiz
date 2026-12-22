@@ -338,107 +338,159 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
   },
 
   // === 4. SCIKIT-LEARN ML ===
-  {
-    templateId: 'var-sk-grid',
-    topic: 'sklearn_ml',
-    notebookId: 'income_prediction',
-    difficulty: 'intermediate',
-    prerequisites: ['u-6-4-2'],
-    variantCount: 6,
-    build: (v) => {
-      const cases = [
-        { p1: 3, p2: 2, cv: 5 },
-        { p1: 4, p2: 3, cv: 5 },
-        { p1: 2, p2: 4, cv: 3 },
-        { p1: 5, p2: 2, cv: 4 },
-        { p1: 3, p2: 3, cv: 5 },
-        { p1: 4, p2: 2, cv: 10 },
-      ];
-      const { p1, p2, cv } = cases[v % cases.length];
-      const combos = p1 * p2;
-      const total = combos * cv;
-      const correct = `${total} lần`;
-      const d1 = `${combos} lần`;
-      const sumWrong = p1 + p2 + cv === combos ? combos + cv : p1 + p2 + cv;
-      const d2 = `${sumWrong} lần`;
-      const d3 = `${cv} lần`;
-      const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v + 1);
-      return {
-        prompt: `[Biến thể Trace] Nếu \`param_grid\` có tham số thứ nhất gồm ${p1} giá trị, tham số thứ hai gồm ${p2} giá trị và dùng \`cv=${cv}\`, \`GridSearchCV\` chạy tổng cộng bao nhiêu lần fit (chưa tính refit cuối)?`,
-        codeSnippet: `# ${p1} x ${p2} = ${combos} tổ hợp, cv=${cv}\ngrid = GridSearchCV(clf, param_grid, cv=${cv})`,
-        options,
-        correctIndex,
-        explanation: `Mỗi trong ${combos} tổ hợp siêu tham số được huấn luyện trên ${cv} fold -> ${combos} × ${cv} = ${total} lần fit.`,
-      };
-    },
-  },
-  {
-    templateId: 'var-sk-split',
-    topic: 'sklearn_ml',
-    notebookId: 'income_prediction',
-    difficulty: 'intermediate',
-    prerequisites: ['u-6-1-3'],
-    variantCount: 6,
-    build: (v) => {
-      const cases = [
-        { n: 1000, ts: 0.2 },
-        { n: 1000, ts: 0.3 },
-        { n: 2000, ts: 0.25 },
-        { n: 500, ts: 0.2 },
-        { n: 800, ts: 0.25 },
-        { n: 1200, ts: 0.3 },
-      ];
-      const { n, ts } = cases[v % cases.length];
-      const testN = Math.round(n * ts);
-      const trainN = n - testN;
-      const correct = `X_train: ${trainN} dòng, X_test: ${testN} dòng`;
-      const d1 = `X_train: ${testN} dòng, X_test: ${trainN} dòng`;
-      const d2 = `X_train: ${n} dòng, X_test: ${testN} dòng`;
-      const d3 = `X_train: ${n / 2} dòng, X_test: ${n / 2} dòng`;
-      const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v + 2);
-      return {
-        prompt: `[Biến thể Trace] Dữ liệu \`X\` có ${n} dòng. Sau lệnh \`train_test_split(X, y, test_size=${ts})\`, kích thước hai tập là bao nhiêu?`,
-        codeSnippet: `X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=${ts}, random_state=42)`,
-        options,
-        correctIndex,
-        explanation: `test_size=${ts} dành ${Math.round(ts * 100)}% (${testN} dòng) cho tập test, phần còn lại (${trainN} dòng) cho tập train.`,
-      };
-    },
-  },
-  {
-    templateId: 'var-sk-val-pick',
-    topic: 'sklearn_ml',
-    notebookId: 'urbansound8k',
-    difficulty: 'intermediate',
-    prerequisites: ['u-6-4-1b'],
-    variantCount: 6,
-    build: (v) => {
-      const cases = [
-        { c: ['C=1', 'C=10', 'C=50'], tr: [0.72, 0.91, 0.99], va: [0.68, 0.76, 0.71], best: 1, over: 2, under: 0 },
-        { c: ['depth=5', 'depth=12', 'depth=30'], tr: [0.81, 0.89, 0.98], va: [0.79, 0.75, 0.70], best: 0, over: 2, under: 1 },
-        { c: ['lr=1e-4', 'lr=3e-4', 'lr=3e-3'], tr: [0.74, 0.88, 0.93], va: [0.71, 0.79, 0.84], best: 2, over: 1, under: 0 },
-        { c: ['C=0.5', 'C=5', 'C=100'], tr: [0.74, 0.86, 0.99], va: [0.73, 0.81, 0.74], best: 1, over: 2, under: 0 },
-        { c: ['depth=4', 'depth=8', 'depth=25'], tr: [0.82, 0.87, 0.97], va: [0.80, 0.78, 0.71], best: 0, over: 2, under: 1 },
-        { c: ['n=50', 'n=200', 'n=500'], tr: [0.78, 0.88, 0.93], va: [0.75, 0.81, 0.85], best: 2, over: 1, under: 0 },
-      ];
-      const item = cases[v % cases.length];
-      const overfitIdx = item.over;
-      const underIdx = item.under;
-      const correct = `\`${item.c[item.best]}\``;
-      const d1 = `\`${item.c[overfitIdx]}\``;
-      const d2 = `\`${item.c[underIdx]}\``;
-      const d3 = `Trung bình cộng 3 cấu hình`;
-      const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v + 3);
-      return {
-        prompt: `[Biến thể] Thử 3 cấu hình cho ra cặp (Train, Val) lần lượt là ${item.c.map((n, i) => `${n}: (${item.tr[i]}, ${item.va[i]})`).join('; ')}. Nên chọn cấu hình nào?`,
-        options,
-        correctIndex,
-        explanation: `Trong các cấu hình thử nghiệm, chọn cấu hình có điểm Validation cao nhất (${item.va[item.best]}); tránh dùng điểm Train (${item.tr[overfitIdx]}) khi Val thấp hơn (${item.va[overfitIdx]}) vì đó là dấu hiệu overfit.`,
-      };
-    },
-  },
+      {
+            templateId: "var-sk-grid",
+            topic: "sklearn_ml",
+            notebookId: "income_prediction",
+            difficulty: "intermediate",
+            prerequisites: ["u-6-4-2"],
+            variantCount: 6,
+            build: (v) => {
+                  const cases = [
+                        { p1: 3, p2: 2, cv: 5 },
+                        { p1: 4, p2: 3, cv: 5 },
+                        { p1: 2, p2: 4, cv: 3 },
+                        { p1: 5, p2: 2, cv: 4 },
+                        { p1: 3, p2: 3, cv: 5 },
+                        { p1: 4, p2: 2, cv: 10 },
+                  ];
+                  const { p1, p2, cv } = cases[v % cases.length];
+                  const combos = p1 * p2;
+                  const total = combos * cv;
+                  const correct = `${total} lần`;
+                  const d1 = `${combos} lần`;
+                  const sumWrong =
+                        p1 + p2 + cv === combos ? combos + cv : p1 + p2 + cv;
+                  const d2 = `${sumWrong} lần`;
+                  const d3 = `${cv} lần`;
+                  const { options, correctIndex } = rotateOptions(
+                        correct,
+                        [d1, d2, d3],
+                        v + 1,
+                  );
+                  return {
+                        prompt: `[Biến thể Trace] Nếu \`param_grid\` có tham số thứ nhất gồm ${p1} giá trị, tham số thứ hai gồm ${p2} giá trị và dùng \`cv=${cv}\`, \`GridSearchCV\` chạy tổng cộng bao nhiêu lần fit (chưa tính refit cuối)?`,
+                        codeSnippet: `grid = GridSearchCV(clf, param_grid, cv=${cv})`,
+                        options,
+                        correctIndex,
+                        explanation: `Mỗi trong ${combos} tổ hợp siêu tham số được huấn luyện trên ${cv} fold -> ${combos} × ${cv} = ${total} lần fit.`,
+                  };
+            },
+      },
+      {
+            templateId: "var-sk-split",
+            topic: "sklearn_ml",
+            notebookId: "income_prediction",
+            difficulty: "intermediate",
+            prerequisites: ["u-6-1-3"],
+            variantCount: 6,
+            build: (v) => {
+                  const cases = [
+                        { n: 1000, ts: 0.2 },
+                        { n: 1000, ts: 0.3 },
+                        { n: 2000, ts: 0.25 },
+                        { n: 500, ts: 0.2 },
+                        { n: 800, ts: 0.25 },
+                        { n: 1200, ts: 0.3 },
+                  ];
+                  const { n, ts } = cases[v % cases.length];
+                  const testN = Math.round(n * ts);
+                  const trainN = n - testN;
+                  const correct = `X_train: ${trainN} dòng, X_test: ${testN} dòng`;
+                  const d1 = `X_train: ${testN} dòng, X_test: ${trainN} dòng`;
+                  const d2 = `X_train: ${n} dòng, X_test: ${testN} dòng`;
+                  const d3 = `X_train: ${n / 2} dòng, X_test: ${n / 2} dòng`;
+                  const { options, correctIndex } = rotateOptions(
+                        correct,
+                        [d1, d2, d3],
+                        v + 2,
+                  );
+                  return {
+                        prompt: `[Biến thể Trace] Dữ liệu \`X\` có ${n} dòng. Sau lệnh \`train_test_split(X, y, test_size=${ts})\`, kích thước hai tập là bao nhiêu?`,
+                        codeSnippet: `X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=${ts}, random_state=42)`,
+                        options,
+                        correctIndex,
+                        explanation: `test_size=${ts} dành ${Math.round(ts * 100)}% (${testN} dòng) cho tập test, phần còn lại (${trainN} dòng) cho tập train.`,
+                  };
+            },
+      },
+      {
+            templateId: "var-sk-val-pick",
+            topic: "sklearn_ml",
+            notebookId: "urbansound8k",
+            difficulty: "intermediate",
+            prerequisites: ["u-6-4-1b"],
+            variantCount: 6,
+            build: (v) => {
+                  const cases = [
+                        {
+                              c: ["C=1", "C=10", "C=50"],
+                              tr: [0.72, 0.91, 0.99],
+                              va: [0.68, 0.76, 0.71],
+                              best: 1,
+                              over: 2,
+                              under: 0,
+                        },
+                        {
+                              c: ["depth=5", "depth=12", "depth=30"],
+                              tr: [0.81, 0.89, 0.98],
+                              va: [0.79, 0.75, 0.7],
+                              best: 0,
+                              over: 2,
+                              under: 1,
+                        },
+                        {
+                              c: ["lr=1e-4", "lr=3e-4", "lr=3e-3"],
+                              tr: [0.74, 0.88, 0.93],
+                              va: [0.71, 0.79, 0.84],
+                              best: 2,
+                              over: 1,
+                              under: 0,
+                        },
+                        {
+                              c: ["C=0.5", "C=5", "C=100"],
+                              tr: [0.74, 0.86, 0.99],
+                              va: [0.73, 0.81, 0.74],
+                              best: 1,
+                              over: 2,
+                              under: 0,
+                        },
+                        {
+                              c: ["depth=4", "depth=8", "depth=25"],
+                              tr: [0.82, 0.87, 0.97],
+                              va: [0.8, 0.78, 0.71],
+                              best: 0,
+                              over: 2,
+                              under: 1,
+                        },
+                        {
+                              c: ["n=50", "n=200", "n=500"],
+                              tr: [0.78, 0.88, 0.93],
+                              va: [0.75, 0.81, 0.85],
+                              best: 2,
+                              over: 1,
+                              under: 0,
+                        },
+                  ];
+                  const item = cases[v % cases.length];
+                  const overfitIdx = item.over;
+                  const underIdx = item.under;
+                  const correct = `\`${item.c[item.best]}\``;
+                  const d1 = `\`${item.c[overfitIdx]}\``;
+                  const d2 = `\`${item.c[underIdx]}\``;
+                  const correctIndex = (v + 3) % 3;
+                  const options = [d1, d2];
+                  options.splice(correctIndex, 0, correct);
+                  return {
+                        prompt: `[Biến thể] Thử 3 cấu hình cho ra cặp (Train, Val) lần lượt là ${item.c.map((n, i) => `${n}: (${item.tr[i]}, ${item.va[i]})`).join("; ")}. Nên chọn cấu hình nào?`,
+                        options,
+                        correctIndex,
+                        explanation: `Trong các cấu hình thử nghiệm, chọn cấu hình có điểm Validation cao nhất (${item.va[item.best]}); tránh dùng điểm Train (${item.tr[overfitIdx]}) khi Val thấp hơn (${item.va[overfitIdx]}) vì đó là dấu hiệu overfit.`,
+                  };
+            },
+      },
 
-  // === 5. PANDAS DM ===
+      // === 5. PANDAS DM ===
   {
     templateId: 'var-pd-quantile',
     topic: 'pandas_dm',
