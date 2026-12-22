@@ -19,6 +19,11 @@ Tài liệu ghi nhận các quyết định ít thay đổi nhất trong quá tr
 - `ConceptVisual.tsx` (`u-2-1-1` / `u-2-1-1b`): Tách phần minh họa `4D (B, C, H, W)` ra khỏi `u-2-1-1` (nơi mới dạy `1D` và `2D`) sang thẻ `u-2-1-1b` (`3D` & `4D`) để không dùng khái niệm chưa dạy.
 - `u-2-3-4`: Chuyển ví dụ `np.linalg.norm(X, axis=1)` sang `advancedNote` để tránh tham chiếu xuôi tới tham số `axis` (dạy ở bài `2.4`), và thay các ký hiệu LaTeX `$...$` trong `stage2.ts` bằng ký tự đọc trực tiếp trên giao diện không bật KaTeX.
 
+### Stage 3
+- `u-3-1-3c`: Thay `$\log_{10}(y)$` bằng `log10(y)` để không hiển thị ký hiệu `$` thô trên thẻ.
+- `u-3-2-4c`: Chuyển mẹo `set_xticks` / `PercentFormatter` (không có trong ví dụ và không bị câu hỏi nào kiểm tra) sang `advancedNote` để phần chính tập trung vào `tick_params` vs `plt.setp(ax.get_xticklabels(), ...)`.
+
 ## 2. Danh sách bài quá dài (> 7 thẻ — chưa đổi `lessonId`)
 - **Stage 0:** `0.1` (`12` thẻ), `0.1b` (`10` thẻ), `0.3` (`10` thẻ), `0.4c` (`9` thẻ).
 - **Stage 1:** `1.3` (`9` thẻ), `1.4` (`11` thẻ), `1.4b` (`8` thẻ).
+- **Stage 3:** `3.1` (`11` thẻ), `3.2` (`11` thẻ).

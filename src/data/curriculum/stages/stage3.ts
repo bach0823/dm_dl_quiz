@@ -67,7 +67,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Vẽ biểu đồ đường (plt.plot: linestyle, marker)",
                   signature:
                         'plt.plot(x, y, linestyle="--", marker="o")',
-                  meaning: 'Khi có hai chuỗi số đi theo thứ tự (ví dụ số `epoch` ở trục X và độ chính xác ở trục Y), **`plt.plot(x, y)`** lần lượt nối từng cặp tọa độ `(x[i], y[i])` thành một đường gấp khúc trên khung hình hiện hành. Nếu vẽ từ 2 đường trở lên trên cùng một hình (ví dụ `Train` và `Validation`), bạn gọi `plt.plot(...)` lần nữa trên cùng `Figure` và phân biệt chúng bằng **`linestyle`** (kiểu nét: `"-"` liền nét, `"--"` gạch đứt, `":"` nét chấm) cùng **`marker`** (ký hiệu đặt tại từng điểm dữ liệu: `"o"` hình tròn, `"s"` hình vuông, `"^"` tam giác).',
+                  meaning: 'Khi có hai chuỗi số đi theo thứ tự (vd `epoch` ở trục X, độ chính xác ở trục Y), **`plt.plot(x, y)`** nối từng cặp `(x[i], y[i])` thành đường gấp khúc:\n• Gọi nhiều lần `plt.plot(...)` trên cùng `Figure` để vẽ nhiều đường so sánh.\n• **`linestyle`**: kiểu nét (`"-"` liền, `"--"` gạch đứt, `":"` chấm).\n• **`marker`**: ký hiệu đặt tại từng điểm (`"o"` tròn, `"s"` vuông, `"^"` tam giác).',
                   why: "Biểu đồ đường thể hiện rõ xu hướng tăng/giảm theo thời gian hoặc bước lặp, còn `linestyle` và `marker` giúp phân biệt nhiều đường ngay cả khi in đen trắng hoặc nhìn điểm rời rạc.",
                   dataMechanism:
                         "`plt.plot(x, y, ...)` ghép từng phần tử cùng chỉ số `(x[0], y[0]), (x[1], y[1]), ...`, dựng các đoạn thẳng nối giữa chúng rồi đặt ký hiệu `marker` tại đúng mỗi tọa độ gốc.",
@@ -245,7 +245,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   meaning: 'Mặc định Matplotlib tự co giãn khung nhìn vừa khít dữ liệu, đôi khi làm sát mép hoặc khó so sánh nhiều biểu đồ cùng mốc. **`plt.xlim(a, b)`** và **`plt.ylim(c, d)`** ép vùng hiển thị trục X từ `a` đến `b` và trục Y từ `c` đến `d`. Ngoài ra, khi dữ liệu tăng theo cấp số nhân (như `[10, 100, 1000]` — giá trị nhỏ bị ép bẹp sát đáy trên thang tuyến tính), **`plt.yscale("log")`** chuyển trục Y sang **thang logarit**: mỗi khoảng cao bằng nhau trên màn hình tương ứng với **nhân lên 10 lần** (`10 → 100 → 1000`) thay vì cộng thêm một hằng số.',
                   why: "Khoanh vùng chính xác đoạn dữ liệu cần soi bằng `xlim`/`ylim`, và đọc được đồng thời cả giá trị rất nhỏ lẫn rất lớn khi dữ liệu lệch nhiều bậc bằng `yscale(\"log\")`.",
                   dataMechanism:
-                        "`plt.yscale(\"log\")` biến đổi tọa độ hiển thị theo $\\log_{10}(y)$ trước khi vẽ lên trục, còn `plt.ylim(5, 2000)` đặt lại cặp giới hạn dưới–trên của trục Y hiện hành.",
+                        "`plt.yscale(\"log\")` biến đổi tọa độ hiển thị theo `log10(y)` trước khi vẽ lên trục, còn `plt.ylim(5, 2000)` đặt lại cặp giới hạn dưới–trên của trục Y hiện hành.",
                   exampleFromNotebook:
                         'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [10, 100, 1000], marker="o")\nplt.xlim(0.8, 3.2)\nplt.ylim(5, 2000)\nplt.yscale("log")',
                   exampleOutput:
@@ -517,7 +517,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Xoay & căn lề nhãn trục (ax.tick_params vs plt.setp + get_xticklabels)",
                   signature:
                         'ax.tick_params(axis="x", rotation=30) | plt.setp(ax.get_xticklabels(), rotation=30, ha="right")',
-                  meaning: 'Khi tên các lớp trên trục X dài (như `"air_conditioner"`, `"street_music"`), chữ sẽ chồng chéo lên nhau. Có hai cách xoay nhãn: **`ax.tick_params(axis="x", rotation=30)`** xoay nhanh toàn bộ nhãn trục X đi 30° nhưng vẫn giữ tâm chữ ngay dưới vạch chia, dễ làm phần đầu chữ lệch sang cột bên. Để vừa xoay vừa căn chỉnh lề chữ gọn gàng, ta lấy danh sách các `Text` Artist qua **`ax.get_xticklabels()`** rồi truyền vào **`plt.setp(..., rotation=30, ha="right")`** (*set properties* — gán thuộc tính hàng loạt) để neo đúng **mép phải chữ** ngay dưới vạch tick. Ngoài ra, dùng **`ax.set_xticks([...])`** để cố định vị trí vạch chia trục và **`matplotlib.ticker.PercentFormatter(1.0)`** / **`FuncFormatter`** trên `ax.yaxis.set_major_formatter(...)` khi muốn tự động đổi số thập phân `0.85` thành nhãn `85%`.',
+                  meaning: 'Khi tên các lớp trên trục X dài (như `"air_conditioner"`, `"street_music"`), chữ dễ chồng chéo lên nhau:\n• **`ax.tick_params(axis="x", rotation=30)`**: xoay nhanh nhãn trục X đi 30° nhưng vẫn căn giữa dưới vạch tick nên đầu chữ dễ lệch sang cột bên.\n• **`plt.setp(ax.get_xticklabels(), rotation=30, ha="right")`**: lấy danh sách các `Text` Artist trục X rồi xoay 30° kèm **`ha="right"`** để neo mép phải chữ thẳng ngay dưới vạch tick.',
                   why: "Giữ nhãn danh mục dài tách bạch hoàn toàn và thẳng hàng chính xác với đúng cột/vạch tương ứng.",
                   dataMechanism:
                         "`ax.tick_params` chỉ chỉnh góc xoay tick label của `Axis`; còn `plt.setp(ax.get_xticklabels(), rotation=30, ha=\"right\")` lặp qua từng `Text` Artist trên trục X để đặt đồng thời `rotation=30` và `ha=\"right\"` (horizontal alignment).",
@@ -528,6 +528,8 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   exampleImage: "./charts/u-3-2-4c.png",
                   beginnerGotcha:
                         'Xoay chữ 15°–45° nhưng quên `ha="right"` khiến đuôi chữ vểnh sang cột kế bên gây nhầm lẫn nhãn thuộc về cột nào.',
+                  advancedNote:
+                        "Bạn có thể dùng `ax.set_xticks([...])` để cố định vị trí vạch chia trục, hoặc `matplotlib.ticker.PercentFormatter(1.0)` trên `ax.yaxis.set_major_formatter(...)` để đổi `0.85` thành `85%`.",
                   realWorldLink:
                         "Mở khóa `plt.setp(ax.get_xticklabels(), ...)` (`us` C35, C43) và `ax.tick_params` (`us` C7, C41).",
             },
