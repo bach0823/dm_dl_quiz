@@ -98,3 +98,43 @@ u-6-4-4c | sửa | Cảnh báo rõ không nạp file joblib không đáng tin c�
 u-6-4-5 | giữ | H0/p-value, giới hạn diễn giải và ví dụ kiểm định khớp.
 u-6-4-5c | sửa | Giảm khẳng định Spearman miễn nhiễm ngoại lệ; nêu giới hạn thứ hạng.
 u-6-4-5b | giữ | Phân biệt mật độ PDF, xác suất PMF, CDF và PPF chính xác.
+
+## Rà soát STAGE 4
+
+u-4-1-1 | sửa | Thu hẹp trọng tâm vào căn chỉnh theo Index và tránh mô tả DataFrame như tập các Series thực thể.
+u-4-1-1b | sửa | Nêu rõ `reset_index` trả bảng mới và điều kiện tên cột Index cũ.
+u-4-1-1c | sửa | Làm rõ phương thức/thuộc tính, giảm lặp và ghi nhận dtype chuỗi khác phiên bản.
+u-4-1-2 | sửa | Giải thích thuật ngữ thống kê và biến thiên output `info()` theo môi trường.
+u-4-1-2b | sửa | Tránh gọi kết quả `unique()` là tập hợp; giải thích giá trị thiếu rõ hơn.
+u-4-1-2c | sửa | Rút gọn phần giải thích, giữ trọng tâm Series 1D và DataFrame 2D.
+u-4-1-3 | sửa | Giới hạn đúng phạm vi khi nói điểm cuối lát `loc` được bao gồm.
+u-4-1-3b | sửa | Loại bỏ khẳng định sai về chained assignment; đưa quy tắc an toàn theo mục tiêu.
+u-4-2-1 | sửa | Mô tả mask theo từng hàng và phân biệt cú pháp lọc bằng `query`.
+u-4-2-2 | sửa | Nêu điều kiện ép kiểu và chuyển giá trị bẩn sang `NaN`.
+u-4-2-2d | giữ | Thống kê thiếu và cơ chế `mode()`/`[0]` nhất quán với ví dụ.
+u-4-2-2b | sửa | Tránh khẳng định mọi phép tính/mô hình đều không chấp nhận `NaN`.
+u-4-2-2c | giữ | `drop` và xóa trùng cùng mục tiêu làm gọn bảng, output rõ.
+u-4-2-3 | giữ | Các phép xử lý chuỗi có chung mục tiêu vector hóa trên Series.
+u-4-2-3b | sửa | Đồng bộ `format` với ngày trong ví dụ và giải thích yêu cầu định dạng.
+u-4-2-4 | sửa | Làm rõ biên của `cut`; chuyển cảnh báo train/test chưa dạy sang advancedNote.
+u-4-2-5 | giữ | Trật tự thời gian, cơ chế trễ/cửa sổ và output nhất quán.
+u-4-2-5b | giữ | Điều kiện DatetimeIndex, chu kỳ và output hợp lệ với ví dụ.
+u-4-2-6 | sửa | Giải thích thứ tự category, cách sắp xếp và ý nghĩa mã category.
+u-4-3-1 | giữ | `map` và `replace` được so sánh trên cùng dữ liệu; output đúng.
+u-4-3-1b | sửa | Thu hẹp thành tra cứu bằng `set_index`; bỏ API đổi tên không cùng trọng tâm.
+u-4-3-1c | sửa | Giữ cách giải thích `apply`, nhưng diễn đạt hiệu năng có điều kiện.
+u-4-3-1d | sửa | Chuyển API Scikit-learn chưa học khỏi beginnerGotcha.
+u-4-3-2 | giữ | Tách–tính–gộp và size/count/median được giải thích bằng ví dụ.
+u-4-3-2b | giữ | Phân biệt rõ giá trị cực trị, nhãn Index và vị trí.
+u-4-3-2c | giữ | Nêu đúng mục đích đếm tần suất và bổ sung nhãn vắng bằng reindex.
+u-4-3-2d | giữ | Ví dụ cho thấy tác động thực tế của `index=False`.
+u-4-3-3 | giữ | Cơ chế MultiIndex/unstack/stack và cảnh báo mất thông tin nhất quán.
+u-4-3-3b | sửa | Bổ sung giải thích `sort_index()` dùng trong signature/ví dụ.
+u-4-3-4 | sửa | Thêm cảnh báo `fill_value=0` và chuyển đối chiếu `pivot()` sang advancedNote.
+u-4-3-4c | sửa | Sửa phạm vi cột được melt và không giả định pivot là phép nghịch đảo.
+u-4-3-4b | sửa | Làm rõ `concat(axis=1)` ghép theo Index, không theo khóa `id`; cập nhật ví dụ.
+u-4-3-4d | sửa | Giải thích I/O và giảm khẳng định hiệu năng tuyệt đối.
+u-4-3-5 | sửa | Bỏ lời hứa tuyệt đối rằng method chaining loại mọi cảnh báo.
+u-4-3-6 | sửa | Làm rõ phép đo bộ nhớ sâu/nông, hiệu quả category và downcast.
+u-4-3-6b | sửa | Nêu giới hạn tối đa N dòng và điều kiện giải phóng chunk/RAM.
+u-4-3-7 | giữ | Phần vẽ Pandas/Matplotlib và output khớp khi chạy.
