@@ -294,10 +294,10 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   meaning: "• `pyplot` ghi nhớ Figure hiện hành; các lệnh `plt.*` tiếp theo tác động lên khung hiện hành đó.\n• `plt.figure(figsize=(w, h))` tạo Figure mới có chiều rộng `w` và chiều cao `h` inch, rồi đặt nó làm khung hiện hành.\n• Nếu cần biểu đồ tách biệt, mở Figure mới trước khi gọi các lệnh vẽ.",
                   why: "Biết pyplot đang vẽ lên khung nào giúp tránh vô tình chồng các biểu đồ độc lập.",
                   dataMechanism:
-                        "`plt.figure(figsize=(6, 3))` tạo một Figure 6×3 inch và làm nó thành khung hiện hành; `plt.plot` tiếp theo sẽ vẽ lên khung đó.",
+                        "`plt.figure(figsize=(6, 3))` tạo Figure rộng 6 inch, cao 3 inch và làm nó thành khung hiện hành; `plt.plot` tiếp theo sẽ vẽ lên khung đó.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.6, 0.75, 0.82])\nprint("figure size:", fig.get_size_inches().tolist())',
-                  exampleOutput: "figure size: [6.0, 3.0]",
+                        'import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.6, 0.75, 0.82])\nprint("figure created:", fig is not None)',
+                  exampleOutput: "figure created: True",
                   exampleImage: "./charts/u-3-1-1.png",
                   beginnerGotcha:
                         "`figsize` nhận đơn vị inch chứ không phải pixel; `figsize=(800, 600)` sẽ tạo Figure cực lớn.",
@@ -323,8 +323,8 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "Gán `(9, 4)` vào `rcParams` cập nhật cấu hình; Figure tạo sau đó lấy cấu hình này trừ khi được truyền `figsize` khác.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nold_size = list(plt.rcParams["figure.figsize"])\nplt.rcParams["figure.figsize"] = (9, 4)\nfig = plt.figure()\nprint("default:", list(plt.rcParams["figure.figsize"]))\nprint("figure:", fig.get_size_inches().tolist())\nplt.rcParams["figure.figsize"] = old_size',
-                  exampleOutput: "default: [9.0, 4.0]\nfigure: [9.0, 4.0]",
+                        'import matplotlib.pyplot as plt\nold_size = list(plt.rcParams["figure.figsize"])\nplt.rcParams["figure.figsize"] = (9, 4)\nfig = plt.figure()\nprint("default:", list(plt.rcParams["figure.figsize"]))\nprint("figure created:", fig is not None)\nplt.rcParams["figure.figsize"] = old_size',
+                  exampleOutput: "default: [9.0, 4.0]\nfigure created: True",
                   beginnerGotcha:
                         "Thay đổi cấu hình chỉ ảnh hưởng đến Figure được tạo sau thời điểm gán.",
                   realWorldLink:
@@ -397,16 +397,17 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Lưu ảnh (plt.savefig), Hiển thị (plt.show) & Đóng Figure (plt.close)",
                   signature:
                         'plt.savefig("out.png", dpi=150, bbox_inches="tight") | plt.close(fig) | plt.show()',
-                  meaning: '• `plt.savefig(...)` lưu hình hiện hành; `dpi` điều chỉnh mật độ điểm ảnh và `bbox_inches="tight"` giúp giữ chữ ở sát mép.\n• Lưu trước `plt.show()` là thứ tự an toàn trong script; hành vi sau `show` có thể phụ thuộc backend và chế độ hiển thị.\n• `plt.close(fig)` gỡ Figure đã lưu khỏi bộ quản lý của pyplot để giải phóng tài nguyên khi tạo nhiều hình.',
+                  meaning: '• `plt.savefig(...)` lưu Figure hiện hành; `fig.savefig(...)` lưu Figure được chỉ định rõ. `dpi` điều chỉnh mật độ điểm ảnh, còn `bbox_inches="tight"` giúp giữ chữ ở sát mép.\n• Trong script có cửa sổ đồ họa, `plt.show()` ở chế độ chờ sẽ tạm dừng các lệnh tiếp theo cho đến khi cửa sổ đóng; môi trường tương tác có thể xử lý khác. Vì vậy, lưu trước `show()` là thứ tự an toàn.\n• `plt.close(fig)` gỡ Figure đã lưu khỏi bộ quản lý của pyplot để giải phóng tài nguyên khi tạo nhiều hình.',
                   why: "Lưu đúng thời điểm tránh tệp rỗng; đóng hình sau khi dùng hạn chế giữ nhiều Figure trong bộ nhớ.",
                   dataMechanism:
-                        "Ví dụ lưu ảnh trước khi yêu cầu hiển thị, kiểm tra tệp đã được tạo, sau đó đóng đúng Figure. Backend GUI ở chế độ blocking có thể đóng Figure khi cửa sổ được đóng; không nên dựa vào hành vi đó để lưu.",
+                        "`plt.savefig` lưu Figure hiện hành, còn `fig.savefig` nhắm đúng Figure đang giữ trong biến `fig`; cả hai tệp vì thế chứa cùng đường biểu đồ. Lưu trước khi yêu cầu hiển thị, rồi đóng Figure sau khi dùng. Ở chế độ chờ cửa sổ đóng, `plt.show()` có thể gỡ Figure khỏi pyplot khi cửa sổ đóng; do đó không nên để thao tác lưu phía sau `show()`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfrom pathlib import Path\nfig = plt.figure(figsize=(5, 3))\nplt.plot([1, 2, 3], [0.6, 0.75, 0.82])\npath = Path("chart.png")\nfig.savefig(path, dpi=120, bbox_inches="tight")\nprint("saved:", path.exists(), path.stat().st_size > 0)\nplt.show()\nplt.close(fig)',
-                  exampleOutput: "saved: True True",
+                        'import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(5, 3))\nplt.plot([1, 2, 3], [0.6, 0.75, 0.82])\nplt.savefig("chart-current.png", dpi=120, bbox_inches="tight")\nfig.savefig("chart-explicit.png", dpi=120, bbox_inches="tight")\nprint("saved: chart-current.png and chart-explicit.png")\nplt.show()\nplt.close(fig)',
+                  exampleOutput:
+                        "saved: chart-current.png and chart-explicit.png",
                   exampleImage: "./charts/u-3-1-3d.png",
                   beginnerGotcha:
-                        "Gọi `savefig` sau `show` có thể lưu một Figure trống ở một số backend; hãy lưu trước `show` hoặc gọi `fig.savefig(...)` trên Figure còn giữ tham chiếu.",
+                        "Gọi `savefig` sau `show` có thể lưu một Figure trống trong một số cách hiển thị; hãy lưu trước `show` hoặc gọi `fig.savefig(...)` trên Figure còn giữ tham chiếu.",
                   realWorldLink:
                         "Chuẩn hóa quy trình xuất ảnh báo cáo tự động từ mọi script và notebook.",
                   tier: "core",
@@ -507,12 +508,12 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Tự động cân chỉnh khoảng lề đa ô (plt.tight_layout())",
                   signature: "plt.tight_layout(pad=1.2)",
-                  meaning: '• `plt.tight_layout()` đo nhãn và tiêu đề rồi điều chỉnh khoảng lề của Figure để giảm chồng lấn hoặc cắt chữ.\n• Gọi sau khi đã thêm nội dung cần bố trí.\n• `layout="constrained"` là một lựa chọn tự bố trí khác, thường đặt khi tạo Figure; không nên trộn hai cơ chế cho cùng một hình.',
+                  meaning: "• `plt.tight_layout()` đo nhãn và tiêu đề rồi điều chỉnh khoảng lề của Figure để giảm chồng lấn hoặc cắt chữ.\n• Gọi sau khi đã thêm nội dung cần bố trí; lệnh cập nhật lề và khoảng cách giữa các ô dựa trên nội dung lúc đó.",
                   why: "Tránh lỗi mất chữ nhãn trục hoặc nhãn ô này chui vào khung ô khác khi vẽ lưới đa ô hay xoay nhãn dài.",
                   dataMechanism:
                         "`tight_layout` kiểm tra kích thước nhãn và tiêu đề trên các Axes rồi cập nhật lề và khoảng cách giữa các ô.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2, figsize=(6, 3), squeeze=False)\naxes[0, 0].bar(["air_conditioner", "street_music"], [78, 85])\nplt.setp(axes[0, 0].get_xticklabels(), rotation=25, ha="right")\naxes[0, 1].plot([1, 2], [10, 20])\naxes[0, 1].set_ylabel("Validation Score")\nplt.tight_layout(pad=1.2)\nprint("axes:", len(fig.axes))',
+                        'import matplotlib.pyplot as plt\nfig, axes = plt.subplots(1, 2, figsize=(6, 3))\naxes[0].barh(["air_conditioner", "street_music"], [78, 85])\naxes[1].plot([1, 2], [10, 20])\naxes[1].set_ylabel("Validation Score")\nplt.tight_layout(pad=1.2)\nprint("axes:", len(fig.axes))',
                   exampleOutput: "axes: 2",
                   exampleImage: "./charts/u-3-2-4d.png",
                   beginnerGotcha:
@@ -878,18 +879,18 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-3-1-3d"],
                   assesses: ["u-3-1-3d"],
-                  prompt: 'Trong backend blocking, vì sao file `"chart.png"` tạo sau khi `plt.show()` trả về có thể bị trắng trơn?',
+                  prompt: 'Khi `plt.show()` chờ đến lúc cửa sổ đóng, vì sao file "chart.png" tạo sau khi lệnh này trả về có thể bị trắng trơn?',
                   codeSnippet:
                         'plt.plot([1, 2, 3], [4, 5, 6])\nplt.show()\nplt.savefig("chart.png", dpi=150, bbox_inches="tight")',
                   options: [
                         "Độ phân giải `dpi=150` quá thấp khiến hình ảnh xuất ra trên đĩa bị mờ và mất nét",
-                        "Trong backend blocking, `plt.show()` giải phóng figure cũ",
+                        "Trong chế độ chờ cửa sổ đóng, `plt.show()` có thể gỡ Figure cũ khỏi pyplot",
                         "Thiếu lời gọi `plt.legend()` trước khi lưu nên Matplotlib bỏ qua không xuất đường vẽ",
                         'Tham số `bbox_inches="tight"` làm trình xuất ảnh cắt mất toàn bộ phần nội dung ra ngoài',
                   ],
                   correctIndex: 1,
                   explanation:
-                        "Với `show()` blocking, khi lệnh trả về pyplot có thể đã đóng/gỡ đăng ký figure; vì vậy `plt.savefig(...)` sau đó có thể lưu figure trống. Lưu trước `show()` là cách an toàn, hoặc giữ `fig` và gọi `fig.savefig(...)`.",
+                        "Khi `show()` chờ cửa sổ đóng, lệnh có thể gỡ Figure khỏi pyplot lúc cửa sổ khép lại; vì vậy `plt.savefig(...)` sau đó có thể lưu Figure trống. Lưu trước `show()` là cách an toàn, hoặc giữ `fig` và gọi `fig.savefig(...)`.",
             },
             {
                   id: "q-3-1-3b-a",
@@ -1616,9 +1617,9 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                         'plt.savefig("acc.png", dpi=150, bbox_inches="tight")',
                         "plt.show()",
                   ],
-                  hint: "Mở khung giấy trước, vẽ và bật chú thích; lưu trước `plt.show()` là thứ tự an toàn cho cả chế độ blocking.",
+                  hint: "Mở khung giấy trước, vẽ và bật chú thích; lưu trước `plt.show()` là thứ tự an toàn khi lệnh này chờ cửa sổ đóng.",
                   explanation:
-                        "Lưu bằng `plt.savefig(...)` trước `plt.show()` là cách an toàn nhất vì `show()` dạng blocking có thể đóng/gỡ đăng ký figure; nếu cần lưu sau đó, giữ `fig` và dùng `fig.savefig(...)`. Gọi `plt.legend()` sau `plt.plot(..., label=...)` mới thu thập được nhãn.",
+                        "Lưu bằng `plt.savefig(...)` trước `plt.show()` là cách an toàn nhất vì `show()` có thể gỡ Figure khỏi pyplot sau khi cửa sổ đóng; nếu cần lưu sau đó, giữ `fig` và dùng `fig.savefig(...)`. Gọi `plt.legend()` sau `plt.plot(..., label=...)` mới thu thập được nhãn.",
             },
       ],
 };
