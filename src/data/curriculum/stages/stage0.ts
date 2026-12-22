@@ -185,20 +185,20 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: 'Ép kiểu bool() & Mốc vô cực float("inf")',
-                  signature: 'bool("0") | bool("") | float("inf")',
+                  term: "Ép kiểu đúng/sai với bool()",
+                  signature: 'bool("0") | bool("") | bool(0) | bool(None)',
                   meaning:
-                        '• `bool(x)` kiểm tra giá trị tương ứng với `False` (sai) hay `True` (đúng).\n• Giá trị `0`, `0.0`, chuỗi rỗng `""` và `None` cho `False`; các chuỗi không rỗng (kể cả `"0"`, `"False"`) đều cho `True`.\n• `float("inf")` tạo giá trị dương vô cực (`inf`), lớn hơn mọi số thường, dùng làm mốc ban đầu khi đi tìm giá trị nhỏ nhất.',
-                  why: "Biết quy tắc kiểm tra đúng/sai với giá trị rỗng và tạo mốc khởi đầu lớn hơn mọi số thực.",
+                        '• `bool(x)` đổi một giá trị bất kỳ sang `True` hoặc `False`.\n• Giá trị `0`, `0.0`, chuỗi rỗng `""` và `None` cho `False`.\n• Các giá trị khác `0` và chuỗi không rỗng (kể cả `"0"`, `"False"`) đều cho `True`.',
+                  why: "Biết quy tắc kiểm tra đúng/sai của giá trị rỗng khi viết điều kiện sau này.",
                   dataMechanism:
-                        '1. `best_loss = float("inf")` tạo giá trị dương vô cực `inf`.\n2. `bool("0")` cho `True` vì `"0"` là chuỗi có 1 ký tự (không rỗng).\n3. `bool("")` và `bool(0)` cho `False` vì là chuỗi rỗng và số `0`.',
+                        '1. `bool("0")` cho `True` vì `"0"` là chuỗi có 1 ký tự (không rỗng).\n2. `bool("")` cho `False` vì là chuỗi rỗng.\n3. `bool(0)` cho `False` vì là số `0`.',
                   exampleFromNotebook:
-                        'best_loss = float("inf")\nprint(bool("0"), bool(""), bool(0), best_loss)',
-                  exampleOutput: "True False False inf",
+                        'print(bool("0"), bool(""), bool(0))',
+                  exampleOutput: "True False False",
                   beginnerGotcha:
                         'Chuỗi `"0"` và `"False"` đều không rỗng nên `bool("0")` và `bool("False")` trả về `True`, không phải `False`.',
                   realWorldLink:
-                        'Đặt mốc `best_val_loss = float("inf")` khi theo dõi huấn luyện (`us` C26).',
+                        "Nền tảng cho kiểm tra rỗng trong điều kiện `if` và toán tử logic ở bài sau.",
             },
             {
                   id: "u-0-1-1c",
@@ -214,9 +214,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "• `input(loi_nhac)` in dòng nhắc ra màn hình rồi dừng chờ người dùng gõ và nhấn `Enter`.\n• `input(...)` luôn trả về kiểu chuỗi (`str`), kể cả khi người dùng gõ số `20`.\n• Muốn cộng trừ với số, cần ép kiểu bằng `int(...)` hoặc `float(...)`.",
                   why: "Cho phép chương trình nhận dữ liệu trực tiếp từ người dùng thay vì gán cố định.",
                   dataMechanism:
-                        'Giả sử người dùng gõ `20` rồi nhấn `Enter`:\n1. `raw = input("Tuoi: ")` hiện chữ `Tuoi: ` và nhận chuỗi `"20"` (chưa phải số).\n2. `age = int(raw)` đổi `"20"` thành số `20`.\n3. `print("Nam sau:", age + 1)` tính `20 + 1` và in `Nam sau: 21`.',
+                        'Ví dụ khi chạy, người dùng gõ số `20` (đây là dữ liệu người dùng nhập, không phải do code tự in) rồi nhấn `Enter`:\n1. `raw = input("Tuoi: ")` hiện chữ `Tuoi: ` và nhận chuỗi `"20"` từ số `20` vừa gõ.\n2. `age = int(raw)` đổi `"20"` thành số `20`.\n3. `print("Nam sau:", age + 1)` in dòng thứ hai `Nam sau: 21`.',
                   exampleFromNotebook:
-                        'raw = input("Tuoi: ")\nage = int(raw)\nprint("Nam sau:", age + 1)',
+                        '# Vi du luc chay, nguoi dung go so 20 roi nhan Enter\nraw = input("Tuoi: ")\nage = int(raw)\nprint("Nam sau:", age + 1)',
                   exampleOutput: "Tuoi: 20\nNam sau: 21",
                   beginnerGotcha:
                         'Viết thẳng `age = input("Tuoi: ") + 1` sẽ báo `TypeError` vì `input()` trả về `str`, không thể cộng với số `1`.',
@@ -232,17 +232,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   term: "Kiểm tra kiểu dữ liệu (type & isinstance)",
-                  signature: 'type(x) | isinstance(42, int) | isinstance(3.5, (int, float))',
+                  signature: 'type(x) | isinstance(42, int) | isinstance(text, int)',
                   meaning:
-                        "• `type(x)` trả về kiểu dữ liệu chính xác của giá trị `x` (ví dụ `<class 'str'>`).\n• `isinstance(x, Kieu)` kiểm tra `x` có thuộc `Kieu` không và trả về `True` hoặc `False`.\n• Có thể kiểm tra một trong nhiều kiểu cùng lúc bằng `isinstance(x, (int, float))`.",
+                        "• `type(x)` trả về kiểu dữ liệu chính xác của giá trị `x` (ví dụ `<class 'str'>`).\n• `isinstance(x, Kieu)` kiểm tra `x` có thuộc `Kieu` không và trả về `True` hoặc `False`.\n• Kiểm tra kiểu trước khi tính toán giúp tránh cộng nhầm chữ với số.",
                   why: "Kiểm tra kiểu dữ liệu đầu vào trước khi tính toán để tránh lỗi sai kiểu.",
                   dataMechanism:
-                        '1. `text = "Male"` tạo chuỗi nên `type(text)` trả về `<class \'str\'>`.\n2. `isinstance(42, int)` cho `True`; `isinstance(text, int)` cho `False`.\n3. `isinstance(3.5, (int, float))` cho `True` vì `3.5` thuộc kiểu `float`.',
+                        '1. `text = "Male"` là chuỗi nên `type(text)` trả về `<class \'str\'>`.\n2. `isinstance(42, int)` cho `True`; `isinstance(text, int)` cho `False`.',
                   exampleFromNotebook:
-                        'text = "Male"\nprint(type(text))\nprint(isinstance(42, int), isinstance(text, int), isinstance(3.5, (int, float)))',
-                  exampleOutput: "<class 'str'>\nTrue False True",
+                        'text = "Male"\nprint(type(text))\nprint(isinstance(42, int), isinstance(text, int))',
+                  exampleOutput: "<class 'str'>\nTrue False",
                   beginnerGotcha:
-                        'Đặt tên kiểu trong ngoặc kép như `isinstance(42, "int")` sẽ báo `TypeError`; tên kiểu phải viết không có ngoặc như `int`, `float`, `str`.',
+                        'Không đặt tên kiểu trong ngoặc kép: viết `isinstance(42, "int")` sẽ báo lỗi `TypeError`; tên kiểu phải viết trần như `int`, `float`, `str`.',
                   advancedNote:
                         "`isinstance(True, int)` trả về `True` vì trong Python kiểu `bool` được xây dựng dựa trên `int` (`True` ứng với `1`, `False` ứng với `0`).",
                   realWorldLink:
@@ -351,22 +351,46 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   term: "Toán tử số học (//, %, **)",
-                  signature: "code // 100 | val % 1 != 0 | 1024 ** 2",
-                  meaning: 'Trong Python, phép chia thông thường `/` **luôn trả về `float`** (ngay cả `6 / 2` cũng thành `3.0`). Khi cần lấy nguyên phần thương, phần dư hoặc lũy thừa, ta dùng 3 toán tử:\n• `//` (**chia lấy phần nguyên**): chia hai số rồi làm tròn **xuống** tới số nguyên gần nhất (ví dụ `2105 // 100` được `21`).\n• `%` (**chia lấy phần dư**): trả về phần còn thừa sau phép chia (ví dụ `25.5 % 1` dư `0.5`). Kết hợp với toán tử so sánh `!=` ("khác"): `(val % 1) != 0` kiểm tra số có phần lẻ thập phân hay không.\n• `**` (**lũy thừa**): `a ** b` là `a` mũ `b` (ví dụ `2 ** 3 = 8`, `1024 ** 2 = 1048576`).',
-                  why: "Dùng `//` để gom nhóm mã số theo hàng trăm, `% 1 != 0` để phát hiện số thực có phần lẻ thập phân, và `**` để tính dung lượng bộ nhớ hoặc bình phương.",
+                  signature: "raw_code // 100 | raw_code % 100 | 1024 ** 2",
+                  meaning:
+                        "• Phép chia `/` luôn trả về `float` (ngay cả `6 / 2` thành `3.0`).\n• `//` chia lấy phần nguyên (làm tròn xuống tới số nguyên gần nhất, vd `2105 // 100` được `21`); `%` lấy phần dư (`2105 % 100` được `5`).\n• `**` là lũy thừa (`a ** b` là `a` mũ `b`, vd `1024 ** 2 = 1048576`).",
+                  why: "Dùng `//` để gom nhóm mã số, `%` lấy phần dư và `**` để tính bình phương hoặc dung lượng bộ nhớ.",
                   dataMechanism:
-                        '1. `raw_code = 2105` → `2105 // 100` được `21` (vì `2105 = 21 * 100 + 5`) → `group_id = 21`.\n2. `25.5 % 1` dư `0.5`; so sánh `0.5 != 0` ("0.5 có khác 0 không?") → `True` → `has_fraction = True`.\n3. `1024 ** 2` tính `1024 * 1024` → `mem_kb = 1048576`.\n4. `print` in ra `21 True 1048576`.',
+                        "1. `raw_code = 2105`: `2105 // 100` lấy thương nguyên là `21`; `2105 % 100` lấy phần dư là `5`.\n2. `1024 ** 2` tính `1024 * 1024` bằng `1048576`.",
                   exampleFromNotebook:
-                        "raw_code = 2105\ngroup_id = raw_code // 100\nhas_fraction = (25.5 % 1) != 0\nmem_kb = 1024 ** 2\nprint(group_id, has_fraction, mem_kb)",
-                  exampleOutput: "21 True 1048576",
+                        "raw_code = 2105\ngroup_id = raw_code // 100\nrem = raw_code % 100\nmem_kb = 1024 ** 2\nprint(group_id, rem, mem_kb)",
+                  exampleOutput: "21 5 1048576",
                   beginnerGotcha:
-                        "Khác với `/` luôn trả `float`, `//` giữ kiểu `int` nếu cả hai số đều là `int`. Với số âm, `-7 // 2` tính `-3.5` rồi làm tròn **xuống** hướng về âm vô cực thành `-4` (không phải `-3`).",
+                        "Với số âm, `-7 // 2` tính `-3.5` rồi làm tròn xuống thành `-4` (không phải `-3`). Còn `6 / 2` luôn ra `3.0` (`float`), khác `6 // 2` ra `3` (`int`).",
                   realWorldLink:
-                        "Mở khóa `raw_code // 100` gom nhóm ngành (`income` C19), `values % 1 != 0` kiểm tra tuổi (`income` C9) và `1024**2` VRAM (`us` C4).",
+                        "Mở khóa `raw_code // 100` gom nhóm ngành (`income` C19) và `1024**2` VRAM (`us` C4).",
+            },
+            {
+                  id: "u-0-1-3e",
+                  unitCode: "0.1.3b",
+                  stageOrder: 0,
+                  lessonGroup: "0.1b",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Phép so sánh giá trị (==, !=, <, <=, >, >=)",
+                  signature: "a == b | a != b | a < b | a >= b",
+                  meaning:
+                        "• Các phép so sánh trả về `True` hoặc `False`: `==` (bằng), `!=` (khác), `<` (nhỏ hơn), `<=` (nhỏ hơn hoặc bằng), `>` (lớn hơn), `>=` (lớn hơn hoặc bằng).\n• Dùng `=` đơn để gán giá trị, còn `==` đôi để kiểm tra hai giá trị có bằng nhau không.\n• Kết quả `True`/`False` của phép so sánh là nền tảng cho điều kiện `if` sau này.",
+                  why: "Kiểm tra điều kiện lớn hơn, nhỏ hơn, bằng hay khác trước khi rẽ nhánh hoặc cập nhật giá trị tốt nhất.",
+                  dataMechanism:
+                        "1. `25.5 % 1` ra phần dư `0.5`, so sánh `0.5 != 0` trả về `True`.\n2. `5 == 5.0` trả về `True` vì cùng giá trị 5; `0.25 < 1.0` trả về `True`; `10 >= 20` trả về `False`.",
+                  exampleFromNotebook:
+                        "has_fraction = (25.5 % 1) != 0\nprint(has_fraction, 5 == 5.0, 0.25 < 1.0, 10 >= 20)",
+                  exampleOutput: "True True True False",
+                  beginnerGotcha:
+                        "Viết nhầm `=` đơn trong phép kiểm tra như `5 = 5.0` gây `SyntaxError`. Không so sánh số với chuỗi như `5 < \"10\"` (báo `TypeError`).",
+                  realWorldLink:
+                        "Mở khóa `values % 1 != 0` (`income` C9) và kiểm tra điều kiện ngưỡng dữ liệu.",
             },
             {
                   id: "u-0-1-3b",
-                  unitCode: "0.1.3b",
+                  unitCode: "0.1.3c",
                   stageOrder: 0,
                   lessonGroup: "0.1b",
                   notebookId: "shared",
@@ -374,21 +398,45 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   term: "So sánh giá trị vs Định danh (== vs is)",
                   signature: "a == b vs a is b | x is None | x is not None",
-                  meaning: 'Ở bài `0.1.1`, ta biết biến là nhãn dán trỏ tới đối tượng trong RAM. Hai biến khác nhau có thể chứa giá trị giống hệt nhau, hoặc cùng trỏ vào một đối tượng duy nhất:\n• `==` (và phủ định `!=`): so sánh **giá trị bên trong** (ví dụ `5 == 5.0` là `True` vì cùng giá trị 5).\n• `is` (và phủ định `is not`): so sánh **định danh bộ nhớ** — hỏi *"hai nhãn biến có đang trỏ tới cùng một đối tượng duy nhất trong RAM không?"*\n• **Tại sao phải dùng `is None`:** Trong toàn bộ chương trình Python chỉ có **duy nhất một** đối tượng `None`. Vì vậy dùng `x is None` hoặc `x is not None` luôn chính xác tuyệt đối.',
-                  why: 'Kiểm tra `x is None` an toàn tuyệt đối và giúp phân biệt rõ "giống giá trị" với "cùng một vật thể trong RAM".',
+                  meaning:
+                        "• `==` so sánh giá trị bên trong hai biến (`1000 == 1000.0` là `True`).\n• `is` (và phủ định `is not`) kiểm tra hai tên biến có đang trỏ tới **cùng một đối tượng duy nhất** trong RAM không.\n• Trong toàn chương trình chỉ có một đối tượng `None`, nên luôn viết `x is None` hoặc `x is not None`.",
+                  why: "Kiểm tra `None` an toàn bằng `is` và phân biệt giống giá trị (`==`) với cùng đối tượng bộ nhớ (`is`).",
                   dataMechanism:
-                        "1. `x = None` → `x` trỏ vào đối tượng `None` duy nhất → `x is None` trả `True`.\n2. `a = 1000` (`int`) và `b = 1000.0` (`float`) là hai đối tượng khác kiểu trong RAM nhưng mang cùng giá trị số 1000; vì `a` khác `None`, `a is not None` trả `True`.\n3. `a == b` so sánh giá trị → `True`; `a is b` kiểm tra chúng có phải cùng một đối tượng không → `False`.\n4. `print` in `True True True False`.",
+                        "1. `x = None` → `x is None` trả `True`.\n2. `a = 1000` (`int`) và `b = 1000.0` (`float`) cùng giá trị nên `a == b` là `True`, nhưng là 2 đối tượng khác nhau nên `a is b` là `False`; `a is not None` là `True`.",
                   exampleFromNotebook:
                         "x = None\na = 1000\nb = 1000.0\nprint(x is None, a is not None, a == b, a is b)",
                   exampleOutput: "True True True False",
                   beginnerGotcha:
-                        "Dùng `is` / `is not` để kiểm tra `None`, không để so sánh giá trị số hay chuỗi. Việc hai số hoặc chuỗi có cùng định danh có thể phụ thuộc cách triển khai và ngữ cảnh; hãy dùng `==` để so sánh giá trị.",
+                        "Chỉ dùng `is` / `is not` cho `None`; dùng `==` để so sánh số hoặc chuỗi.",
                   realWorldLink:
                         "Mở khóa mẫu kiểm tra `aug is not None` (`us` C16) và `if x is None:` trong các hàm xử lý dữ liệu.",
             },
             {
+                  id: "u-0-1-3d",
+                  unitCode: "0.1.3d",
+                  stageOrder: 0,
+                  lessonGroup: "0.1b",
+                  notebookId: "urbansound8k",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: 'Mốc dương vô cực float("inf") trong so sánh',
+                  signature: 'best_loss = float("inf") | current_loss < best_loss',
+                  meaning:
+                        '• `float("inf")` tạo giá trị dương vô cực (`inf`), lớn hơn mọi số thực thông thường.\n• Khi tìm giá trị nhỏ nhất (như `loss` thấp nhất), ta đặt mốc ban đầu là `float("inf")` để phép so sánh `current_loss < best_loss` ở lần đầu luôn cho `True`.',
+                  why: "Tránh chọn nhầm mốc `0.0` làm điều kiện `< best_loss` luôn sai với các số dương.",
+                  dataMechanism:
+                        '1. `best_loss = float("inf")` gán mốc dương vô cực `inf`.\n2. `current_loss = 0.25` → phép so sánh `0.25 < inf` trả về `True`.',
+                  exampleFromNotebook:
+                        'best_loss = float("inf")\ncurrent_loss = 0.25\nprint(current_loss < best_loss, best_loss)',
+                  exampleOutput: "True inf",
+                  beginnerGotcha:
+                        "Đặt mốc ban đầu `best_loss = 0.0` khi tìm số nhỏ nhất trong các số dương làm `current_loss < best_loss` luôn `False` và không bao giờ cập nhật được.",
+                  realWorldLink:
+                        'Đặt mốc `best_val_loss = float("inf")` trước vòng lặp đánh giá mô hình (`us` C26).',
+            },
+            {
                   id: "u-0-1-3c",
-                  unitCode: "0.1.3c",
+                  unitCode: "0.1.3e",
                   stageOrder: 0,
                   lessonGroup: "0.1b",
                   notebookId: "shared",
@@ -396,15 +444,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   term: "Biểu thức Logic & Short-circuiting (and, or, not)",
                   signature: "cond1 and cond2 | cond1 or cond2 | not cond",
-                  meaning: 'Khi cần gộp nhiều điều kiện kiểm tra lại với nhau, Python dùng 3 toán tử logic dựa trên tính đúng/sai (**Truthiness**: `False`, `None`, `0`, `""` bị coi là sai/Falsy; số khác `0`, chuỗi khác rỗng, `True` là đúng/Truthy):\n• `not cond`: đảo ngược đúng ↔ sai (`not False` → `True`).\n• `A and B`: đúng khi **cả hai** đều đúng.\n• `A or B`: đúng khi **ít nhất một** vế đúng.\n• **Cơ chế ngắn mạch (Short-circuiting):** Python đọc từ trái sang phải và **dừng ngay lập tức** khi đã biết chắc kết quả, không chạy vế phải nữa:\n  - Với `A and B`: nếu `A` sai → dừng ngay, trả về `A` (không chạy `B`).\n  - Với `A or B`: nếu `A` đúng → dừng ngay, trả về `A` (không chạy `B`).',
-                  why: "Cho phép viết biểu thức bảo vệ an toàn trên 1 dòng như `x is not None and (10 / x) > 2`: khi `x` là `None`, Python dừng ngay ở vế trái nên không bị lỗi chia cho `None`.",
+                  meaning:
+                        "• `not cond` đảo đúng ↔ sai; `A and B` cần cả hai đúng; `A or B` cần ít nhất một vế đúng (dựa trên quy tắc đúng/sai của `bool()`).\n• Python đọc từ trái sang phải và dừng sớm (ngắn mạch): với `A and B`, nếu `A` sai thì dừng ngay trả về **`A`**, ngược lại chạy tiếp và trả về **`B`**.\n• Với `A or B`, nếu `A` đúng thì dừng ngay trả về **`A`**, ngược lại chạy tiếp và trả về **`B`**.",
+                  why: "Viết điều kiện bảo vệ như `x is not None and (10 / x) > 2` mà không bị lỗi chia cho `None` nhờ vế trái dừng sớm.",
                   dataMechanism:
-                        '1. `x = None` → kiểm tra `x is not None` cho `False`.\n2. Gặp `and`: vì vế trái đã `False`, Python **ngắn mạch** dừng ngay, không chạy `(10 / x) > 2` (tránh lỗi `TypeError`) → `safe = False`.\n3. `"" or "default_mode"`: vế trái `""` là Falsy nên Python phải đi tiếp sang vế phải và trả về `"default_mode"` → `fallback = "default_mode"`.\n4. `not False` đảo thành `True` → in `False default_mode True`.',
+                        '1. `x = None`: `x is not None` cho `False`, gặp `and` nên Python dừng ngay (không chạy `(10 / x) > 2`) và trả `False` vào `safe`.\n2. `"" or "default_mode"`: vế trái `""` sai nên Python đi tiếp sang vế phải và trả `"default_mode"` vào `fallback`.\n3. `not False` trả `True`.',
                   exampleFromNotebook:
                         'x = None\nsafe = x is not None and (10 / x) > 2\nfallback = "" or "default_mode"\nprint(safe, fallback, not False)',
                   exampleOutput: "False default_mode True",
                   beginnerGotcha:
-                        'Trong Python, `and` và `or` trả về **chính giá trị toán hạng quyết định** (ví dụ `"a" or "b"` trả `"a"` chứ không phải `True`; `"" or "b"` trả `"b"`), chứ không ép mọi kết quả về `bool`.',
+                        '`and` và `or` trả về chính giá trị toán hạng quyết định (`A` hoặc `B`), ví dụ `"a" or "b"` trả `"a"` chứ không phải `True`.',
                   realWorldLink:
                         "Mở khóa các điều kiện ghép an toàn như `len(row) >= 7 and row[6]` (`income` C8).",
             },
@@ -418,15 +467,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   term: "Chuỗi (str): Chỉ mục (s[i]) & Cắt lát (s[start:stop])",
                   signature: "s[0] | s[-1] | s[start:stop] | s[:3] | s[4:]",
-                  meaning: "Một chuỗi `str` thực chất là một dãy ký tự xếp theo thứ tự. Khi chỉ cần lấy ký tự đầu, ký tự cuối hoặc trích một đoạn mã con, ta dùng chỉ mục và cắt lát:\n• **Chỉ mục (indexing):** Mỗi ký tự có vị trí đếm từ **`0`** tính từ trái sang (`s[0]` là ký tự đầu tiên), hoặc đếm ngược từ **`-1`** tính từ phải sang (`s[-1]` là ký tự cuối cùng).\n• **Cắt lát (slicing) `s[start:stop]`:** Tạo ra **một chuỗi mới** lấy từ vị trí `start` đến **trước `stop`** (gồm `start`, **không gồm `stop`**).\n• **Viết tắt đầu/cuối:** Bỏ `start` (`s[:3]`) nghĩa là lấy từ đầu đến trước vị trí `3`; bỏ `stop` (`s[4:]`) nghĩa là lấy từ vị trí `4` tới hết chuỗi.",
-                  why: "Trích xuất nhanh mã tiền tố, ký tự phân tách hoặc phần đuôi từ một chuỗi văn bản có cấu trúc cố định.",
+                  meaning:
+                        "• Mỗi ký tự trong chuỗi `str` có chỉ mục đếm từ `0` bên trái (`s[0]`), hoặc đếm ngược từ `-1` bên phải (`s[-1]`).\n• Cắt lát `s[start:stop]` tạo chuỗi mới lấy từ `start` đến **trước `stop`** (gồm `start`, không gồm `stop`).\n• Bỏ `start` (`s[:3]`) là lấy từ đầu; bỏ `stop` (`s[4:]`) là lấy tới hết chuỗi.",
+                  why: "Trích xuất nhanh tiền tố hoặc phần đuôi từ một chuỗi văn bản.",
                   dataMechanism:
-                        'Cho `code = "ENG-042"` (các chỉ mục từ `0` đến `6`: `0:"E"`, `1:"N"`, `2:"G"`, `3:"-"`, `4:"0"`, `5:"4"`, `6:"2"`):\n1. `code[0]` lấy `"E"`; `code[-1]` lấy ký tự cuối `"2"` → dòng 1 in `E 2`.\n2. `code[0:3]` lấy vị trí `0, 1, 2` (dừng trước `3`) → `"ENG"`; `code[:3]` cũng lấy `"ENG"`.\n3. `code[4:]` lấy từ vị trí `4` (`"0"`) tới hết → `"042"` → dòng 2 in `ENG ENG 042`.',
+                        'Với `code = "ENG-042"` (chỉ mục `0..6`):\n1. `code[0]` là `"E"`, `code[-1]` là `"2"`.\n2. `code[0:3]` (và `code[:3]`) lấy vị trí `0, 1, 2` (trước `3`) thành `"ENG"`.\n3. `code[4:]` lấy từ vị trí `4` tới hết thành `"042"`.',
                   exampleFromNotebook:
                         'code = "ENG-042"\nprint(code[0], code[-1])\nprint(code[0:3], code[:3], code[4:])',
                   exampleOutput: "E 2\nENG ENG 042",
                   beginnerGotcha:
-                        "Truy cập chỉ mục đơn vượt độ dài chuỗi (như `code[99]`) sẽ báo `IndexError` (lỗi chỉ mục vượt ngoài phạm vi), vì chuỗi dài 7 ký tự chỉ có chỉ mục từ `0` đến `6`. Ngược lại, cắt lát `code[4:99]` không báo lỗi mà tự dừng ở cuối chuỗi.",
+                        "Truy cập chỉ mục vượt độ dài (`code[99]`) báo `IndexError`; còn cắt lát vượt biên (`code[4:99]`) tự dừng ở cuối chuỗi.",
                   realWorldLink:
                         "Nền tảng cho kỹ thuật slicing dùng chung sau này trên `list`, mảng `NumPy` và `tensor`.",
             },
@@ -438,19 +488,18 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Phương thức chuỗi (.strip, .isdigit) & Tính bất biến",
+                  term: "Phương thức chuỗi (.strip, .isdigit, .isascii) & Tính bất biến",
                   signature: "s.strip() | s.isdigit() | s.isascii()",
-                  meaning: "Dữ liệu chữ đọc từ file thường dính khoảng trắng thừa ở hai đầu hoặc cần kiểm tra trước khi ép sang `int`.\n• **Phương thức (method):** Khác hàm gọi độc lập như `len(s)`, phương thức gắn vào đối tượng qua dấu chấm `s.ten(...)`.\n• **`str` bất biến (immutable):** Không thể sửa chuỗi tại chỗ (`s[0] = \"X\"` báo lỗi); mọi phương thức chuỗi đều **trả về chuỗi mới**.\n• **`.strip()`:** trả về chuỗi mới đã xóa khoảng trắng và xuống dòng thừa ở hai đầu.\n• **`.isdigit()` & `.isascii()`:** `.isdigit()` kiểm tra toàn bộ ký tự đều là chữ số; kết hợp `.isascii()` để chắc chắn chỉ gồm chữ số ASCII chuẩn `0`–`9`.",
-                  why: "Làm sạch khoảng trắng thừa ở nhãn thô và kiểm tra sơ bộ chuỗi trước khi thử chuyển thành số nguyên bằng `int(...)`.",
+                  meaning:
+                        "• Phương thức gọi qua dấu chấm `s.ten(...)`; vì `str` bất biến (không sửa tại chỗ), mọi phương thức chuỗi đều trả về **chuỗi mới**.\n• `s.strip()` xóa khoảng trắng và xuống dòng thừa ở hai đầu chuỗi.\n• `s.isdigit()` kiểm tra toàn bộ ký tự là chữ số; kết hợp `s.isascii()` để loại ký tự số ngoài ASCII như `\"²\"` (vốn làm `int(\"²\")` báo lỗi).",
+                  why: "Làm sạch khoảng trắng thừa ở nhãn thô và lọc chặt chuỗi chữ số `0`–`9` trước khi gọi `int(...)`.",
                   dataMechanism:
-                        '`raw = "  042  "` (`len=7`) → `clean = raw.strip()` tạo chuỗi mới `"042"` (`len=3`, `raw` giữ nguyên). `clean.isdigit()` là `True`, `"-1".isdigit()` là `False`; `clean.isascii()` là `True`, `"²".isascii()` là `False`.',
+                        '1. `raw = "  042  "` (`len=7`) → `clean = raw.strip()` tạo `"042"` (`len=3`, `raw` vẫn dài `7`).\n2. `clean.isdigit()` là `True`, `"-1".isdigit()` là `False`.\n3. `clean.isascii()` là `True`, còn `"²".isascii()` là `False`.',
                   exampleFromNotebook:
                         'raw = "  042  "\nclean = raw.strip()\nprint(len(raw), len(clean), clean, clean.isdigit(), "-1".isdigit(), clean.isascii(), "²".isascii())',
                   exampleOutput: "7 3 042 True False True False",
                   beginnerGotcha:
-                        'Gọi `raw.strip()` mà quên gán lại (`clean = raw.strip()`) làm kết quả sạch biến mất vì `raw` gốc không hề thay đổi. Ngoài ra `"-1".isdigit()` và `"3.5".isdigit()` đều là `False`.',
-                  advancedNote:
-                        '`.isdigit()` nhận cả các ký tự số Unicode ngoài ASCII như `"²"` (`"²".isdigit() == True`), nhưng `int("²")` lại báo `ValueError`; vì vậy kết hợp `s.isdigit() and s.isascii()` giúp lọc chặt chữ số `0`–`9`.',
+                        'Gọi `raw.strip()` mà quên gán lại (`clean = raw.strip()`) làm kết quả mất đi vì `raw` gốc không đổi. `"-1".isdigit()` và `"3.5".isdigit()` đều trả về `False`.',
                   realWorldLink:
                         "Mở khóa `row[4].isdigit()` (`income` C8) và làm sạch chuỗi nhãn trong bước tiền xử lý.",
             },
@@ -462,18 +511,19 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: 'Ghép (+), Lặp (*), Ký tự thoát (\\n, r"...") & Tìm con trong Chuỗi (in)',
+                  term: 'Ghép (+), Lặp (*), Ký tự thoát (\\n, r"...") & Tìm con (in)',
                   signature:
                         'a + b | s * 3 | "\\n" | r"C:\\new\\data" | "sub" in s | s[::-1]',
-                  meaning: "Ngoài cắt lát cơ bản `s[a:b]`, khi làm việc với văn bản và đường dẫn ta thường xuyên dùng:\n• **Ghép (`+`) & Lặp (`*`) chuỗi:** `\"AI\" + \"-Lab\"` nối hai chuỗi thành `\"AI-Lab\"`; `\"=\" * 4` lặp thành `\"====\"` (khác hoàn toàn phép cộng/nhân số học).\n• **Ký tự thoát (escape) & Raw string `r\"...\"`:** Dấu `\\` mang nghĩa đặc biệt trong chuỗi: `\"\\n\"` là xuống dòng, `\"\\t\"` là tab, `\"\\\\\"` là một dấu gạch chéo ngược thật. Để Python giữ nguyên mọi dấu `\\` (rất hữu ích cho đường dẫn Windows hay mẫu tìm kiếm), đặt chữ **`r`** trước dấu nháy: `r\"C:\\new\\data\"`.\n• **Kiểm tra chuỗi con (`in` / `not in`):** `\"Lab\" in msg` kiểm tra nhanh chuỗi con có xuất hiện trong `msg` không (`True`/`False`).\n• **Bước nhảy & đảo chuỗi (`s[start:stop:step]`):** Truyền tham số thứ 3 `step` để lấy cách quãng hoặc `s[::-1]` để đảo ngược chuỗi.",
-                  why: "Tránh lỗi biến `\\n` trong đường dẫn Windows thành ký tự xuống dòng và biết cách ghép, kiểm tra nội dung chuỗi gọn nhẹ.",
+                  meaning:
+                        "• `a + b` nối hai chuỗi; `s * 4` lặp chuỗi `4` lần; `\"sub\" in s` kiểm tra chuỗi con (`True`/`False`); `s[::-1]` đảo ngược chuỗi.\n• Trong chuỗi thường, `\\n` là xuống dòng và `\\t` là tab.\n• Đặt `r` trước dấu nháy (`r\"C:\\new\\data\"`) để giữ nguyên dấu `\\`, tránh biến `\\n` thành xuống dòng.",
+                  why: "Tránh lỗi đường dẫn Windows bị biến `\\n` thành xuống dòng và ghép/kiểm tra chuỗi con nhanh.",
                   dataMechanism:
-                        '1. `"AI" + "-" + "Lab"` → `"AI-Lab"`; `"=" * 4` → `"===="`.\n2. `"Lab" in msg` kiểm tra chuỗi con → `True`; `"AB"[::-1]` đi bước `-1` từ cuối về đầu → `"BA"`.\n3. `r"C:\\new\\data"` giữ nguyên hai dấu `\\` thay vì hiểu `\\n` là xuống dòng.',
+                        '1. `"AI" + "-" + "Lab"` nối thành `"AI-Lab"`; `"=" * 4` lặp thành `"===="`.\n2. `"Lab" in msg` trả `True`; `"AB"[::-1]` đi bước `-1` từ cuối về đầu thành `"BA"`.\n3. `r"C:\\new\\data"` giữ nguyên ký tự `\\`.',
                   exampleFromNotebook:
                         'msg = "AI" + "-" + "Lab"\nline = "=" * 4\nraw_win = r"C:\\new\\data"\nprint(msg, line, "Lab" in msg, "AB"[::-1], raw_win)',
                   exampleOutput: "AI-Lab ==== True BA C:\\new\\data",
                   beginnerGotcha:
-                        'Viết chuỗi Windows thường `"C:\\new\\data"` mà thiếu `r` ở đầu sẽ biến `\\n` thành xuống dòng giữa đường dẫn! Ngoài ra không dùng `+` ghép chuỗi với số (`"age=" + 20` gây `TypeError`, hãy dùng f-string).',
+                        'Viết `"C:\\new\\data"` thiếu tiền tố `r` làm `\\n` bị hiểu là xuống dòng. Không dùng `+` nối chuỗi với số (`"age=" + 20` báo `TypeError`, phải đổi số qua `str(20)`).',
                   realWorldLink:
                         "Giải thích ký tự `\\n` khi ghi file (`0.4c`) và tiền tố `r\"...\"` trong biểu thức chính quy (`1.4`).",
             },
@@ -488,15 +538,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Biến đổi & Tìm kiếm Chuỗi (.lower, .upper, .replace, .startswith, .find, .count)",
                   signature:
                         's.lower() | s.replace("_", "-") | s.startswith("cat") | s.find("x") | s.count("a")',
-                  meaning: "Để chuẩn hóa chữ viết hoa/thường và tìm kiếm trong chuỗi `str` (nhớ lại chuỗi là **bất biến**, nên mọi phương thức biến đổi đều trả về **chuỗi mới**):\n• **`.lower()` / `.upper()`:** chuyển toàn bộ chữ về chữ thường / chữ HOA (rất cần trước khi so sánh để `\"Dog\"` khớp `\"dog\"`).\n• **`.replace(old, new)`:** thay toàn bộ chuỗi con `old` bằng `new` và trả về chuỗi mới.\n• **`.startswith(prefix)` / `.endswith(suffix)`:** trả về `True`/`False` kiểm tra chuỗi có bắt đầu/kết thúc bằng mẫu chỉ định không (vd kiểm tra đuôi `.wav`, `.csv`).\n• **`.find(sub)` / `.count(sub)`:** `.find` trả về chỉ mục xuất hiện đầu tiên (trả **`-1`** nếu không thấy, an toàn hơn `.index()` vốn báo `ValueError`); `.count` đếm số lần chuỗi con xuất hiện không chồng lấn.",
-                  why: "Chuẩn hóa tên file, lọc đúng phần mở rộng `.wav`/`.csv` và đếm/thay thế ký tự bẩn mà không cần công cụ phức tạp.",
+                  meaning:
+                        "• `.lower()` / `.upper()` chuyển toàn bộ sang chữ thường / chữ hoa (trả về chuỗi mới).\n• `.replace(old, new)` thay toàn bộ `old` thành `new`; `.startswith(p)` / `.endswith(s)` kiểm tra đầu/cuối chuỗi (`True`/`False`).\n• `.find(sub)` trả về chỉ mục đầu tiên tìm thấy (hoặc `-1` nếu không thấy); `.count(sub)` đếm số lần xuất hiện.",
+                  why: "Chuẩn hóa tên file về chữ thường, lọc đúng phần mở rộng `.wav`/`.csv` và thay thế ký tự.",
                   dataMechanism:
-                        'Trên `s = "  Cat_Audio_01.WAV  "`: `.strip().lower()` ra `"cat_audio_01.wav"`; `.startswith("cat")` và `.endswith(".wav")` đều `True`; `.replace("_", "-")` ra `"cat-audio-01.wav"`; `.find("audio")` là `4`; `.count("a")` đếm được `3` chữ `"a"` (ở `"cat"`, `"audio"`, `"wav"`).',
+                        'Với `s = "  Cat_Audio_01.WAV  "`, `.strip().lower()` thành `"cat_audio_01.wav"`; `.startswith("cat")` và `.endswith(".wav")` là `True`; `.replace("_", "-")` thành `"cat-audio-01.wav"`; `.find("audio")` là `4`; `.count("a")` là `3`.',
                   exampleFromNotebook:
                         's = "  Cat_Audio_01.WAV  "\nclean = s.strip().lower()\nprint(clean.startswith("cat"), clean.endswith(".wav"), clean.replace("_", "-"), clean.find("audio"), clean.count("a"))',
                   exampleOutput: "True True cat-audio-01.wav 4 3",
                   beginnerGotcha:
-                        "Gọi `clean.replace(\"_\", \"-\")` mà quên gán lại sẽ không giữ thay đổi vì chuỗi gốc bất biến. Cũng lưu ý `.find(\"z\")` trả về `-1` chứ không phải `False` — nếu viết `if s.find(\"z\"):`, Python coi `-1` là Truthy (`True`)!",
+                        "Quên gán lại kết quả sau `.replace(...)` làm biến gốc không đổi. `.find(\"z\")` trả về `-1` khi không thấy (không phải `False`); để kiểm tra có chứa chuỗi con hay không, dùng `\"z\" in s`.",
                   realWorldLink:
                         "Áp dụng trực tiếp khi lọc tên tệp `.wav`/`.csv` và là nền cho nhóm phương thức `.str.*` của Pandas ở GĐ 4.",
             },
@@ -511,15 +562,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Định dạng chuỗi với f-string (:, | :.1e | :.2f | :<N)",
                   signature:
                         'f"{val:,}" | f"{lr:.1e}" | f"{acc:.2f}" | f"{name:<5}"',
-                  meaning: 'Nếu ghép chữ với số bằng dấu `+` (như `"rows: " + rows`), Python sẽ báo `TypeError` vì không cộng `str` với `int` được. **f-string** (`f"..."`) giải quyết bằng cách đặt chữ `f` trước dấu nháy và nhúng thẳng biến vào trong `{...}`, kèm quy cách định dạng sau dấu `:`:\n• `{val:,}`: tự thêm dấu phẩy ngăn cách hàng nghìn (`270123` → `270,123`).\n• `{lr:.1e}`: hiển thị theo ký hiệu khoa học với 1 chữ số thập phân (`0.0003 = 3.0 × 10⁻⁴` → `3.0e-04`).\n• `{acc:.2f}`: làm tròn hiển thị đúng 2 chữ số sau dấu phẩy (`0.876` → `0.88`).\n• `{name:<5}`: căn lề trái trong khung rộng 5 ký tự (đệm thêm dấu cách ở bên phải cho đủ độ rộng).',
-                  why: "In bảng log huấn luyện và báo cáo tổng kết thẳng hàng, dễ đọc với các con số quá lớn hoặc quá nhỏ.",
+                  meaning:
+                        "• Đặt chữ `f` trước dấu nháy (`f\"...\"`) để nhúng biến vào `{...}` kèm định dạng sau dấu `:`.\n• `{val:,}` thêm dấu phẩy hàng nghìn; `{lr:.1e}` hiển thị ký hiệu khoa học 1 số lẻ; `{acc:.2f}` làm tròn hiển thị 2 số lẻ.\n• `{name:<5}` căn lề trái trong khung rộng `5` ký tự (đệm dấu cách bên phải).",
+                  why: "In số liệu gọn, thẳng hàng mà không cần ghép chuỗi bằng `+ str(...)`.",
                   dataMechanism:
-                        '1. `rows = 270123`, `lr = 0.0003`, `acc = 0.876`.\n2. `{rows:,}` định dạng thành `"270,123"`.\n3. `{lr:.1e}` định dạng thành `"3.0e-04"`.\n4. `{acc:.2f}` định dạng thành `"0.88"`.\n5. `{\'cat\':<5}` đệm thêm 2 dấu cách bên phải `"cat"` cho đủ 5 ký tự thành `"cat  "`.\n6. Kết quả in ra: `270,123 | lr=3.0e-04 | acc=0.88 | cat  |`.',
+                        'Với `rows = 270123`, `lr = 0.0003`, `acc = 0.876`: `{rows:,}` thành `"270,123"`, `{lr:.1e}` thành `"3.0e-04"`, `{acc:.2f}` thành `"0.88"`, `{\'cat\':<5}` đệm 2 dấu cách thành `"cat  "`.',
                   exampleFromNotebook:
                         "rows = 270123\nlr = 0.0003\nacc = 0.876\nprint(f\"{rows:,} | lr={lr:.1e} | acc={acc:.2f} | {'cat':<5}|\")",
                   exampleOutput: "270,123 | lr=3.0e-04 | acc=0.88 | cat  |",
                   beginnerGotcha:
-                        "Quên chữ `f` trước dấu nháy kép sẽ khiến Python in nguyên văn chữ `{rows:,}` như chuỗi thường. Dùng `:,` cho biến kiểu `str` thay vì số sẽ gây `ValueError`.",
+                        "Quên chữ `f` ở đầu chuỗi khiến Python in nguyên chữ `{rows:,}`. Dùng `:,` cho biến chuỗi (`str`) thay vì số sẽ báo `ValueError`.",
                   realWorldLink:
                         'Mở khóa `f"{df.shape[0]:,}"` (`income` C5), `f"lr={lr:.1e}"` (`us` C26) và `f"{name:<18}"` (`us` C48).',
             },
@@ -668,16 +720,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "list: Tạo, Chỉ mục (xs[i]), Sửa phần tử & Slicing",
                   signature:
                         "xs = [7.0, 8.5] | xs[0] = 7.5 | xs[-1] | xs[start:stop]",
-                  meaning: "Nếu có 100 điểm số, ta không thể tạo 100 biến `s1, s2, ..., s100`. **`list` (danh sách)** đặt trong ngoặc vuông `[...]` cho phép gom nhiều giá trị có thứ tự vào một biến duy nhất.\n• **Tính khả biến (mutable):** Khác với chuỗi `str` bất biến, `list` cho phép **sửa trực tiếp** phần tử tại vị trí bất kỳ (`scores[0] = 7.5`).\n• **Chỉ mục (indexing):** Giống `str`, đếm từ đầu bắt đầu ở `0` (`xs[0]`), đếm từ cuối dùng số âm (`xs[-1]`).\n• **Cắt lát (slicing) `xs[start:stop]`:** Cắt ra **một `list` mới** từ vị trí `start` đến **trước `stop`** (`xs[1:]` lấy từ vị trí `1` tới hết).",
-                  why: "Lưu trữ và truy cập linh hoạt một dãy nhiều giá trị có thứ tự thay vì tạo hàng chục biến rời rạc.",
+                  meaning:
+                        "• `list` (viết trong `[...]`) gom nhiều giá trị có thứ tự vào một biến; khác với `str`, `list` sửa trực tiếp phần tử tại chỗ được (`scores[0] = 7.5`).\n• Chỉ mục giống `str`: `xs[0]` là phần tử đầu, `xs[-1]` là phần tử cuối.\n• Cắt lát `xs[start:stop]` tạo một `list` mới từ `start` đến trước `stop`.",
+                  why: "Lưu trữ và truy cập linh hoạt nhiều giá trị có thứ tự trong cùng một biến.",
                   dataMechanism:
-                        '1. `scores = [7.0, 8.5, 9.0]` tạo `list` gồm 3 số.\n2. `scores[0] = 7.5` thay thế trực tiếp phần tử đầu thành `7.5` → `scores` thành `[7.5, 8.5, 9.0]`.\n3. `scores[-1]` lấy phần tử cuối là `9.0`; `scores[1:]` cắt thành một list mới `[8.5, 9.0]`.',
+                        '1. `scores = [7.0, 8.5, 9.0]` tạo `list` 3 số.\n2. `scores[0] = 7.5` sửa phần tử đầu thành `[7.5, 8.5, 9.0]`.\n3. `scores[-1]` lấy `9.0`; `scores[1:]` tạo list mới `[8.5, 9.0]`.',
                   exampleFromNotebook:
                         'scores = [7.0, 8.5, 9.0]\nscores[0] = 7.5\nprint("all:", scores, "last:", scores[-1], "slice:", scores[1:])',
                   exampleOutput:
                         "all: [7.5, 8.5, 9.0] last: 9.0 slice: [8.5, 9.0]",
                   beginnerGotcha:
-                        "`[1, 2] * 2` tạo `[1, 2, 1, 2]` (nhân bản nối dài danh sách), không phải nhân từng số với 2! Truy cập `xs[len(xs)]` gây `IndexError` vì danh sách dài `N` chỉ có chỉ mục từ `0` đến `N - 1`.",
+                        "Chỉ mục bắt đầu từ `0`, nên truy cập `xs[len(xs)]` (vượt ngoài `0..N-1`) sẽ báo lỗi `IndexError`.",
                   realWorldLink:
                         "Mở khóa `len(row) >= 7 and row[6]` (`income` C8) và lưu lịch sử điểm số theo từng epoch.",
             },
@@ -712,20 +765,44 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Xóa, Chèn trong List (.pop, .remove, .insert, del) & List 2D (grid[r][c])",
+                  term: "Xóa, Chèn & Tìm trong List (.pop, .remove, .insert, del, in)",
                   signature:
-                        "xs.pop(i) | xs.remove(val) | xs.insert(i, x) | del xs[i] | grid[r][c]",
-                  meaning: "Ngoài thêm phần tử vào cuối với `.append`/`.extend`, ta thường cần chèn hoặc xóa ở vị trí bất kỳ và thao tác bảng lồng nhau:\n• **`xs.pop(i)`:** xóa phần tử tại chỉ mục `i` (bỏ `i` sẽ xóa phần tử cuối) và **trả về giá trị vừa lấy ra**.\n• **`xs.remove(val)`:** tìm và xóa **lần xuất hiện đầu tiên** mang giá trị `val` (trả `None`; báo `ValueError` nếu không có `val`).\n• **`xs.insert(i, x)`:** chèn `x` vào vị trí `i`, đẩy phần còn lại sang phải.\n• **`del xs[i]`** & **`x in xs`:** `del` xóa theo chỉ mục (không trả về giá trị); `in` kiểm tra phần tử có nằm trong `list` không (`True`/`False`).\n• **List 2D (`grid[r][c]`):** một `list` có thể chứa các `list` con làm từng hàng; `grid[r]` lấy hàng `r`, thêm `[c]` lấy ô cột `c`.",
-                  why: "Quản lý danh sách hàng chờ/cấu hình cần xóa đúng mục theo vị trí hoặc giá trị và đọc hiểu bảng dữ liệu lồng nhau.",
+                        "xs.pop(i) | xs.remove(val) | xs.insert(i, x) | del xs[i] | x in xs",
+                  meaning:
+                        "• `xs.pop(i)` xóa phần tử tại vị trí `i` (bỏ `i` xóa cuối) và **trả về giá trị vừa lấy ra**; `del xs[i]` xóa tại vị trí `i` nhưng không trả về.\n• `xs.remove(val)` xóa lần xuất hiện đầu tiên có giá trị `val` (trả `None`, lỗi `ValueError` nếu không thấy).\n• `xs.insert(i, x)` chèn `x` vào vị trí `i`; `x in xs` kiểm tra phần tử có nằm trong `list` không (`True`/`False`).",
+                  why: "Chèn hoặc xóa phần tử theo vị trí/giá trị và kiểm tra nhanh phần tử có mặt trong danh sách.",
                   dataMechanism:
-                        "`xs = [10, 20, 30, 20]`: `xs.pop(1)` rút `20` ở vị trí `1` trả về `popped = 20` (còn `[10, 30, 20]`); `xs.remove(20)` xóa tiếp số `20` đầu tiên còn lại (`[10, 30]`); `xs.insert(1, 99)` chèn vào giữa (`[10, 99, 30]`); `del xs[0]` bỏ `10` thành `[99, 30]`. Với `grid = [[1, 2], [3, 4]]`, `grid[1][0]` lấy hàng `1` (`[3, 4]`) rồi lấy cột `0` là `3`.",
+                        "1. `xs = [10, 20, 30, 20]`: `xs.pop(1)` rút `20` ở vị trí `1` vào `popped` (còn `[10, 30, 20]`).\n2. `xs.remove(20)` xóa tiếp `20` đầu tiên (`[10, 30]`); `xs.insert(1, 99)` chèn vào giữa (`[10, 99, 30]`); `del xs[0]` bỏ `10` thành `[99, 30]`.\n3. `99 in xs` kiểm tra thành `True`.",
                   exampleFromNotebook:
-                        'xs = [10, 20, 30, 20]\npopped = xs.pop(1)\nxs.remove(20)\nxs.insert(1, 99)\ndel xs[0]\ngrid = [[1, 2], [3, 4]]\nprint(popped, xs, 99 in xs, grid[1][0])',
-                  exampleOutput: "20 [99, 30] True 3",
+                        'xs = [10, 20, 30, 20]\npopped = xs.pop(1)\nxs.remove(20)\nxs.insert(1, 99)\ndel xs[0]\nprint(popped, xs, 99 in xs)',
+                  exampleOutput: "20 [99, 30] True",
                   beginnerGotcha:
-                        "Đừng xóa phần tử khỏi `list` ngay bên trong vòng `for x in xs:` đang duyệt chính `xs` đó — các phần tử phía sau bị dồn chỉ số làm vòng `for` nhảy cóc bỏ sót phần tử! Hãy duyệt bản sao `xs.copy()` hoặc dựng list mới.",
+                        "Không xóa phần tử trực tiếp khỏi `xs` bên trong vòng `for x in xs:` vì các phần tử phía sau bị dồn chỉ số làm vòng lặp nhảy cóc; hãy duyệt trên bản sao `xs.copy()`.",
                   realWorldLink:
-                        "Hoàn thiện bộ thao tác `list` chuẩn Python Tutorial và dùng chỉ mục hai chiều tương tự bảng `matrix[r][c]`.",
+                        "Hoàn thiện bộ thao tác chèn, xóa và kiểm tra thành phần chuẩn trên `list`.",
+            },
+            {
+                  id: "u-0-3-1g",
+                  unitCode: "0.3.1g",
+                  stageOrder: 0,
+                  lessonGroup: "0.3",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "List 2D (Danh sách lồng nhau grid[r][c])",
+                  signature: "grid = [[1, 2], [3, 4]] | grid[r][c]",
+                  meaning:
+                        "• Một `list` có thể chứa các `list` con bên trong để biểu diễn bảng nhiều hàng (`grid = [[1, 2], [3, 4]]`).\n• Đọc 2 bước từ trái sang: `grid[r]` lấy hàng thứ `r`, thêm `[c]` (`grid[r][c]`) lấy phần tử cột `c` trong hàng đó.",
+                  why: "Đọc hiểu bảng dữ liệu 2 chiều lồng nhau trước khi làm việc với ma trận NumPy.",
+                  dataMechanism:
+                        "1. `grid = [[1, 2], [3, 4]]`: hàng `0` là `[1, 2]`, hàng `1` là `[3, 4]`.\n2. `grid[1]` lấy `[3, 4]`, rồi `[0]` lấy phần tử đầu là `3`.",
+                  exampleFromNotebook:
+                        "grid = [[1, 2], [3, 4]]\nprint(grid[1], grid[1][0])",
+                  exampleOutput: "[3, 4] 3",
+                  beginnerGotcha:
+                        "Viết nhầm `grid[1, 0]` (dùng dấu phẩy trong 1 cặp ngoặc) gây `TypeError` trên Python `list`; phải viết 2 ngoặc `grid[1][0]`.",
+                  realWorldLink:
+                        "Bước đệm trước khi thao tác bảng `matrix[r, c]` ở NumPy và dữ liệu dạng bảng.",
             },
             {
                   id: "u-0-3-1b",
@@ -738,16 +815,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Sắp xếp danh sách: .sort() vs sorted()",
                   signature:
                         "xs.sort(reverse=True) vs new_xs = sorted(xs, reverse=True)",
-                  meaning: "Khi cần xếp danh sách tăng dần hoặc giảm dần (truyền tùy chọn có tên `reverse=True` để xếp giảm dần), Python có 2 cách với hành vi bộ nhớ trái ngược nhau:\n• **`xs.sort()`:** Sắp xếp **trực tiếp tại chỗ (in-place)** lên chính danh sách `xs` (làm thay đổi thứ tự bên trong `xs`) và **trả về `None`** (để báo hiệu nó đã sửa xong bản gốc chứ không tạo bản mới).\n• **`sorted(xs)`:** Giữ nguyên `xs` ban đầu không đổi và tạo **một `list` mới** đã sắp xếp (hàm này dùng được cho cả chuỗi, tuple, set).",
-                  why: "Chọn đúng giữa tiết kiệm bộ nhớ khi sửa danh sách tại chỗ (`.sort()`) và bảo toàn danh sách gốc khi cần so sánh hoặc dùng lại (`sorted()`).",
+                  meaning:
+                        "• `xs.sort()` sắp xếp **trực tiếp tại chỗ** trên `xs` và **trả về `None`** (truyền `reverse=True` để xếp giảm dần).\n• `sorted(xs)` giữ nguyên `xs` ban đầu và trả về một `list` mới đã sắp xếp (dùng được cho các kiểu dãy như `list`, chuỗi).\n• Nếu muốn sửa gốc để tiết kiệm bộ nhớ dùng `.sort()`, cần giữ bản gốc dùng `sorted()`.",
+                  why: "Chọn đúng giữa sửa tại chỗ (`.sort()`) và tạo bản mới an toàn (`sorted()`).",
                   dataMechanism:
-                        "1. `scores = [0.7, 0.9, 0.5]`.\n2. `ranked = sorted(scores, reverse=True)` → tạo list mới `[0.9, 0.7, 0.5]` gán cho `ranked`; `scores` gốc vẫn là `[0.7, 0.9, 0.5]`.\n3. `ret = scores.sort()` → sắp xếp tăng dần ngay trên `scores` thành `[0.5, 0.7, 0.9]`, còn giá trị trả về `ret` là `None`.",
+                        "1. `scores = [0.7, 0.9, 0.5]`.\n2. `ranked = sorted(scores, reverse=True)` tạo `[0.9, 0.7, 0.5]`, `scores` giữ nguyên.\n3. `ret = scores.sort()` đổi `scores` thành `[0.5, 0.7, 0.9]` và trả `ret = None`.",
                   exampleFromNotebook:
                         'scores = [0.7, 0.9, 0.5]\nranked = sorted(scores, reverse=True)\nprint("orig:", scores, "ranked:", ranked)\nret = scores.sort()\nprint("after .sort():", scores, "return:", ret)',
                   exampleOutput:
                         "orig: [0.7, 0.9, 0.5] ranked: [0.9, 0.7, 0.5]\nafter .sort(): [0.5, 0.7, 0.9] return: None",
                   beginnerGotcha:
-                        "Viết `a = a.sort()` là lỗi kinh điển: `.sort()` sửa xong rồi trả về `None`, phép gán `a = None` sẽ xóa mất tham chiếu tới danh sách và biến `a` thành `None`!",
+                        "Viết `a = a.sort()` sẽ gán `None` vào `a` và làm mất toàn bộ danh sách!",
                   realWorldLink:
                         "Mở khóa `confused_pairs.sort(reverse=True)` (`us` C45) và chuẩn bị cho `sorted(..., key=...)` ở GĐ 1.",
             },
@@ -850,15 +928,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   term: "enumerate & zip trong vòng lặp",
                   signature: "enumerate(xs, start=1) | zip(list_a, list_b)",
-                  meaning: "Khi dùng `for x in xs:`, ta có giá trị `x` nhưng lại thiếu số thứ tự; hoặc khi cần duyệt cùng lúc 2 danh sách song song, viết `for i in range(len(a)):` rất rườm rà và dễ lệch chỉ số.\n• **`enumerate(xs, start=1)`:** Tự động gắn số thứ tự (mặc định từ `0`, hoặc truyền `start=1`) đi kèm từng phần tử của `xs`, sinh ra từng cặp `tuple` `(số_thứ_tự, phần_tử)`.\n• **`zip(list_a, list_b)`:** Ghép từng cặp `tuple` các phần tử nằm cùng vị trí từ nhiều danh sách song song (`(a[0], b[0])`, `(a[1], b[1])`...).\n• **Kết hợp Unpacking trong `for`:** Áp dụng unpacking vừa học ở bài `0.3.2b`, viết `for idx, lr in enumerate(...)` để tách thẳng 2 giá trị của mỗi cặp vào 2 biến `idx` và `lr`.",
-                  why: "Loại bỏ biến đếm `idx += 1` thủ công và duyệt song song nhiều danh sách gọn gàng, an toàn.",
+                  meaning:
+                        "• `enumerate(xs, start=1)` gắn số thứ tự (mặc định từ `0`, hoặc truyền `start=1`) cho từng phần tử thành cặp `(số_thứ_tự, phần_tử)`.\n• `zip(list_a, list_b)` ghép từng cặp phần tử cùng vị trí từ nhiều danh sách (`(a[0], b[0])`, `(a[1], b[1])`, dừng theo danh sách ngắn hơn).\n• Kết quả trả về từ `enumerate` và `zip` chỉ duyệt được **đúng 1 lượt** (duyệt hết sẽ cạn rỗng; cần giữ lại để duyệt nhiều lần phải bọc `list(...)`).",
+                  why: "Loại bỏ biến đếm thủ công và duyệt song song nhiều danh sách gọn gàng cùng unpacking.",
                   dataMechanism:
-                        '1. `lrs = [1e-3, 3e-4]` (`1e-3` là ký hiệu khoa học của số thực `0.001`, `3e-4` là `0.0003`).\n2. `enumerate(lrs, start=1)` sinh cặp `(1, 0.001)` rồi `(2, 0.0003)` và giải nén vào `idx, lr` → in `1 0.001` và `2 0.0003`.\n3. `zip(["A", "B"], [82, 87])` ghép thành `("A", 82)` và `("B", 87)` và giải nén vào `name, score` → in `A 82` và `B 87`.',
+                        '1. `lrs = [0.1, 0.01]`: `enumerate(lrs, start=1)` sinh `(1, 0.1)` và `(2, 0.01)` rồi giải nén vào `idx, lr`.\n2. `zip(["A", "B"], [82, 87])` ghép `("A", 82)` và `("B", 87)` rồi giải nén vào `name, score`.',
                   exampleFromNotebook:
-                        'lrs = [1e-3, 3e-4]\nfor idx, lr in enumerate(lrs, start=1):\n    print(idx, lr)\nfor name, score in zip(["A", "B"], [82, 87]):\n    print(name, score)',
-                  exampleOutput: "1 0.001\n2 0.0003\nA 82\nB 87",
+                        'lrs = [0.1, 0.01]\nfor idx, lr in enumerate(lrs, start=1):\n    print(idx, lr)\nfor name, score in zip(["A", "B"], [82, 87]):\n    print(name, score)',
+                  exampleOutput: "1 0.1\n2 0.01\nA 82\nB 87",
                   beginnerGotcha:
-                        "Đối tượng do `enumerate` và `zip` trả về hoạt động như băng cassette chạy một chiều — chỉ **duyệt được đúng 1 lượt**: duyệt xong lần 1 thì lần 2 sẽ cạn rỗng (muốn giữ lại dùng nhiều lần phải bọc `list(...)`). Mặc định `zip` dừng theo danh sách ngắn hơn.",
+                        "Duyệt xong một lần (hoặc gọi `list(pairs)` xong) thì lần duyệt thứ hai sẽ rỗng `[]`; muốn giữ lại nhiều lần hãy lưu vào `list(...)`.",
                   realWorldLink:
                         "Mở khóa `enumerate(group_order, start=1)` (`income` C18), `enumerate(tuning_lrs, 1)` (`us` C28), `zip(bars, f1_scores)` (`us` C40) và `zip(x, y)` (`us` C45).",
             },
@@ -998,7 +1077,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'x = 10\ny = x\ny += 1\na = [1, 2]\nb = a\nb.append(3)\nprint("immutable:", x, y, x is y)\nprint("mutable a:", a, "b:", b, "same:", a is b)',
                   exampleOutput: "immutable: 10 11 False\nmutable a: [1, 2, 3] b: [1, 2, 3] same: True",
                   beginnerGotcha:
-                        "Khi học sang Hàm (`0.4`), truyền một `list` hoặc `dict` vào hàm rồi gọi `.append()` (thêm) hoặc `.pop()` (lấy và xóa phần tử) bên trong hàm cũng sẽ sửa thẳng đối tượng gốc bên ngoài!",
+                        "Viết `b = a` rồi sửa `b[0] = 99` sẽ làm đổi cả `a[0]` vì chung vùng nhớ; phép `b += [3]` trên `list` cũng sửa trực tiếp tại chỗ chứ không tạo list mới.",
                   realWorldLink:
                         "Giải thích bản chất tham chiếu trước khi làm việc với bản sao bảng dữ liệu (`income` C6, C7).",
             },
@@ -1561,6 +1640,22 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         '`"25"` nằm trong ngoặc kép nên là `str` (không phải `int`), `0.5` là `float`, `False` là `bool`, và `None` là giá trị rỗng `NoneType`.',
             },
             {
+                  id: "q-0-1-1b-cast",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-1b"],
+                  assesses: ["u-0-1-1b"],
+                  prompt: "Kết quả in ra của 3 phép ép kiểu `int`, `float` và `str` dưới đây là gì?",
+                  codeSnippet:
+                        'a = int(3.9)\nb = float("2.5")\nc = str(7)\nprint(a, b, c)',
+                  options: ["3 2.5 7", "4 2.5 7", "3 2 7", "4 2 7"],
+                  correctIndex: 0,
+                  explanation:
+                        '`int(3.9)` cắt bỏ phần thập phân thành `3`, `float("2.5")` đổi chuỗi thành số thực `2.5`, và `str(7)` đổi số thành chuỗi `"7"` khi `print` in ra chữ `7`.',
+            },
+            {
                   id: "q-0-1-1-a",
                   notebookId: "general",
                   difficulty: "basic",
@@ -1588,8 +1683,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "spot_bug",
-                  prerequisites: ["u-0-1-1f"],
-                  assesses: ["u-0-1-1f"],
+                  prerequisites: ["u-0-1-3d"],
+                  assesses: ["u-0-1-3d"],
                   prompt: "Đoạn code khởi tạo mốc tìm giá trị mất mát thấp nhất dưới đây có lỗi logic ở đâu?",
                   codeSnippet:
                         "best_loss = 0.0\ncurrent_loss = 0.25\nis_better = current_loss < best_loss\nprint(is_better)",
@@ -1609,14 +1704,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "trace",
-                  prerequisites: ["u-0-1-1c", "u-0-1-1b"],
+                  prerequisites: ["u-0-1-1c"],
                   assesses: ["u-0-1-1c"],
-                  prompt: 'Nếu người dùng gõ `5` rồi nhấn Enter cho lời gọi `input()`, đoạn code sau in ra gì?',
-                  codeSnippet: 'a = input("So 1: ")\nb = input("So 2: ")\nprint(a + b)',
-                  options: ["10", "55", "5 5", "TypeError"],
-                  correctIndex: 1,
+                  prompt: 'Nếu người dùng gõ `20` rồi nhấn Enter cho lời gọi `input()`, đoạn code sau cho kết quả gì?',
+                  codeSnippet: 'age = input("Tuoi: ")\nprint(age + 1)',
+                  options: ["21", "201", "TypeError", "ValueError"],
+                  correctIndex: 2,
                   explanation:
-                        '`input()` luôn trả về chuỗi `str`, nên `a` và `b` đều là `"5"`; phép `+` trên hai chuỗi sẽ ghép thành `"55"` thay vì cộng số ra `10` (muốn ra `10` phải viết `int(a) + int(b)`).',
+                        '`input()` luôn trả về chuỗi `str` (`"20"`), nên viết `age + 1` là cộng chữ với số và báo `TypeError` (muốn cộng phải ép `int(age) + 1`).',
             },
             {
                   id: "q-0-1-2-a",
@@ -1634,14 +1729,29 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'Python dùng banker\'s rounding đưa `.5` về số chẵn gần nhất nên `round(2.5)` ra `2` (không phải `3` như làm tròn thông thường), `round(3.5)` ra `4`, và `"Data"` có 4 ký tự.',
             },
             {
+                  id: "q-0-1-3e-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-3e"],
+                  assesses: ["u-0-1-3e"],
+                  prompt: "Đoạn code kiểm tra các phép so sánh dưới đây in ra kết quả nào?",
+                  codeSnippet: "print(5 != 6, 10 <= 10, 4 > 9)",
+                  options: ["True True False", "False True False", "True False True", "True False False"],
+                  correctIndex: 0,
+                  explanation:
+                        "`5 != 6` là `True` (khác nhau), `10 <= 10` là `True` (nhỏ hơn hoặc bằng), và `4 > 9` là `False`.",
+            },
+            {
                   id: "q-0-1-3-a",
                   notebookId: "income_prediction",
                   cellIndex: 19,
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "trace",
-                  prerequisites: ["u-0-1-3"],
-                  assesses: ["u-0-1-3"],
+                  prerequisites: ["u-0-1-3", "u-0-1-3e"],
+                  assesses: ["u-0-1-3", "u-0-1-3e"],
                   prompt: "Giá trị của `group_key` và `has_decimal` sau khi chạy là bao nhiêu?",
                   codeSnippet:
                         "raw_code = 2105\ngroup_key = raw_code // 100\nhas_decimal = (24.0 % 1) != 0\nprint(group_key, has_decimal)",
@@ -2301,6 +2411,21 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "`abs(-3)` bỏ dấu âm thành `3` (không phải `-3`), `min(-3, 7, 2)` chọn `-3`, `max(-3, 7, 2)` chọn `7`, và `round(3.456, 1)` làm tròn 1 chữ số thập phân thành `3.5` (không phải `3.4`).",
             },
             {
+                  id: "q-0-3-1g-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1g"],
+                  assesses: ["u-0-3-1g"],
+                  prompt: "Đoạn code truy cập list 2 chiều dưới đây in ra số nào?",
+                  codeSnippet: "grid = [[10, 20], [30, 40]]\nprint(grid[1][0])",
+                  options: ["`10`", "`20`", "`30`", "`40`"],
+                  correctIndex: 2,
+                  explanation:
+                        "`grid[1]` lấy hàng thứ hai `[30, 40]`, rồi `[0]` lấy phần tử đầu tiên của hàng đó là `30`.",
+            },
+            {
                   id: "q-0-3-1-c",
                   notebookId: "general",
                   difficulty: "basic",
@@ -2375,11 +2500,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-2"],
                   assesses: ["u-0-1-2"],
                   prompt: "Đoạn code dưới đây in ra kết quả nào?",
-                  codeSnippet: 'x = 3.5\nprint(isinstance(x, (int, float)), type(x) is int)',
-                  options: ["`False True`", "`True False`", "`True True`", "`False False`"],
+                  codeSnippet: 'x = 3.5\nprint(isinstance(x, float), isinstance(x, int), type(x))',
+                  options: [
+                        "`False True <class 'float'>`",
+                        "`True False <class 'float'>`",
+                        "`True False <class 'int'>`",
+                        "`False False <class 'float'>`",
+                  ],
                   correctIndex: 1,
                   explanation:
-                        "`x = 3.5` là kiểu `float`: thuộc bộ kiểu `(int, float)` nên `isinstance` trả `True`, còn `type(x) is int` là `False`.",
+                        "`x = 3.5` là số thực (`float`), nên `isinstance(x, float)` trả `True`, `isinstance(x, int)` trả `False`, còn `type(x)` là `<class 'float'>`.",
             },
             {
                   id: "q-0-1-2c-a",
@@ -2593,8 +2723,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "concept",
-                  prerequisites: ["u-0-1-1f"],
-                  assesses: ["u-0-1-1f"],
+                  prerequisites: ["u-0-1-3d"],
+                  assesses: ["u-0-1-3d"],
                   prompt: "Khởi tạo mốc mất mát ban đầu bằng giá trị dương vô cực trước vòng lặp theo dõi mô hình tốt nhất:",
                   codeTemplate: "best_val_loss = float(___BLANK___)",
                   answer: '"inf"',

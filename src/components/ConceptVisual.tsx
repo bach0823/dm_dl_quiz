@@ -46,62 +46,85 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
         </span>
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
           <span className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold text-slate-800">
-            Đầu vào: x = 5
+            Đầu vào: n = 5
           </span>
           <span className="text-indigo-500">→</span>
           <span className="rounded-lg border border-blue-300 bg-blue-600 px-3 py-1.5 font-bold text-white">
-            add_one(x)
+            double(n)
           </span>
           <span className="text-indigo-500">→</span>
           <span className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 font-bold text-emerald-900">
-            return 6 → gán vào result
+            return 10 → gán vào a
           </span>
         </div>
       </div>
     );
   }
 
-  if (
-    cardId === 'u-0-3-1' ||
-    cardId === 'u-0-1-4' ||
-    cardId === 'fc-z00-list-index' ||
-    cardId === 'fc-z0-slice1d'
-  ) {
-    const isSlice = cardId === 'u-0-1-4' || cardId === 'fc-z0-slice1d';
-    const items = ['10', '20', '30', '40', '50'];
+  if (cardId === 'u-0-1-4' || cardId === 'fc-z0-slice1d') {
+    const chars = ['E', 'N', 'G', '-', '0', '4', '2'];
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
-          {isSlice
-            ? 'Hình dung: items[1:4] lấy từ vị trí 1 và DỪNG TRƯỚC vị trí 4'
-            : 'Hình dung: Vị trí (index) đếm từ 0 ở đầu, hoặc -1 từ cuối'}
+          Hình dung: code[0:3] lấy từ vị trí 0 và DỪNG TRƯỚC vị trí 3
         </span>
         <div className="overflow-x-auto pb-1">
-          <div className="inline-grid grid-cols-5 gap-1.5 text-center font-mono text-xs">
-            {items.map((val, idx) => {
-              const highlighted = isSlice ? idx >= 1 && idx < 4 : idx === 0 || idx === 4;
+          <div className="inline-grid grid-cols-7 gap-1.5 text-center font-mono text-xs">
+            {chars.map((ch, idx) => {
+              const highlighted = idx < 3;
               return (
                 <div key={idx} className="flex flex-col items-center">
                   <span className="text-[10px] font-bold text-blue-700">[{idx}]</span>
                   <div
-                    className={`my-0.5 flex h-9 w-12 items-center justify-center rounded-lg border font-bold ${
+                    className={`my-0.5 flex h-9 w-10 items-center justify-center rounded-lg border font-bold ${
                       highlighted
                         ? 'border-blue-500 bg-blue-600 text-white'
                         : 'border-slate-300 bg-white text-slate-700'
                     }`}
                   >
-                    {val}
+                    {ch}
                   </div>
-                  <span className="text-[10px] text-slate-500">[{idx - items.length}]</span>
+                  <span className="text-[10px] text-slate-500">[{idx - chars.length}]</span>
                 </div>
               );
             })}
           </div>
         </div>
         <p className="mt-1.5 text-xs text-slate-600">
-          {isSlice
-            ? 'Ô xanh là items[1:4] = [20, 30, 40] (lấy ô 1, 2, 3 — không lấy ô 4).'
-            : 'items[0] = 10 (đầu tiên) · items[-1] = 50 (cuối cùng).'}
+          Ô xanh là code[0:3] = &quot;ENG&quot; (lấy vị trí 0, 1, 2 — không lấy vị trí 3 là &quot;-&quot;).
+        </p>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-0-3-1' || cardId === 'fc-z00-list-index') {
+    const scores = ['7.5', '8.5', '9.0'];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Chỉ mục list đếm từ 0 ở đầu, hoặc -1 từ cuối
+        </span>
+        <div className="overflow-x-auto pb-1">
+          <div className="inline-grid grid-cols-3 gap-2 text-center font-mono text-xs">
+            {scores.map((val, idx) => (
+              <div key={idx} className="flex flex-col items-center">
+                <span className="text-[10px] font-bold text-blue-700">[{idx}]</span>
+                <div
+                  className={`my-0.5 flex h-9 w-14 items-center justify-center rounded-lg border font-bold ${
+                    idx === 0 || idx === 2
+                      ? 'border-blue-500 bg-blue-600 text-white'
+                      : 'border-slate-300 bg-white text-slate-700'
+                  }`}
+                >
+                  {val}
+                </div>
+                <span className="text-[10px] text-slate-500">[{idx - scores.length}]</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <p className="mt-1.5 text-xs text-slate-600">
+          scores[0] = 7.5 (đầu tiên) · scores[-1] = 9.0 (cuối cùng).
         </p>
       </div>
     );
@@ -181,16 +204,15 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
 
   if (cardId === 'u-0-3-4' || cardId === 'fc-pyi-dict-methods') {
     const pairs = [
-      { k: '"dog"', v: '0' },
-      { k: '"cat"', v: '1' },
-      { k: '"bird"', v: '2' },
+      { k: '1', v: '"Male"' },
+      { k: '2', v: '"Female"' },
     ];
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
-          Hình dung: dict tra theo tên khóa (key → value), không theo số 0, 1, 2
+          Hình dung: dict_values[&quot;SEX&quot;] tra theo khóa (key → value)
         </span>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {pairs.map((p) => (
             <div key={p.k} className="flex items-center justify-between rounded-xl border border-indigo-200 bg-white px-3 py-2 font-mono text-xs">
               <span className="font-bold text-indigo-700">{p.k}</span>
@@ -207,20 +229,20 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
-          Hình dung: 3 phép toán trên A = {'{1, 2, 3}'} và B = {'{3, 4}'}
+          Hình dung: actual = {'{11, 21, 99}'} và known = {'{11, 21}'}
         </span>
         <div className="grid grid-cols-1 gap-2 font-mono text-xs sm:grid-cols-3">
           <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
-            <div className="font-bold text-blue-700">A | B (Hợp)</div>
-            <div className="mt-1 text-slate-700">{'{1, 2, 3, 4}'}</div>
+            <div className="font-bold text-blue-700">actual - known (Hiệu)</div>
+            <div className="mt-1 text-slate-700">{'{99}'}</div>
           </div>
           <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
-            <div className="font-bold text-emerald-700">A &amp; B (Giao)</div>
-            <div className="mt-1 text-slate-700">{'{3}'}</div>
+            <div className="font-bold text-emerald-700">actual &amp; known (Giao)</div>
+            <div className="mt-1 text-slate-700">{'{11, 21}'}</div>
           </div>
           <div className="rounded-xl border border-indigo-200 bg-white p-2.5">
-            <div className="font-bold text-rose-700">A - B (Hiệu)</div>
-            <div className="mt-1 text-slate-700">{'{1, 2}'}</div>
+            <div className="font-bold text-rose-700">actual | known (Hợp)</div>
+            <div className="mt-1 text-slate-700">{'{11, 21, 99}'}</div>
           </div>
         </div>
       </div>
