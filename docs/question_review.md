@@ -151,3 +151,40 @@ Blind audit artifacts: `scripts/blind_stage1_question_audit.mjs` exports prompts
 Executed-code check reused `scripts/run_stage1_question_snippets.mjs`: 43 MCQ snippets, 34 completed fill-blank templates and all 4 correct-order reorders were run. The MCQs without standalone snippets were reviewed manually (30 IDs; runner lists them on output). `fb-1-3-6` is the one template that could not complete: this environment lacks `pytest` (`ModuleNotFoundError`); the intended expression was not replaced with a fake implementation. Integrity verification separately passed the six CodePractice tasks (16/16 cases).
 
 Final checks: `npm run build` passed (Vite's existing >500 kB chunk advisory remains); `node scripts/audit_learner_first.mjs --strict` passed with `forwardRefs=0`, `contentQualityIssues=0`, and the existing 98-card title-to-content review queue; Stage 1 integrity passed with 63/63 Python card examples and 16/16 CodePractice cases; `node scripts/audit_stage1_question_coverage.mjs` found no tier/coverage or fill-blank gaps and no card-based lesson with more than five trailing questions. The 1.9 module quiz has 13 trailing steps and is cardless by design. `git diff --check` passed (only Git's LF-to-CRLF working-copy warnings). M-S1-01 through M-S1-05 already reference the retained IDs and assessed cards, so their coverage mapping did not change.
+
+## Stage 2 — NumPy question review (2026-12-23)
+
+### Counts and changes
+
+The baseline was recorded at HEAD `6abab900c94b47f8a301eff4d7752f68b923530c`. Counts changed from 46 MCQs, 24 fill blanks, 3 reorders and 0 CodePractice questions (73 total) to 65 MCQs, 28 fill blanks, 3 reorders and 0 CodePractice questions (96 total). No question was deleted, and no Stage 2 CodePractice or UI data was added or changed.
+
+Fourteen retained MCQ IDs were revised: `q-2-1-2-a`, `q-2-1-3-a`, `q-2-1-4-a`, `q-2-2-3-a`, `q-2-3-4-a`, `q-2-4-4-a`, `q-2-4-5-a`, `q-2-4-4-b`, `q-2-1-2-b`, `q-2-1-4-b`, `q-2-4-4b-b`, `q-2-1-2-c`, `q-2-1-1-list-array` and `q-2-1-4d-float16`. The change to `q-2-2-3-a` is an additional direct `assesses` link to the View/Copy card it already tests; the other revisions retain their IDs and tested distinction. New IDs: `q-2-1-1-add`, `q-2-1-1b-sample-shape`, `q-2-1-2-full`, `q-2-1-3-rng-state`, `q-2-1-3b-reset`, `q-2-1-4-nep50`, `q-2-1-4d-precision`, `q-2-1-4c-round-negative`, `q-2-2-1-ambiguous-reshape`, `q-2-2-1e-batch-transpose`, `q-2-2-1f-keep-batch`, `q-2-2-2d-rows`, `q-2-3-1-negative-floor`, `q-2-3-1c-abs-exp`, `q-2-4-0-extremes`, `q-2-3-3b-empty`, `q-2-4-2b-clip-copy`, `q-2-4-3a-batch`, `q-2-4-4-inf`, `fb-2-2-3c-index`, `fb-2-2-3e-filter`, `fb-2-4-2d-counts` and `fb-2-4-4e-log1p`. No IDs were removed.
+
+The only card edit is `u-2-4-4`: its main meaning now explicitly says `nan == nan` is `False`, so the retained equality-vs-`np.isnan` question does not depend on the gotcha text. No other card needed a content change. Static direct-assessment audit: no core card remains below two questions and no later card is without a question. The 23 new question IDs were added to the relevant `M-S2-01` through `M-S2-04` rows in `docs/curriculum_coverage_matrix.md`; `M-S2-05` is unchanged.
+
+### Question and code review
+
+The revised/new questions were checked against the main card material; advanced notes were not used to justify core answers. New prompts cover mixed-dtype inference, batch-axis interpretation, choosing the correct initializer, generator state/reseeding, narrow integer overflow, reduced-precision loss, negative half rounding, ambiguous reshape, moving selected axes, squeezing one axis, stack axis placement, negative floor division, chained ufunc use, global reductions, empty-array truthiness, clip copy behavior, per-row argmax and distinguishing `nan` from `inf`. New values and contexts were used rather than simply replaying the card examples. Distractors target plausible mistakes and questions asking for a repair do not state the repair in the prompt.
+
+Committed runner: `node scripts/run_stage2_question_snippets.mjs`. It executes standalone MCQ snippets, prompt-derived inline-code fixtures for MCQs without `codeSnippet`, every fill-blank template populated from its declared answer slots, all correct and accepted reorder orders, and all six variants each of `var-py-axis` and `var-py-argsort`. The inline `np.memmap` cases use small temporary fixtures; the 40 GB performance scenario in `q-2-4-5-a` was not benchmarked at that size. `q-2-3-3-a` intentionally raises `ValueError`; `q-2-4-4-a` returns a NaN array and emits NumPy's expected invalid-division `RuntimeWarning`. The unique-unpack, split and singular-matrix error cases are caught and checked in their inline fixtures. All other question executions completed without an uncaught exception.
+
+All 27 MCQs without a standalone `codeSnippet` were given a prompt-derived executable fixture and run. Their IDs are listed in the runner output. The fixtures for `q-2-1-5-b` and `q-2-4-5-a` use small temporary memory-mapped files, so they check the API/setup but do not demonstrate actual 40 GB paging performance. All 28 fill-blank templates matched their answer-slot count; no blank was supplied by the template. The two accepted orders for `r-2-4-4b` both executed.
+
+### Interleaving review
+
+Measured by `buildRoadmapStages()` and counting quiz steps after the final card or walkthrough in each Stage 2 lesson. Card-based lessons have at most four trailing questions (2.3, 2.4 and 2.4b). The only lesson above five is the existing cardless module quiz `2.9` with 13 questions; as with the Stage 1 module quiz, it is intentionally a question-only block.
+
+### Validation
+
+- `node scripts/run_stage2_question_snippets.mjs` — PASS: 38 standalone MCQ snippets, 27 prompt-derived inline MCQ fixtures, 28 completed fill-blank templates, 4 correct/accepted reorder orders, and 12 parameterized variants executed. `q-2-3-3-a` raises its expected `ValueError`; `q-2-4-4-a` emits NumPy's expected invalid-division `RuntimeWarning`. The runner completed, and no other snippet had an uncaught exception. Direct-assessment counts: no core card below two questions and no later card without a question.
+- `npm run build` — PASS (`tsc -b` and Vite production build); Vite reports the existing >500 kB chunk-size advisory.
+- `node scripts/audit_learner_first.mjs --strict` — PASS; `contentQualityIssues=0`, `duplicateIds=0`, and `coverageMatrixErrors=0`. It still reports the general title-to-content review queue; Stage 2 entries include `u-2-4-3` (example token `K`), `u-2-4-4d` (meaning token `inf`), and `u-2-4-5` (example token `RAM`). These are non-blocking card-review signals left unchanged because this task is question-only.
+- `node scripts/verify_curriculum_integrity.mjs --require-tier-stages=2 --require-clean-stages=2 --require-assesses-stages=2 --py-stages=2` — PASS; Stage 2 Python examples `52/52`, skipped `0`, failures `0`; no duplicate, reference, roadmap/tier/unlock errors. CodePractice tests: `0/0` (Stage 2 has none).
+- `git diff --check` — PASS (no whitespace errors).
+
+Interleaving was measured from `buildRoadmapStages()` (which calls `buildInterleavedSteps`) after the final card/walkthrough. Card-based lessons have at most four trailing quiz steps. The only lesson above five is the existing cardless module quiz `2.9`, with 13 trailing questions; this intentional question-only block is unchanged.
+
+### Not done / uncertainty
+
+- No 40 GB file or constrained-RAM benchmark was created; `np.memmap` behavior was executed against small temporary files only.
+- No browser-based learner interaction or real-learner study was performed; execution confirms runtime behavior, not learner comprehension.
