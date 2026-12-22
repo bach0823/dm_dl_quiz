@@ -34,7 +34,7 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "Sóng âm số 1D, Sample Rate (Nyquist) & librosa.load(..., mono=True)",
                   signature:
                         "wav, sr = librosa.load(path, sr=22050, mono=True)",
-                  meaning: "Âm thanh thực tế là dao động áp suất không khí liên tục; micro lấy mẫu đều đặn theo thời gian thành một **mảng 1D số thực** gọi là **waveform**. **Sample Rate (`sr`, Hz)** là số mẫu mỗi giây; theo định lý **Nyquist**, một chu kỳ sóng cần ít nhất **2 điểm đo** nên tần số tối đa không bị gập tần số sai lệch (**aliasing**) phải nhỏ hơn **`sr / 2`** (`11025.0` Hz khi `sr=22050`).\nKhi nạp file bằng **`librosa.load(path, sr=22050, mono=True)`**: `mono=True` gộp các kênh stereo về 1D `(samples,)`, còn **`mono=False`** giữ 2D `(channels, samples)`; `sr=22050` đồng bộ tốc độ lấy mẫu (cũng có thể đổi bằng **`librosa.resample(wav, orig_sr=44100, target_sr=22050)`**).",
+                  meaning: "Âm thanh thực tế là dao động áp suất không khí liên tục; micro lấy mẫu đều đặn theo thời gian thành một **mảng 1D số thực** (**waveform**).\n- **Sample Rate (`sr`, Hz):** số mẫu mỗi giây; theo định lý **Nyquist**, tần số tối đa không bị gập sai lệch (**aliasing**) phải nhỏ hơn **`sr / 2`** (`11025.0` Hz khi `sr=22050`).\n- **`librosa.load(path, sr=22050, mono=True)`:** nạp tệp, đồng bộ tốc độ lấy mẫu `sr=22050` (hoặc dùng `librosa.resample(wav, orig_sr=..., target_sr=...)` nếu đã nạp sẵn mảng) và gộp kênh về 1D (`mono=False` giữ 2D).",
                   why: "Khi dữ liệu trộn nhiều tệp thu ở tốc độ lấy mẫu (`16000`, `44100`, `48000` Hz) và số kênh khác nhau, không đồng bộ `sr` và `mono=True` sẽ làm cùng 1 giây âm thanh có số mẫu và số chiều lệch nhau.",
                   dataMechanism:
                         "Trong ví dụ: tạo WAV stereo 2 giây (`88200` mẫu ở `44100` Hz) trong RAM qua `io.BytesIO`, `librosa.load(..., sr=22050, mono=True)` đọc lại thành `(wav, 22050)` với `wav.shape == (44100,)`. Ở `sr=8` Hz (Nyquist = `4` Hz), sóng `5` Hz bị gập pha trùng với `-3` Hz.",
@@ -45,7 +45,7 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "1) Truyền `sr=None` khiến Librosa giữ tốc độ lấy mẫu gốc từng tệp, làm sai lệch trục thời gian giữa các mẫu. 2) `librosa.load(...)` trả về **tuple `(wav, sr)`**; nếu quên giải nén mà viết `wav = librosa.load(...)` thì `wav` là tuple chứ không phải mảng NumPy.",
                   advancedNote:
-                        "Về kỹ thuật I/O: `librosa.load` ưu tiên backend **`soundfile`** (nhanh, chuẩn cho `.wav`/`.flac`) trước khi fallback sang **`audioread`** cho định dạng nén như `.mp3`.",
+                        "Nếu đã nạp sẵn mảng `wav` trong RAM và chỉ muốn đổi sample rate, dùng **`librosa.resample(wav, orig_sr=44100, target_sr=22050)`**. Về kỹ thuật I/O: `librosa.load` ưu tiên backend **`soundfile`** (nhanh, chuẩn cho `.wav`/`.flac`) trước khi fallback sang **`audioread`** cho định dạng nén như `.mp3`.",
                   realWorldLink:
                         "Mở khóa phần nạp tệp trong `load_and_preprocess_waveform` (`us` C9).",
             },
@@ -176,7 +176,7 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "MFCC & Tổng hợp Vector 1D (mean/std) cho ML cổ điển",
                   signature:
                         "mfcc = librosa.feature.mfcc(y=wav, sr=22050, n_mfcc=40) | np.concatenate([mfcc.mean(axis=1), mfcc.std(axis=1)])",
-                  meaning: "Các mô hình ML cổ điển (`SVC`, `RandomForest`) nhận vector 1D thay vì ảnh 2D `(128, 173)`. **MFCC** (Mel-Frequency Cepstral Coefficients) dùng biến đổi **DCT** trên phổ Log-Mel để nén năng lượng âm sắc vào **`n_mfcc=40` hệ số bậc thấp** đầu tiên, tạo ma trận `(40, 173)` (`axis=0` là hệ số, `axis=1` là khung thời gian). Sau đó lấy `mfcc.mean(axis=1)` và `mfcc.std(axis=1)` rồi `np.concatenate` thành 1 vector cố định `(80,)` cho cả đoạn âm. Ngoài ra có thể ghép thêm **`librosa.feature.zero_crossing_rate`** (tần suất đổi dấu sóng).",
+                  meaning: "Các mô hình ML cổ điển (`SVC`, `RandomForest`) nhận vector 1D thay vì ảnh 2D `(128, 173)`:\n- **MFCC (`librosa.feature.mfcc`):** nén năng lượng phổ Log-Mel qua DCT thành `n_mfcc=40` hệ số âm sắc theo từng khung (`(40, 173)`).\n- **Tổng hợp 1D:** lấy `mfcc.mean(axis=1)` và `mfcc.std(axis=1)` rồi nối thành vector `(80,)` (có thể ghép thêm `librosa.feature.zero_crossing_rate` đo tần suất đổi dấu sóng).",
                   why: "Tạo đầu vào vector 1D gọn nhẹ `(80,)` cho baseline ML cổ điển (`SVC`, `RandomForest`) để đối chiếu hiệu năng với 2D CNN.",
                   dataMechanism:
                         "`wav` → Log-Mel → DCT nén phần lớn độ lớn vào các hệ số thấp (`[:5]` trung bình `110.9` vs `[35:]` chỉ `10.2`), lấy 40 hàng `(40, 173)` → `mean(axis=1)` `(40,)` & `std(axis=1)` `(40,)` → `np.concatenate` thành `(80,)`.",
@@ -187,7 +187,7 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         "Lấy `mean(axis=0)` thay vì `mean(axis=1)` sẽ gộp nhầm 40 hệ số và giữ lại trục thời gian `(173,)`, làm sai hoàn toàn ý nghĩa đặc trưng âm sắc.",
                   advancedNote:
-                        "Các hệ số bậc thấp của DCT mô tả đường bao mượt của âm sắc (giúp phân biệt tiếng sủa với tiếng còi), còn hệ số bậc cao chứa dao động mảnh ít quan trọng bị cắt bỏ. Hai đặc trưng 1D hay đi kèm `zero_crossing_rate` là **`spectral_centroid`** (tâm sáng phổ tần số) và **`rms`** (biên độ năng lượng khung).",
+                        "Các hệ số bậc thấp của DCT mô tả đường bao mượt của âm sắc (giúp phân biệt tiếng sủa với tiếng còi), còn hệ số bậc cao chứa dao động mảnh ít quan trọng bị cắt bỏ. Có thể ghép thêm đặc trưng 1D khác như `librosa.feature.zero_crossing_rate`, `spectral_centroid` (tâm sáng phổ) và `rms` (năng lượng khung).",
                   realWorldLink:
                         "Mở khóa `extract_mfcc_features` cho baseline ML (`us` C19).",
             },
