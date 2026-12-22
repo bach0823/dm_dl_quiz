@@ -35,6 +35,39 @@ Tài liệu ghi nhận các quyết định ít thay đổi nhất trong quá tr
 - `ConceptVisual.tsx` (`u-8-1-4` vs `u-8-1-4b`): Tách minh họa chu trình 5 bước Optimizer (`zero_grad → model → loss → backward → step`) sang đúng thẻ `u-8-1-4b`, còn `u-8-1-4` hiển thị luồng Autograd 1 biến (`w → loss → backward → w.grad → no_grad → w.grad.zero_()`).
 - Làm gọn `u-8-1-4` và `u-8-1-6` thành các gạch đầu dòng ngắn gọn và thay ký hiệu LaTeX `$...$` ở `u-8-1-3`, `q-8-1-2d-a`, `fb-8-1-2d` bằng ký tự đọc trực tiếp.
 
+- u-8-1-1 | sửa | Bỏ ví dụ XOR chưa được dạy; làm rõ giới hạn của một đường phân chia.
+- u-8-1-2 | sửa | Định nghĩa batch/dtype tại chỗ và bỏ lời giải thích chưa được dạy về nhãn.
+- u-8-1-2d | sửa | Giải thích `.item()`/`.tolist()` và bỏ seed không cần cho output.
+- u-8-1-2a | sửa | Sửa shape flatten thành `(44288,)` và tránh nhắc tầng Linear trước bài MLP.
+- u-8-1-2c | sửa | Tách trọng tâm chọn thiết bị khỏi tái lập; làm output ổn định giữa máy CPU/GPU.
+- u-8-1-2b | sửa | Tập trung MLP/ReLU; bỏ functional và `inplace` chưa cần thiết.
+- u-8-1-3 | sửa | Làm rõ logits/nhãn và chuyển cơ chế số học nâng cao sang `advancedNote`.
+- u-8-1-3b | sửa | Phân biệt ngắn gọn MSE/BCE và chuyển chi tiết ổn định số học sang `advancedNote`.
+- u-8-1-4 | sửa | Định nghĩa gradient và làm rõ tích lũy/xóa gradient theo từng bước.
+- u-8-1-4b | sửa | Giải thích quy trình Optimizer, giữ accumulation ở ghi chú mở rộng và bỏ API thừa trong ví dụ.
+- u-8-1-4c | sửa | Giải thích norm/cắt gradient bằng ngôn ngữ trực tiếp, bỏ thuật ngữ lỗi chưa dạy.
+- u-8-1-5 | sửa | Sửa cảnh báo scheduler tránh khẳng định `lr` về 0 và nêu rõ lịch theo epoch.
+- u-8-1-5b | sửa | Định nghĩa phương sai/fan-in và bỏ API zero-init chưa được dạy.
+- u-8-1-6 | sửa | Đưa bfloat16 vào `advancedNote` và làm output không phụ thuộc GPU.
+- u-8-2-1 | sửa | Giải thích kernel/stride/padding trực tiếp và rút gọn cơ chế tích chập.
+- u-8-2-1b | sửa | Tập trung BatchNorm/ConvBlock; chuyển LayerNorm sang ghi chú nâng cao và bỏ clone/in-place thừa.
+- u-8-2-2 | giữ | Cơ chế MaxPool/AdaptiveAvgPool, ví dụ shape và bẫy khớp nhau.
+- u-8-2-2a | sửa | Định nghĩa chế độ train/eval và cách Dropout/Dropout2d thay đổi dữ liệu.
+- u-8-2-2b | sửa | Bỏ `inplace=True` chưa cần thiết trong ví dụ classifier.
+- u-8-2-2c | sửa | Làm rõ đăng ký tầng con, đưa ModuleList/ModuleDict vào ví dụ và bỏ tham chiếu xuôi.
+- u-8-2-3 | sửa | Định nghĩa vanishing gradient, làm rõ điều kiện cộng shape và bỏ in-place ReLU.
+- u-8-2-3b | sửa | Rút gọn Transfer Learning và thay `.detach().clone()` bằng bản sao đã học.
+- u-8-2-4 | sửa | Giới hạn khẳng định về padding/vector và bỏ API sao chép chưa dạy.
+- u-8-2-4a | giữ | Trục `(B, T, C)`/`(B, C, T)` và ví dụ transpose nhất quán.
+- u-8-2-4b | sửa | Giải thích gates/state và bỏ `randint`/GRU chưa được dạy.
+- u-8-3-1 | sửa | Định nghĩa batch/epoch và đưa các tùy chọn DataLoader vào ví dụ.
+- u-8-3-1a | giữ | Cơ chế collate/padding, shapes và output minh họa khớp nhau.
+- u-8-3-1b | giữ | Phân biệt rõ chế độ train/eval với việc tắt Autograd.
+- u-8-3-2 | sửa | Dùng đường dẫn tệp thật, bỏ BytesIO/seek và tránh truy cập thuộc tính nội bộ.
+- u-8-3-2b | sửa | Chỉ lưu shape trong hook, bỏ detach thừa và khẳng định rò VRAM quá mức.
+- u-8-3-3 | sửa | Làm output không phụ thuộc thiết bị và sửa bẫy BatchNorm nhận đầu vào 3D.
+- u-8-3-3b | giữ | Quy trình patience/restore checkpoint và output nhất quán.
+- u-8-3-3c | giữ | Giữ hai công cụ như một nhóm đánh giá mô hình, với cơ chế và ví dụ nhất quán.
 ## 2. Danh sách bài quá dài (> 7 thẻ — chưa đổi `lessonId`)
 - **Stage 0:** `0.1` (`12` thẻ), `0.1b` (`10` thẻ), `0.3` (`10` thẻ), `0.4c` (`9` thẻ).
 - **Stage 1:** `1.3` (`9` thẻ), `1.4` (`11` thẻ), `1.4b` (`8` thẻ).
@@ -109,12 +142,25 @@ u-4-1-2b | sửa | Tránh gọi kết quả `unique()` là tập hợp; giải t
 u-4-1-2c | sửa | Rút gọn phần giải thích, giữ trọng tâm Series 1D và DataFrame 2D.
 u-4-1-3 | sửa | Giới hạn đúng phạm vi khi nói điểm cuối lát `loc` được bao gồm.
 u-4-1-3b | sửa | Loại bỏ khẳng định sai về chained assignment; đưa quy tắc an toàn theo mục tiêu.
+
+- u-7-1-1 | sửa | Làm rõ điều kiện Nyquist, mono=False và giả định đầu vào; bỏ API dựng âm chưa học khỏi ví dụ.
+- u-7-1-1b | giữ | Đệm/cắt cùng độ dài được giải thích nhất quán; output khớp khi chạy.
+- u-7-1-2a | sửa | Nêu kiểu phức phụ thuộc dtype và thay dữ liệu ngẫu nhiên không cần thiết bằng mảng đã học.
+- u-7-1-2 | sửa | Giải thích bộ lọc Mel gọn hơn và dùng input NumPy đã học; cập nhật output thực tế.
+- u-7-1-2c | sửa | Tách minh họa power_to_db khỏi các API tạo sóng chưa dạy; output khớp.
+- u-7-1-2e | giữ | Cơ chế Z-score và trường hợp im lặng nhất quán; output khớp khi chạy.
+
 u-4-2-1 | sửa | Mô tả mask theo từng hàng và phân biệt cú pháp lọc bằng `query`.
 u-4-2-2 | sửa | Nêu điều kiện ép kiểu và chuyển giá trị bẩn sang `NaN`.
 u-4-2-2d | giữ | Thống kê thiếu và cơ chế `mode()`/`[0]` nhất quán với ví dụ.
 u-4-2-2b | sửa | Tránh khẳng định mọi phép tính/mô hình đều không chấp nhận `NaN`.
 u-4-2-2c | giữ | `drop` và xóa trùng cùng mục tiêu làm gọn bảng, output rõ.
 u-4-2-3 | giữ | Các phép xử lý chuỗi có chung mục tiêu vector hóa trên Series.
+
+- u-7-1-2b | sửa | Định nghĩa MFCC/DCT và cơ chế gộp theo trục; ví dụ không còn hàm sin hoặc số liệu phụ thuộc phiên bản.
+- u-7-1-2d | sửa | Giải thích trục thời gian/tần số trực tiếp; bỏ API dựng nhiễu và getter chưa học.
+- u-7-1-3 | sửa | Bỏ khẳng định fix_length luôn bắt buộc, làm rõ train/val/test và thay phép đo phổ chưa dạy bằng kiểm tra độ dài.
+
 u-4-2-3b | sửa | Đồng bộ `format` với ngày trong ví dụ và giải thích yêu cầu định dạng.
 u-4-2-4 | sửa | Làm rõ biên của `cut`; chuyển cảnh báo train/test chưa dạy sang advancedNote.
 u-4-2-5 | giữ | Trật tự thời gian, cơ chế trễ/cửa sổ và output nhất quán.
