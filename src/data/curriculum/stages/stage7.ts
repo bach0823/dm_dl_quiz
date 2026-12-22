@@ -34,14 +34,14 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "Sóng âm số 1D, Sample Rate (Nyquist) & librosa.load(..., mono=True)",
                   signature:
                         "wav, sr = librosa.load(path, sr=22050, mono=True)",
-                  meaning: "Âm thanh thực tế là dao động áp suất không khí liên tục; micro lấy mẫu đều đặn theo thời gian thành một **mảng 1D số thực** (**waveform**).\n- **Sample Rate (`sr`, Hz):** số mẫu mỗi giây; theo định lý **Nyquist**, tần số tối đa không bị gập sai lệch (**aliasing**) phải nhỏ hơn **`sr / 2`** (`11025.0` Hz khi `sr=22050`).\n- **`librosa.load(path, sr=22050, mono=True)`:** nạp tệp, đồng bộ tốc độ lấy mẫu `sr=22050` (hoặc dùng `librosa.resample(wav, orig_sr=..., target_sr=...)` nếu đã nạp sẵn mảng) và gộp kênh về 1D (`mono=False` giữ 2D).",
+                  meaning: "Âm thanh thực tế là dao động áp suất không khí liên tục; micro lấy mẫu đều đặn theo thời gian thành một **mảng 1D số thực** (**waveform**).\n- **Sample Rate (`sr`, Hz):** số mẫu mỗi giây; theo định lý **Nyquist**, tần số tối đa không bị gập sai lệch (**aliasing**) phải nhỏ hơn **`sr / 2`** (`11025.0` Hz khi `sr=22050`).\n- **`librosa.load(path, sr=22050, mono=True)`:** đọc tệp và đổi sang `22050` Hz nếu cần. Nếu đã có mảng waveform, `librosa.resample(wav, orig_sr=..., target_sr=...)` tạo mảng mới ở tốc độ đích; số mẫu đổi theo tốc độ để thời lượng gần như giữ nguyên. `mono=True` gộp nhiều kênh thành một; `mono=False` giữ từng kênh (tệp stereo cho mảng 2D, tệp mono có thể vẫn 1D).",
                   why: "Khi dữ liệu trộn nhiều tệp thu ở tốc độ lấy mẫu (`16000`, `44100`, `48000` Hz) và số kênh khác nhau, không đồng bộ `sr` và `mono=True` sẽ làm cùng 1 giây âm thanh có số mẫu và số chiều lệch nhau.",
                   dataMechanism:
-                        "Trong ví dụ: tạo WAV stereo 2 giây (`88200` mẫu ở `44100` Hz) trong RAM qua `io.BytesIO`, `librosa.load(..., sr=22050, mono=True)` đọc lại thành `(wav, 22050)` với `wav.shape == (44100,)`. Ở `sr=8` Hz (Nyquist = `4` Hz), sóng `5` Hz bị gập pha trùng với `-3` Hz.",
+                        "Tệp đầu vào stereo dài 2 giây ở `44100` Hz có `88200` mẫu mỗi kênh. `librosa.load(..., sr=22050, mono=True)` đổi còn `44100` mẫu tổng cộng và gộp kênh, nên `wav.shape == (44100,)`. Khi lấy mẫu ở `8` Hz (giới hạn Nyquist `4` Hz), thành phần `5` Hz có thể cho cùng dãy mẫu như `-3` Hz; đây là aliasing.",
                   exampleFromNotebook:
-                        'import io, numpy as np, soundfile as sf, librosa\nt = np.linspace(0, 2, 88200, endpoint=False)\nstereo = np.stack([np.sin(2 * np.pi * 440 * t), 0.5 * np.sin(2 * np.pi * 440 * t)], axis=1)\nbuf = io.BytesIO()  # WAV ảo trong RAM\nsf.write(buf, stereo, 44100, format="WAV")\nbuf.seek(0)  # tua về đầu buffer để đọc\nwav, sr = librosa.load(buf, sr=22050, mono=True)\nt8 = np.arange(8) / 8.0\nalias = np.allclose(np.sin(2 * np.pi * 5 * t8), -np.sin(2 * np.pi * 3 * t8))\nprint("sr:", sr, "| Nyquist:", sr / 2, "Hz | ndim:", wav.ndim, "| shape:", wav.shape)\nprint("sr=8 Nyquist=4Hz | 5Hz aliases to -3Hz:", alias)',
+                        'import librosa\nwav, sr = librosa.load("stereo.wav", sr=22050, mono=True)\nprint("sr:", sr, "| Nyquist:", sr / 2, "Hz | ndim:", wav.ndim, "| shape:", wav.shape)',
                   exampleOutput:
-                        "sr: 22050 | Nyquist: 11025.0 Hz | ndim: 1 | shape: (44100,)\nsr=8 Nyquist=4Hz | 5Hz aliases to -3Hz: True",
+                        "sr: 22050 | Nyquist: 11025.0 Hz | ndim: 1 | shape: (44100,)",
                   beginnerGotcha:
                         "1) Truyền `sr=None` khiến Librosa giữ tốc độ lấy mẫu gốc từng tệp, làm sai lệch trục thời gian giữa các mẫu. 2) `librosa.load(...)` trả về **tuple `(wav, sr)`**; nếu quên giải nén mà viết `wav = librosa.load(...)` thì `wav` là tuple chứ không phải mảng NumPy.",
                   advancedNote:
@@ -83,12 +83,12 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "Biến đổi STFT: Cửa sổ trượt (n_fft, hop_length) & Phổ công suất",
                   signature:
                         "D = librosa.stft(wav, n_fft=2048, hop_length=512); power = np.abs(D) ** 2",
-                  meaning: "Sóng âm 1D trộn mọi tần số lại theo thời gian nên chưa lộ rõ tần số nào xuất hiện lúc nào. **STFT** (`librosa.stft`) cắt sóng thành từng cửa sổ trượt dài **`n_fft`** mẫu, tách ra `n_fft // 2 + 1` bin tần số từ `0` đến `sr / 2`, rồi dịch bước **`hop_length`** mẫu:\n• **Đánh đổi Tần số – Thời gian:** `(n_fft=2048, hop_length=512)` tách tần số mịn (`1025` bin, `173` khung thời gian); `(n_fft=512, hop_length=256)` tần số thô hơn (`257` bin) nhưng bắt thời điểm mịn gấp đôi (`345` khung).\n• `librosa.stft` trả về ma trận **số phức (`complex64`)** chứa biên độ `np.abs(D)` và pha `np.angle(D)`; lấy `np.abs(D) ** 2` thu **phổ công suất thực**.",
+                  meaning: "Sóng âm 1D gộp các tần số theo thời gian nên chưa cho thấy tần số nào xuất hiện lúc nào. **STFT** (`librosa.stft`) phân tích các cửa sổ liên tiếp, mỗi cửa sổ dài `n_fft` mẫu và cách cửa kế tiếp `hop_length` mẫu. Mỗi cửa sổ tạo `n_fft // 2 + 1` bin tần số từ `0` đến `sr / 2`.\n- **Đánh đổi tần số–thời gian:** cửa sổ dài hơn tạo nhiều bin tần số nên phân biệt tần số gần nhau tốt hơn, nhưng với cùng `hop_length` thì cho ít khung thời gian hơn. Ví dụ với sóng dài `88200` mẫu và `center=True`, `(2048, 512)` cho `1025` bin và `173` khung; `(512, 256)` cho `257` bin và `345` khung.\n- Kết quả `D` là ma trận số phức; với đầu vào `float32` như ví dụ, kiểu kết quả là `complex64`. `np.abs(D)` cho độ lớn, `np.angle(D)` cho pha, còn `np.abs(D) ** 2` cho phổ công suất thực.",
                   why: "Chuyển tín hiệu 1D thành bản đồ 2D `(tần số × thời gian)` để nhận biết *tần số nào* xuất hiện *vào thời điểm nào*.",
                   dataMechanism:
                         "`wav (88200,)` với `center=True`: `(n_fft=2048, hop_length=512)` cho `D1` shape `(1025, 173)` `complex64`, `np.abs(D1) ** 2` cho `float32` và `np.angle(D1)` có cùng shape `(1025, 173)`; đổi sang `(n_fft=512, hop_length=256)` cho `D2` shape `(257, 345)`.",
                   exampleFromNotebook:
-                        'import numpy as np, librosa\nnp.random.seed(42)\nwav = np.random.randn(88200).astype(np.float32)\nD1 = librosa.stft(wav, n_fft=2048, hop_length=512, center=True)\nD2 = librosa.stft(wav, n_fft=512, hop_length=256, center=True)\npower1 = np.abs(D1) ** 2\nprint("(2048, 512):", D1.shape, D1.dtype, "| Power:", power1.shape, power1.dtype)\nprint("(512, 256) :", D2.shape, D2.dtype, "| phase shape:", np.angle(D1).shape)',
+                        'import numpy as np, librosa\nwav = np.zeros(88200, dtype=np.float32)\nD1 = librosa.stft(wav, n_fft=2048, hop_length=512, center=True)\nD2 = librosa.stft(wav, n_fft=512, hop_length=256, center=True)\npower1 = np.abs(D1) ** 2\nprint("(2048, 512):", D1.shape, D1.dtype, "| Power:", power1.shape, power1.dtype)\nprint("(512, 256) :", D2.shape, D2.dtype, "| phase shape:", np.angle(D1).shape)',
                   exampleOutput:
                         "(2048, 512): (1025, 173) complex64 | Power: (1025, 173) float32\n(512, 256) : (257, 345) complex64 | phase shape: (1025, 173)",
                   beginnerGotcha:
@@ -109,13 +109,14 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "Thang Mel & Phổ Mel-Spectrogram (librosa.feature.melspectrogram)",
                   signature:
                         "mel = librosa.feature.melspectrogram(y=wav, sr=22050, n_fft=2048, hop_length=512, n_mels=128)",
-                  meaning: "Phổ STFT có `1025` bin chia **đều nhau theo Hz**, nhưng tai người cảm nhận cao độ không tuyến tính: ta phân biệt rất rõ `200 Hz` với `400 Hz` (gấp đôi tần số), nhưng `8200 Hz` với `8400 Hz` (cùng `+200 Hz`) lại nghe gần như giống nhau. **Thang Mel** là thang đo cao độ cảm nhận của thính giác người — gần như tuyến tính ở tần số thấp (dưới ~`1000 Hz`) và giãn theo logarit ở tần số cao. Hàm `librosa.feature.melspectrogram(...)` tự chạy STFT tính công suất `(1025, 173)` rồi nhân có trọng số qua `n_mels=128` **bộ lọc tam giác** phân bố đều theo thang Mel — hẹp và dày ở tần số thấp để giữ chi tiết, rộng và thưa ở tần số cao để gộp bớt — thu được ma trận năng lượng 2D `(128, 173)` kiểu `float32`.",
+                  meaning: "Phổ STFT chia tần số thành các bin cách đều theo Hz, nhưng khoảng cách Hz bằng nhau không tương ứng với cảm nhận cao độ bằng nhau ở mọi vùng. **Thang Mel** sắp xếp các dải theo cảm nhận cao độ, với độ phân giải dày hơn ở tần số thấp và thưa hơn ở tần số cao. `librosa.feature.melspectrogram(...)` mặc định tính phổ công suất từ sóng rồi áp dụng `n_mels` bộ lọc tam giác phân bố trên thang Mel; mỗi bộ lọc gộp năng lượng của một vùng bin lân cận thành một dải. Với `n_mels=128`, đầu ra có 128 dải tần và giữ nguyên số khung thời gian (`173` trong ví dụ). Đầu vào `float32` cho kết quả `float32` như ví dụ.",
                   why: "Nén chiều tần số từ `1025` xuống `128` dải theo thính giác người, giúp 2D CNN học họa tiết âm thanh gọn và sát thực tế hơn.",
                   dataMechanism:
                         "`wav (88200,)` → STFT công suất `(1025, 173)` → nhân `128` bộ lọc Mel → `mel` shape `(128, 173)` `float32`.",
                   exampleFromNotebook:
-                        'import numpy as np, librosa\nnp.random.seed(42)\nwav = np.random.randn(88200).astype(np.float32)\nmel = librosa.feature.melspectrogram(y=wav, sr=22050, n_fft=2048, hop_length=512, n_mels=128)\nprint("Mel:", mel.shape, mel.dtype, "| min/max:", round(float(mel.min()), 2), round(float(mel.max()), 1))',
-                  exampleOutput: "Mel: (128, 173) float32 | min/max: 2.39 418.7",
+                        'import numpy as np, librosa\nwav = np.ones(88200, dtype=np.float32)\nmel = librosa.feature.melspectrogram(y=wav, sr=22050, n_fft=2048, hop_length=512, n_mels=128)\nprint("Mel:", mel.shape, mel.dtype, "| min/max:", round(float(mel.min()), 2), round(float(mel.max()), 1))',
+                  exampleOutput:
+                        "Mel: (128, 173) float32 | min/max: 0.0 5616.3",
                   beginnerGotcha:
                         "1) Truyền trực tiếp sóng `wav` qua đối số vị trí dễ nhầm với tham số `S=` (phổ công suất có sẵn), nên luôn viết rõ `y=wav`. 2) Giá trị của `mel` là năng lượng thô lệch nhau hàng nghìn lần giữa vùng êm và đỉnh lớn, chưa ổn định để đưa thẳng vào mạng nơ-ron.",
                   realWorldLink:
@@ -136,8 +137,8 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`mel (128, 173)` (công suất ≥ `0`, chênh hàng nghìn–triệu lần) → `10 * log10(mel / max)` & chặn đáy `top_db=80` → `db (128, 173)` trong `[-80.0, 0.0]`.",
                   exampleFromNotebook:
-                        'import numpy as np, librosa\nt4 = np.linspace(0, 4, 88200, endpoint=False)\nsig = np.where(t4 < 2.0, 0.0001, 1.0) * np.sin(2 * np.pi * 440 * t4)\nmel = librosa.feature.melspectrogram(y=sig.astype(np.float32), sr=22050, n_fft=2048, hop_length=512, n_mels=128)\ndb = librosa.power_to_db(mel, ref=np.max)\nprint("Raw mel:", round(float(mel.min()), 6), "to", round(float(mel.max()), 1), "| dB:", round(float(db.min()), 1), "to", round(float(db.max()), 1))',
-                  exampleOutput: "Raw mel: 0.0 to 12121.1 | dB: -80.0 to 0.0",
+                        'import numpy as np, librosa\nmel = np.array([[0.0, 1e-8, 1.0, 10000.0]], dtype=np.float32)\ndb = librosa.power_to_db(mel, ref=np.max)\nprint("Raw mel:", round(float(mel.min()), 6), "to", round(float(mel.max()), 1), "| dB:", round(float(db.min()), 1), "to", round(float(db.max()), 1))',
+                  exampleOutput: "Raw mel: 0.0 to 10000.0 | dB: -80.0 to 0.0",
                   beginnerGotcha:
                         "1) Mặc định `ref=1.0` chứ không phải `np.max`; trên thang dB thô, quên `ref=np.max` khiến giá trị dB phụ thuộc độ lớn tuyệt đối từng tệp thay vì quy đỉnh về `0 dB` (tuy nhiên nếu ngay sau đó bạn chuẩn hóa Z-score từng mẫu như trong `urbansound8k` C9 thì hằng số cộng do `ref=1.0` sẽ bị triệt tiêu, còn `top_db=80` mặc định vẫn cắt tính theo đỉnh lớn nhất của mẫu). 2) Nhầm truyền biên độ `np.abs(stft)` vào `power_to_db` thay vì `amplitude_to_db` sẽ làm sai thang dB đi một nửa (hệ số `10` thay vì `20`).",
                   realWorldLink:
@@ -176,14 +177,13 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "MFCC & Tổng hợp Vector 1D (mean/std) cho ML cổ điển",
                   signature:
                         "mfcc = librosa.feature.mfcc(y=wav, sr=22050, n_mfcc=40) | np.concatenate([mfcc.mean(axis=1), mfcc.std(axis=1)])",
-                  meaning: "Các mô hình ML cổ điển (`SVC`, `RandomForest`) nhận vector 1D thay vì ảnh 2D `(128, 173)`:\n- **MFCC (`librosa.feature.mfcc`):** nén năng lượng phổ Log-Mel qua DCT thành `n_mfcc=40` hệ số âm sắc theo từng khung (`(40, 173)`).\n- **Tổng hợp 1D:** lấy `mfcc.mean(axis=1)` và `mfcc.std(axis=1)` rồi nối thành vector `(80,)` (có thể ghép thêm `librosa.feature.zero_crossing_rate` đo tần suất đổi dấu sóng).",
+                  meaning: "MFCC là **Mel-Frequency Cepstral Coefficients**, đặc trưng gọn mô tả phổ âm thanh trên các dải Mel. `librosa.feature.mfcc` tính năng lượng Mel theo từng khung, đổi sang dB rồi áp dụng **DCT** (biến đổi cosin rời rạc) để biểu diễn phân bố năng lượng bằng các hệ số: bậc thấp tóm tắt thay đổi rộng của phổ, bậc cao giữ chi tiết nhanh hơn. Với `n_mfcc=40`, 40 hệ số cho mỗi trong `173` khung tạo ma trận `(40, 173)`.\n- Mô hình ML cổ điển như `SVC` và `RandomForest` thường cần một vector cho mỗi âm thanh. `mfcc.mean(axis=1)` và `mfcc.std(axis=1)` tính trung bình và độ lệch chuẩn của từng hệ số qua các khung; mỗi phép cho vector `(40,)`. Nối chúng bằng `np.concatenate` tạo vector `(80,)`.\n- Một đặc trưng bổ sung là `librosa.feature.zero_crossing_rate(wav)`: nó đo tỉ lệ mẫu liền kề đổi dấu trong từng khung, có thể bổ sung thông tin về độ nhiễu của âm thanh.",
                   why: "Tạo đầu vào vector 1D gọn nhẹ `(80,)` cho baseline ML cổ điển (`SVC`, `RandomForest`) để đối chiếu hiệu năng với 2D CNN.",
                   dataMechanism:
-                        "`wav` → Log-Mel → DCT nén phần lớn độ lớn vào các hệ số thấp (`[:5]` trung bình `110.9` vs `[35:]` chỉ `10.2`), lấy 40 hàng `(40, 173)` → `mean(axis=1)` `(40,)` & `std(axis=1)` `(40,)` → `np.concatenate` thành `(80,)`.",
+                        "`wav` → 40 hệ số MFCC cho mỗi một trong `173` khung → `mfcc (40, 173)` → `mean(axis=1)` và `std(axis=1)` cho hai vector `(40,)` → `np.concatenate` tạo `(80,)` đặc trưng cho âm thanh.",
                   exampleFromNotebook:
-                        'import numpy as np, librosa\nt = np.linspace(0, 4, 88200, endpoint=False)\nwav = (np.sin(2 * np.pi * 300 * t) + 0.5 * np.sin(2 * np.pi * 600 * t)).astype(np.float32)\nmfcc = librosa.feature.mfcc(y=wav, sr=22050, n_mfcc=40)\nfeat = np.concatenate([mfcc.mean(axis=1), mfcc.std(axis=1)])\nprint("MFCC 2D:", mfcc.shape, "| low mean abs:", round(float(np.abs(mfcc[:5]).mean()), 1), "vs high:", round(float(np.abs(mfcc[35:]).mean()), 1), "-> 1D feat:", feat.shape)',
-                  exampleOutput:
-                        "MFCC 2D: (40, 173) | low mean abs: 110.9 vs high: 10.2 -> 1D feat: (80,)",
+                        'import numpy as np, librosa\ncycle = np.linspace(-1.0, 1.0, 50, dtype=np.float32)\nwav = np.concatenate([cycle] * 1764)\nmfcc = librosa.feature.mfcc(y=wav, sr=22050, n_mfcc=40)\nfeat = np.concatenate([mfcc.mean(axis=1), mfcc.std(axis=1)])\nprint("MFCC 2D:", mfcc.shape, "-> 1D feat:", feat.shape)',
+                  exampleOutput: "MFCC 2D: (40, 173) -> 1D feat: (80,)",
                   beginnerGotcha:
                         "Lấy `mean(axis=0)` thay vì `mean(axis=1)` sẽ gộp nhầm 40 hệ số và giữ lại trục thời gian `(173,)`, làm sai hoàn toàn ý nghĩa đặc trưng âm sắc.",
                   advancedNote:
@@ -202,13 +202,14 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "Trực quan hóa phổ âm thanh: librosa.display.specshow",
                   signature:
                         'librosa.display.specshow(db, sr=22050, hop_length=512, x_axis="time", y_axis="mel", ax=ax)',
-                  meaning: 'Nếu vẽ ma trận `db (128, 173)` bằng `plt.imshow(db)`, tọa độ ảnh mặc định đặt hàng `0` ở **đỉnh trên** làm dải tần thấp bị lộn ngược lên trên, và hai trục chỉ hiện số thứ tự hàng/cột vì mảng NumPy không mang thông tin giây hay Hz. Hàm `librosa.display.specshow(...)` giải quyết cả hai: nó dựa vào `hop_length / sr` để quy đổi chỉ số cột thành **giây (`0..4s`)** (`x_axis="time"`), đồng thời lật đúng chiều và chia vạch trục dọc theo **tần số Hz của thang Mel** tăng dần từ dưới lên (`y_axis="mel"`).',
+                  meaning: "Ma trận `db (128, 173)` chứa các giá trị theo dải tần và khung thời gian, nhưng chỉ số hàng/cột không tự mang đơn vị giây hay Hz. `librosa.display.specshow(...)` dùng `hop_length / sr` để đổi cột thành thời gian khi chọn trục thời gian; với trục Mel, nó đặt các dải tần theo thứ tự thấp đến cao và gắn vạch tần số bằng Hz. Nhờ vậy, người xem có thể xác định thời điểm và vùng tần số của một họa tiết âm thanh.",
                   why: "Giúp kiểm tra trực quan ảnh phổ Log-Mel để đọc chính xác sự kiện âm thanh xảy ra ở giây nào và vùng tần số nào.",
                   dataMechanism:
                         "Ma trận `db (128, 173)` + `sr=22050, hop_length=512` → `specshow` vẽ bản đồ nhiệt với trục X là `Time` (giây) và trục Y là `Hz` (thang Mel tăng dần từ dưới lên).",
                   exampleFromNotebook:
-                        'import numpy as np, librosa, matplotlib.pyplot as plt\nnp.random.seed(42)\nwav = np.random.randn(88200).astype(np.float32)\ndb = librosa.power_to_db(librosa.feature.melspectrogram(y=wav, sr=22050, hop_length=512), ref=np.max)\nfig, ax = plt.subplots()\nlibrosa.display.specshow(db, sr=22050, hop_length=512, x_axis="time", y_axis="mel", ax=ax)\nprint("Axes:", ax.get_xlabel(), "|", ax.get_ylabel())',
-                  exampleOutput: "Axes: Time | Hz",
+                        'import numpy as np, librosa, matplotlib.pyplot as plt\ndb = np.zeros((128, 173), dtype=np.float32)\nfig, ax = plt.subplots()\nlibrosa.display.specshow(db, sr=22050, hop_length=512, x_axis="time", y_axis="mel", ax=ax)\nprint("Input dB shape:", db.shape, "| axis modes: time, mel")',
+                  exampleOutput:
+                        "Input dB shape: (128, 173) | axis modes: time, mel",
                   exampleImage: "./charts/u-7-1-2d.png",
                   beginnerGotcha:
                         "Nếu tính `melspectrogram` với `hop_length=256` nhưng gọi `specshow` mà quên truyền `hop_length=256`, hàm sẽ dùng mặc định `512` làm trục thời gian hiển thị giãn sai gấp đôi.",
@@ -226,16 +227,16 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   term: "Tăng cường sóng âm 1D: time_stretch & pitch_shift",
                   signature:
                         "librosa.effects.time_stretch(wav, rate=1.1) | librosa.effects.pitch_shift(wav, sr=22050, n_steps=2)",
-                  meaning: "Khi tập `train` ít mẫu, mô hình dễ học vẹt từng tệp ghi âm gốc. Nếu chỉ tua nhanh băng ghi âm bình thường, cả tốc độ lẫn cao độ đều tăng vọt; thay vào đó, **Data Augmentation** trên sóng 1D dùng biến đổi trên miền tần số (**STFT**): `librosa.effects.time_stretch(wav, rate=r)` tách sóng qua STFT, thay đổi tốc độ bước khung theo thời gian rồi tái tạo lại sóng (`istft`) nên đổi **tốc độ phát** nhưng **giữ nguyên cao độ** (`rate > 1` nhanh và ngắn đi, `rate < 1` chậm và dài ra — nên **bắt buộc gọi lại `fix_length`**); còn `librosa.effects.pitch_shift(wav, sr=22050, n_steps=k)` dùng `time_stretch` trên STFT kết hợp lấy mẫu lại về số mẫu cũ để dịch **cao độ** lên/xuống `k` nửa cung (12 nửa cung = 1 quãng tám) mà giữ nguyên độ dài mảng ban đầu. Tuyệt đối **chỉ áp dụng trên `train`**, tắt hoàn toàn trên `val`/`test` để đánh giá trung thực trên âm thanh gốc.",
+                  meaning: "**Tăng cường dữ liệu âm thanh (data augmentation)** tạo biến thể của bản ghi huấn luyện để mô hình không chỉ ghi nhớ các tệp đã thấy. `librosa.effects.time_stretch(wav, rate=r)` phân tích sóng bằng STFT, thay đổi vị trí khung theo thời gian rồi dựng lại sóng: `rate > 1` phát nhanh và làm mảng ngắn hơn; `rate < 1` phát chậm và làm mảng dài hơn; cao độ được giữ gần như nguyên. Chỉ gọi `librosa.util.fix_length` sau đó nếu bước tiếp theo yêu cầu mọi mảng có cùng số mẫu.\n- `librosa.effects.pitch_shift(wav, sr=22050, n_steps=k)` dịch cao độ `k` nửa cung nhưng giữ thời lượng và số mẫu. Mỗi 12 nửa cung là một quãng tám; dịch 440 Hz lên 2 nửa cung cho khoảng 494 Hz (`440 × 2 ** (2 / 12)`). Trong quy trình phân loại thông thường, chỉ tăng cường mẫu `train`; giữ `val` và `test` nguyên gốc để đánh giá trên dữ liệu chưa biến đổi.",
                   why: "Tạo biến thể tự nhiên cho tập `train` để chống overfitting mà không làm sai lệch tập `val`/`test`.",
                   dataMechanism:
-                        "Trên sóng sin `440 Hz` 1 giây (`22050` mẫu): `rate=1.1` co thành `(20045,)`, `rate=0.8` giãn thành `(27562,)` rồi `fix_length(..., size=22050)` cắt về `(22050,)` (trong ví dụ, `librosa.fft_frequencies(sr=22050, n_fft=2048)` trả mảng tần số Hz cho từng bin STFT để kiểm chứng đỉnh phổ STFT vẫn ở ~`441 Hz`); còn `pitch_shift(..., n_steps=2)` giữ `(22050,)` và nâng đỉnh phổ lên ~`495 Hz`.",
+                        "Với `22050` mẫu ở `sr=22050`, sóng dài 1 giây. `rate=1.1` cho khoảng `20045` mẫu; `rate=0.8` cho khoảng `27562` mẫu. Nếu cần độ dài cố định, `fix_length(..., size=22050)` đưa sóng chậm về `22050` mẫu. `pitch_shift(..., n_steps=2)` giữ số mẫu nhưng đổi cao độ theo hệ số `2 ** (2 / 12)`.",
                   exampleFromNotebook:
-                        'import numpy as np, librosa\nt = np.linspace(0, 1, 22050, endpoint=False)\nwav = np.sin(2 * np.pi * 440 * t).astype(np.float32)\nfast = librosa.effects.time_stretch(wav, rate=1.1)\nslow = librosa.effects.time_stretch(wav, rate=0.8)\nfixed = librosa.util.fix_length(slow, size=22050)\npitched = librosa.effects.pitch_shift(wav, sr=22050, n_steps=2)\nfreqs = librosa.fft_frequencies(sr=22050, n_fft=2048)\npk = lambda y: round(float(freqs[np.abs(librosa.stft(y, n_fft=2048)).mean(axis=1).argmax()]))\nprint("fast:", fast.shape, "| slow:", slow.shape, "| fixed:", fixed.shape, "| pitched:", pitched.shape)\nprint("peak bin Hz -> orig:", pk(wav), "| slow:", pk(fixed), "| pitch+2:", pk(pitched))',
+                        'import numpy as np, librosa\ncycle = np.linspace(-1.0, 1.0, 50, dtype=np.float32)\nwav = np.concatenate([cycle] * 441)\nfast = librosa.effects.time_stretch(wav, rate=1.1)\nslow = librosa.effects.time_stretch(wav, rate=0.8)\nfixed = librosa.util.fix_length(slow, size=22050)\npitched = librosa.effects.pitch_shift(wav, sr=22050, n_steps=2)\nprint("fast:", fast.shape, "| slow:", slow.shape, "| fixed:", fixed.shape, "| pitched:", pitched.shape)',
                   exampleOutput:
-                        "fast: (20045,) | slow: (27562,) | fixed: (22050,) | pitched: (22050,)\npeak bin Hz -> orig: 441 | slow: 441 | pitch+2: 495",
+                        "fast: (20045,) | slow: (27562,) | fixed: (22050,) | pitched: (22050,)",
                   beginnerGotcha:
-                        "1) Quên gọi lại `fix_length` sau `time_stretch` làm mảng bị lệch khỏi `TARGET_SAMPLES`. 2) Từ `librosa >= 0.10`, phải truyền `rate=` và `n_steps=` dạng keyword (`time_stretch(wav, rate=1.1)`). 3) Bật augmentation trên `val`/`test` làm sai lệch kết quả đánh giá.",
+                        "1) `time_stretch` đổi số mẫu; nếu bước tiếp theo cần kích thước cố định, hãy gọi `fix_length` với đúng `size`. 2) Trong Librosa mới, truyền `rate=` và `n_steps=` theo tên tham số như trong ví dụ. 3) Tăng cường cả `val`/`test` làm kết quả không còn đo trên các bản ghi gốc.",
                   realWorldLink:
                         "Mở khóa `apply_time_stretch` và `apply_pitch_shift` (`us` C11).",
             },
@@ -328,7 +329,12 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "librosa_audio",
                   questionType: "confusable",
-                  prerequisites: ["u-7-1-2", "u-7-1-2c", "u-7-1-2e", "u-7-1-2b"],
+                  prerequisites: [
+                        "u-7-1-2",
+                        "u-7-1-2c",
+                        "u-7-1-2e",
+                        "u-7-1-2b",
+                  ],
                   assesses: ["u-7-1-2b"],
                   prompt: "Vì sao notebook `urbansound8k_cnn` dùng **Log-Mel Spectrogram (`2D`)** cho 2D CNN nhưng lại rút **MFCC mean/std (`1D`)** cho baseline SVC/RandomForest?",
                   options: [
@@ -491,8 +497,21 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "librosa_audio",
                   questionType: "trace",
-                  prerequisites: ["u-7-1-1", "u-7-1-1b", "u-7-1-2a", "u-7-1-2", "u-7-1-2c", "u-7-1-2e"],
-                  assesses: ["u-7-1-1", "u-7-1-1b", "u-7-1-2", "u-7-1-2c", "u-7-1-2e"],
+                  prerequisites: [
+                        "u-7-1-1",
+                        "u-7-1-1b",
+                        "u-7-1-2a",
+                        "u-7-1-2",
+                        "u-7-1-2c",
+                        "u-7-1-2e",
+                  ],
+                  assesses: [
+                        "u-7-1-1",
+                        "u-7-1-1b",
+                        "u-7-1-2",
+                        "u-7-1-2c",
+                        "u-7-1-2e",
+                  ],
                   prompt: "Sắp xếp các bước biến một tệp `.wav` thành ảnh phổ Log-Mel 2D đã chuẩn hóa Z-score cho 2D CNN:",
                   correctLines: [
                         "wav, _ = librosa.load(path, sr=22050, mono=True)",
