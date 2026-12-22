@@ -54,13 +54,13 @@ const CONCEPT_DETECTORS = [
     key: 'abs_round_min_max',
     label: 'abs / round / min / max',
     regex: /\b(abs|round|min|max)\s*\(/,
-    taughtByCardIds: ['u-0-1-2', 'u-0-1-2b'],
+    taughtByCardIds: ['u-0-1-2', 'u-0-1-2b', 'u-0-1-2g'],
   },
   {
     key: 'fstring',
     label: 'f-string',
     regex: /\bf(["'])/,
-    taughtByCardIds: ['u-0-1-4'],
+    taughtByCardIds: ['u-0-1-4', 'u-0-1-4b'],
   },
   {
     key: 'if_elif_else',
@@ -72,7 +72,7 @@ const CONCEPT_DETECTORS = [
     key: 'for_loop',
     label: 'Vòng lặp for / range',
     regex: /\bfor\s+[a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*\s+in\b/,
-    taughtByCardIds: ['u-0-2-2'],
+    taughtByCardIds: ['u-0-2-2', 'u-0-2-2e'],
   },
   {
     key: 'while_loop',
@@ -96,7 +96,7 @@ const CONCEPT_DETECTORS = [
     key: 'sum_any_all',
     label: 'sum() / any() / all()',
     regex: /\b(sum|any|all)\s*\(/,
-    taughtByCardIds: ['u-0-3-1c', 'u-0-3-2'],
+    taughtByCardIds: ['u-0-3-1c', 'u-0-3-1j', 'u-0-3-2'],
   },
   {
     key: 'split_join',
@@ -120,7 +120,7 @@ const CONCEPT_DETECTORS = [
     key: 'dict_methods',
     label: 'dict .get() / .setdefault() / .items()',
     regex: /\.(get|setdefault|items|keys|values)\s*\(/,
-    taughtByCardIds: ['u-0-3-4', 'u-0-3-4b'],
+    taughtByCardIds: ['u-0-3-4', 'u-0-3-4e', 'u-0-3-4b'],
   },
   {
     key: 'set_builtin',
@@ -132,7 +132,7 @@ const CONCEPT_DETECTORS = [
     key: 'copy_deepcopy',
     label: 'copy.copy / copy.deepcopy',
     regex: /\b(deepcopy|copy\.copy)\s*\(/,
-    taughtByCardIds: ['u-0-3-6', 'u-0-3-5b'],
+    taughtByCardIds: ['u-0-3-6', 'u-0-3-6b'],
   },
   {
     key: 'def_func',
@@ -168,7 +168,7 @@ const CONCEPT_DETECTORS = [
     key: 'pathlib_os',
     label: 'Path(...) / os.path',
     regex: /(\bPath\s*\(|\bos\.path\.|\bos\.environ\.get)/,
-    taughtByCardIds: ['u-0-4-5', 'u-0-4-5b', 'u-0-4-5d'],
+    taughtByCardIds: ['u-0-4-5', 'u-0-4-5e', 'u-0-4-5b', 'u-0-4-5d'],
   },
   {
     key: 'lambda_expr',

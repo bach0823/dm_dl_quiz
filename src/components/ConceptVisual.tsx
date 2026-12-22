@@ -66,6 +66,42 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Chỉ mục đếm từ 0 ở đầu (trái) hoặc từ -1 ở cuối (phải)
+        </span>
+        <div className="overflow-x-auto pb-1">
+          <div className="inline-grid grid-cols-7 gap-1.5 text-center font-mono text-xs">
+            {chars.map((ch, idx) => {
+              const highlighted = idx === 0 || idx === chars.length - 1;
+              return (
+                <div key={idx} className="flex flex-col items-center">
+                  <span className="text-[10px] font-bold text-blue-700">[{idx}]</span>
+                  <div
+                    className={`my-0.5 flex h-9 w-10 items-center justify-center rounded-lg border font-bold ${
+                      highlighted
+                        ? 'border-blue-500 bg-blue-600 text-white'
+                        : 'border-slate-300 bg-white text-slate-700'
+                    }`}
+                  >
+                    {ch}
+                  </div>
+                  <span className="text-[10px] text-slate-500">[{idx - chars.length}]</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mt-1.5 text-xs text-slate-600">
+          Ô xanh là code[0] = &quot;E&quot; (vị trí đầu) và code[-1] = &quot;2&quot; (vị trí cuối).
+        </p>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-0-1-4f') {
+    const chars = ['E', 'N', 'G', '-', '0', '4', '2'];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
           Hình dung: code[0:3] lấy từ vị trí 0 và DỪNG TRƯỚC vị trí 3
         </span>
         <div className="overflow-x-auto pb-1">
@@ -239,7 +275,30 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
-          Hình dung: dict_values[&quot;SEX&quot;] tra theo khóa (key → value)
+          Hình dung: gender_map tra theo khóa (key → value)
+        </span>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {pairs.map((p) => (
+            <div key={p.k} className="flex items-center justify-between rounded-xl border border-indigo-200 bg-white px-3 py-2 font-mono text-xs">
+              <span className="font-bold text-indigo-700">{p.k}</span>
+              <span className="text-slate-400">→</span>
+              <span className="rounded bg-slate-900 px-2 py-0.5 font-bold text-emerald-300">{p.v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-0-3-4e') {
+    const pairs = [
+      { k: 'dict_values["SEX"][1]', v: '"Male"' },
+      { k: 'dict_values["SEX"][2]', v: '"Female"' },
+    ];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Dict lồng nhau đi 2 bước khóa (ngoài → trong)
         </span>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {pairs.map((p) => (
