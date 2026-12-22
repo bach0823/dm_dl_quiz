@@ -142,8 +142,8 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'pytorch_cnn',
     notebookId: 'urbansound8k',
     difficulty: 'advanced',
-    prerequisites: ['u-2-1-1', 'u-8-2-1'],
-    assesses: ['u-8-2-1'],
+    prerequisites: ['u-2-1-1', 'u-8-2-1', 'u-8-2-2'],
+    assesses: ['u-8-2-1', 'u-8-2-2'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -164,7 +164,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
       const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v + 3);
       return {
         prompt: `[Biến thể Trace] Tensor \`x\` có shape \`(${b}, ${ic}, ${h}, ${w})\` đi qua \`ConvBlock(${ic}, ${oc}, 0.1)\` (gồm \`Conv2d(padding=1)\` và \`MaxPool2d(2, 2)\`). Shape đầu ra là gì?`,
-        codeSnippet: `x = torch.randn(${b}, ${ic}, ${h}, ${w})\nout = ConvBlock(${ic}, ${oc}, 0.1)(x)`,
+        codeSnippet: `import torch\nimport torch.nn as nn\nx = torch.randn(${b}, ${ic}, ${h}, ${w})\nblock = nn.Sequential(nn.Conv2d(${ic}, ${oc}, 3, padding=1), nn.BatchNorm2d(${oc}), nn.ReLU(), nn.MaxPool2d(2, 2), nn.Dropout2d(0.1))\nout = block(x)\nprint(out.shape)`,
         options,
         correctIndex,
         explanation: `Conv2d đổi số kênh từ ${ic} -> ${oc} và giữ nguyên (H, W) nhờ padding=1; MaxPool2d(2, 2) giảm đôi hai chiều cuối thành (${oh}, ${ow}).`,
@@ -176,8 +176,8 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'pytorch_cnn',
     notebookId: 'urbansound8k',
     difficulty: 'advanced',
-    prerequisites: ['u-2-1-1', 'u-8-2-2'],
-    assesses: ['u-8-2-2'],
+    prerequisites: ['u-8-1-2f', 'u-8-2-2d'],
+    assesses: ['u-8-1-2f', 'u-8-2-2d'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -196,7 +196,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
       const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v);
       return {
         prompt: `[Biến thể Trace] Tensor \`x\` shape \`(${b}, ${c}, ${h}, ${w})\` đi qua \`AdaptiveAvgPool2d((1, 1))\` rồi \`torch.flatten(x, 1)\`. Shape cuối cùng là gì?`,
-        codeSnippet: `x = nn.AdaptiveAvgPool2d((1, 1))(feat)\nout = torch.flatten(x, 1)`,
+        codeSnippet: `import torch\nimport torch.nn as nn\nfeat = torch.randn(${b}, ${c}, ${h}, ${w})\nx = nn.AdaptiveAvgPool2d((1, 1))(feat)\nout = torch.flatten(x, 1)\nprint(out.shape)`,
         options,
         correctIndex,
         explanation: `AdaptiveAvgPool2d((1, 1)) nén (${h}, ${w}) về (1, 1) cho từng kênh, sau đó flatten(x, 1) giữ nguyên batch ${b} và duỗi thành (${b}, ${c}).`,
@@ -208,7 +208,8 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'pytorch_cnn',
     notebookId: 'general',
     difficulty: 'basic',
-    prerequisites: ['u-8-3-1'],
+    prerequisites: ['u-8-1-4b', 'u-8-3-1c'],
+    assesses: ['u-8-1-4b', 'u-8-3-1c'],
     variantCount: 6,
     build: (v) => {
       const cases = [
@@ -228,7 +229,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
       const { options, correctIndex } = rotateOptions(correct, [d1, d2, d3], v + 1);
       return {
         prompt: `[Biến thể Trace] Tập train có \`${n}\` mẫu, dùng \`DataLoader(..., batch_size=${bs})\`. Trong 1 epoch, \`optimizer.step()\` chạy bao nhiêu lần?`,
-        codeSnippet: `loader = DataLoader(train_ds, batch_size=${bs}, shuffle=True)`,
+        codeSnippet: `from torch.utils.data import DataLoader\ntrain_ds = range(${n})\nloader = DataLoader(train_ds, batch_size=${bs}, shuffle=True)\nprint(len(loader))`,
         options,
         correctIndex,
         explanation: `Mỗi batch cập nhật trọng số 1 lần; ${n} / ${bs} = ${steps} batch trong mỗi epoch.`,

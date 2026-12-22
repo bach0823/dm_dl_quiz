@@ -396,3 +396,53 @@ Measured from `buildRoadmapStages()` (using `buildInterleavedSteps`). Card-based
 - `git diff --check` — PASS; no whitespace errors (Git emitted LF-to-CRLF working-copy warnings).
 
 The `buildInterleavedSteps` measurement is included in the runner output: card-based `7.1` has 2 trailing questions and `7.1b` has 1 (an existing inline spiral item); the cardless `7.3` module quiz has 10 trailing items by design.
+
+## Stage 8 — PyTorch question review (2026-12-23)
+
+### Counts and changes
+
+Baseline recorded at HEAD `38f72ba120b4a626933357d15e6b8cad715b624e`. The Stage 8 bundle had 39 MCQs, 22 fill blanks, 2 reorders and 0 CodePractice questions (63 static items), plus 18 parameterized MCQ variants. It now has 59 MCQs, 22 fill blanks, 2 reorders and 0 CodePractice questions (83 static items), plus the same 18 variants (101 total pool items). The bundle includes two pre-existing Stage 7 MCQs (`q-7-1-3-b`, `q-7-1-3-c`) and one Stage 7 fill blank (`fb-7-1-3`); the Stage-8-ID subset changed from 37 to 57 MCQs, with 21 fill blanks and 2 reorders unchanged. Seventeen existing static Stage 8 MCQs, all 18 generated parameterized variants and three Stage 8 fill blanks were revised in place; 20 static MCQs were added. No question was replaced or deleted, and existing IDs remain. No UI or CodePractice data was changed.
+
+| Type              | Before | Revised | Added | Replaced/deleted | After |
+| ----------------- | -----: | ------: | ----: | ---------------: | ----: |
+| Static MCQ        |     39 |      17 |    20 |                0 |    59 |
+| Parameterized MCQ |     18 |      18 |     0 |                0 |    18 |
+| Fill blank        |     22 |       3 |     0 |                0 |    22 |
+| Reorder           |      2 |       0 |     0 |                0 |     2 |
+| Code practice     |      0 |       0 |     0 |                0 |     0 |
+| Total pool items  |     81 |      38 |    20 |                0 |   101 |
+
+Revised MCQ IDs: `q-8-1-1-a`, `q-8-1-2c-a`, `q-8-1-2d-a`, `q-8-1-3-a`, `q-8-1-4-a`, `q-8-1-5-a`, `q-8-1-5b-a`, `q-8-1-6-b`, `q-8-2-1-a`, `q-8-2-2-b`, `q-8-2-3-a`, `q-8-2-3b-a`, `q-8-3-1-a`, `q-8-3-1-b`, `q-8-3-2-b`, `q-8-3-3-a` and `q-8-3-3c-ablation`.
+
+New MCQ IDs: `q-8-1-2-layout`, `q-8-1-2a-squeeze`, `q-8-1-2c-device`, `q-8-1-2e-ops`, `q-8-1-2f-batch`, `q-8-1-3-softmax`, `q-8-1-3c-labels`, `q-8-1-5-step`, `q-8-2-1-channels`, `q-8-2-1-padding`, `q-8-2-2-values`, `q-8-2-2b-linear-in`, `q-8-2-2c-forward-shape`, `q-8-2-2d-variable-size`, `q-8-2-2e-trainable`, `q-8-2-2f-moduledict`, `q-8-3-1-item-bug`, `q-8-3-3b-patience`, `q-8-3-3c-result` and `q-8-3-3d-row-normalize`. Revised fill-blank IDs: `fb-8-1-1`, `fb-8-1-2` and `fb-8-2-1`. No IDs were removed.
+
+### Question and card review
+
+Revised questions retain their prior tested distinctions while replacing implausible distractors, clarifying the requested operation or making explanations agree with the selected answer. New questions use distinct situations and errors rather than copying card examples with changed numbers. In particular, the new Tensor trace combines same-shape score correction, row-wise `argmax(dim=1)` and the exclusive stop in `torch.arange`; the Softmax item tests per-sample row normalization; scheduler ordering, MaxPool's non-trainable spatial reduction and the interpretation of a diagonal entry in a row-normalized confusion matrix use conceptual situations instead of repeating the card's arithmetic examples.
+
+Card `u-8-1-2e` was expanded to teach row-wise `argmax(dim=1)` and its `(B,)` output shape in the main content, data mechanism and runnable example. This was necessary because the new question applies that operation; it is not taken from an `advancedNote`. The `M-S8-01` coverage row now includes the taught token and the Stage 8 question IDs. Other cards were not edited. Every core card has at least two directly assessed questions, no later card lacks a direct question, and no supplied fill-blank answer is present in its template. No Stage 2–8 CodePractice task was added.
+
+Three Stage 8 parameterized templates were updated in `src/data/curriculum/parameterizedGenerators.ts` (`var-pt-convblock`, `var-pt-gap`, `var-pt-steps`); all 18 generated variants were revised in place and retain their IDs: `var-pt-convblock-v0`–`var-pt-convblock-v5`, `var-pt-gap-v0`–`var-pt-gap-v5` and `var-pt-steps-v0`–`var-pt-steps-v5`.
+
+### Executed question code
+
+Committed runner: `node scripts/run_stage8_question_snippets.mjs`. It executes every static MCQ `codeSnippet`, all generated Stage 8 MCQ snippets, each completed fill-blank template and both reorder programs in their correct order. The final run executed 53/53 cases: 11 static MCQ snippets plus 18 generated MCQ snippets, 22 completed fill blanks and 2 reorders; skips and failures were 0. Code fragments in prose/options that are not standalone programs were not treated as executable snippets.
+
+The run used local PyTorch `2.6.0+cu124` with CUDA available. The CUDA `.numpy()` case (`q-8-1-2c-a`) raised the expected `TypeError`; `q-8-1-2d-a` printed `torch.Size([4]) [1, 0, 2, 1]` before the expected `RuntimeError` for `mean()` on an `int64` tensor; and `q-8-2-1-channels` raised the expected `RuntimeError` for the 1-versus-3 input-channel mismatch. Other expected-output snippets, completed fill blanks and correct-order reorders passed.
+
+### Interleaving review
+
+The committed runner builds the Stage 8 roadmap via `buildRoadmapStages()` and reports trailing quiz counts after the last card/walkthrough. Card-based lessons are `8.1=0`, `8.1b=2`, `8.2=0`, `8.2b=2` and `8.3=3`; none exceeds five. Cardless module quiz `8.6` has 14 trailing questions and no card content, so it is reported separately rather than treated as a card-based lesson over the limit.
+
+### Validation
+
+- `node scripts/run_stage8_question_snippets.mjs` — PASS: 53/53 executable cases, skips `0`, failures `0`; core cards below two direct assessments `none`; later cards without a direct question `none`; no card-based lesson above five trailing questions. `8.6` is the cardless 14-question module quiz.
+- `npm run build` — PASS (`tsc -b` and Vite production build); Vite emitted its existing >500 kB chunk advisory (2,598.70 kB minified JS).
+- `node scripts/audit_learner_first.mjs --strict` — PASS (exit 0): coverage matrix errors `0`, untested example tokens `0`, cards without exercises `0`, content quality issues `0`, duplicate IDs `0`, broken prerequisites `0`, forward references `0`, sequence issues `0`, regression errors `0`. The informational title-to-content review queue remains 98 cards across all stages.
+- `node scripts/verify_curriculum_integrity.mjs --require-tier-stages=8 --require-clean-stages=8 --require-assesses-stages=8 --py-stages=8` — PASS: Stage 8 Python examples `44/44`, skipped `0`, failures `0`; duplicate/reference/roadmap-tier-unlock errors `0`; CodePractice tests `0/0`.
+- `git diff --check` — PASS; no whitespace errors (Git may emit LF-to-CRLF working-copy warnings).
+- Stage 8 diagnostics — no errors or warnings.
+
+### Not done / uncertainty
+
+No browser-based interaction or real-learner study was performed. The executable examples and question code were checked in the local Python/PyTorch environment above; runtime/error wording can differ across PyTorch versions and devices.
