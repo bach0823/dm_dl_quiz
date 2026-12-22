@@ -410,7 +410,7 @@ const VARIANT_BUILDERS: VariantBuilder[] = [
     topic: 'sklearn_ml',
     notebookId: 'urbansound8k',
     difficulty: 'intermediate',
-    prerequisites: ['u-6-1-3'],
+    prerequisites: ['u-6-4-1b'],
     variantCount: 6,
     build: (v) => {
       const cases = [

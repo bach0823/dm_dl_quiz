@@ -289,7 +289,7 @@ const CONCEPT_DETECTORS = [
     key: 'sk_simple_imputer',
     label: 'SimpleImputer',
     regex: /\bSimpleImputer\s*\(/,
-    taughtByCardIds: ['u-6-1-3b'],
+    taughtByCardIds: ['u-6-1-3c'],
   },
   {
     key: 'sk_cross_val',

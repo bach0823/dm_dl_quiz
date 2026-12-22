@@ -344,10 +344,17 @@ function checkPythonExamples(mod, opts) {
   }
 
   const pyRunner = `
-import io, json, sys, contextlib, tempfile, os
+import os
+os.environ["MPLBACKEND"] = "Agg"
+import warnings
+warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive, and thus cannot be shown", category=UserWarning)
+import io, json, sys, contextlib, tempfile
+from collections import Counter
 
 payload = json.loads(sys.stdin.read())
 results = []
+stage_counts = Counter(item["stageOrder"] for item in payload)
+active_stage = None
 
 # Run inside an isolated temporary working directory so file-I/O examples don't pollute workspace
 orig_cwd = os.getcwd()
@@ -355,6 +362,9 @@ with tempfile.TemporaryDirectory() as tmpdir:
     os.chdir(tmpdir)
     try:
         for item in payload:
+            if item["stageOrder"] != active_stage:
+                active_stage = item["stageOrder"]
+                print(f"[PY] Stage {active_stage}: {stage_counts[active_stage]} examples", file=sys.stderr, flush=True)
             code = item["code"]
             if "input(" in code:
                 results.append({"id": item["id"], "status": "skipped", "reason": "uses input()"})
@@ -376,19 +386,31 @@ with tempfile.TemporaryDirectory() as tmpdir:
                 results.append({"id": item["id"], "status": "skipped", "reason": f"missing file: {exc.filename}"})
             except Exception as exc:
                 results.append({"id": item["id"], "status": "error", "reason": f"{type(exc).__name__}: {exc}"})
+            finally:
+                pyplot = sys.modules.get("matplotlib.pyplot")
+                if pyplot is not None:
+                    pyplot.close("all")
     finally:
         os.chdir(orig_cwd)
 
 print(json.dumps(results, ensure_ascii=False))
 `;
 
-  const res = execFileSync('python', ['-X', 'utf8', '-c', pyRunner], {
+  const res = spawnSync('python', ['-X', 'utf8', '-c', pyRunner], {
     input: JSON.stringify(payload),
     encoding: 'utf8',
     maxBuffer: 10 * 1024 * 1024,
+    timeout: 120_000,
+    stdio: ['pipe', 'pipe', 'inherit'],
   });
+  if (res.error || res.status !== 0) {
+    const reason = res.error?.code === 'ETIMEDOUT'
+      ? 'Python examples exceeded the 120-second limit'
+      : res.error?.message ?? `Python runner exited with status ${res.status}`;
+    return { checked: 0, passed: 0, skipped: [], failures: [{ id: 'ALL', reason }] };
+  }
 
-  const parsed = JSON.parse(res);
+  const parsed = JSON.parse(res.stdout);
   const skipped = parsed.filter((r) => r.status === 'skipped');
   const failures = parsed.filter((r) => r.status === 'mismatch' || r.status === 'error');
   const passed = parsed.filter((r) => r.status === 'passed').length;
