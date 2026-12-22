@@ -335,19 +335,19 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
         <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
-          Hình dung: Chia 100 mẫu thành 3 phần không trùng nhau
+          Hình dung: Chia 20 mẫu (60% / 20% / 20%) thành 3 phần không trùng nhau
         </span>
         <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-3">
           <div className="rounded-xl border border-blue-200 bg-blue-50 p-2.5">
-            <div className="font-bold text-blue-800">Train (70%)</div>
+            <div className="font-bold text-blue-800">Train (12 mẫu)</div>
             <div className="text-blue-950">Học quy luật (fit)</div>
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5">
-            <div className="font-bold text-amber-800">Val (15%)</div>
+            <div className="font-bold text-amber-800">Val (4 mẫu)</div>
             <div className="text-amber-950">Chỉnh tham số (lr, depth)</div>
           </div>
           <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5">
-            <div className="font-bold text-rose-800">Test (15%)</div>
+            <div className="font-bold text-rose-800">Test (4 mẫu)</div>
             <div className="text-rose-950">Chấm điểm 1 lần cuối</div>
           </div>
         </div>
@@ -355,7 +355,28 @@ export function ConceptVisual({ cardId }: ConceptVisualProps) {
     );
   }
 
-  if (cardId === 'u-8-1-4' || cardId === 'fc-pt-train-step') {
+  if (cardId === 'u-8-1-4') {
+    const steps = ['w (requires_grad=True)', 'loss = ...', 'loss.backward()', 'w.grad', 'no_grad: w -= ...', 'w.grad.zero_()'];
+    return (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
+        <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-indigo-800">
+          Hình dung: Luồng Autograd cho 1 biến trọng số w
+        </span>
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+          {steps.map((s, idx) => (
+            <span key={s} className="inline-flex items-center gap-1.5">
+              <span className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 font-bold text-indigo-900">
+                {s}
+              </span>
+              {idx < steps.length - 1 && <span className="text-indigo-500">→</span>}
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (cardId === 'u-8-1-4b' || cardId === 'fc-pt-train-step') {
     const steps = ['1. zero_grad()', '2. model(x)', '3. loss', '4. backward()', '5. step()'];
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">

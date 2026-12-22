@@ -23,9 +23,15 @@ Tài liệu ghi nhận các quyết định ít thay đổi nhất trong quá tr
 - `u-3-1-3c`: Thay `$\log_{10}(y)$` bằng `log10(y)` để không hiển thị ký hiệu `$` thô trên thẻ.
 - `u-3-2-4c`: Chuyển mẹo `set_xticks` / `PercentFormatter` (không có trong ví dụ và không bị câu hỏi nào kiểm tra) sang `advancedNote` để phần chính tập trung vào `tick_params` vs `plt.setp(ax.get_xticklabels(), ...)`.
 
+### Stage 6
+- Chuyển toàn bộ ký hiệu LaTeX `$...$` sang văn bản đọc trực tiếp (12 thẻ) và làm gọn `meaning` ở các thẻ dài (`u-6-1-5`, `u-6-2-1`, `u-6-2-1b`, `u-6-2-3`, `u-6-4-3`, `u-6-4-4e`).
+- `ConceptVisual.tsx` (`u-6-1-3`): Đồng bộ tỷ lệ minh họa `20 mẫu (60% / 20% / 20%)` (`12 / 4 / 4`) với ví dụ trong `u-6-1-3`.
+- `u-6-1-1`: Giữ nguyên ví dụ `StandardScaler`, `DecisionTreeClassifier`, `KMeans` kèm chú thích `# Transformer / # Predictor / # Clusterer` để giữ khung tổng quan `Estimator`, tránh tách rời mục tiêu API chung (phương án ít thay đổi nhất).
+
 ## 2. Danh sách bài quá dài (> 7 thẻ — chưa đổi `lessonId`)
 - **Stage 0:** `0.1` (`12` thẻ), `0.1b` (`10` thẻ), `0.3` (`10` thẻ), `0.4c` (`9` thẻ).
 - **Stage 1:** `1.3` (`9` thẻ), `1.4` (`11` thẻ), `1.4b` (`8` thẻ).
 - **Stage 3:** `3.1` (`11` thẻ), `3.2` (`11` thẻ).
 - **Stage 4:** `4.1` (`8` thẻ), `4.3` (`10` thẻ), `4.3b` (`8` thẻ).
 - **Stage 5:** `5.1` (`10` thẻ).
+- **Stage 6:** `6.1b` (`8` thẻ), `6.4` (`8` thẻ).
