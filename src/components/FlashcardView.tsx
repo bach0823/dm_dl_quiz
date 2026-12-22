@@ -8,7 +8,7 @@ import {
   RotateCw,
 } from 'lucide-react';
 import type { FlashcardItem } from '../data/curriculum';
-import { DIFFICULTY_META, NOTEBOOK_META, TOPIC_META } from '../lib/curriculumHelper';
+import { DIFFICULTY_META, NOTEBOOK_META, TIER_META, TOPIC_META } from '../lib/curriculumHelper';
 import { renderInlinePrompt, renderStructuredCardText } from '../lib/pythonHighlight';
 import { DataMechanismBox } from './DataMechanismBox';
 import { parseRealWorldLink } from '../lib/realWorldLinkHelper';
@@ -20,6 +20,7 @@ import { MASTERY_META, normalizeMasteryStatus } from '../lib/storage';
 interface FlashcardViewProps {
   cards: FlashcardItem[];
   mastery: Record<string, FlashcardMasteryStatus>;
+  newCardIds?: Set<string>;
   onSetMastery: (cardId: string, status: FlashcardMasteryStatus) => void;
   onResetFilters: () => void;
 }
@@ -29,6 +30,7 @@ type MasteryFilter = 'all' | 'unmastered' | 'needs_review' | 'known';
 export function FlashcardView({
   cards,
   mastery,
+  newCardIds,
   onSetMastery,
   onResetFilters,
 }: FlashcardViewProps) {
@@ -183,9 +185,20 @@ export function FlashcardView({
                 <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_META[activeCard.difficulty].pillClass}`}>
                   {DIFFICULTY_META[activeCard.difficulty].label}
                 </span>
+                {activeCard.tier && (
+                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TIER_META[activeCard.tier].pillClass}`}>
+                    {TIER_META[activeCard.tier].label}
+                  </span>
+                )}
                 <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${MASTERY_META[normalizeMasteryStatus(mastery[activeCard.id])].pillClass}`}>
                   {MASTERY_META[normalizeMasteryStatus(mastery[activeCard.id])].label}
                 </span>
+                {newCardIds?.has(activeCard.id) &&
+                  normalizeMasteryStatus(mastery[activeCard.id]) === 'unseen' && (
+                    <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                      Mới
+                    </span>
+                  )}
               </div>
 
               <div className="flex items-center gap-1.5">
@@ -360,8 +373,11 @@ export function FlashcardView({
                   </details>
                 )}
 
-                {activeCard.realWorldLink && (() => {
-                  const { cleanText, refs } = parseRealWorldLink(activeCard.realWorldLink);
+                {(activeCard.realWorldLink || (activeCard.realWorldRefs && activeCard.realWorldRefs.length > 0)) && (() => {
+                  const { cleanText, refs } = parseRealWorldLink(
+                    activeCard.realWorldLink ?? '',
+                    activeCard.realWorldRefs
+                  );
                   return (
                     <details
                       key={`${activeCard.id}-rw`}
@@ -373,9 +389,11 @@ export function FlashcardView({
                           ? '5. Liên hệ Notebook (mở rộng tùy chọn)'
                           : '5. Liên hệ thực tế & Notebook (mở rộng tùy chọn)'}
                       </summary>
-                      <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
-                        {renderInlinePrompt(cleanText)}
-                      </p>
+                      {cleanText && (
+                        <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
+                          {renderInlinePrompt(cleanText)}
+                        </p>
+                      )}
                     </details>
                   );
                 })()}

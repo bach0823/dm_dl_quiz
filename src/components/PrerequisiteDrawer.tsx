@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, X, AlertTriangle } from 'lucide-react';
 import type { FlashcardItem } from '../data/curriculum';
-import { DIFFICULTY_META, FLASHCARD_MAP, TOPIC_META } from '../lib/curriculumHelper';
+import { DIFFICULTY_META, FLASHCARD_MAP, TIER_META, TOPIC_META } from '../lib/curriculumHelper';
 import { parseRealWorldLink } from '../lib/realWorldLinkHelper';
 import { renderInlinePrompt, renderStructuredCardText } from '../lib/pythonHighlight';
 import { CodeBlock } from './CodeBlock';
@@ -84,6 +84,11 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${diffMeta.pillClass}`}>
                 {diffMeta.label}
               </span>
+              {card.tier && (
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${TIER_META[card.tier].pillClass}`}>
+                  {TIER_META[card.tier].label}
+                </span>
+              )}
             </div>
             <h3 className="text-lg font-bold text-slate-900">{card.term}</h3>
             <p className="mt-0.5 font-mono text-xs text-slate-500">{card.signature}</p>
@@ -204,8 +209,8 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
             </details>
           )}
 
-          {card.realWorldLink && (() => {
-            const { cleanText, refs } = parseRealWorldLink(card.realWorldLink);
+          {(card.realWorldLink || (card.realWorldRefs && card.realWorldRefs.length > 0)) && (() => {
+            const { cleanText, refs } = parseRealWorldLink(card.realWorldLink ?? '', card.realWorldRefs);
             return (
               <details
                 key={`${card.id}-rw`}
@@ -216,9 +221,11 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
                     ? '5. Liên hệ Notebook (mở rộng tùy chọn)'
                     : '5. Liên hệ thực tế & Notebook (mở rộng tùy chọn)'}
                 </summary>
-                <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
-                  {renderInlinePrompt(cleanText)}
-                </p>
+                {cleanText && (
+                  <p className="mt-1.5 text-sm leading-relaxed text-emerald-950">
+                    {renderInlinePrompt(cleanText)}
+                  </p>
+                )}
               </details>
             );
           })()}

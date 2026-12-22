@@ -33,6 +33,7 @@ import {
   DIFFICULTY_META,
   NOTEBOOK_META,
   QUESTION_TYPE_META,
+  TIER_META,
   TOPIC_META,
   shuffleDeterministic,
 } from '../lib/curriculumHelper';
@@ -69,11 +70,12 @@ interface LessonPlayerProps {
   lesson: RoadmapLesson;
   nextLesson: RoadmapLesson | null;
   roadmapScope?: RoadmapScope;
+  completedLessonIds?: string[];
   initialStepIndex: number;
   mcqAnswers: Record<string, number>;
   fillAnswers: Record<string, { value: string; isCorrect: boolean }>;
   flashcardMastery: Record<string, FlashcardMasteryStatus>;
-  onSaveStepIndex: (lessonId: string, stepIndex: number) => void;
+  onSaveStepIndex: (lessonId: string, stepIndex: number, stepKey?: string) => void;
   onAnswerMcq: (questionId: string, optionIdx: number) => void;
   onAnswerFill: (questionId: string, value: string, isCorrect: boolean) => void;
   onSetFlashcardMastery: (cardId: string, status: FlashcardMasteryStatus) => void;
@@ -172,6 +174,7 @@ export function LessonPlayer({
   lesson,
   nextLesson,
   roadmapScope = 'all',
+  completedLessonIds = [],
   initialStepIndex,
   mcqAnswers,
   fillAnswers,
@@ -484,7 +487,7 @@ export function LessonPlayer({
     resetStepAnswer();
     setStepIdx(nextIdx);
     if (!reviewSteps) {
-      onSaveStepIndex(lesson.id, nextIdx);
+      onSaveStepIndex(lesson.id, nextIdx, activeSteps[nextIdx]?.key);
     }
   };
 
@@ -494,7 +497,7 @@ export function LessonPlayer({
     resetStepAnswer();
     setStepIdx(prevIdx);
     if (!reviewSteps) {
-      onSaveStepIndex(lesson.id, prevIdx);
+      onSaveStepIndex(lesson.id, prevIdx, activeSteps[prevIdx]?.key);
     }
   };
 
@@ -823,16 +826,27 @@ export function LessonPlayer({
                     Đơn vị {currentStep.card.unitCode}
                   </span>
                 )}
+                {currentStep.card.tier && (
+                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TIER_META[currentStep.card.tier].pillClass}`}>
+                    {TIER_META[currentStep.card.tier].label}
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {(() => {
                   const status = normalizeMasteryStatus(flashcardMastery[currentStep.card.id]);
                   const meta = MASTERY_META[status];
+                  const isNewCard = completedLessonIds.includes(lesson.id) && status === 'unseen';
                   return (
                     <>
                       <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.pillClass}`}>
                         {meta.label}
                       </span>
+                      {isNewCard && (
+                        <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
+                          Mới
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => toggleCardBookmark(currentStep.card.id)}
@@ -988,15 +1002,21 @@ export function LessonPlayer({
                 </details>
               )}
 
-              {currentStep.card.realWorldLink && (() => {
-                const { cleanText, refs } = parseRealWorldLink(currentStep.card.realWorldLink);
+              {(currentStep.card.realWorldLink ||
+                (currentStep.card.realWorldRefs && currentStep.card.realWorldRefs.length > 0)) && (() => {
+                const { cleanText, refs } = parseRealWorldLink(
+                  currentStep.card.realWorldLink ?? '',
+                  currentStep.card.realWorldRefs
+                );
                 const visibleRefs =
                   roadmapScope === 'all' ? refs : refs.filter((ref) => ref.nbId === roadmapScope);
                 const body = (
                   <>
-                    <p className="text-sm leading-[1.7] text-emerald-950">
-                      {renderInlinePrompt(cleanText)}
-                    </p>
+                    {cleanText && (
+                      <p className="text-sm leading-[1.7] text-emerald-950">
+                        {renderInlinePrompt(cleanText)}
+                      </p>
+                    )}
                     {visibleRefs.length > 0 && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {visibleRefs.map((ref) => (

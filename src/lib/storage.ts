@@ -1,5 +1,7 @@
 import type { NotebookCell } from '../data/extractedNotebooks';
-import type { DifficultyLevel, NotebookId, QuestionType, TopicCategory } from '../data/curriculum';
+import type { CardTier, DifficultyLevel, NotebookId, QuestionType, TopicCategory } from '../data/curriculum';
+
+export const CURRENT_CURRICULUM_VERSION = 2;
 
 export type ShellMode = 'path' | 'sandbox';
 export type LearningMode = 'walkthrough' | 'mcq' | 'fill_blank' | 'flashcards';
@@ -17,6 +19,7 @@ export interface AppFilters {
   topic: TopicCategory | 'all';
   difficulty: DifficultyLevel | 'all';
   questionType: QuestionType | 'all';
+  tier?: CardTier | 'all';
 }
 
 export interface McqSessionState {
@@ -44,10 +47,13 @@ export type RoadmapScope = 'all' | 'income_prediction' | 'urbansound8k';
 
 export interface PathProgressState {
   roadmapScope: RoadmapScope;
+  coreOnly: boolean;
   activeLessonId: string | null;
   completedLessonIds: string[];
   stepIndexByLesson: Record<string, number>;
+  stepKeyByLesson: Record<string, string>;
   roundByLesson: Record<string, number>;
+  curriculumVersion: number;
 }
 
 export type FlashcardMasteryStatus =
@@ -122,6 +128,7 @@ export const DEFAULT_APP_STATE: PersistedAppState = {
     topic: 'all',
     difficulty: 'all',
     questionType: 'all',
+    tier: 'all',
   },
   mcq: {
     roundIndex: 0,
@@ -144,10 +151,13 @@ export const DEFAULT_APP_STATE: PersistedAppState = {
   },
   path: {
     roadmapScope: 'all',
+    coreOnly: false,
     activeLessonId: null,
     completedLessonIds: [],
     stepIndexByLesson: {},
+    stepKeyByLesson: {},
     roundByLesson: {},
+    curriculumVersion: CURRENT_CURRICULUM_VERSION,
   },
   customNotebooks: [],
 };
@@ -205,12 +215,16 @@ function mergeWithDefaults(raw: Partial<PersistedAppState> | undefined | null): 
         raw.path?.roadmapScope === 'urbansound8k'
           ? raw.path.roadmapScope
           : 'all',
+      coreOnly: Boolean(raw.path?.coreOnly),
       activeLessonId: raw.path?.activeLessonId ?? null,
       completedLessonIds: Array.isArray(raw.path?.completedLessonIds)
         ? [...raw.path.completedLessonIds]
         : [],
       stepIndexByLesson: { ...(raw.path?.stepIndexByLesson ?? {}) },
+      stepKeyByLesson: { ...(raw.path?.stepKeyByLesson ?? {}) },
       roundByLesson: { ...(raw.path?.roundByLesson ?? {}) },
+      curriculumVersion:
+        typeof raw.path?.curriculumVersion === 'number' ? raw.path.curriculumVersion : 1,
     },
     customNotebooks: Array.isArray(raw.customNotebooks) ? raw.customNotebooks : [],
   };

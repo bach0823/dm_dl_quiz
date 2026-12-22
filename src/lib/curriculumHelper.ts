@@ -6,6 +6,7 @@ import {
   STAGE_WALKTHROUGHS,
   buildFullCellSegmentMcqs,
   generateParameterizedRoundMcqs,
+  type CardTier,
   type CellWalkthrough,
   type DifficultyLevel,
   type FillBlankQuestion,
@@ -117,6 +118,17 @@ export const DIFFICULTY_META: Record<DifficultyLevel, { label: string; pillClass
   },
 };
 
+export const TIER_META: Record<CardTier, { label: string; pillClass: string }> = {
+  core: {
+    label: 'Cốt lõi',
+    pillClass: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
+  },
+  later: {
+    label: 'Học sau',
+    pillClass: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+  },
+};
+
 export const NOTEBOOK_META: Record<NotebookId, { label: string; badgeClass: string }> = {
   urbansound8k: { label: 'UrbanSound8K CNN', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
   income_prediction: { label: 'Income Prediction', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
@@ -220,6 +232,7 @@ export function getFilteredFlashcards(filters: AppFilters): FlashcardItem[] {
     if (filters.notebook !== 'all' && fc.notebookId !== filters.notebook) return false;
     if (effectiveTopic !== 'all' && fc.topic !== effectiveTopic) return false;
     if (filters.difficulty !== 'all' && fc.difficulty !== filters.difficulty) return false;
+    if (filters.tier && filters.tier !== 'all' && (fc.tier ?? 'core') !== filters.tier) return false;
     return true;
   });
   return interleaveByDifficultyAndSource(filtered);

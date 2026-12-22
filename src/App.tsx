@@ -14,6 +14,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import type {
+  CardTier,
   DifficultyLevel,
   FlashcardItem,
   NotebookId,
@@ -24,6 +25,7 @@ import {
   DIFFICULTY_META,
   NOTEBOOK_META,
   QUESTION_TYPE_META,
+  TIER_META,
   TOPIC_META,
   VISIBLE_TOPIC_KEYS,
   getFilteredFillBlanks,
@@ -35,8 +37,11 @@ import {
   buildRoadmapStages,
   findLessonById,
   findNextRecommendedLesson,
+  getNewCardIdsInCompletedLessons,
+  migratePathProgress,
 } from './lib/roadmap';
 import {
+  CURRENT_CURRICULUM_VERSION,
   DEFAULT_APP_STATE,
   clearPersistedState,
   loadPersistedState,
@@ -140,6 +145,14 @@ export function App() {
     let active = true;
     loadPersistedState().then((loaded) => {
       if (!active) return;
+      const migratedPath =
+        loaded.path.curriculumVersion < CURRENT_CURRICULUM_VERSION
+          ? migratePathProgress(
+              loaded.path,
+              buildRoadmapStages(loaded.path.roundByLesson, 'all', false),
+              loaded.flashcardMastery
+            )
+          : loaded.path;
       const hash = window.location.hash;
       if (hash.startsWith('#/lesson/') || hash.startsWith('#/sandbox/')) {
         const parsed = parseRouteHash(hash);
@@ -147,10 +160,10 @@ export function App() {
           ...loaded,
           shellMode: parsed.shellMode,
           activeMode: parsed.activeMode ?? loaded.activeMode,
-          path: { ...loaded.path, activeLessonId: parsed.activeLessonId },
+          path: { ...migratedPath, activeLessonId: parsed.activeLessonId },
         });
       } else {
-        setState(loaded);
+        setState({ ...loaded, path: migratedPath });
       }
       setHydrated(true);
     });
@@ -243,8 +256,23 @@ export function App() {
   }, []);
 
   const stages = useMemo(
-    () => buildRoadmapStages(state.path.roundByLesson, state.path.roadmapScope),
-    [state.path.roundByLesson, state.path.roadmapScope]
+    () =>
+      buildRoadmapStages(
+        state.path.roundByLesson,
+        state.path.roadmapScope,
+        state.path.coreOnly
+      ),
+    [state.path.roundByLesson, state.path.roadmapScope, state.path.coreOnly]
+  );
+
+  const newCardIds = useMemo(
+    () =>
+      getNewCardIdsInCompletedLessons(
+        stages,
+        state.path.completedLessonIds,
+        state.flashcardMastery
+      ),
+    [stages, state.path.completedLessonIds, state.flashcardMastery]
   );
 
   const allLessonsFlat = useMemo(() => stages.flatMap((s) => s.lessons), [stages]);
@@ -313,6 +341,7 @@ export function App() {
     state.filters.topic !== 'all' ||
     state.filters.difficulty !== 'all' ||
     state.filters.questionType !== 'all' ||
+    (state.filters.tier ?? 'all') !== 'all' ||
     searchTerm !== '';
 
   const resetFilters = () => {
@@ -400,6 +429,8 @@ export function App() {
         }
       }
       const nextRound = ((prev.path.roundByLesson[baseLessonId] ?? 0) + 1) % 6;
+      const nextStepKeys = { ...prev.path.stepKeyByLesson };
+      if (targetLesson) delete nextStepKeys[targetLesson.id];
       return {
         ...prev,
         mcq: { ...prev.mcq, answersById: nextMcqAnswers },
@@ -410,6 +441,7 @@ export function App() {
           stepIndexByLesson: targetLesson
             ? { ...prev.path.stepIndexByLesson, [targetLesson.id]: 0 }
             : prev.path.stepIndexByLesson,
+          stepKeyByLesson: nextStepKeys,
         },
       };
     });
@@ -576,23 +608,31 @@ export function App() {
               lesson={activeLesson}
               nextLesson={nextAfterActiveLesson}
               roadmapScope={state.path.roadmapScope}
+              completedLessonIds={state.path.completedLessonIds}
               initialStepIndex={state.path.stepIndexByLesson[activeLesson.id] ?? 0}
               mcqAnswers={state.mcq.answersById}
               fillAnswers={state.fillBlank.answersById}
               flashcardMastery={state.flashcardMastery}
               theme={theme}
               onToggleTheme={toggleTheme}
-              onSaveStepIndex={(lessonId, stepIndex) =>
-                setState((prev) => ({
-                  ...prev,
-                  path: {
-                    ...prev.path,
-                    stepIndexByLesson: {
-                      ...prev.path.stepIndexByLesson,
-                      [lessonId]: stepIndex,
+              onSaveStepIndex={(lessonId, stepIndex, stepKey) =>
+                setState((prev) => {
+                  const nextStepKeys = { ...prev.path.stepKeyByLesson };
+                  if (stepKey) {
+                    nextStepKeys[lessonId] = stepKey;
+                  }
+                  return {
+                    ...prev,
+                    path: {
+                      ...prev.path,
+                      stepIndexByLesson: {
+                        ...prev.path.stepIndexByLesson,
+                        [lessonId]: stepIndex,
+                      },
+                      stepKeyByLesson: nextStepKeys,
                     },
-                  },
-                }))
+                  };
+                })
               }
               onAnswerMcq={(questionId, optionIdx) =>
                 setState((prev) => ({
@@ -633,19 +673,24 @@ export function App() {
                 }))
               }
               onCompleteLesson={(lessonId) =>
-                setState((prev) => ({
-                  ...prev,
-                  path: {
-                    ...prev.path,
-                    completedLessonIds: prev.path.completedLessonIds.includes(lessonId)
-                      ? prev.path.completedLessonIds
-                      : [...prev.path.completedLessonIds, lessonId],
-                    stepIndexByLesson: {
-                      ...prev.path.stepIndexByLesson,
-                      [lessonId]: 0,
+                setState((prev) => {
+                  const nextStepKeys = { ...prev.path.stepKeyByLesson };
+                  delete nextStepKeys[lessonId];
+                  return {
+                    ...prev,
+                    path: {
+                      ...prev.path,
+                      completedLessonIds: prev.path.completedLessonIds.includes(lessonId)
+                        ? prev.path.completedLessonIds
+                        : [...prev.path.completedLessonIds, lessonId],
+                      stepIndexByLesson: {
+                        ...prev.path.stepIndexByLesson,
+                        [lessonId]: 0,
+                      },
+                      stepKeyByLesson: nextStepKeys,
                     },
-                  },
-                }))
+                  };
+                })
               }
               onReplayWithNewNumbers={handleReplayWithNewNumbers}
               onClearMissedAnswers={(mcqIds, fillIds) =>
@@ -680,11 +725,19 @@ export function App() {
               stages={stages}
               nextLesson={nextRecommendedLesson}
               pathState={state.path}
+              flashcardMastery={state.flashcardMastery}
               roadmapScope={state.path.roadmapScope}
+              coreOnly={state.path.coreOnly}
               onChangeScope={(scope) =>
                 setState((prev) => ({
                   ...prev,
                   path: { ...prev.path, roadmapScope: scope, activeLessonId: null },
+                }))
+              }
+              onToggleCoreOnly={(coreOnly) =>
+                setState((prev) => ({
+                  ...prev,
+                  path: { ...prev.path, coreOnly, activeLessonId: null },
                 }))
               }
               onStartLesson={(lessonId) =>
@@ -807,6 +860,24 @@ export function App() {
                     </select>
                   )}
 
+                  {state.activeMode === 'flashcards' && (
+                    <select
+                      aria-label="Lọc theo mức độ cốt lõi"
+                      value={state.filters.tier ?? 'all'}
+                      onChange={(e) =>
+                        updateFilter('tier', e.target.value as CardTier | 'all')
+                      }
+                      className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      <option value="all">Tất cả lộ trình</option>
+                      {(Object.keys(TIER_META) as CardTier[]).map((tierKey) => (
+                        <option key={tierKey} value={tierKey}>
+                          {TIER_META[tierKey].label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
                   {hasActiveFilters && (
                     <button
                       type="button"
@@ -857,6 +928,7 @@ export function App() {
               <FlashcardView
                 cards={filteredFlashcards}
                 mastery={state.flashcardMastery}
+                newCardIds={newCardIds}
                 onSetMastery={(cardId, status) =>
                   setState((prev) => ({
                     ...prev,

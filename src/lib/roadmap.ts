@@ -13,7 +13,13 @@ import {
   type TopicCategory,
 } from '../data/curriculum';
 
-import type { RoadmapScope } from './storage';
+import {
+  CURRENT_CURRICULUM_VERSION,
+  normalizeMasteryStatus,
+  type FlashcardMasteryStatus,
+  type PathProgressState,
+  type RoadmapScope,
+} from './storage';
 
 export type LessonStep =
   | { kind: 'flashcard'; key: string; card: FlashcardItem }
@@ -166,9 +172,16 @@ function resolveQuestionLessonGroup(
   return bestGroup || fallbackGroup;
 }
 
-function filterCardsByScope(cards: FlashcardItem[], scope: RoadmapScope): FlashcardItem[] {
-  if (scope === 'all') return cards;
-  return cards.filter((c) => c.notebookId === scope || c.notebookId === 'shared');
+function filterCardsByScope(
+  cards: FlashcardItem[],
+  scope: RoadmapScope,
+  coreOnly = false
+): FlashcardItem[] {
+  return cards.filter((c) => {
+    if (coreOnly && c.tier === 'later') return false;
+    if (scope !== 'all' && c.notebookId !== scope && c.notebookId !== 'shared') return false;
+    return true;
+  });
 }
 
 function collectNativeOrGeneralCardIds(
@@ -195,18 +208,20 @@ function collectNativeOrGeneralCardIds(
 }
 
 function filterQuestionsByScope<
-  T extends { notebookId: string; prerequisites?: string[] }
+  T extends { notebookId: string; prerequisites?: string[]; assesses?: string[] }
 >(
   questions: T[],
   keptCardIds: Set<string>,
   scope: RoadmapScope,
-  nativeOrGeneralCardIds: Set<string>
+  nativeOrGeneralCardIds: Set<string>,
+  coreOnly = false
 ): T[] {
   const valid = questions.filter(
     (q) =>
       q.prerequisites &&
       q.prerequisites.length > 0 &&
-      q.prerequisites.every((p) => keptCardIds.has(p))
+      q.prerequisites.every((p) => keptCardIds.has(p)) &&
+      (!coreOnly || !q.assesses || q.assesses.every((a) => keptCardIds.has(a)))
   );
   if (scope === 'all') return valid;
 
@@ -221,9 +236,10 @@ function buildStageFromBundle(
   bundle: StageDataBundle,
   roundByLesson: Record<string, number>,
   scope: RoadmapScope,
-  keptCardIds: Set<string>
+  keptCardIds: Set<string>,
+  coreOnly = false
 ): RoadmapStage | null {
-  const activeCards = filterCardsByScope(bundle.cards, scope);
+  const activeCards = filterCardsByScope(bundle.cards, scope, coreOnly);
   if (activeCards.length === 0) return null;
 
   const cardGroupById = new Map<string, string>();
@@ -265,10 +281,10 @@ function buildStageFromBundle(
     keptCardIds,
     scope
   );
-  const scopedMcqs = filterQuestionsByScope(bundle.mcqs, keptCardIds, scope, nativeOrGeneralCardIds);
-  const scopedFillBlanks = filterQuestionsByScope(bundle.fillBlanks, keptCardIds, scope, nativeOrGeneralCardIds);
-  const scopedReorders = filterQuestionsByScope(bundle.reorders, keptCardIds, scope, nativeOrGeneralCardIds);
-  const scopedCodePractices = filterQuestionsByScope(bundle.codePractices ?? [], keptCardIds, scope, nativeOrGeneralCardIds);
+  const scopedMcqs = filterQuestionsByScope(bundle.mcqs, keptCardIds, scope, nativeOrGeneralCardIds, coreOnly);
+  const scopedFillBlanks = filterQuestionsByScope(bundle.fillBlanks, keptCardIds, scope, nativeOrGeneralCardIds, coreOnly);
+  const scopedReorders = filterQuestionsByScope(bundle.reorders, keptCardIds, scope, nativeOrGeneralCardIds, coreOnly);
+  const scopedCodePractices = filterQuestionsByScope(bundle.codePractices ?? [], keptCardIds, scope, nativeOrGeneralCardIds, coreOnly);
 
   for (const q of scopedMcqs) {
     const grp = resolveQuestionLessonGroup(getQuestionAssessedIds(q), cardGroupById, groupOrderMap, fallbackGroup);
@@ -309,7 +325,8 @@ function buildStageFromBundle(
       rawParamMcqs,
       keptCardIds,
       scope,
-      nativeOrGeneralCardIds
+      nativeOrGeneralCardIds,
+      coreOnly
     );
     const lessonFillBlanks = fillBlanksByGroup.get(def.groupCode) ?? [];
     const lessonReorders = reordersByGroup.get(def.groupCode) ?? [];
@@ -318,7 +335,10 @@ function buildStageFromBundle(
       (entry) =>
         entry.stageOrder === bundle.stageOrder &&
         entry.lessonGroup === def.groupCode &&
-        (scope === 'all' || entry.walkthrough.notebookId === scope)
+        (scope === 'all' || entry.walkthrough.notebookId === scope) &&
+        (!coreOnly ||
+          ((entry.walkthrough.prerequisites ?? []).every((p) => keptCardIds.has(p)) &&
+            (entry.walkthrough.assesses ?? []).every((a) => keptCardIds.has(a))))
     ).map((entry) => entry.walkthrough);
 
     return {
@@ -355,16 +375,17 @@ function buildStageFromBundle(
 
 export function buildRoadmapStages(
   roundByLesson: Record<string, number> = {},
-  scope: RoadmapScope = 'all'
+  scope: RoadmapScope = 'all',
+  coreOnly = false
 ): RoadmapStage[] {
   const globalKeptCardIds = new Set<string>();
   for (const bundle of ALL_STAGE_BUNDLES) {
-    for (const c of filterCardsByScope(bundle.cards, scope)) {
+    for (const c of filterCardsByScope(bundle.cards, scope, coreOnly)) {
       globalKeptCardIds.add(c.id);
     }
   }
   const baseStages = ALL_STAGE_BUNDLES.map((bundle) =>
-    buildStageFromBundle(bundle, roundByLesson, scope, globalKeptCardIds)
+    buildStageFromBundle(bundle, roundByLesson, scope, globalKeptCardIds, coreOnly)
   ).filter((s): s is RoadmapStage => s !== null);
   return attachModuleQuizAndSpiralReview(baseStages, roundByLesson);
 }
@@ -554,4 +575,143 @@ export function findLessonById(stages: RoadmapStage[], lessonId: string | null):
     }
   }
   return null;
+}
+
+const LEGACY_LESSON_ID_MAP: Record<string, string[]> = {};
+
+export function migratePathProgress(
+  pathState: PathProgressState,
+  fullStages: RoadmapStage[],
+  flashcardMastery: Record<string, FlashcardMasteryStatus>
+): PathProgressState {
+  const lessonsById = new Map<string, RoadmapLesson>();
+  for (const stage of fullStages) {
+    for (const lesson of stage.lessons) {
+      lessonsById.set(lesson.id, lesson);
+    }
+  }
+
+  const nextCompletedSet = new Set<string>();
+  for (const lid of pathState.completedLessonIds) {
+    const mapped = LEGACY_LESSON_ID_MAP[lid];
+    if (mapped) {
+      for (const targetId of mapped) nextCompletedSet.add(targetId);
+    } else {
+      nextCompletedSet.add(lid);
+    }
+  }
+
+  const nextRoundByLesson: Record<string, number> = {};
+  for (const [lid, roundVal] of Object.entries(pathState.roundByLesson)) {
+    const mapped = LEGACY_LESSON_ID_MAP[lid];
+    if (mapped) {
+      for (const targetId of mapped) {
+        nextRoundByLesson[targetId] = Math.max(nextRoundByLesson[targetId] ?? 0, roundVal);
+      }
+    } else {
+      nextRoundByLesson[lid] = roundVal;
+    }
+  }
+
+  const nextStepIndexByLesson: Record<string, number> = {};
+  const nextStepKeyByLesson: Record<string, string> = {};
+
+  for (const [lid, rawIdx] of Object.entries(pathState.stepIndexByLesson)) {
+    const mappedIds = LEGACY_LESSON_ID_MAP[lid] ?? [lid];
+    for (const targetId of mappedIds) {
+      const lesson = lessonsById.get(targetId);
+      if (!lesson || lesson.steps.length === 0) continue;
+
+      if (nextCompletedSet.has(targetId)) {
+        nextStepIndexByLesson[targetId] = 0;
+        continue;
+      }
+
+      if (rawIdx <= 0) {
+        nextStepIndexByLesson[targetId] = 0;
+        continue;
+      }
+
+      const savedKey = pathState.stepKeyByLesson?.[lid] ?? pathState.stepKeyByLesson?.[targetId];
+      if (savedKey) {
+        const keyIdx = lesson.steps.findIndex((s) => s.key === savedKey);
+        if (keyIdx >= 0) {
+          nextStepIndexByLesson[targetId] = keyIdx;
+          nextStepKeyByLesson[targetId] = savedKey;
+          continue;
+        }
+      }
+
+      const fcSteps = lesson.steps
+        .map((s, idx) => ({ s, idx }))
+        .filter((entry): entry is { s: Extract<LessonStep, { kind: 'flashcard' }>; idx: number } => entry.s.kind === 'flashcard');
+
+      const hasSeenSome = fcSteps.some(
+        (entry) => normalizeMasteryStatus(flashcardMastery[entry.s.card.id]) !== 'unseen'
+      );
+      const firstUnseenFc = hasSeenSome
+        ? fcSteps.find((entry) => normalizeMasteryStatus(flashcardMastery[entry.s.card.id]) === 'unseen')
+        : undefined;
+
+      const resolvedIdx = firstUnseenFc
+        ? firstUnseenFc.idx
+        : Math.min(rawIdx, lesson.steps.length - 1);
+
+      nextStepIndexByLesson[targetId] = resolvedIdx;
+      const resolvedKey = lesson.steps[resolvedIdx]?.key;
+      if (resolvedKey) {
+        nextStepKeyByLesson[targetId] = resolvedKey;
+      }
+    }
+  }
+
+  return {
+    ...pathState,
+    completedLessonIds: Array.from(nextCompletedSet),
+    roundByLesson: nextRoundByLesson,
+    stepIndexByLesson: nextStepIndexByLesson,
+    stepKeyByLesson: nextStepKeyByLesson,
+    curriculumVersion: CURRENT_CURRICULUM_VERSION,
+  };
+}
+
+export function countNewCardsInCompletedLesson(
+  lesson: RoadmapLesson,
+  completedLessonIds: string[],
+  flashcardMastery: Record<string, FlashcardMasteryStatus>
+): number {
+  if (!completedLessonIds.includes(lesson.id)) return 0;
+  let count = 0;
+  for (const step of lesson.steps) {
+    if (
+      step.kind === 'flashcard' &&
+      normalizeMasteryStatus(flashcardMastery[step.card.id]) === 'unseen'
+    ) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+export function getNewCardIdsInCompletedLessons(
+  stages: RoadmapStage[],
+  completedLessonIds: string[],
+  flashcardMastery: Record<string, FlashcardMasteryStatus>
+): Set<string> {
+  const completedSet = new Set(completedLessonIds);
+  const newCardIds = new Set<string>();
+  for (const stage of stages) {
+    for (const lesson of stage.lessons) {
+      if (!completedSet.has(lesson.id)) continue;
+      for (const step of lesson.steps) {
+        if (
+          step.kind === 'flashcard' &&
+          normalizeMasteryStatus(flashcardMastery[step.card.id]) === 'unseen'
+        ) {
+          newCardIds.add(step.card.id);
+        }
+      }
+    }
+  }
+  return newCardIds;
 }

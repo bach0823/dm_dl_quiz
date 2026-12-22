@@ -8,8 +8,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { DIFFICULTY_META, TOPIC_META } from '../lib/curriculumHelper';
-import type { RoadmapLesson, RoadmapStage } from '../lib/roadmap';
-import type { PathProgressState, RoadmapScope } from '../lib/storage';
+import {
+  countNewCardsInCompletedLesson,
+  type RoadmapLesson,
+  type RoadmapStage,
+} from '../lib/roadmap';
+import type { FlashcardMasteryStatus, PathProgressState, RoadmapScope } from '../lib/storage';
 
 const SCOPE_OPTIONS: Array<{
   value: RoadmapScope;
@@ -25,8 +29,11 @@ interface RoadmapViewProps {
   stages: RoadmapStage[];
   nextLesson: RoadmapLesson | null;
   pathState: PathProgressState;
+  flashcardMastery: Record<string, FlashcardMasteryStatus>;
   roadmapScope: RoadmapScope;
+  coreOnly: boolean;
   onChangeScope: (scope: RoadmapScope) => void;
+  onToggleCoreOnly: (coreOnly: boolean) => void;
   onStartLesson: (lessonId: string) => void;
 }
 
@@ -47,8 +54,11 @@ export function RoadmapView({
   stages,
   nextLesson,
   pathState,
+  flashcardMastery,
   roadmapScope,
+  coreOnly,
   onChangeScope,
+  onToggleCoreOnly,
   onStartLesson,
 }: RoadmapViewProps) {
   const completedSet = new Set(pathState.completedLessonIds);
@@ -119,30 +129,64 @@ export function RoadmapView({
       )}
 
       <section className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Phạm vi lộ trình học">
-            {SCOPE_OPTIONS.map((opt) => {
-              const active = roadmapScope === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  aria-pressed={active}
-                  title={opt.desc}
-                  onClick={() => onChangeScope(opt.value)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                    active
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+        <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Phạm vi lộ trình học">
+              {SCOPE_OPTIONS.map((opt) => {
+                const active = roadmapScope === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={active}
+                    title={opt.desc}
+                    onClick={() => onChangeScope(opt.value)}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                      active
+                        ? 'bg-slate-900 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="h-4 w-px bg-slate-200 hidden sm:block" />
+
+            <div className="flex items-center gap-1.5" role="group" aria-label="Chế độ đường học">
+              <button
+                type="button"
+                aria-pressed={!coreOnly}
+                onClick={() => onToggleCoreOnly(false)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  !coreOnly
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                }`}
+              >
+                Tất cả thẻ
+              </button>
+              <button
+                type="button"
+                aria-pressed={coreOnly}
+                title="Chỉ hiển thị thẻ Cốt lõi và bài tập không phụ thuộc thẻ Học sau"
+                onClick={() => onToggleCoreOnly(true)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  coreOnly
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+                }`}
+              >
+                Đường học Cốt lõi
+              </button>
+            </div>
           </div>
           <span className="text-xs font-medium text-slate-500">
-            {SCOPE_OPTIONS.find((o) => o.value === roadmapScope)?.desc}
+            {coreOnly
+              ? 'Chỉ hiện thẻ Cốt lõi & câu hỏi liên quan'
+              : SCOPE_OPTIONS.find((o) => o.value === roadmapScope)?.desc}
           </span>
         </div>
 
@@ -228,6 +272,11 @@ export function RoadmapView({
                     const isNext = nextLesson?.id === lesson.id && !isDone;
                     const savedStep = pathState.stepIndexByLesson[lesson.id] ?? 0;
                     const inProgress = !isDone && savedStep > 0;
+                    const newCardsCount = countNewCardsInCompletedLesson(
+                      lesson,
+                      pathState.completedLessonIds,
+                      flashcardMastery
+                    );
                     const info = summarizeSteps(lesson);
 
                     let cardBorder =
@@ -265,10 +314,17 @@ export function RoadmapView({
                               )}
                             </div>
                             {isDone ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-                                <CheckCircle2 className="h-3 w-3" />
-                                Đã xong
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  Đã xong
+                                </span>
+                                {newCardsCount > 0 && (
+                                  <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                                    {newCardsCount} thẻ mới
+                                  </span>
+                                )}
+                              </div>
                             ) : isNext || inProgress ? (
                               <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
                                 {inProgress

@@ -16,6 +16,13 @@ export type TopicCategory =
 
 export type QuestionType = 'concept' | 'trace' | 'spot_bug' | 'confusable';
 
+export type CardTier = 'core' | 'later';
+
+export interface RealWorldRef {
+  nbId: 'income_prediction' | 'urbansound8k_cnn';
+  cells: number[];
+}
+
 export interface DomainGlossaryItem {
   term: string;
   plainMeaning: string;
@@ -156,4 +163,6 @@ export interface FlashcardItem {
   beginnerGotcha: string;
   advancedNote?: string;
   realWorldLink?: string;
+  tier?: CardTier;
+  realWorldRefs?: RealWorldRef[];
 }
