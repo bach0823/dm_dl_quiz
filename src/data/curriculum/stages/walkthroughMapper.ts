@@ -89,7 +89,7 @@ const WALKTHROUGH_PLACEMENTS: Record<string, WalkthroughPlacement> = {
     stageOrder: 7,
     lessonGroup: '7.1b',
     topic: 'librosa_audio',
-    prerequisites: ['u-1-1-3', 'u-2-2-3', 'u-7-1-3'],
+    prerequisites: ['u-1-1-3', 'u-2-2-3', 'u-7-1-3', 'u-7-1-3d'],
   },
   'wt-us-cell12': {
     stageOrder: 8,
