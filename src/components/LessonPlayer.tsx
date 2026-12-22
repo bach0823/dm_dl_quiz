@@ -231,6 +231,7 @@ export function LessonPlayer({
   const [showHint, setShowHint] = useState(false);
   const [showRawCell, setShowRawCell] = useState(false);
   const [revealExampleOutput, setRevealExampleOutput] = useState(false);
+  const [hasRevealedOutputOnce, setHasRevealedOutputOnce] = useState(false);
   const [shortcutWalkthrough, setShortcutWalkthrough] = useState<CellWalkthrough | null>(null);
   const [shortcutAnnotated, setShortcutAnnotated] = useState<{
     nbId: 'urbansound8k_cnn' | 'income_prediction';
@@ -261,6 +262,7 @@ export function LessonPlayer({
     setShowHint(false);
     setShowRawCell(false);
     setRevealExampleOutput(false);
+    setHasRevealedOutputOnce(false);
     setShortcutWalkthrough(null);
     setShortcutAnnotated(null);
     setActiveBlankIdx(0);
@@ -935,7 +937,10 @@ export function LessonPlayer({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setRevealExampleOutput(true)}
+                          onClick={() => {
+                            setRevealExampleOutput(true);
+                            setHasRevealedOutputOnce(true);
+                          }}
                           className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
                         >
                           <span>Tự nhẩm kết quả trước khi xem →</span>
@@ -945,7 +950,7 @@ export function LessonPlayer({
                         </button>
                       )
                     )}
-                    {card.dataMechanism && (!hasOutput || revealExampleOutput) && (
+                    {card.dataMechanism && (!hasOutput || hasRevealedOutputOnce) && (
                       <div className="space-y-1.5 pt-1">
                         <span className="block px-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700">
                           Cơ chế từng bước (Trước → Sau)

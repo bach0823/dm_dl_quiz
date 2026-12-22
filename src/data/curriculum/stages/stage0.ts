@@ -12,7 +12,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
             {
                   groupCode: "0.1",
                   title: "Biến, Kiểu cơ bản & Hàm dựng sẵn Vô hướng",
-                  subtitle: "Chú thích #, biến tham chiếu, 5 kiểu gốc, ép kiểu, input(), type/isinstance/len & abs/round/min/max.",
+                  subtitle: "Chú thích #, print(), biến =, đặt tên & hằng số, 5 kiểu gốc, ép kiểu, bool/inf, input(), type/isinstance, len, toán học dựng sẵn & math.",
                   difficulty: "basic",
             },
             {
@@ -70,17 +70,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Chú thích (#) & Lệnh in print()",
                   signature: "# chú thích | print(a, b)",
                   meaning:
-                        "Trước khi viết dòng lệnh đầu tiên, bạn cần biết cách ghi chú giải thích code và in kết quả ra màn hình:\n• **Chú thích `#` (Comment):** Mọi chữ đứng sau dấu `#` trên cùng một dòng đều được Python **bỏ qua hoàn toàn**, chỉ để con người đọc ghi chú.\n• **In kết quả với `print(...)`:** Lệnh `print(a, b)` in một hoặc nhiều giá trị ra màn hình, tự chèn dấu cách ở giữa và xuống dòng ở cuối.",
-                  why: "Giúp bạn ghi chú giải thích code cho chính mình/đồng đội và kiểm tra kết quả trung gian bằng `print()`.",
+                        "• Chú thích `#`: mọi chữ đứng sau dấu `#` trên cùng một dòng bị Python bỏ qua khi chạy.\n• Lệnh `print(...)`: in chữ (viết trong ngoặc kép `\"...\"`) hoặc số ra màn hình.\n• Truyền nhiều giá trị cách nhau bằng dấu phẩy trong `print(\"An\", 10)` để in trên cùng một dòng, cách nhau bởi dấu cách.",
+                  why: "Giúp ghi chú giải thích cho người đọc và kiểm tra kết quả ngay trên màn hình.",
                   dataMechanism:
-                        "1. Dòng `# Chuong trinh Python dau tien` và `# print(...)` bắt đầu bằng `#` → Python bỏ qua hoàn toàn.\n2. `name = \"An\"` và `steps = 10` lưu dữ liệu vào biến (học kỹ ngay thẻ kế tiếp).\n3. `print(name, steps)` in lần lượt hai giá trị cách nhau bởi một dấu cách → `An 10`.",
+                        "1. Dòng `# Dong nay khong chay` bắt đầu bằng `#` nên Python bỏ qua.\n2. `print(\"An\", 10)` in chữ `An`, dấu cách rồi số `10` (phần `# ghi chu cuoi dong` phía sau bị bỏ qua).\n3. `print(\"#1\")` in ra `#1`.",
                   exampleFromNotebook:
-                        '# Chuong trinh Python dau tien\nname = "An"\nsteps = 10  # ghi chu ngay cuoi dong\n# print("Dong nay khong chay")\nprint(name, steps)',
-                  exampleOutput: "An 10",
+                        '# Dong nay khong chay\nprint("An", 10)  # ghi chu cuoi dong\n# print("Bo qua dong nay")\nprint("#1")',
+                  exampleOutput: "An 10\n#1",
                   beginnerGotcha:
-                        "Đặt dấu `#` vào bên trong dấu ngoặc kép (như `tag = \"#1\"`) thì `#` **không phải** chú thích mà là ký tự chữ bình thường trong chuỗi.",
+                        "Đặt dấu `#` bên trong ngoặc kép như `print(\"#1\")` thì `#` là ký tự chữ bình thường, không phải chú thích.",
                   advancedNote:
-                        "• **Chạy file `.py`:** Lưu code vào `main.py` rồi chạy `python main.py` trong terminal (thực thi tuần tự từ trên xuống dưới).\n• **Jupyter / Google Colab:** Chia code thành từng **Cell** để chạy thử từng đoạn và xem kết quả ngay bên dưới.\n• **Cài thư viện ngoài (`pip`):** Chạy `pip install ten_goi` trong terminal (hoặc `!pip install ...` trong ô Colab) khi cần cài `numpy`, `pandas`...",
+                        "• Chạy file `.py`: lưu code vào `main.py` rồi chạy `python main.py` trong terminal (thực thi từ trên xuống dưới).\n• Jupyter / Google Colab: chia code thành từng Cell để chạy thử từng đoạn và xem kết quả bên dưới.\n• Cài thư viện ngoài (`pip`): chạy `pip install ten_goi` trong terminal (hoặc `!pip install ...` trong ô Colab).",
                   realWorldLink:
                         "Mọi file `.py` và mọi ô cell trong notebook đều dùng `#` để chú thích các bước xử lý dữ liệu.",
             },
@@ -92,25 +92,47 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Biến tham chiếu (=) & Quy ước Hằng số",
-                  signature:
-                        "steps = 10 | steps = 20 | SAMPLE_RATE = 22050",
+                  term: "Biến là nhãn tên & Phép gán (=)",
+                  signature: "steps = 10 | steps = 20",
                   meaning:
-                        "Khi viết chương trình, ta cần lưu giữ dữ liệu (tuổi, tên, điểm số) để dùng lại ở nhiều dòng sau.\n• **Biến (variable) & phép gán `=`:** Trong Python, `steps = 10` **không phải** phép so sánh bằng trong toán học, mà là lệnh **gán**: tạo giá trị `10` trong bộ nhớ RAM rồi dán nhãn tên `steps` trỏ tới giá trị đó. Nếu gán lại `steps = 20`, nhãn `steps` chỉ dời sang trỏ tới `20`.\n• **Quy tắc đặt tên biến:** Chỉ dùng chữ cái, chữ số và dấu gạch dưới `_` (không bắt đầu bằng số, không chứa dấu cách), phân biệt chữ hoa/thường (`age` khác `Age`), và **không trùng từ khóa dự trữ của Python** (`if`, `for`, `class`, `None`, `True`... nếu đặt làm tên biến sẽ báo `SyntaxError`).\n• **Hằng số (constant):** Là giá trị cấu hình cố định không muốn đổi trong lúc chạy; theo quy ước, lập trình viên viết hoa toàn bộ tên như `SAMPLE_RATE = 22050` (`UPPER_SNAKE_CASE`).",
-                  why: "Hiểu đúng biến là nhãn dán trỏ tới giá trị trong RAM (nền tảng để hiểu tham chiếu ở bài `0.3.6`) và biết cách đặt tên biến/hằng số sạch sẽ.",
+                        "• Biến là cái tên gắn vào một giá trị để dùng lại ở các dòng sau.\n• Viết `steps = 10` nghĩa là gắn tên `steps` trỏ tới giá trị `10` (dấu `=` là lệnh gắn tên, không phải so sánh bằng).\n• Khi gắn lại `steps = 20`, tên `steps` bỏ giá trị cũ và chuyển sang trỏ tới `20`.",
+                  why: "Lưu giữ dữ liệu theo tên gọi để đọc lại và cập nhật giá trị qua từng bước tính toán.",
                   dataMechanism:
-                        "1. `SAMPLE_RATE = 22050` → tạo `22050` trong RAM và đặt tên viết hoa theo quy ước hằng số.\n2. `steps = 10` → tạo `10` và dán nhãn `steps` vào.\n3. `steps = 20` → tạo `20` mới và dời nhãn `steps` sang `20`.\n4. `print(SAMPLE_RATE, steps)` in ra `22050 20`.",
+                        "1. `steps = 10` gắn nhãn tên `steps` tới giá trị `10`, nên `print(steps)` đầu tiên in `10`.\n2. `steps = 20` chuyển nhãn `steps` sang giá trị `20`, nên `print(steps)` thứ hai in `20`.",
                   exampleFromNotebook:
-                        "SAMPLE_RATE = 22050\nsteps = 10\nsteps = 20\nprint(SAMPLE_RATE, steps)",
-                  exampleOutput: "22050 20",
+                        "steps = 10\nprint(steps)\nsteps = 20\nprint(steps)",
+                  exampleOutput: "10\n20",
                   beginnerGotcha:
-                        "Viết `10 = steps` (đặt số bên trái `=`) sẽ gây `SyntaxError` (lỗi cú pháp): vế trái dấu `=` luôn phải là tên biến, vế phải là giá trị. Ngoài ra dùng biến chưa gán trước đó sẽ báo `NameError` (lỗi chưa khai báo tên).",
+                        "Tên biến luôn nằm bên trái dấu `=`. Viết ngược `10 = steps` sẽ báo lỗi cú pháp (`SyntaxError`); gọi tên chưa từng gắn giá trị như `print(age)` sẽ báo lỗi chưa có tên (`NameError`).",
                   realWorldLink:
-                        "Áp dụng khi đặt hằng số cấu hình viết hoa toàn bộ (`us` C4) và quản lý biến trong toàn bộ giáo trình.",
+                        "Nền tảng cho cách đặt tên và truyền tham chiếu dữ liệu trong toàn bộ giáo trình (`us` C4).",
+            },
+            {
+                  id: "u-0-1-1e",
+                  unitCode: "0.1.1b",
+                  stageOrder: 0,
+                  lessonGroup: "0.1",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Quy tắc đặt tên biến & Hằng số",
+                  signature: "step_2 = 10 | _ok = 20 | SAMPLE_RATE = 22050",
+                  meaning:
+                        "• Tên biến chỉ dùng chữ cái, chữ số và `_`, không bắt đầu bằng số và phân biệt chữ hoa/thường (`age` khác `Age`).\n• Không được dùng từ khóa có sẵn của Python (`if`, `for`, `class`, `None`, `True`) làm tên biến.\n• Hằng số là giá trị cố định không đổi khi chạy; theo quy ước viết hoa toàn bộ (`SAMPLE_RATE = 22050`).",
+                  why: "Giúp đặt tên biến hợp lệ không bị lỗi cú pháp và phân biệt ngay giá trị cấu hình cố định.",
+                  dataMechanism:
+                        "1. `step_2 = 10` và `_ok = 20` đều dùng chữ cái, chữ số hoặc `_` (không đứng đầu bằng số) nên hợp lệ.\n2. `SAMPLE_RATE = 22050` viết hoa toàn bộ theo quy ước hằng số.\n3. Hai ví dụ sai `2step = 10` và `class = 10` được đặt sau `#` để minh họa lý do lỗi.",
+                  exampleFromNotebook:
+                        "step_2 = 10\n_ok = 20\nSAMPLE_RATE = 22050\n# 2step = 10  -> loi bat dau bang so\n# class = 10  -> loi trung tu khoa Python\nprint(step_2, _ok, SAMPLE_RATE)",
+                  exampleOutput: "10 20 22050",
+                  beginnerGotcha:
+                        "Đặt tên bắt đầu bằng số (`2step = 10`), chứa dấu cách (`my age = 10`) hoặc trùng từ khóa (`class = 10`) đều báo lỗi `SyntaxError`.",
+                  realWorldLink:
+                        "Áp dụng khi đặt hằng số cấu hình viết hoa toàn bộ (`us` C4) và đặt tên biến sạch trong mọi dự án.",
             },
             {
                   id: "u-0-1-1d",
-                  unitCode: "0.1.1b",
+                  unitCode: "0.1.1c",
                   stageOrder: 0,
                   lessonGroup: "0.1",
                   notebookId: "shared",
@@ -120,62 +142,84 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   signature:
                         'age = 25 | rate = 0.5 | label = "cat" | ok = True | cache = None',
                   meaning:
-                        "Mỗi giá trị mà biến trỏ tới trong Python đều thuộc một **kiểu dữ liệu (data type)** xác định nó là số, chữ hay đúng/sai. Có 5 giá trị/kiểu nền tảng thường gặp:\n• `int` (số nguyên): `25`, `-3`, `0`.\n• `float` (số thực có dấu chấm thập phân): `3.14`, `0.5`, `0.0`.\n• `str` (chuỗi ký tự nằm trong nháy kép `\"...\"` hoặc nháy đơn `'...'`): `\"25\"`, `\"cat\"`, `\"\"` (chuỗi rỗng).\n• `bool` (đúng/sai): chỉ có đúng 2 giá trị `True` hoặc `False` (bắt buộc viết hoa chữ cái đầu).\n• `None` (giá trị duy nhất của kiểu **`NoneType`**): biểu thị \"chưa có dữ liệu / trống\" (`type(None)` trả về `<class 'NoneType'>`).",
-                  why: "Phân biệt chính xác 5 nhóm giá trị gốc (`int`, `float`, `str`, `bool`, `None`/`NoneType`) giúp tránh lỗi cộng nhầm chuỗi chữ với con số hay viết sai trạng thái.",
+                        "• `int` là số nguyên (`25`, `-3`, `0`); `float` là số thực có dấu chấm thập phân (`0.5`, `3.14`).\n• `str` là chữ đặt trong ngoặc kép `\"...\"` hoặc ngoặc đơn `'...'` (`\"cat\"`, `\"25\"`).\n• `bool` chỉ có `True` hoặc `False` (viết hoa chữ đầu); `None` biểu thị chưa có dữ liệu (kiểu `NoneType`).",
+                  why: "Phân biệt chính xác số, chữ, đúng/sai và giá trị trống để tránh cộng nhầm hoặc viết sai trạng thái.",
                   dataMechanism:
-                        '1. `age = 25` (`int`), `rate = 0.5` (`float`), `label = "cat"` (`str`).\n2. `is_ready = True` (`bool`), `cache = None` (kiểu `NoneType`).\n3. `print(...)` in lần lượt giá trị của cả 5 biến.',
+                        '1. `age = 25` (`int`), `rate = 0.5` (`float`), `label = "cat"` (`str`).\n2. `is_ready = True` (`bool`), `cache = None` (`NoneType`).\n3. `print(...)` in lần lượt giá trị của cả 5 biến.',
                   exampleFromNotebook:
                         'age = 25\nrate = 0.5\nlabel = "cat"\nis_ready = True\ncache = None\nprint(age, rate, label, is_ready, cache)',
                   exampleOutput: "25 0.5 cat True None",
                   beginnerGotcha:
-                        'Chữ `"25"` (nằm trong ngoặc kép, kiểu `str`) khác hoàn toàn số `25` (kiểu `int`): thử lấy `"25" + 1` sẽ gây lỗi `TypeError` (lỗi sai kiểu dữ liệu). Viết `true` hoặc `none` viết thường sẽ báo `NameError` (lỗi chưa khai báo tên).',
+                        'Chữ `"25"` (có ngoặc kép, kiểu `str`) khác số `25` (`int`): viết `"25" + 1` sẽ báo `TypeError`. Viết thường `true` hoặc `none` sẽ báo `NameError`.',
                   realWorldLink:
                         "Mở khóa phân biệt kiểu dữ liệu bảng (`income` C8) và khởi tạo biến chưa có dữ liệu `None` (`us` C16).",
             },
             {
                   id: "u-0-1-1b",
-                  unitCode: "0.1.1c",
+                  unitCode: "0.1.1d",
                   stageOrder: 0,
                   lessonGroup: "0.1",
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: 'Ép kiểu (int(), float(), str(), bool()) & float("inf")',
-                  signature:
-                        'int("25") | float("3.14") | float("inf") | str(25) | bool("0")',
+                  term: "Ép kiểu cơ bản (int(), float(), str())",
+                  signature: 'int("25") | int(3.9) | float("3.14") | str(25)',
                   meaning:
-                        'Dữ liệu đọc từ tệp văn bản hay bàn phím thường ở dạng chữ (`str`). Để chuyển đổi qua lại giữa các kiểu, Python cung cấp các hàm **ép kiểu (type casting)**:\n• **`int(x)`:** đổi chuỗi chữ số như `"25"` thành số nguyên `25`; nếu truyền số thực như `int(3.9)`, Python **cắt bỏ** phần thập phân thành `3` chứ không làm tròn lên.\n• **`float(x)`:** đổi chuỗi số thực như `"3.14"` (hoặc số nguyên) sang `float`; đặc biệt `float("inf")` tạo giá trị **dương vô cực** (lớn hơn mọi số thường), dùng làm mốc ban đầu khi đi tìm giá trị nhỏ nhất.\n• **`str(x)`:** đổi số hay giá trị khác thành chuỗi văn bản (vd `str(25)` → `"25"`).\n• **`bool(x)`:** kiểm tra tính đúng/sai (truthiness): giá trị rỗng hoặc bằng 0 (`""`, `0`, `0.0`, `None`) trả về `False`; mọi chuỗi **không rỗng** (kể cả `"0"` hay `"False"`) đều trả về `True`.',
-                  why: 'Giúp tính toán được với các con số đọc lên dưới dạng chuỗi và biết quy tắc ép `bool` để tránh lỗi rẽ nhánh sai.',
+                        '• `int(x)` đổi chuỗi chữ số như `"25"` thành số nguyên `25`; nếu `x` là số thực (`int(3.9)`), Python cắt bỏ phần lẻ thành `3`.\n• `float(x)` đổi chuỗi hoặc số nguyên sang số thực (`float("3.14")` thành `3.14`).\n• `str(x)` đổi số hoặc giá trị khác thành chuỗi chữ (`str(25)` thành `"25"`).',
+                  why: "Chuyển chữ số đọc từ bên ngoài thành số để tính toán, hoặc đổi số thành chữ khi cần ghép văn bản.",
                   dataMechanism:
-                        '1. `raw_age = "25"` (`str`) → `age = int(raw_age)` tạo số nguyên `25`, nên `age + 5` tính được `30`.\n2. `rate = float("3.14")` tạo số thực `3.14`; `best_loss = float("inf")` tạo giá trị dương vô cực `inf`.\n3. `str(age)` đổi `25` thành chuỗi `"25"`, `bool("0")` trả về `True` vì `"0"` không rỗng, `bool("")` trả về `False` vì chuỗi rỗng, còn `int(3.9)` cắt đuôi `.9` thành `3`.',
+                        '1. `age = int("25")` đổi chuỗi `"25"` thành số `25`, nên `age + 5` tính được `30`.\n2. `int(3.9)` cắt bỏ phần `.9` thành `3` (không làm tròn lên `4`).\n3. `float("3.14")` thành `3.14`; `str(25)` thành chuỗi `"25"`.',
                   exampleFromNotebook:
-                        'raw_age = "25"\nage = int(raw_age)\nrate = float("3.14")\nbest_loss = float("inf")\nprint(age + 5, rate, best_loss, str(age), bool("0"), bool(""), int(3.9))',
-                  exampleOutput: "30 3.14 inf 25 True False 3",
+                        'age = int("25")\ncut = int(3.9)\nrate = float("3.14")\nlabel = str(25)\nprint(age + 5, cut, rate, label)',
+                  exampleOutput: "30 3 3.14 25",
                   beginnerGotcha:
-                        '`bool("False")` trả về `True` vì `"False"` là chuỗi có 5 ký tự (không rỗng)! Ngoài ra `int("3.5")` báo `ValueError` (lỗi giá trị không hợp lệ để chuyển kiểu) vì `"3.5"` có dấu chấm thập phân (phải gọi `int(float("3.5"))`).',
+                        'Gọi `int("3.5")` sẽ báo lỗi `ValueError` vì chuỗi có dấu chấm thập phân; cần viết `int(float("3.5"))`.',
                   realWorldLink:
-                        'Mở khóa đổi chuỗi CSV `"1"` thành `int("1")` (`income` C8) và đặt mốc `best_val_loss = float("inf")` (`us` C26).',
+                        'Mở khóa đổi chuỗi CSV `"1"` thành `int("1")` (`income` C8).',
+            },
+            {
+                  id: "u-0-1-1f",
+                  unitCode: "0.1.1e",
+                  stageOrder: 0,
+                  lessonGroup: "0.1",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: 'Ép kiểu bool() & Mốc vô cực float("inf")',
+                  signature: 'bool("0") | bool("") | float("inf")',
+                  meaning:
+                        '• `bool(x)` kiểm tra giá trị tương ứng với `False` (sai) hay `True` (đúng).\n• Giá trị `0`, `0.0`, chuỗi rỗng `""` và `None` cho `False`; các chuỗi không rỗng (kể cả `"0"`, `"False"`) đều cho `True`.\n• `float("inf")` tạo giá trị dương vô cực (`inf`), lớn hơn mọi số thường, dùng làm mốc ban đầu khi đi tìm giá trị nhỏ nhất.',
+                  why: "Biết quy tắc kiểm tra đúng/sai với giá trị rỗng và tạo mốc khởi đầu lớn hơn mọi số thực.",
+                  dataMechanism:
+                        '1. `best_loss = float("inf")` tạo giá trị dương vô cực `inf`.\n2. `bool("0")` cho `True` vì `"0"` là chuỗi có 1 ký tự (không rỗng).\n3. `bool("")` và `bool(0)` cho `False` vì là chuỗi rỗng và số `0`.',
+                  exampleFromNotebook:
+                        'best_loss = float("inf")\nprint(bool("0"), bool(""), bool(0), best_loss)',
+                  exampleOutput: "True False False inf",
+                  beginnerGotcha:
+                        'Chuỗi `"0"` và `"False"` đều không rỗng nên `bool("0")` và `bool("False")` trả về `True`, không phải `False`.',
+                  realWorldLink:
+                        'Đặt mốc `best_val_loss = float("inf")` khi theo dõi huấn luyện (`us` C26).',
             },
             {
                   id: "u-0-1-1c",
-                  unitCode: "0.1.1d",
+                  unitCode: "0.1.1f",
                   stageOrder: 0,
                   lessonGroup: "0.1",
                   notebookId: "general",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Nhận dữ liệu từ người dùng với input()",
+                  term: "Nhận dữ liệu từ bàn phím với input()",
                   signature: 'raw = input("Nhap tuoi: ") | age = int(raw)',
                   meaning:
-                        "Trong chương trình tương tác trên terminal, bạn cần tạm dừng để chờ người dùng gõ dữ liệu từ bàn phím.\n• **`input(lời_nhắc)`:** in chuỗi `lời_nhắc` ra màn hình, dừng chờ người dùng gõ rồi nhấn `Enter`, sau đó **luôn trả về kiểu chuỗi (`str`)**.\n• **Kết hợp ép kiểu:** Vì `input()` luôn trả về `str` (ngay cả khi người dùng gõ `20`), nếu muốn cộng trừ hay so sánh số, bạn **bắt buộc** phải ép bằng `int(...)` hoặc `float(...)`.",
-                  why: "Cho phép viết các bài tập tương tác nhận dữ liệu đầu vào thay vì gán cứng mọi giá trị trong code.",
+                        "• `input(loi_nhac)` in dòng nhắc ra màn hình rồi dừng chờ người dùng gõ và nhấn `Enter`.\n• `input(...)` luôn trả về kiểu chuỗi (`str`), kể cả khi người dùng gõ số `20`.\n• Muốn cộng trừ với số, cần ép kiểu bằng `int(...)` hoặc `float(...)`.",
+                  why: "Cho phép chương trình nhận dữ liệu trực tiếp từ người dùng thay vì gán cố định.",
                   dataMechanism:
-                        'Giả sử người dùng gõ `20` và nhấn `Enter`:\n1. `raw = input("Tuoi: ")` nhận chuỗi `"20"` (`str`), không phải số `20`.\n2. `age = int(raw)` chuyển `"20"` thành số nguyên `20`.\n3. `print(age + 1)` tính `20 + 1` và in `21`.',
+                        'Giả sử người dùng gõ `20` rồi nhấn `Enter`:\n1. `raw = input("Tuoi: ")` hiện chữ `Tuoi: ` và nhận chuỗi `"20"` (chưa phải số).\n2. `age = int(raw)` đổi `"20"` thành số `20`.\n3. `print("Nam sau:", age + 1)` tính `20 + 1` và in `Nam sau: 21`.',
                   exampleFromNotebook:
                         'raw = input("Tuoi: ")\nage = int(raw)\nprint("Nam sau:", age + 1)',
-                  exampleOutput: "(Voi input = '20') -> Nam sau: 21",
+                  exampleOutput: "Tuoi: 20\nNam sau: 21",
                   beginnerGotcha:
-                        'Viết thẳng `age = input("Tuoi: ") + 1` sẽ gây lỗi `TypeError` vì `input()` trả về chuỗi (`str`), không thể cộng trực tiếp với số `1`.',
+                        'Viết thẳng `age = input("Tuoi: ") + 1` sẽ báo `TypeError` vì `input()` trả về `str`, không thể cộng với số `1`.',
                   realWorldLink:
                         "Hàm nhập chuẩn để tự viết và thử nghiệm các kịch bản đầu vào khác nhau trong mọi dự án Python.",
             },
@@ -187,66 +231,116 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Kiểm tra kiểu (type, isinstance) & Độ dài (len)",
-                  signature:
-                        'type(x) | isinstance(42, int) | len("Male")',
-                  meaning: "Khi đọc dữ liệu từ bên ngoài, ta thường không biết chắc một biến đang giữ chữ (`str`) hay số (`int`) hoặc chuỗi dài bao nhiêu ký tự. Python cung cấp sẵn các **hàm dựng sẵn (built-in functions)** — gọi bằng cách viết `tên_hàm(giá_trị)`:\n• `type(x)`: trả về **kiểu dữ liệu chính xác** của `x` (ví dụ `<class 'str'>`).\n• `isinstance(val, Kieu)`: hỏi *\"giá trị `val` có thuộc kiểu `Kieu` không?\"* → trả về `True` hoặc `False`.\n• `len(s)`: đếm **độ dài** (số ký tự trong chuỗi `str`, tính cả dấu cách; sau này dùng cho cả danh sách nhiều phần tử).",
-                  why: "Giúp kiểm tra hợp lệ kiểu dữ liệu đầu vào trước khi tính toán và theo dõi độ dài chuỗi.",
+                  term: "Kiểm tra kiểu dữ liệu (type & isinstance)",
+                  signature: 'type(x) | isinstance(42, int) | isinstance(3.5, (int, float))',
+                  meaning:
+                        "• `type(x)` trả về kiểu dữ liệu chính xác của giá trị `x` (ví dụ `<class 'str'>`).\n• `isinstance(x, Kieu)` kiểm tra `x` có thuộc `Kieu` không và trả về `True` hoặc `False`.\n• Có thể kiểm tra một trong nhiều kiểu cùng lúc bằng `isinstance(x, (int, float))`.",
+                  why: "Kiểm tra kiểu dữ liệu đầu vào trước khi tính toán để tránh lỗi sai kiểu.",
                   dataMechanism:
-                        "1. `text = \"Male\"` → tạo chuỗi 4 ký tự `M-a-l-e`.\n2. `type(text)` trả về `<class 'str'>`; `len(text)` đếm được `4` ký tự → dòng 1 in `<class 'str'> 4`.\n3. `isinstance(42, int)` kiểm tra `42` có phải `int` không → `True`; `isinstance(\"Male\", int)` → `False` → dòng 2 in `True False`.",
+                        '1. `text = "Male"` tạo chuỗi nên `type(text)` trả về `<class \'str\'>`.\n2. `isinstance(42, int)` cho `True`; `isinstance(text, int)` cho `False`.\n3. `isinstance(3.5, (int, float))` cho `True` vì `3.5` thuộc kiểu `float`.',
                   exampleFromNotebook:
-                        'text = "Male"\nprint(type(text), len(text))\nprint(isinstance(42, int), isinstance(text, int))',
-                  exampleOutput: "<class 'str'> 4\nTrue False",
+                        'text = "Male"\nprint(type(text))\nprint(isinstance(42, int), isinstance(text, int), isinstance(3.5, (int, float)))',
+                  exampleOutput: "<class 'str'>\nTrue False True",
                   beginnerGotcha:
-                        'Gọi `len(123)` sẽ báo `TypeError` (lỗi sai kiểu dữ liệu) vì một con số không có "độ dài" để đếm như chuỗi. Ngoài ra `isinstance(True, int)` trả về `True` vì trong Python kiểu `bool` được xây dựng dựa trên `int` (`True` là `1`, `False` là `0`).',
+                        'Đặt tên kiểu trong ngoặc kép như `isinstance(42, "int")` sẽ báo `TypeError`; tên kiểu phải viết không có ngoặc như `int`, `float`, `str`.',
+                  advancedNote:
+                        "`isinstance(True, int)` trả về `True` vì trong Python kiểu `bool` được xây dựng dựa trên `int` (`True` ứng với `1`, `False` ứng với `0`).",
                   realWorldLink:
-                        "Mở khóa `len(...)` kiểm tra độ dài dòng dữ liệu (`income` C8) và `isinstance(...)` kiểm tra kiểu đầu vào (`us` C16).",
+                        "Mở khóa `isinstance(...)` kiểm tra kiểu đầu vào (`us` C16).",
             },
             {
-                  id: "u-0-1-2b",
+                  id: "u-0-1-2d",
                   unitCode: "0.1.2b",
                   stageOrder: 0,
                   lessonGroup: "0.1",
                   notebookId: "shared",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Hàm toán học dựng sẵn (abs, round, min, max)",
-                  signature:
-                        "abs(-7) | round(3.14159, 2) | min(a, b) | max(a, b)",
-                  meaning: "Thay vì tự viết công thức kiểm tra số âm hay tìm số lớn nhất, Python dựng sẵn 4 hàm tính toán phổ biến:\n• `abs(x)`: trả về **trị tuyệt đối** (bỏ dấu âm, giữ khoảng cách tới `0`, vd `abs(-7)` là `7`).\n• `round(x, ndigits)`: **làm tròn** số `x` đến độ chính xác `ndigits`; khi có `ndigits`, kết quả giữ kiểu số của đầu vào (`round(7, 2)` trả `int` `7`, còn `round(7.0, 2)` trả `float` `7.0`). Nếu bỏ `ndigits`, kết quả là số nguyên gần nhất; nếu nằm đúng giữa `.5`, Python dùng kiểu làm tròn ngân hàng (banker's rounding) đưa về số chẵn gần nhất để tránh làm lệch tổng khi làm tròn hàng loạt.\n• `min(a, b, ...)` và `max(a, b, ...)`: nhận từ 2 giá trị trở lên (hoặc một dãy số) và trả về giá trị **nhỏ nhất** / **lớn nhất**.",
-                  why: "Dùng để tính độ lệch không âm, làm tròn chỉ số gọn gàng khi báo cáo và lấy giá trị biên an toàn.",
+                  term: "Đếm độ dài chuỗi với len()",
+                  signature: 'len("Data Lab") | len("")',
+                  meaning:
+                        "• `len(s)` đếm số ký tự có trong chuỗi `s`.\n• Mọi ký tự đều được tính kể cả dấu cách (`len(\"a b\")` là `3`), còn chuỗi rỗng `\"\"` có độ dài `0`.",
+                  why: "Kiểm tra nhanh độ dài chuỗi hoặc phát hiện chuỗi rỗng trước khi xử lý.",
                   dataMechanism:
-                        "1. `abs(-7)` bỏ dấu trừ thành `7`; `round(3.14159, 2)` giữ 2 chữ số thập phân thành `3.14` → dòng 1 in `7 3.14`.\n2. `round(2.5)`: nằm chính giữa `2` và `3`, số chẵn gần nhất là `2`; `round(3.5)`: nằm giữa `3` và `4`, số chẵn gần nhất là `4` → dòng 2 in `2 4`.\n3. `min(4, 9)` chọn `4`, `max(4, 9)` chọn `9` → dòng 3 in `4 9`.",
+                        '1. Chuỗi `"Data Lab"` gồm 7 chữ cái và 1 dấu cách nên `len(text)` trả về `8`.\n2. Chuỗi rỗng `""` không có ký tự nào nên `len(empty)` trả về `0`.',
+                  exampleFromNotebook:
+                        'text = "Data Lab"\nempty = ""\nprint(len(text), len(empty))',
+                  exampleOutput: "8 0",
+                  beginnerGotcha:
+                        "Gọi `len(123)` hoặc `len(True)` sẽ báo `TypeError` vì con số hay `True`/`False` không có độ dài để đếm.",
+                  realWorldLink:
+                        "Mở khóa `len(...)` kiểm tra độ dài dòng dữ liệu (`income` C8).",
+            },
+            {
+                  id: "u-0-1-2b",
+                  unitCode: "0.1.2c",
+                  stageOrder: 0,
+                  lessonGroup: "0.1",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Hàm toán học dựng sẵn (abs, round, min, max)",
+                  signature: "abs(-7) | round(3.14159, 2) | min(a, b) | max(a, b)",
+                  meaning:
+                        "• `abs(x)` trả về giá trị không âm (bỏ dấu trừ nếu `x < 0`).\n• `round(x, ndigits)` làm tròn `x` theo `ndigits` chữ số lẻ; nếu bỏ `ndigits` sẽ làm tròn về số nguyên gần nhất, riêng đuôi `.5` đưa về số chẵn gần nhất.\n• `min(a, b, ...)` và `max(a, b, ...)` trả về số nhỏ nhất và lớn nhất trong các giá trị truyền vào.",
+                  why: "Tính độ lệch không âm, làm tròn số khi hiển thị và tìm nhanh giá trị nhỏ nhất/lớn nhất.",
+                  dataMechanism:
+                        "1. `abs(-7)` bỏ dấu trừ thành `7`; `round(3.14159, 2)` giữ 2 chữ số lẻ thành `3.14`.\n2. `round(2.5)` đưa về số chẵn gần nhất là `2`; `round(3.5)` đưa về số chẵn gần nhất là `4`.\n3. `min(4, 9)` chọn `4`, `max(4, 9)` chọn `9`.",
                   exampleFromNotebook:
                         "print(abs(-7), round(3.14159, 2))\nprint(round(2.5), round(3.5))\nprint(min(4, 9), max(4, 9))",
                   exampleOutput: "7 3.14\n2 4\n4 9",
                   beginnerGotcha:
-                        "Rất nhiều người mới nghĩ `round(2.5)` luôn lên thành `3`, nhưng thực tế `round(2.5)` ra `2` (vì `2` là số chẵn gần nhất) còn `round(3.5)` ra `4`. Ngoài ra gọi `min(1, \"a\")` sẽ gây `TypeError` vì không thể so sánh số với chuỗi.",
+                        'Nhiều người nhầm `round(2.5)` lên `3`, nhưng Python đưa `.5` về số chẵn gần nhất nên `round(2.5)` là `2` và `round(3.5)` là `4`. Gọi `min(1, "a")` sẽ báo `TypeError` vì không so sánh lẫn số và chữ.',
+                  advancedNote:
+                        "Khi truyền `ndigits`, `round(7, 2)` vẫn giữ kiểu `int` là `7`, còn `round(7.0, 2)` giữ kiểu `float` là `7.0`.",
                   realWorldLink:
                         "Mở khóa `round(..., 2)` / `round(..., 4)` làm tròn bảng kết quả (`income` C10, C37) và `min(...)`/`max(...)` chuẩn hóa biên.",
             },
             {
-                  id: "u-0-1-2c",
-                  unitCode: "0.1.2c",
+                  id: "u-0-1-2e",
+                  unitCode: "0.1.2d",
                   stageOrder: 0,
                   lessonGroup: "0.1",
                   notebookId: "general",
                   difficulty: "basic",
                   topic: "python_core",
-                  term: "Nhập mô-đun (import math), Sai số Số thực & math.isclose",
-                  signature:
-                        "import math | math.isclose(0.1 + 0.2, 0.3) | math.sqrt(16) | math.floor(3.9) | math.ceil(3.1)",
-                  meaning: "Không phải công cụ nào cũng có sẵn ở phạm vi toàn cục như `len()` hay `round()` — Python tổ chức nhiều công cụ vào từng **mô-đun (module)** đi kèm trong thư viện chuẩn (như `math` cho toán học).\n• **Nạp mô-đun (`import`):** Viết `import math` ở đầu file rồi gọi `math.ten_ham(...)` (hoặc `from math import isclose` để gọi thẳng `isclose(...)`).\n• **Sai số số thực nhị phân:** Máy tính lưu số thực theo hệ nhị phân (cơ số 2) nên các số như `0.1` và `0.2` chỉ được lưu xấp xỉ: `0.1 + 0.2` thực chất bằng `0.30000000000000004`, vì thế viết `0.1 + 0.2 == 0.3` cho **`False`**!\n• **`math.isclose(a, b)`:** Kiểm tra hai số thực có gần bằng nhau trong một sai số rất nhỏ hay không (chuẩn hơn hẳn phép `==`). Ngoài ra `math` có `math.sqrt(x)` (căn bậc hai, trả `float`), `math.floor(x)` (làm tròn xuống số nguyên `<= x`), `math.ceil(x)` (làm tròn lên `>= x`).",
-                  why: "Dùng được các hàm trong thư viện chuẩn Python qua `import` và tránh lỗi so sánh số thực `==` trượt oan do biểu diễn nhị phân.",
+                  term: "Nạp mô-đun có sẵn (import math) & sqrt, floor, ceil",
+                  signature: "import math | math.sqrt(16) | math.floor(3.9) | math.ceil(3.1)",
+                  meaning:
+                        "• Nhiều hàm toán học nằm trong gói có sẵn gọi là mô-đun (`math`).\n• Viết `import math` để nạp gói, sau đó gọi hàm bằng dấu chấm như `math.sqrt(16)`.\n• `math.sqrt(x)` lấy căn bậc hai (trả `float`), `math.floor(x)` làm tròn xuống, `math.ceil(x)` làm tròn lên.",
+                  why: "Sử dụng các công cụ toán học trong thư viện chuẩn Python mà không cần tự viết lại công thức.",
                   dataMechanism:
-                        "1. `raw_sum = 0.1 + 0.2` mang giá trị `0.30000000000000004` nên `raw_sum == 0.3` trả `False`, còn `math.isclose(raw_sum, 0.3)` trả `True`.\n2. `math.floor(3.9)` hạ xuống `3`, `math.ceil(3.1)` nâng lên `4`, `math.sqrt(16)` tính căn bậc hai thành `4.0`.",
+                        "1. `import math` nạp mô-đun `math` để dùng các hàm bên trong.\n2. `math.sqrt(16)` tính căn bậc hai thành `4.0`.\n3. `math.floor(3.9)` làm tròn xuống thành `3`; `math.ceil(3.1)` làm tròn lên thành `4`.",
                   exampleFromNotebook:
-                        "import math\nraw_sum = 0.1 + 0.2\nprint(raw_sum == 0.3, math.isclose(raw_sum, 0.3), math.floor(3.9), math.ceil(3.1), math.sqrt(16))",
-                  exampleOutput: "False True 3 4 4.0",
+                        "import math\nprint(math.sqrt(16), math.floor(3.9), math.ceil(3.1))",
+                  exampleOutput: "4.0 3 4",
                   beginnerGotcha:
-                        "Đừng so sánh hai kết quả tính `float` bằng `==` trong kiểm tra logic hoặc test: `0.1 + 0.2 == 0.3` là `False` trên mọi ngôn ngữ dùng chuẩn IEEE-754!",
+                        "Quên dòng `import math` hoặc viết thiếu `math.` (viết `sqrt(16)` thay vì `math.sqrt(16)`) đều báo lỗi `NameError`.",
                   realWorldLink:
-                        "Nền tảng sử dụng `import` ở toàn bộ giáo trình và là lý do cần `math.isclose` / `np.allclose` / `pytest.approx`.",
+                        "Nền tảng sử dụng `import` ở toàn bộ giáo trình và các thư viện tính toán ở chặng sau.",
+            },
+            {
+                  id: "u-0-1-2c",
+                  unitCode: "0.1.2e",
+                  stageOrder: 0,
+                  lessonGroup: "0.1",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Sai số số thực & math.isclose()",
+                  signature: "import math | math.isclose(0.1 + 0.2, 0.3)",
+                  meaning:
+                        "• Máy tính lưu số thực (`float`) theo hệ nhị phân nên nhiều phép tính chỉ ra kết quả xấp xỉ (`0.1 + 0.2` thành `0.30000000000000004`).\n• Vì thế so sánh `0.1 + 0.2 == 0.3` cho kết quả `False`.\n• Dùng `math.isclose(a, b)` (từ `import math`) để kiểm tra hai số thực có gần bằng nhau trong sai số rất nhỏ hay không.",
+                  why: "Tránh điều kiện so sánh số thực bị trả về `False` ngoài ý muốn do sai số biểu diễn nhị phân.",
+                  dataMechanism:
+                        "1. `raw_sum = 0.1 + 0.2` mang giá trị `0.30000000000000004`.\n2. Vì khác `0.3` ở phần lẻ rất nhỏ nên `raw_sum == 0.3` ra `False`.\n3. `math.isclose(raw_sum, 0.3)` kiểm tra gần bằng nên trả `True`.",
+                  exampleFromNotebook:
+                        "import math\nraw_sum = 0.1 + 0.2\nprint(raw_sum)\nprint(raw_sum == 0.3, math.isclose(raw_sum, 0.3))",
+                  exampleOutput: "0.30000000000000004\nFalse True",
+                  beginnerGotcha:
+                        "Không dùng `==` để kiểm tra bằng nhau giữa hai kết quả tính `float`; hãy dùng `math.isclose(a, b)`.",
+                  realWorldLink:
+                        "Lý do dùng `math.isclose` trong Python và `np.allclose` khi kiểm tra số thực ở NumPy.",
             },
             {
                   id: "u-0-1-3",
@@ -1426,11 +1520,26 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-1-0"],
                   prompt: "Đoạn code có chứa chú thích `#` dưới đây in ra kết quả nào?",
                   codeSnippet:
-                        'x = 10\n# x = 20\ntag = "#3"  # chu thich cuoi dong\nprint(x, tag)',
-                  options: ["10 #3", "20 #3", "10", "SyntaxError"],
+                        '# print(99)\nprint("#3", 10)  # chu thich cuoi dong',
+                  options: ["#3 10", "99 #3 10", "#3", "SyntaxError"],
                   correctIndex: 0,
                   explanation:
-                        "Dòng `# x = 20` bị Python bỏ qua nên `x` vẫn là `10`, còn `#` nằm bên trong chuỗi `\"#3\"` là ký tự bình thường.",
+                        "Dòng `# print(99)` và ghi chú cuối dòng bị Python bỏ qua; còn `#` nằm bên trong ngoặc kép `\"#3\"` là chữ bình thường nên in ra `#3 10`.",
+            },
+            {
+                  id: "q-0-1-1-assign",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-1"],
+                  assesses: ["u-0-1-1"],
+                  prompt: "Sau khi chạy 3 dòng dưới đây, kết quả in ra màn hình là gì?",
+                  codeSnippet: "steps = 10\nsteps = 20\nprint(steps)",
+                  options: ["10", "20", "10 20", "SyntaxError"],
+                  correctIndex: 1,
+                  explanation:
+                        "Lệnh `steps = 20` chuyển nhãn `steps` sang giá trị `20` (thay cho `10`), nên `print(steps)` in ra `20`.",
             },
             {
                   id: "q-0-1-1-core",
@@ -1457,8 +1566,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "trace",
-                  prerequisites: ["u-0-1-1b"],
-                  assesses: ["u-0-1-1b"],
+                  prerequisites: ["u-0-1-1b", "u-0-1-1f"],
+                  assesses: ["u-0-1-1b", "u-0-1-1f"],
                   prompt: "Đoạn code sau in ra kết quả nào?",
                   codeSnippet:
                         'a = bool("0")\nb = bool("")\nc = int(3.9)\nprint(a, b, c)',
@@ -1479,8 +1588,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "spot_bug",
-                  prerequisites: ["u-0-1-1b"],
-                  assesses: ["u-0-1-1b"],
+                  prerequisites: ["u-0-1-1f"],
+                  assesses: ["u-0-1-1f"],
                   prompt: "Đoạn code khởi tạo mốc tìm giá trị mất mát thấp nhất dưới đây có lỗi logic ở đâu?",
                   codeSnippet:
                         "best_loss = 0.0\ncurrent_loss = 0.25\nis_better = current_loss < best_loss\nprint(is_better)",
@@ -1515,8 +1624,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "trace",
-                  prerequisites: ["u-0-1-2", "u-0-1-2b"],
-                  assesses: ["u-0-1-2", "u-0-1-2b"],
+                  prerequisites: ["u-0-1-2d", "u-0-1-2b"],
+                  assesses: ["u-0-1-2d", "u-0-1-2b"],
                   prompt: "Kết quả in ra của hai lời gọi `round` và `len` dưới đây là gì?",
                   codeSnippet: 'print(round(2.5), round(3.5), len("Data"))',
                   options: ["3 3 4", "3 4 4", "2 4 4", "2 3 4"],
@@ -2234,13 +2343,28 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "spot_bug",
-                  prerequisites: ["u-0-1-1"],
-                  assesses: ["u-0-1-1"],
+                  prerequisites: ["u-0-1-1e"],
+                  assesses: ["u-0-1-1e"],
                   prompt: "Tên biến nào sau đây gây lỗi cú pháp `SyntaxError` trong Python?",
                   options: ["`class = 10`", "`_score = 10`", "`step_2 = 10`", "`MAX_EPOCHS = 10`"],
                   correctIndex: 0,
                   explanation:
                         "`class` là từ khóa dự trữ của Python nên không thể đặt làm tên biến (còn `_score`, `step_2`, `MAX_EPOCHS` đều hợp lệ).",
+            },
+            {
+                  id: "q-0-1-2e-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2e"],
+                  assesses: ["u-0-1-2e"],
+                  prompt: "Đoạn code nạp mô-đun `math` dưới đây in ra kết quả nào?",
+                  codeSnippet: "import math\nprint(math.floor(4.9), math.ceil(4.1), math.sqrt(9))",
+                  options: ["`4 5 3.0`", "`5 4 3`", "`4 4 3.0`", "`5 5 3.0`"],
+                  correctIndex: 0,
+                  explanation:
+                        "`math.floor(4.9)` làm tròn xuống `4`, `math.ceil(4.1)` làm tròn lên `5`, còn `math.sqrt(9)` luôn trả số thực `3.0`.",
             },
             {
                   id: "q-0-1-2-b2",
@@ -2469,8 +2593,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "concept",
-                  prerequisites: ["u-0-1-1b"],
-                  assesses: ["u-0-1-1b"],
+                  prerequisites: ["u-0-1-1f"],
+                  assesses: ["u-0-1-1f"],
                   prompt: "Khởi tạo mốc mất mát ban đầu bằng giá trị dương vô cực trước vòng lặp theo dõi mô hình tốt nhất:",
                   codeTemplate: "best_val_loss = float(___BLANK___)",
                   answer: '"inf"',

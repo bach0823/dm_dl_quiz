@@ -49,9 +49,11 @@ interface PrerequisiteDrawerProps {
 
 export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
   const [revealExampleOutput, setRevealExampleOutput] = useState(false);
+  const [hasRevealedOutputOnce, setHasRevealedOutputOnce] = useState(false);
 
   useEffect(() => {
     setRevealExampleOutput(false);
+    setHasRevealedOutputOnce(false);
   }, [card?.id]);
 
   if (!card) return null;
@@ -155,7 +157,10 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setRevealExampleOutput(true)}
+                  onClick={() => {
+                    setRevealExampleOutput(true);
+                    setHasRevealedOutputOnce(true);
+                  }}
                   className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
                 >
                   <span>Tự nhẩm kết quả trước khi xem →</span>
@@ -165,7 +170,7 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
                 </button>
               )
             )}
-            {card.dataMechanism && (!hasOutput || revealExampleOutput) && (
+            {card.dataMechanism && (!hasOutput || hasRevealedOutputOnce) && (
               <div className="space-y-1.5 pt-1">
                 <span className="block px-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700">
                   Cơ chế từng bước (Trước → Sau)

@@ -42,13 +42,13 @@ const CONCEPT_DETECTORS = [
     key: 'int_float_str_bool',
     label: 'Kiểu cơ bản & ép kiểu (int/float/str/bool)',
     regex: /\b(int|float|str|bool)\s*\(/,
-    taughtByCardIds: ['u-0-1-1', 'u-0-1-1b'],
+    taughtByCardIds: ['u-0-1-1', 'u-0-1-1b', 'u-0-1-1f'],
   },
   {
     key: 'len_type_isinstance',
     label: 'len / type / isinstance',
     regex: /\b(len|type|isinstance)\s*\(/,
-    taughtByCardIds: ['u-0-1-2'],
+    taughtByCardIds: ['u-0-1-2', 'u-0-1-2d'],
   },
   {
     key: 'abs_round_min_max',

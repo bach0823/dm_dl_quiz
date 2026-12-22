@@ -36,6 +36,7 @@ export function FlashcardView({
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [flipped, setFlipped] = useState<boolean>(false);
   const [revealExampleOutput, setRevealExampleOutput] = useState<boolean>(false);
+  const [hasRevealedOutputOnce, setHasRevealedOutputOnce] = useState<boolean>(false);
 
   const visibleCards = cards.filter((c) => {
     const status = normalizeMasteryStatus(mastery[c.id]);
@@ -51,6 +52,7 @@ export function FlashcardView({
   useEffect(() => {
     setFlipped(false);
     setRevealExampleOutput(false);
+    setHasRevealedOutputOnce(false);
   }, [activeCard?.id]);
 
   const handleMark = (status: FlashcardMasteryStatus) => {
@@ -74,7 +76,12 @@ export function FlashcardView({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!activeCard) return;
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      if (
+        e.target instanceof HTMLElement &&
+        e.target.closest('button, summary, a, input, select, textarea')
+      ) {
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         setFlipped((v) => !v);
@@ -157,7 +164,11 @@ export function FlashcardView({
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') setFlipped((v) => !v);
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setFlipped((v) => !v);
+              }
             }}
             className="cursor-pointer rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 sm:p-8"
           >
@@ -302,6 +313,7 @@ export function FlashcardView({
                             onClick={(e) => {
                               e.stopPropagation();
                               setRevealExampleOutput(true);
+                              setHasRevealedOutputOnce(true);
                             }}
                             className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-left text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50/60"
                           >
@@ -312,7 +324,7 @@ export function FlashcardView({
                           </button>
                         )
                       )}
-                      {activeCard.dataMechanism && (!hasOutput || revealExampleOutput) && (
+                      {activeCard.dataMechanism && (!hasOutput || hasRevealedOutputOnce) && (
                         <div className="space-y-1.5 pt-1">
                           <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
                             Cơ chế từng bước (Trước → Sau)
