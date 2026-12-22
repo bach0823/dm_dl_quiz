@@ -214,8 +214,8 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Tiêu đề, nhãn trục & Hộp chú thích (title, xlabel, ylabel, legend)",
                   signature:
-                        'plt.title("...") | plt.xlabel("...") | plt.ylabel("...") | plt.plot(..., label="...") | plt.legend()',
-                  meaning: 'Một biểu đồ chỉ có đường vẽ mà không ghi đơn vị trục sẽ khiến người xem không hiểu các con số đại diện cho gì. Nhóm hàm trang trí gắn ngữ cảnh trực tiếp lên `Axes` hiện hành gồm: **`plt.title("...")`** đặt tiêu đề phía trên, **`plt.xlabel("...")`** ghi nhãn cho trục hoành và **`plt.ylabel("...")`** ghi nhãn cho trục tung. Khi biểu đồ có nhiều đường/nhóm dữ liệu, bạn gắn thêm tham số **`label="Train"`** vào từng lệnh `plt.plot(...)` hoặc `plt.scatter(...)`, rồi gọi **`plt.legend()`** để Matplotlib tự thu thập toàn bộ các nhãn đó và vẽ hộp chú thích.',
+                        'plt.title("...") | plt.xlabel("...") | plt.ylabel("...") | plt.plot(..., label="...") | plt.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0))',
+                  meaning: 'Một biểu đồ chỉ có đường vẽ mà không ghi đơn vị trục sẽ khiến người xem không hiểu các con số đại diện cho gì. Nhóm hàm trang trí gắn ngữ cảnh trực tiếp lên `Axes` hiện hành gồm: **`plt.title("...")`** đặt tiêu đề phía trên, **`plt.xlabel("...")`** ghi nhãn cho trục hoành và **`plt.ylabel("...")`** ghi nhãn cho trục tung. Khi biểu đồ có nhiều đường/nhóm dữ liệu, bạn gắn thêm tham số **`label="Train"`** vào từng lệnh `plt.plot(...)` hoặc `plt.scatter(...)`, rồi gọi **`plt.legend()`** để Matplotlib tự thu thập toàn bộ các nhãn đó và vẽ hộp chú thích. Nếu hộp chú thích đè lên đường vẽ, có thể truyền thêm **`loc=...`** và **`bbox_to_anchor=(1.02, 1.0)`** để đẩy hộp chú thích ra mép ngoài bên phải khung đồ thị.',
                   why: "Biến hình vẽ thô thành biểu đồ tự giải thích được đầy đủ ý nghĩa từng trục và từng đường dữ liệu.",
                   dataMechanism:
                         "Mỗi lệnh vẽ có `label=\"...\"` lưu tên chuỗi vào thuộc tính của đường vẽ đó → khi gọi `plt.legend()`, `pyplot` quét tất cả đối tượng trên `Axes` hiện hành có `label` (không bắt đầu bằng `_`) để tạo hộp chú thích tương ứng.",
@@ -262,15 +262,15 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   notebookId: "income_prediction",
                   difficulty: "basic",
                   topic: "matplotlib_viz",
-                  term: "Lưu ảnh (plt.savefig) & Hiển thị (plt.show)",
+                  term: "Lưu ảnh (plt.savefig), Hiển thị (plt.show) & Đóng Figure (plt.close)",
                   signature:
-                        'plt.savefig("out.png", dpi=150, bbox_inches="tight") | fig.savefig("out.png") | plt.show()',
-                  meaning: 'Để lưu biểu đồ ra đĩa làm báo cáo, dùng **`plt.savefig("ten_file.png", dpi=150, bbox_inches="tight")`** (hoặc gọi phương thức **`fig.savefig(...)`** trực tiếp trên biến `fig = plt.figure(...)`). Hai tham số quan trọng là **`dpi`** (*dots per inch* — mật độ điểm ảnh, `150`–`300` cho ảnh sắc nét hơn mặc định `100`) và **`bbox_inches="tight"`** (tự đo lại đường bao quanh toàn bộ chữ tiêu đề/nhãn trục rồi nới viền trắng vừa khít để chữ rìa không bị xén mất). Còn **`plt.show()`** mở cửa sổ hoặc xuất hình lên màn hình. Quy tắc sống còn là **luôn gọi `plt.savefig(...)` (hoặc `fig.savefig(...)`) TRƯỚC `plt.show()`**.',
-                  why: "Đảm bảo file ảnh xuất ra sắc nét, không bị cắt mất nhãn trục và không bị biến thành ảnh trắng trơn.",
+                        'plt.savefig("out.png", dpi=150, bbox_inches="tight") | plt.close(fig) | plt.show()',
+                  meaning: 'Để lưu biểu đồ ra đĩa làm báo cáo, dùng **`plt.savefig("ten_file.png", dpi=150, bbox_inches="tight")`** (hoặc gọi phương thức **`fig.savefig(...)`** trực tiếp trên biến `fig = plt.figure(...)`). Hai tham số quan trọng là **`dpi`** (*dots per inch* — mật độ điểm ảnh, `150`–`300` cho ảnh sắc nét hơn mặc định `100`) và **`bbox_inches="tight"`** (tự đo lại đường bao quanh toàn bộ chữ tiêu đề/nhãn trục rồi nới viền trắng vừa khít để chữ rìa không bị xén mất). Còn **`plt.show()`** mở cửa sổ hoặc xuất hình lên màn hình. Quy tắc sống còn là **luôn gọi `plt.savefig(...)` (hoặc `fig.savefig(...)`) TRƯỚC `plt.show()`**. Khi xuất nhiều ảnh liên tiếp trong vòng lặp, gọi thêm **`plt.close(fig)`** sau `savefig` để giải phóng bộ nhớ RAM ngay lập tức, tránh cảnh báo rò rỉ tài nguyên quá 20 Figure.',
+                  why: "Đảm bảo file ảnh xuất ra sắc nét, không bị cắt mất nhãn trục, không biến thành ảnh trắng trơn và không tràn RAM khi vẽ hàng loạt.",
                   dataMechanism:
-                        "Trong chế độ `plt.show()` dạng blocking (thường gặp khi chạy script Python), sau khi hiển thị và đóng cửa sổ, `pyplot` giải phóng và gỡ đăng ký các `Figure` hiện hành; gọi `plt.savefig(...)` sau thời điểm đó sẽ lưu một `Figure` rỗng vừa tạo mới. Nếu giữ biến `fig = plt.figure()` để gọi `fig.savefig(...)` thì vẫn giữ được tham chiếu, nhưng an toàn và chuẩn mực nhất vẫn là lưu trước khi gọi `plt.show()`.",
+                        "Trong chế độ `plt.show()` dạng blocking, sau khi đóng cửa sổ `pyplot` gỡ `Figure` hiện hành; lưu trước `plt.show()` giúp không lưu phải `Figure` trống. Khi chạy vòng lặp xuất nhiều biểu đồ mà không gọi `plt.show()`, mỗi `plt.figure()` vẫn nằm trong danh sách quản lý bộ nhớ của Matplotlib cho tới khi bạn gọi `plt.close(fig)`.",
                   exampleFromNotebook:
-                        'import matplotlib.pyplot as plt\nplt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.60, 0.75, 0.82], marker="o")\nplt.title("Validation Accuracy")\nplt.savefig("val_acc_demo.png", dpi=150, bbox_inches="tight")\nplt.show()',
+                        'import matplotlib.pyplot as plt\nfig = plt.figure(figsize=(6, 3))\nplt.plot([1, 2, 3], [0.60, 0.75, 0.82], marker="o")\nplt.title("Validation Accuracy")\nplt.savefig("val_acc_demo.png", dpi=150, bbox_inches="tight")\nplt.close(fig)\nplt.show()',
                   exampleOutput:
                         "(File ảnh val_acc_demo.png được lưu đủ nét ở 150 dpi với viền vừa khít trước khi plt.show() hiển thị biểu đồ có tiêu đề 'Validation Accuracy')",
                   exampleImage: "./charts/u-3-1-3d.png",
@@ -515,7 +515,7 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   term: "Xoay & căn lề nhãn trục (ax.tick_params vs plt.setp + get_xticklabels)",
                   signature:
                         'ax.tick_params(axis="x", rotation=30) | plt.setp(ax.get_xticklabels(), rotation=30, ha="right")',
-                  meaning: 'Khi tên các lớp trên trục X dài (như `"air_conditioner"`, `"street_music"`), chữ sẽ chồng chéo lên nhau. Có hai cách xoay nhãn: **`ax.tick_params(axis="x", rotation=30)`** xoay nhanh toàn bộ nhãn trục X đi 30° nhưng vẫn giữ tâm chữ ngay dưới vạch chia, dễ làm phần đầu chữ lệch sang cột bên. Để vừa xoay vừa căn chỉnh lề chữ gọn gàng, ta lấy danh sách các `Text` Artist qua **`ax.get_xticklabels()`** rồi truyền vào **`plt.setp(..., rotation=30, ha="right")`** (*set properties* — gán thuộc tính hàng loạt) để neo đúng **mép phải chữ** ngay dưới vạch tick.',
+                  meaning: 'Khi tên các lớp trên trục X dài (như `"air_conditioner"`, `"street_music"`), chữ sẽ chồng chéo lên nhau. Có hai cách xoay nhãn: **`ax.tick_params(axis="x", rotation=30)`** xoay nhanh toàn bộ nhãn trục X đi 30° nhưng vẫn giữ tâm chữ ngay dưới vạch chia, dễ làm phần đầu chữ lệch sang cột bên. Để vừa xoay vừa căn chỉnh lề chữ gọn gàng, ta lấy danh sách các `Text` Artist qua **`ax.get_xticklabels()`** rồi truyền vào **`plt.setp(..., rotation=30, ha="right")`** (*set properties* — gán thuộc tính hàng loạt) để neo đúng **mép phải chữ** ngay dưới vạch tick. Ngoài ra, dùng **`ax.set_xticks([...])`** để cố định vị trí vạch chia trục và **`matplotlib.ticker.PercentFormatter(1.0)`** / **`FuncFormatter`** trên `ax.yaxis.set_major_formatter(...)` khi muốn tự động đổi số thập phân `0.85` thành nhãn `85%`.',
                   why: "Giữ nhãn danh mục dài tách bạch hoàn toàn và thẳng hàng chính xác với đúng cột/vạch tương ứng.",
                   dataMechanism:
                         "`ax.tick_params` chỉ chỉnh góc xoay tick label của `Axis`; còn `plt.setp(ax.get_xticklabels(), rotation=30, ha=\"right\")` lặp qua từng `Text` Artist trên trục X để đặt đồng thời `rotation=30` và `ha=\"right\"` (horizontal alignment).",
@@ -564,8 +564,8 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   topic: "matplotlib_viz",
                   term: "Hiển thị Ma trận Ảnh & Phổ 2D (ax.imshow)",
                   signature:
-                        'im = ax.imshow(arr_2d, cmap="magma", aspect="auto", origin="lower") | fig.colorbar(im, ax=ax) | ax.imshow(np.transpose(img_chw, (1, 2, 0)))',
-                  meaning: '**`ax.imshow(arr)`** biến một mảng số 2D có shape `(H, W)` (*Height × Width* — chiều cao × chiều rộng, dùng cho ma trận nhiệt, phổ âm thanh) hoặc mảng ảnh màu 3D `(H, W, C)` (*C* = kênh màu RGB) thành hình ảnh trực quan trên `ax`. Với mảng 2D, từng ô số được tô màu theo `cmap` và trả về đối tượng ảnh `im` để gắn thước màu **`fig.colorbar(im, ax=ax)`**. Hai tham số quan trọng cho dữ liệu khoa học là **`origin="lower"`** (đặt hàng `0` ở đáy dưới để trục tần số thấp nằm dưới cùng, thay vì mặc định `"upper"` đặt hàng `0` trên đỉnh như ảnh chụp) và **`aspect="auto"`** (kéo giãn vừa khít khung `ax` thay vì ép mỗi ô thành hình vuông `1:1`). Với ảnh PyTorch dạng `(C, H, W)`, phải hoán vị trục thành `(H, W, C)` trước khi đưa vào `imshow`.',
+                        'im = ax.imshow(arr_2d, cmap="magma", aspect="auto", origin="lower", vmin=0, vmax=10) | fig.colorbar(im, ax=ax) | ax.imshow(np.transpose(img_chw, (1, 2, 0)))',
+                  meaning: '**`ax.imshow(arr)`** biến một mảng số 2D có shape `(H, W)` (*Height × Width* — chiều cao × chiều rộng, dùng cho ma trận nhiệt, phổ âm thanh) hoặc mảng ảnh màu 3D `(H, W, C)` (*C* = kênh màu RGB) thành hình ảnh trực quan trên `ax`. Với mảng 2D, từng ô số được tô màu theo `cmap` và trả về đối tượng ảnh `im` để gắn thước màu **`fig.colorbar(im, ax=ax)`**; khi so sánh nhiều biểu đồ 2D cạnh nhau, cố định **`vmin=...`** và **`vmax=...`** giúp các ô dùng chung một thang màu thay vì tự co giãn theo min/max cục bộ từng ảnh. Hai tham số quan trọng cho dữ liệu khoa học là **`origin="lower"`** (đặt hàng `0` ở đáy dưới để trục tần số thấp nằm dưới cùng, thay vì mặc định `"upper"` đặt hàng `0` trên đỉnh như ảnh chụp) và **`aspect="auto"`** (kéo giãn vừa khít khung `ax` thay vì ép mỗi ô thành hình vuông `1:1`). Với ảnh PyTorch dạng `(C, H, W)`, phải hoán vị trục thành `(H, W, C)` trước khi đưa vào `imshow`.',
                   why: "Trực quan hóa Log-Mel Spectrogram (âm thanh), ảnh đầu vào CNN hoặc ma trận trọng số/nhầm lẫn 2D.",
                   dataMechanism:
                         "Mảng 2D `(H, W)` ánh xạ từng giá trị số qua `cmap` thành màu; mảng 3D `(H, W, 3)` lấy trực tiếp 3 kênh Đỏ–Lục–Lam tại trục cuối, nên tensor `(3, H, W)` cần chuyển vị `np.transpose(img_chw, (1, 2, 0))` thành `(H, W, 3)` trước khi gọi `ax.imshow`.",
@@ -954,6 +954,44 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   explanation:
                         "Luôn nhớ: `xy` = tọa độ điểm dữ liệu được mũi tên trỏ tới, `xytext` = tọa độ nơi đặt hộp văn bản chú thích.",
             },
+            {
+                  id: "q-3-1-2c-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "matplotlib_viz",
+                  questionType: "concept",
+                  prerequisites: ["u-3-1-2c"],
+                  assesses: ["u-3-1-2c"],
+                  prompt: 'Lệnh `plt.grid(True, linestyle="--", alpha=0.3)` đặt tham số `alpha=0.3` nhằm mục đích gì?',
+                  options: [
+                        "Tăng độ dày của lưới lên 3 pixel để nổi bật hơn đường dữ liệu",
+                        "Làm lưới mờ đi (độ đục 30%) để dễ dóng số mà không rối mắt",
+                        "Giới hạn lưới chỉ xuất hiện ở 30% phía bên trái đồ thị",
+                        "Xoay các đường lưới nghiêng một góc 30 độ",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`alpha` điều chỉnh độ trong suốt trong đoạn `[0.0, 1.0]` (`0.3` = khá mờ), giúp đường lưới hỗ trợ dóng mắt mà không lấn át dữ liệu chính.",
+            },
+            {
+                  id: "q-3-2-3b-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "matplotlib_viz",
+                  questionType: "trace",
+                  prerequisites: ["u-3-2-3b"],
+                  assesses: ["u-3-2-3b"],
+                  prompt: "Cho `gs = fig.add_gridspec(2, 2, width_ratios=[2, 1])`. Gọi `fig.add_subplot(gs[:, 0])` tạo ô đồ thị chiếm vùng nào?",
+                  options: [
+                        "Toàn bộ hàng trên (`row 0`) kéo dài qua cả hai cột",
+                        "Chỉ duy nhất một ô ở góc trên bên trái `(0, 0)`",
+                        "Toàn bộ các hàng ở cột trái (`col 0`), với bề rộng bằng 2/3 chiều ngang",
+                        "Cả hai cột ở hàng dưới cùng (`row 1`)",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "`gs[:, 0]` lấy toàn bộ các hàng (`:`) tại cột `0`, và vì `width_ratios=[2, 1]` nên cột `0` chiếm `2/(2+1) = 2/3` chiều ngang khung hình.",
+            },
       ],
       fillBlanks: [
             {
@@ -1208,6 +1246,36 @@ export const STAGE_3_BUNDLE: StageDataBundle = {
                   hint: "Hàm vẽ ảnh/ma trận trên Axes và tham số chọn vị trí gốc trục Y.",
                   explanation:
                         '`ax.imshow(..., origin="lower")` đặt hàng `0` ở đáy dưới (đúng trục tần số từ thấp lên cao).',
+            },
+            {
+                  id: "fb-3-1-3c",
+                  notebookId: "income_prediction",
+                  difficulty: "basic",
+                  topic: "matplotlib_viz",
+                  questionType: "concept",
+                  prerequisites: ["u-3-1-3c"],
+                  assesses: ["u-3-1-3c"],
+                  prompt: "Khóa khung nhìn trục hoành trong đoạn `[0, 10]` và chuyển trục tung sang thang logarit:",
+                  codeTemplate:
+                        'plt.___BLANK___(0, 10)\nplt.___BLANK___("log")',
+                  answer: "xlim",
+                  blanks: [
+                        {
+                              id: "b1",
+                              answer: "xlim",
+                              hint: "Hàm giới hạn vùng hiển thị của trục X",
+                        },
+                        {
+                              id: "b2",
+                              answer: "yscale",
+                              hint: "Hàm đổi thang đo trục Y (linear/log)",
+                        },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["xlim", "yscale", "ylim", "xscale", "log"],
+                  hint: "Dùng `plt.xlim(a, b)` cho trục hoành và `plt.yscale(\"log\")` cho trục tung.",
+                  explanation:
+                        "`plt.xlim(0, 10)` giới hạn trục X từ `0` đến `10`, còn `plt.yscale(\"log\")` chuyển trục Y sang thang logarit cơ số 10.",
             },
       ],
       reorders: [

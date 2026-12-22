@@ -177,7 +177,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   signature:
                         "nn.Sequential(nn.Linear(in_f, hid), nn.ReLU(inplace=True), nn.Linear(hid, out))",
                   meaning:
-                        "Để giải quyết bài toán phi tuyến mà 1 Perceptron không vẽ nổi đường thẳng chia cắt, ta xếp nhiều tầng **`nn.Linear(in_features, out_features)`** nối tiếp nhau thành **MLP (Multi-Layer Perceptron)**. Mỗi tầng `Linear` biến đổi trục cuối của đầu vào từ `in_features` thành `out_features` bằng `x @ W^T + b` (gồm `out_features` nơ-ron song song). Ta đóng gói chuỗi tầng đi thẳng bằng **`nn.Sequential`** (lớp chứa tự gọi lần lượt từng tầng theo thứ tự). Giữa các tầng `Linear` bắt buộc chèn hàm kích hoạt phi tuyến như **`nn.ReLU(z) = max(0, z)`** (giữ nguyên số dương, cắt mọi số âm về `0`). Tham số **`inplace=True`** cho phép `ReLU` ghi đè kết quả trực tiếp lên vùng nhớ của tensor đầu vào thay vì cấp phát tensor mới (tiết kiệm RAM/VRAM khi tensor gốc không còn dùng ở nhánh khác).",
+                        "Để giải quyết bài toán phi tuyến mà 1 Perceptron không vẽ nổi đường thẳng chia cắt, ta xếp nhiều tầng **`nn.Linear(in_features, out_features)`** nối tiếp nhau thành **MLP (Multi-Layer Perceptron)**. Mỗi tầng `Linear` biến đổi trục cuối của đầu vào từ `in_features` thành `out_features` bằng `x @ W^T + b` (gồm `out_features` nơ-ron song song). Ta đóng gói chuỗi tầng đi thẳng bằng **`nn.Sequential`** (lớp chứa tự gọi lần lượt từng tầng theo thứ tự). Giữa các tầng `Linear` bắt buộc chèn hàm kích hoạt phi tuyến như **`nn.ReLU(z) = max(0, z)`** (giữ nguyên số dương, cắt mọi số âm về `0`).\nNgoài cách khởi tạo đối tượng lớp (`nn.ReLU()`, `nn.CrossEntropyLoss()`) để đặt trong `nn.Sequential` hay giữ trạng thái, PyTorch còn cung cấp **`import torch.nn.functional as F`** chứa phiên bản hàm thuần túy không tham số học như **`F.relu(x)`** và **`F.cross_entropy(logits, y)`** để gọi gọn ngay trong `forward()` hoặc biểu thức tính toán. Tham số **`inplace=True`** trong `nn.ReLU(inplace=True)` ghi đè trực tiếp lên tensor đầu vào thay vì cấp tensor mới (tiết kiệm RAM khi tensor gốc không dùng lại).",
                   why: "Nếu xếp nhiều tầng `nn.Linear` liên tiếp mà thiếu `ReLU`, tích của nhiều phép biến đổi tuyến tính vẫn suy biến thành đúng **1 phép tuyến tính duy nhất** (không tạo được đường cong ranh giới).",
                   dataMechanism:
                         "Đầu tiên, `nn.ReLU(inplace=True)` trên `[-2.0, 0.0, 3.0]` cắt số âm `-2.0` về `0.0` ngay trên chính tensor đó (`[0.0, 0.0, 3.0]`). Sau đó batch 4 mẫu `x` `(4, 256)` qua `Linear(256, 128) → ReLU → Linear(128, 10)` xuất ra `(4, 10)`.",
@@ -235,7 +235,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                         'import torch, torch.nn as nn\nmse = nn.MSELoss()\nprint("MSE:", mse(torch.tensor([2.5, 4.0]), torch.tensor([2.0, 5.0])).item())\nbce = nn.BCEWithLogitsLoss()\nlogits = torch.tensor([2.0, -2.0])\ny_bin = torch.tensor([1.0, 0.0])\nprint("BCE:", round(bce(logits, y_bin).item(), 4))',
                   exampleOutput: "MSE: 0.625\nBCE: 0.1269",
                   beginnerGotcha:
-                        "Khác với `CrossEntropyLoss` đòi nhãn `torch.long` (`int64`), **`BCEWithLogitsLoss` bắt buộc nhãn `y` phải là `float32`** (`0.0`, `1.0`) và cùng shape với `logits` — truyền `int64` sẽ báo `RuntimeError: result type Float can't be cast`.",
+                        "Khác với `CrossEntropyLoss` đòi nhãn `torch.long` (`int64`) shape `(N,)`, **`BCEWithLogitsLoss` bắt buộc nhãn `y` phải là `float32`** (`0.0`, `1.0`) và **khớp chính xác shape với `logits`**: nếu mạng nhị phân kết thúc bằng `nn.Linear(h, 1)` ra shape `(N, 1)` mà nhãn `y` có shape `(N,)`, PyTorch sẽ báo `ValueError: Target size ... must be the same as input size ...` (cần `.squeeze(1)` logits hoặc `.unsqueeze(1)` nhãn).",
                   realWorldLink:
                         "Hoàn thiện bộ 3 hàm Loss cốt lõi: Hồi quy (`MSELoss`), Nhị phân (`BCEWithLogitsLoss`) và Đa lớp (`CrossEntropyLoss`).",
             },
@@ -276,7 +276,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   signature:
                         'opt.zero_grad() → out = model(x) → loss = ... → loss.backward() → opt.step() | opt.param_groups[0]["lr"]',
                   meaning:
-                        "**Bộ tối ưu (Optimizer)** nhận danh sách tham số từ `model.parameters()` và tự động hóa 2 bước thủ công của Autograd thành **vòng lặp 5 bước**: `opt.zero_grad()` (xóa `.grad` của toàn bộ tham số về `0`) → `out = model(x)` → `loss = ...` → `loss.backward()` → `opt.step()` (cập nhật toàn bộ trọng số). Hai optimizer phổ biến nhất là **`SGD`** (cập nhật đều theo tốc độ học cố định `w = w - lr * p.grad`) và **`AdamW`** (duy trì trung bình trượt bậc 1 & bậc 2 của gradient để tự điều chỉnh cỡ bước riêng cho từng trọng số, kết hợp **`weight_decay`** làm co nhẹ độ lớn trọng số độc lập với phần cập nhật gradient giúp giảm overfitting). `AdamW` thường tiện dụng cho mạng sâu, nhưng không bảo đảm luôn nhanh hoặc chính xác hơn `SGD` trên mọi bài toán. Các siêu tham số được lưu theo từng nhóm trong `opt.param_groups` (một `list` các `dict`, nên `opt.param_groups[0][\"lr\"]` đọc tốc độ học hiện tại). Khi muốn sao lưu giá trị trọng số trước khi cập nhật, dùng **`.detach().clone()`** (`.detach()` ngắt bản sao khỏi đồ thị Autograd trước khi `.clone()`).",
+                        "**Bộ tối ưu (Optimizer)** nhận danh sách tham số từ `model.parameters()` và tự động hóa 2 bước thủ công của Autograd thành **vòng lặp 5 bước**: `opt.zero_grad()` (xóa `.grad` của toàn bộ tham số về `0`) → `out = model(x)` → `loss = ...` → `loss.backward()` → `opt.step()` (cập nhật toàn bộ trọng số). Hai optimizer phổ biến nhất là **`SGD`** (cập nhật đều theo tốc độ học cố định `w = w - lr * p.grad`) và **`AdamW`** (duy trì trung bình trượt bậc 1 & bậc 2 của gradient để tự điều chỉnh cỡ bước riêng cho từng trọng số, kết hợp **`weight_decay`** làm co nhẹ độ lớn trọng số độc lập với phần cập nhật gradient giúp giảm overfitting). Các siêu tham số được lưu theo từng nhóm trong `opt.param_groups` (nên `opt.param_groups[0][\"lr\"]` đọc tốc độ học hiện tại). Khi muốn sao lưu giá trị trọng số trước khi cập nhật, dùng **`.detach().clone()`**.\n**Gradient Accumulation (Khi GPU thiếu VRAM chứa batch lớn):** Nếu chỉ nạp được từng mini-batch nhỏ cỡ `8` nhưng muốn bước cập nhật tương đương batch `32` (`accum_steps = 4`), ta chia nhỏ `loss = loss / accum_steps`, gọi `loss.backward()` ở cả 4 mini-batch để `.grad` **tự cộng dồn**, rồi chỉ gọi `opt.step()` và `opt.zero_grad()` ở mỗi lượt thứ 4.",
                   why: "Tự động hóa cập nhật hàng triệu tham số, chọn đúng optimizer và đọc được `param_groups[0][\"lr\"]` để theo dõi lịch trình học.",
                   dataMechanism:
                         "Cùng điểm xuất phát `l_sgd` và `l_adam` (`lr=0.01`) trên `x = torch.ones(2, 4)`: sau 1 lượt `zero_grad() → forward → loss → backward() → step()`, `SGD` dịch tối đa `0.0133` (tỷ lệ thuận độ lớn gradient), còn `AdamW` chuẩn hóa theo lịch sử gradient nên dịch đồng đều gần đúng `0.01` (`lr`), và `opt_adam.param_groups[0][\"lr\"]` là `0.01`.",
@@ -423,7 +423,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   signature:
                         "nn.Sequential(nn.Conv2d(in_c, out_c, 3, padding=1, bias=False), nn.BatchNorm2d(out_c), nn.ReLU(inplace=True))",
                   meaning:
-                        "Sau `Conv2d`, thang đo giá trị giữa các kênh có thể lệch nhau hoặc trôi theo từng batch, khiến các tầng sau khó ổn định. **`nn.BatchNorm2d(num_features)`** chuẩn hóa độc lập từng trong số `num_features` (`out_c`) kênh: khi `.train()`, nó tính trung bình và phương sai của kênh đó trên toàn bộ `(B, H, W)` của batch hiện tại để đưa về trung bình `0`, độ lệch chuẩn `1`, rồi nhân thêm hệ số co giãn học được `gamma` (khởi tạo `1`) và cộng độ dịch `beta` (khởi tạo `0`, đồng thời cập nhật thống kê tích lũy dùng cho `.eval()`). Vì `BatchNorm2d` trừ trung bình rồi tự cộng `beta`, hằng số `bias` của `Conv2d` ngay trước sẽ bị phép trừ trung bình triệt tiêu hoàn toàn, nên ta đặt **`bias=False`** ở `Conv2d` rồi ghép cùng `ReLU` trong `nn.Sequential` (có thể truy cập các tầng con bên trong `Sequential` theo chỉ số như `block[0]`, nên `block[0].bias` là `None`).",
+                        "Sau `Conv2d`, thang đo giá trị giữa các kênh có thể lệch nhau hoặc trôi theo từng batch, khiến các tầng sau khó ổn định. **`nn.BatchNorm2d(num_features)`** chuẩn hóa độc lập từng trong số `num_features` (`out_c`) kênh: khi `.train()`, nó tính trung bình và phương sai của kênh đó trên toàn bộ `(B, H, W)` của batch hiện tại để đưa về trung bình `0`, độ lệch chuẩn `1`, rồi nhân thêm hệ số co giãn học được `gamma` (khởi tạo `1`) và cộng độ dịch `beta` (khởi tạo `0`, đồng thời cập nhật thống kê tích lũy dùng cho `.eval()`). Vì `BatchNorm2d` trừ trung bình rồi tự cộng `beta`, hằng số `bias` của `Conv2d` ngay trước sẽ bị phép trừ trung bình triệt tiêu hoàn toàn, nên ta đặt **`bias=False`** ở `Conv2d` rồi ghép cùng `ReLU` trong `nn.Sequential` (có thể truy cập các tầng con bên trong `Sequential` theo chỉ số như `block[0]`, nên `block[0].bias` là `None`).\n(Lưu ý: với dữ liệu vector/chuỗi hoặc batch rất nhỏ mà `BatchNorm` kém ổn định, PyTorch có **`nn.LayerNorm(d_model)`** chuẩn hóa theo từng mẫu riêng lẻ dọc trục đặc trưng cuối mà không phụ thuộc kích thước batch.)",
                   why: "Tổ hợp `Conv2d(bias=False) → BatchNorm2d → ReLU` vừa loại bỏ tham số `bias` dư thừa vừa giúp tín hiệu qua nhiều tầng CNN ổn định hơn (dù không bảo đảm luôn hội tụ nhanh hơn cho mọi bài toán).",
                   dataMechanism:
                         "Batch `(4, 1, 32, 32)` đi qua `block[0]` (`Conv2d(bias=False)`, `block[0].bias` là `None`) ra `conv_out` có trung bình kênh 0 lệch khỏi `0` (`-1.43`); qua `block[1]` (`BatchNorm2d(32)`) chuẩn hóa lại từng kênh về `mean ≈ 0.0`, `std ≈ 1.0`; cuối cùng `block[2]` (`ReLU`) cắt giá trị âm, giữ shape `(4, 32, 32, 32)`.",
@@ -518,17 +518,17 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
-                  term: "Tự thiết kế kiến trúc tùy biến: Kế thừa nn.Module, super().__init__() & forward()",
+                  term: "Tự thiết kế kiến trúc tùy biến: Kế thừa nn.Module, super().__init__(), ModuleList / ModuleDict & forward()",
                   signature:
-                        "class MyNet(nn.Module): def __init__(self): super().__init__(); ... def forward(self, x): ...",
+                        "class MyNet(nn.Module): super().__init__() | nn.ModuleList([...]) | nn.ModuleDict({...}) | def forward(self, x)",
                   meaning:
-                        "`nn.Sequential` chỉ ghép được các tầng đi thẳng tuần tự `A → B → C`. Khi kiến trúc cần rẽ nhánh, cộng nối tắt, hoặc xử lý nhiều đầu vào/ra, ta viết một lớp Python kế thừa **`nn.Module`**: trong `__init__` gọi **`super().__init__()`** trước tiên rồi gán các tầng con vào `self.*`; trong **`forward(self, x)`** mô tả cách dữ liệu chảy qua các tầng đó. Khi sử dụng, ta gọi **`model(x)`** (không gọi trực tiếp `model.forward(x)`) để PyTorch chạy `forward` kèm các cơ chế quản lý như hook.",
-                  why: "`super().__init__()` khởi tạo bộ sổ đăng ký nội bộ của `nn.Module`; nhờ đó `model.parameters()`, `model.to(device)`, `model.train()` và `model.state_dict()` mới tự động tìm thấy mọi tầng con bạn khai báo.",
+                        "`nn.Sequential` chỉ ghép được các tầng đi thẳng tuần tự `A → B → C`. Khi kiến trúc cần rẽ nhánh, cộng nối tắt, hoặc lặp số tầng linh hoạt, ta viết một lớp Python kế thừa **`nn.Module`**: trong `__init__` gọi **`super().__init__()`** trước tiên rồi gán các tầng con vào `self.*`; trong **`forward(self, x)`** mô tả cách dữ liệu chảy qua các tầng đó. Nếu cần lưu danh sách hoặc từ điển nhiều tầng con (như lặp 4 block bằng vòng `for`), bắt buộc bọc trong **`nn.ModuleList([...])`** hoặc **`nn.ModuleDict({...})`** thay vì `list`/`dict` Python thuần — nếu không PyTorch sẽ **không đăng ký** tham số vào `model.parameters()` và `.to(device)`! Khi sử dụng, ta gọi **`model(x)`** (không gọi trực tiếp `model.forward(x)`) để PyTorch chạy `forward` kèm các cơ chế quản lý như hook.",
+                  why: "`super().__init__()` và `nn.ModuleList`/`ModuleDict` giúp sổ đăng ký nội bộ của `nn.Module` tự động thấy mọi tầng con cho `parameters()`, `.to(device)`, `.train()` và `state_dict()`.",
                   dataMechanism:
-                        "`SkipNet(4, 2)` đăng ký 2 nhánh song song `self.fc = nn.Linear(4, 2)` (`10` tham số) và `self.skip = nn.Linear(4, 2)` (`10` tham số) cùng `self.act = nn.ReLU()`. Khi gọi `net(x)` với `x` shape `(3, 4)`, `forward(self, x)` cộng hai nhánh rồi qua `nn.ReLU()`, trả về `(3, 2)` với tổng `20` tham số.",
+                        "`SkipNet(4, 2)` đăng ký 2 nhánh song song `self.fc` (`10` tham số) và `self.skip` (`10` tham số), đồng thời chứa thêm 1 tầng lặp bên trong `self.blocks = nn.ModuleList([nn.Linear(2, 2)])` (`6` tham số) → tổng `26` tham số đều được `net.parameters()` ghi nhận.",
                   exampleFromNotebook:
-                        'import torch, torch.nn as nn\nclass SkipNet(nn.Module):\n    def __init__(self, in_f, out_f):\n        super().__init__()\n        self.fc = nn.Linear(in_f, out_f)\n        self.skip = nn.Linear(in_f, out_f)\n        self.act = nn.ReLU()\n    def forward(self, x):\n        return self.act(self.fc(x) + self.skip(x))\nnet = SkipNet(4, 2)\nout = net(torch.randn(3, 4))\nprint("out:", out.shape, "| params:", sum(p.numel() for p in net.parameters()))',
-                  exampleOutput: "out: torch.Size([3, 2]) | params: 20",
+                        'import torch, torch.nn as nn\nclass SkipNet(nn.Module):\n    def __init__(self, in_f, out_f):\n        super().__init__()\n        self.fc = nn.Linear(in_f, out_f)\n        self.skip = nn.Linear(in_f, out_f)\n        self.blocks = nn.ModuleList([nn.Linear(out_f, out_f)])\n        self.act = nn.ReLU()\n    def forward(self, x):\n        h = self.act(self.fc(x) + self.skip(x))\n        for b in self.blocks:\n            h = b(h)\n        return h\nnet = SkipNet(4, 2)\nout = net(torch.randn(3, 4))\nprint("out:", out.shape, "| params:", sum(p.numel() for p in net.parameters()))',
+                  exampleOutput: "out: torch.Size([3, 2]) | params: 26",
                   beginnerGotcha:
                         "Quên `super().__init__()` trong `__init__` sẽ nổ ngay `AttributeError: cannot assign module before Module.__init__() call` khi gán `self.fc = ...`! Ngoài ra, nếu nhét tầng vào Python `list` thường thay vì `nn.ModuleList`, PyTorch sẽ không thấy tham số của chúng.",
                   realWorldLink:
@@ -580,7 +580,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   exampleOutput:
                         "Trainable params: 51 | backbone frozen: True | head updated: True",
                   beginnerGotcha:
-                        "Khi đóng băng backbone chứa `BatchNorm`, nếu chỉ đặt `requires_grad = False` mà quên gọi `backbone.eval()`, các thống kê chạy trung bình/phương sai của `BatchNorm` vẫn bị ghi đè theo dữ liệu mới! Cũng đừng quên lọc `if p.requires_grad` khi truyền vào Optimizer.",
+                        "Khi đóng băng backbone chứa `BatchNorm`, nếu chỉ đặt `requires_grad = False` mà quên gọi `backbone.eval()`, các thống kê chạy trung bình/phương sai của `BatchNorm` vẫn bị ghi đè theo dữ liệu mới! Lưu ý mỗi đầu epoch khi gọi `model.train()`, PyTorch sẽ bật lại `training = True` cho toàn bộ nhánh con, nên phải gọi `backbone.eval()` ngay **sau** `model.train()`. Cũng đừng quên lọc `if p.requires_grad` khi truyền vào Optimizer.",
                   realWorldLink:
                         "Hiểu sâu cách lọc `p.requires_grad` (`us` C23) và ứng dụng mạng pre-trained thực chiến.",
             },
@@ -667,11 +667,11 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   notebookId: "urbansound8k",
                   difficulty: "intermediate",
                   topic: "pytorch_cnn",
-                  term: "Dataset (__len__, __getitem__) & DataLoader (batch_size, shuffle)",
+                  term: "Dataset (__len__, __getitem__) & DataLoader (batch_size, shuffle, num_workers, pin_memory, drop_last)",
                   signature:
-                        "class MyDataset(Dataset): __len__, __getitem__ | DataLoader(ds, batch_size=32, shuffle=True/False)",
+                        "class MyDataset(Dataset): __len__, __getitem__ | DataLoader(ds, batch_size=32, shuffle=True, num_workers=0, pin_memory=False, drop_last=False)",
                   meaning:
-                        "PyTorch tách việc đọc từng mẫu khỏi việc gom lô: **`Dataset`** là lớp chứa dữ liệu buộc phải cài 2 phương thức **`__len__()`** (trả tổng số mẫu) và **`__getitem__(idx)`** (trả về 1 cặp `(x, y)` tại chỉ số `idx`). **`DataLoader`** tự động gọi `__getitem__` nhiều lần để ghép `batch_size` mẫu thành một batch tensor: đặt **`shuffle=True`** ở tập `train` để xáo trộn thứ tự mỗi epoch, và **`shuffle=False`** ở `val`/`test` để giữ cố định thứ tự đối chiếu.",
+                        "PyTorch tách việc đọc từng mẫu khỏi việc gom lô: **`Dataset`** là lớp chứa dữ liệu buộc phải cài 2 phương thức **`__len__()`** (trả tổng số mẫu) và **`__getitem__(idx)`** (trả về 1 cặp `(x, y)` tại chỉ số `idx`). **`DataLoader`** tự động gọi `__getitem__` nhiều lần để ghép `batch_size` mẫu thành một batch tensor:\n• **`shuffle=True`** ở tập `train` để xáo trộn thứ tự mỗi epoch, còn `shuffle=False` ở `val`/`test`.\n• **`num_workers`**: số tiến trình nền đọc dữ liệu song song (`0` = đọc trong tiến trình chính — an toàn khi debug trên Windows/Jupyter; `2..4` tăng tốc I/O trên Linux).\n• **`pin_memory=True`**: ghim bộ nhớ RAM trang cố định giúp chép batch sang GPU CUDA nhanh hơn.\n• **`drop_last=True`**: bỏ batch lẻ cuối cùng khi `len(ds)` không chia hết cho `batch_size` (hữu ích khi train mạng có `BatchNorm` mà batch cuối chỉ còn `1` mẫu gây lỗi tính phương sai!).",
                   why: "Bật `shuffle=True` ở tập `test` làm lệch thứ tự dự đoán so với bảng tên tệp gốc; tách `Dataset` và `DataLoader` cũng giúp chỉ nạp batch cần thiết vào RAM thay vì nạp toàn bộ dữ liệu lớn cùng lúc.",
                   dataMechanism:
                         "`ToyDataset` có 5 mẫu tensor `(3,)` mang giá trị chỉ số `0..4`. Với `shuffle=False`, `DataLoader(ds, batch_size=2, shuffle=False)` trả 3 lượt có shape `[(2, 3), (2, 3), (1, 3)]` (batch cuối chỉ còn 1 mẫu nên có cỡ `1`). Với `shuffle=True`, các chỉ số được xáo trộn thứ tự (`[[4, 0], [1, 2], [3]]`). `len(loader)` là `3` (số batch), còn `len(ds)` là `5` (số mẫu).",
@@ -1213,14 +1213,14 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-8-2-3b"],
                   prompt: "Khi đóng băng `backbone` trong Transfer Learning bằng `p.requires_grad = False`, hai bước bổ sung nào cần làm để tránh lỗi hoặc sai số?",
                   options: [
-                        "Lọc `p.requires_grad` vào Optimizer và gọi `backbone.eval()` cho `BatchNorm`",
+                        "Lọc `p.requires_grad` vào Optimizer và gọi `backbone.eval()` (sau `model.train()`) cho `BatchNorm`",
                         "Gọi `backbone.train()` mỗi epoch và đặt `lr = 10.0` cho toàn bộ `backbone`",
                         "Gọi `optimizer.zero_grad()` hai lần và đổi mọi `ReLU` sang `Sigmoid`",
                         "Xóa toàn bộ tầng `Linear` mới và bỏ qua bước gọi `loss.backward()`",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "Lọc `if p.requires_grad` giúp Optimizer không cập nhật tham số đóng băng, còn `backbone.eval()` giữ nguyên running mean/var của `BatchNorm` đã pre-train.",
+                        "Lọc `if p.requires_grad` giúp Optimizer không cập nhật tham số đóng băng, còn gọi `backbone.eval()` sau mỗi lần bật `model.train()` giữ nguyên running mean/var của `BatchNorm` đã pre-train.",
             },
             {
                   id: "q-8-2-3-b",
@@ -1410,6 +1410,63 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   correctIndices: [0, 1, 3],
                   explanation:
                         "Trong đánh giá chuẩn, tập `val`/`test` giữ nguyên không áp dụng Augmentation ngẫu nhiên để đo công bằng trên dữ liệu gốc. Với SpecAugment phải `.clone()`, và `.half()` giúp giảm một nửa dung lượng lưu `.pt`.",
+            },
+            {
+                  id: "q-8-1-2d-a",
+                  notebookId: "urbansound8k",
+                  difficulty: "basic",
+                  topic: "pytorch_cnn",
+                  questionType: "trace",
+                  prerequisites: ["u-8-1-2d"],
+                  assesses: ["u-8-1-2d"],
+                  prompt: "Cho `t = torch.randn(4, 10)` biểu diễn logits của 4 mẫu trên 10 lớp. Kết quả của `t.argmax(dim=1)` là gì, và lưu ý nào đúng khi gọi `.mean()` trên Tensor số nguyên?",
+                  options: [
+                        "`t.argmax(dim=1)` trả về shape `(4,)` chứa chỉ số lớp cao nhất mỗi mẫu; `.mean()` trên Tensor `int64` báo `RuntimeError`",
+                        "`t.argmax(dim=1)` trả về xác suất lớn nhất sau Softmax; `.mean()` luôn chạy trực tiếp trên `int64`",
+                        "`t.argmax(dim=1)` trả về shape `(10,)` và tự động làm tròn kết quả về số thực",
+                        "`torch.randn(4, 10)` chỉ sinh các số nguyên từ `0` đến `9`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`torch.randn` sinh số thực chuẩn tắc $N(0, 1)$; `.argmax(dim=1)` lấy chỉ số cột lớn nhất từng hàng cho shape `(4,)`; PyTorch không tự suy ra `.mean()` trên kiểu nguyên nên cần `.float().mean()`.",
+            },
+            {
+                  id: "q-8-2-2c-ml",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-8-2-2c"],
+                  assesses: ["u-8-2-2c"],
+                  prompt: "Điều gì xảy ra nếu trong `__init__` của một `nn.Module`, bạn lưu các tầng `Conv2d` vào `self.layers = [nn.Conv2d(...), nn.Conv2d(...)]` (list Python thường) thay vì `nn.ModuleList(...)`?",
+                  options: [
+                        "Chương trình ném `SyntaxError` ngay khi định nghĩa lớp",
+                        "PyTorch không tự nhận ra tham số của các tầng đó trong `model.parameters()` và `.to(device)`",
+                        "List Python tự động chuyển ngược các tầng sang CPU mỗi khi gọi `.backward()`",
+                        "Không có khác biệt gì vì PyTorch tự quét mọi thuộc tính `list` và `dict` trong `self`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`nn.Module` chỉ theo dõi các module con gắn trực tiếp vào `self.*` hoặc nằm trong `nn.ModuleList` / `nn.ModuleDict` / `nn.Sequential`; list Python thường khiến Optimizer không cập nhật được trọng số!",
+            },
+            {
+                  id: "q-8-3-3c-a",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-3-3c"],
+                  assesses: ["u-8-3-3c"],
+                  prompt: "Nguyên tắc chuẩn của một **Ablation Study** và cách đọc lỗi hàng đầu trên Ma trận nhầm lẫn `cm` (hàng = nhãn thật, cột = nhãn đoán) là gì?",
+                  options: [
+                        "Thay đổi đồng thời mọi siêu tham số một lượt để tiết kiệm thời gian chạy",
+                        "Chỉ bật/tắt một thay đổi mỗi lần so với baseline; với `cm`, xóa đường chéo chính rồi dùng `argmax` tìm cặp `(nhãn_thật, nhãn_đoán_nhầm)` lớn nhất",
+                        "Lấy phần tử lớn nhất trên đường chéo chính của `cm` vì đó là nơi tập trung nhiều lỗi nhất",
+                        "Cộng tất cả các cột của `cm` lại trước khi chuẩn hóa để loại bỏ ảnh hưởng của lớp ít mẫu",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Ablation Study cô lập đúng **một** thay đổi mỗi thí nghiệm để đo mức tăng/giảm thật; khi phân tích lỗi trên `cm`, đường chéo chính là ca đoán ĐÚNG nên phải đặt về `0` (`fill_diagonal`) trước khi tìm cặp sai nhiều nhất.",
             },
       ],
       fillBlanks: [
@@ -1946,6 +2003,93 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   hint: "Phương thức rút gọn độ chính xác xuống 16-bit floating point.",
                   explanation:
                         "`.half()` chuyển từ `float32` sang `float16` giúp giảm một nửa dung lượng đĩa (sau đó gọi `.float()` khi nạp lên train).",
+            },
+            {
+                  id: "fb-8-1-2d",
+                  notebookId: "urbansound8k",
+                  difficulty: "basic",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-1-2d"],
+                  assesses: ["u-8-1-2d"],
+                  prompt: "Sinh Tensor ngẫu nhiên phân phối chuẩn shape `(2, 3)` và lấy chỉ số cột lớn nhất trên từng hàng:",
+                  codeTemplate:
+                        "logits = torch.___BLANK___(2, 3)\npreds = logits.___BLANK___(dim=1)",
+                  answer: "randn",
+                  blanks: [
+                        {
+                              id: "b1",
+                              answer: "randn",
+                              hint: "Hàm sinh số thực ngẫu nhiên chuẩn tắc N(0, 1)",
+                        },
+                        {
+                              id: "b2",
+                              answer: "argmax",
+                              hint: "Phương thức trả về chỉ số của giá trị lớn nhất theo chiều dim",
+                        },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["randn", "argmax", "ones", "max", "arange"],
+                  hint: "Dùng `torch.randn` để tạo số ngẫu nhiên phân phối chuẩn và `.argmax(dim=1)` để chọn lớp điểm cao nhất.",
+                  explanation:
+                        "`torch.randn(2, 3)` tạo Tensor từ phân phối chuẩn $N(0, 1)$, còn `logits.argmax(dim=1)` trả về chỉ số lớp có giá trị lớn nhất cho từng hàng.",
+            },
+            {
+                  id: "fb-8-1-4-grad",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-1-4"],
+                  assesses: ["u-8-1-4"],
+                  prompt: "Đánh dấu Tensor trọng số `w` cần theo dõi đạo hàm và kích hoạt lan truyền ngược từ `loss` scalar:",
+                  codeTemplate:
+                        "w = torch.tensor(2.0, ___BLANK___=True)\nloss = (w * 3.0 - 10.0) ** 2\nloss.___BLANK___()",
+                  answer: "requires_grad",
+                  blanks: [
+                        {
+                              id: "b1",
+                              answer: "requires_grad",
+                              hint: "Tham số bật theo dõi đồ thị tính toán cho Tensor",
+                        },
+                        {
+                              id: "b2",
+                              answer: "backward",
+                              hint: "Phương thức lan truyền ngược để điền giá trị vào w.grad",
+                        },
+                  ],
+                  inputMode: "token-bank",
+                  choices: [
+                        "requires_grad",
+                        "backward",
+                        "no_grad",
+                        "zero_grad",
+                        "step",
+                  ],
+                  hint: "Tham số bật Autograd trên Tensor lá và phương thức tính đạo hàm ngược.",
+                  explanation:
+                        "`requires_grad=True` bật ghi nhận phép toán trên `w`, và `loss.backward()` tính đạo hàm tích lũy vào `w.grad`.",
+            },
+            {
+                  id: "fb-8-2-2a",
+                  notebookId: "urbansound8k",
+                  difficulty: "intermediate",
+                  topic: "pytorch_cnn",
+                  questionType: "concept",
+                  prerequisites: ["u-8-2-2a"],
+                  assesses: ["u-8-2-2a"],
+                  prompt: "Thêm tầng chống overfit tắt ngẫu nhiên 50% phần tử trước tầng phân loại tuyến tính cuối cùng:",
+                  codeTemplate: "drop = ___BLANK___(p=0.5)",
+                  answer: "nn.Dropout",
+                  choices: [
+                        "nn.Dropout",
+                        "nn.Dropout2d",
+                        "nn.BatchNorm2d",
+                        "nn.MaxPool2d",
+                  ],
+                  hint: "Tầng Dropout tiêu chuẩn đặt giữa các vector 1D trước nn.Linear.",
+                  explanation:
+                        "`nn.Dropout(p=0.5)` tắt ngẫu nhiên 50% phần tử và tự động tỉ lệ lại ở pha train, thường đặt giữa các tầng `nn.Linear`.",
             },
       ],
       reorders: [

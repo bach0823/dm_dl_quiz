@@ -128,19 +128,20 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   term: "Khởi tạo mảng hằng (np.zeros, np.ones, np.full)",
                   signature:
-                        "np.zeros((2, 3)) | np.ones((2, 2)) | np.full((2, 2), 7)",
+                        "np.zeros((2, 3)) | np.ones((2, 2)) | np.full((2, 2), 7) | np.zeros_like(x)",
                   meaning:
                         "Thay vì gõ tay từng phần tử hay nối dần bằng `list.append()`, ta thường cấp phát sẵn một mảng kích thước cố định bằng cách truyền một `shape` (dạng `tuple`, vd `(2, 3)`):\n" +
                         "• **`np.zeros(shape)`**: tạo mảng toàn số `0.0` (mặc định `dtype=float64`).\n" +
                         "• **`np.ones(shape)`**: tạo mảng toàn số `1.0` (mặc định `dtype=float64`).\n" +
-                        "• **`np.full(shape, gia_tri)`**: tạo mảng điền kín cùng một hằng số tùy chọn (`dtype` suy ra từ `gia_tri`).",
-                  why: "Cấp phát sẵn bộ nhớ cho bộ đệm kết quả, mặt nạ (mask) hay mảng đếm giúp code chạy nhanh và tránh phải cấp phát lại nhiều lần.",
+                        "• **`np.full(shape, gia_tri)`**: tạo mảng điền kín cùng một hằng số tùy chọn (`dtype` suy ra từ `gia_tri`).\n" +
+                        "• **`np.zeros_like(x)` / `np.ones_like(x)`**: tạo mảng toàn `0` hoặc `1` sao chép y hệt cả `shape` lẫn `dtype` của mảng `x` có sẵn.",
+                  why: "Cấp phát sẵn bộ nhớ cho bộ đệm kết quả, mặt nạ (mask) hay mảng đếm đồng kích thước với dữ liệu gốc giúp code ngắn gọn và tránh cấp phát lại nhiều lần.",
                   dataMechanism:
-                        "`np.zeros((2, 3))` xin vùng RAM `2 × 3 = 6` ô `float64` rồi ghi `0.0` vào mọi ô; `np.full((2, 2), 7)` tạo mảng `2 × 2` kiểu `int64` chứa toàn số `7`.",
+                        "`np.zeros((2, 3))` xin vùng RAM `2 × 3 = 6` ô `float64` rồi ghi `0.0` vào mọi ô; `np.full((2, 2), 7)` tạo mảng `2 × 2` kiểu `int64` chứa toàn số `7`; còn `np.zeros_like(f)` đọc `f.shape` `(2, 2)` và `f.dtype` (`int64`) để tạo mảng `0` nguyên cùng kích thước.",
                   exampleFromNotebook:
-                        'import numpy as np\nz = np.zeros((2, 3))\no = np.ones((2, 2))\nf = np.full((2, 2), 7)\nprint("zeros:", z.dtype)\nprint(z)\nprint("ones[0,0]:", o[0, 0], "full:")\nprint(f)',
+                        'import numpy as np\nz = np.zeros((2, 3))\no = np.ones((2, 2))\nf = np.full((2, 2), 7)\nzl = np.zeros_like(f)\nprint("zeros:", z.dtype)\nprint(z)\nprint("ones[0,0]:", o[0, 0], "zeros_like:", zl.dtype, zl.shape)\nprint(f)',
                   exampleOutput:
-                        "zeros: float64\n[[0. 0. 0.]\n [0. 0. 0.]]\nones[0,0]: 1.0 full:\n[[7 7]\n [7 7]]",
+                        "zeros: float64\n[[0. 0. 0.]\n [0. 0. 0.]]\nones[0,0]: 1.0 zeros_like: int64 (2, 2)\n[[7 7]\n [7 7]]",
                   beginnerGotcha:
                         "`np.zeros((2, 3))` bắt buộc phải có **ngoặc tròn kép** vì đối số đầu tiên là một `tuple` `(2, 3)` — viết `np.zeros(2, 3)` sẽ báo `TypeError` (NumPy hiểu nhầm số `3` là tham số `dtype`!).",
                   realWorldLink:
@@ -241,15 +242,17 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   meaning:
                         "Vì mọi ô trong `ndarray` chia sẻ chung một **độ rộng byte cố định** (vd `int64` chiếm `8` byte, `uint8` chiếm `1` byte chỉ chứa số nguyên không âm `0..255`), mảng **không tự đổi `dtype`** khi bạn gán hoặc cộng giá trị vượt khung:\n" +
                         "• **Cắt cụt số nguyên (int truncation)**: gán số thực vào mảng `int64` sẽ bị ép kiểu về nguyên bằng cách cắt thẳng phần thập phân về phía `0` (không báo lỗi).\n" +
-                        "• **Tràn số (overflow)**: khi cộng trên `uint8` vượt `255`, giá trị quay vòng theo modulo `256` (`250 + 10 = 260 → 260 - 256 = 4`).",
-                  why: "Nhận diện hai lỗi sai số âm thầm không hề ném exception trong tiền xử lý ảnh (`uint8`) và gán nhãn/chỉ số (`int`).",
+                        "• **Tràn số (overflow)**: khi cộng trên `uint8` vượt `255`, giá trị quay vòng theo modulo `256` (`250 + 10 = 260 → 260 - 256 = 4`).\n" +
+                        "• **Ép kiểu hỗn hợp theo NEP 50 (NumPy 2.0+):** khi cộng một mảng với số Python thuần (scalar yếu), mảng giữ nguyên kiểu hẹp nếu cùng nhóm kiểu (`uint8 + 10 → uint8` nên vẫn tràn thành `4`), chỉ nâng lên `float` khi cộng với số thực như `10.0`.",
+                  why: "Nhận diện lỗi sai số âm thầm không hề ném exception trong tiền xử lý ảnh (`uint8`), gán chỉ số (`int`) và ép kiểu hỗn hợp ở NumPy 2.x.",
                   dataMechanism:
-                        "`a = np.array([1, 2, 3])` có `dtype=int64`: gán `a[0] = 9.8` → giữ `9`; gán `a[1] = -2.7` → giữ `-2` (cắt về phía `0`, không làm tròn `-3`). Còn `uint8` chỉ biểu diễn được `8` bit (`0..255`).",
+                        "`a = np.array([1, 2, 3])` có `dtype=int64`: gán `a[0] = 9.8` → giữ `9`; gán `a[1] = -2.7` → giữ `-2` (cắt về phía `0`). Với `u8 = np.array([250], dtype=np.uint8)`: theo quy tắc **NEP 50**, `u8 + 10` giữ `uint8` nên tràn vòng thành `[4]`, còn `u8 + 10.0` mới nâng thành `float64([260.])`.",
                   exampleFromNotebook:
-                        'import numpy as np\na = np.array([1, 2, 3])\na[0] = 9.8\na[1] = -2.7\nu = np.array([250], dtype=np.uint8) + np.array([10], dtype=np.uint8)\nprint("trunc:", a, "uint8:", u)',
-                  exampleOutput: "trunc: [ 9 -2  3] uint8: [4]",
+                        'import numpy as np\na = np.array([1, 2, 3])\na[0] = 9.8\na[1] = -2.7\nu = np.array([250], dtype=np.uint8) + np.array([10], dtype=np.uint8)\nu_nep = np.array([250], dtype=np.uint8) + 10\nu_flt = np.array([250], dtype=np.uint8) + 10.0\nprint("trunc:", a, "uint8:", u, "nep50:", u_nep, u_nep.dtype, "flt:", u_flt, u_flt.dtype)',
+                  exampleOutput:
+                        "trunc: [ 9 -2  3] uint8: [4] nep50: [4] uint8 flt: [260.] float64",
                   beginnerGotcha:
-                        "NumPy **không văng lỗi** khi gán số thực vào mảng `int` hay khi tràn `uint8` — dữ liệu bị biến dạng âm thầm ngay tại chỗ!",
+                        "NumPy **không ném exception** khi gán số thực vào mảng `int` hay khi tràn mảng `uint8` — dữ liệu bị biến dạng âm thầm ngay tại chỗ (còn nếu cộng 2 scalar rời `np.uint8(250) + np.uint8(10)` trên NumPy 2.x sẽ hiện `RuntimeWarning` cảnh báo tràn). Lưu ý thay đổi **NEP 50** từ NumPy 2.0: `np.array([250], dtype=np.uint8) + 10` giữ nguyên `uint8([4])` thay vì tự nâng lên `uint16([260])` như NumPy 1.x.",
                   realWorldLink:
                         "Tránh bẫy tràn pixel ảnh `uint8` và mất phần thập phân khi gán vào mảng số nguyên.",
             },
@@ -343,19 +346,21 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "numpy_math",
-                  term: "Đổi hình dạng (.reshape, -1) & Chuyển vị (.T)",
-                  signature: "x.reshape(2, 3) | x.reshape(3, -1) | mat.T",
+                  term: "Đổi hình dạng (.reshape, -1), Chuyển vị (.T) & Đổi thứ tự trục (np.transpose)",
+                  signature: "x.reshape(2, 3) | x.reshape(3, -1) | mat.T | np.transpose(arr, (1, 2, 0))",
                   meaning:
-                        "Đều cho ra bảng kích thước mới có cùng tổng phần tử (`.size`), nhưng `.reshape(...)` và `.T` hoạt động **khác hẳn nhau**:\n" +
+                        "Đều cho ra bảng kích thước mới có cùng tổng phần tử (`.size`), nhưng `.reshape(...)` và chuyển vị (`.T` / `np.transpose`) hoạt động **khác hẳn nhau**:\n" +
                         "• **`.reshape(hàng, cột)`**: giữ nguyên thứ tự các số theo từng hàng trong RAM (row-major) rồi chỉ chia lại điểm ngắt dòng; truyền **`-1`** ở 1 chiều để NumPy tự tính `tổng_phần_tử // các_chiều_kia`.\n" +
-                        "• **`.T` (Transpose / Chuyển vị)**: **đảo chiều các trục** — biến hàng `i`, cột `j` thành hàng `j`, cột `i` (bảng `(m, n)` thành `(n, m)`).",
-                  why: "Đưa dữ liệu đầu vào về đúng kích thước hàng × cột cho phép nhân ma trận hoặc lật hàng thành cột đúng nghĩa toán học.",
+                        "• **Khái niệm chỉ số trục (`axis`):** Trong mảng nhiều chiều, các chiều được đánh số từ `axis=0` (trục đầu tiên/hàng), `axis=1` (trục thứ hai/cột), `axis=2` (trục thứ ba)...\n" +
+                        "• **`.T` (Transpose / Chuyển vị):** đảo ngược thứ tự các trục — trên bảng 2D `(m, n)`, hàng `i` và cột `j` đổi chỗ thành `(n, m)`.\n" +
+                        "• **`np.transpose(arr, axes)`:** chỉ định rõ thứ tự trục mới trên mảng 3D/4D — vd ảnh từ `(C, H, W)` (`axis 0=C, 1=H, 2=W`) truyền `(1, 2, 0)` để đưa kênh `C` ra cuối thành `(H, W, C)` trước khi vẽ.",
+                  why: "Đưa dữ liệu đầu vào về đúng kích thước hàng × cột hoặc đúng thứ tự trục `(H, W, C)` cho thư viện vẽ hình và mô hình.",
                   dataMechanism:
-                        "`v = [1, 2, 3, 4, 5, 6]` (`(6,)`): `mat = v.reshape(2, 3)` chia theo hàng thành `[[1, 2, 3], [4, 5, 6]]`; tiếp theo `mat.reshape(3, -1)` giữ nguyên thứ tự dãy `[1..6]` trong RAM và tự suy ra cột `6 // 3 = 2` thành `[[1, 2], [3, 4], [5, 6]]`. Ngược lại, `mat.T` lật cột `0` `[1, 4]` thành hàng `0`: `[[1, 4], [2, 5], [3, 6]]`!",
+                        "`v = [1, 2, 3, 4, 5, 6]` (`(6,)`): `mat = v.reshape(2, 3)` chia theo hàng thành `[[1, 2, 3], [4, 5, 6]]`; `mat.reshape(3, -1)` tự suy ra `6 // 3 = 2` thành `[[1, 2], [3, 4], [5, 6]]`. `mat.T` lật cột `0` `[1, 4]` thành hàng `0`: `[[1, 4], [2, 5], [3, 6]]`. Với mảng 3D `img_chw` `(3, 2, 2)`, `np.transpose(img_chw, (1, 2, 0))` đưa trục `0` (3 kênh) xuống cuối thành `(2, 2, 3)`.",
                   exampleFromNotebook:
-                        'import numpy as np\nv = np.array([1, 2, 3, 4, 5, 6])\nmat = v.reshape(2, 3)\nprint("reshape(2, 3):")\nprint(mat)\nprint("reshape(3, -1):")\nprint(mat.reshape(3, -1))\nprint("transpose .T:")\nprint(mat.T)',
+                        'import numpy as np\nv = np.array([1, 2, 3, 4, 5, 6])\nmat = v.reshape(2, 3)\nimg_chw = np.arange(12).reshape(3, 2, 2)\nimg_hwc = np.transpose(img_chw, (1, 2, 0))\nprint("reshape(3, -1):")\nprint(mat.reshape(3, -1))\nprint("transpose .T:")\nprint(mat.T)\nprint("3D CHW->HWC:", img_chw.shape, "->", img_hwc.shape)',
                   exampleOutput:
-                        "reshape(2, 3):\n[[1 2 3]\n [4 5 6]]\nreshape(3, -1):\n[[1 2]\n [3 4]\n [5 6]]\ntranspose .T:\n[[1 4]\n [2 5]\n [3 6]]",
+                        "reshape(3, -1):\n[[1 2]\n [3 4]\n [5 6]]\ntranspose .T:\n[[1 4]\n [2 5]\n [3 6]]\n3D CHW->HWC: (3, 2, 2) -> (2, 2, 3)",
                   beginnerGotcha:
                         "Đừng dùng `mat.reshape(3, 2)` để thay thế cho `mat.T` trên ma trận `(2, 3)`! Dù cả hai đều cho shape `(3, 2)`, `.reshape` cắt dãy phẳng theo hàng còn `.T` thực sự xoay trục hàng–cột nên giá trị các ô hoàn toàn khác nhau.",
                   realWorldLink:
@@ -395,20 +400,21 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "numpy_math",
-                  term: "Thêm & Bớt trục độ dài 1 (np.expand_dims vs np.squeeze)",
-                  signature: "np.expand_dims(x, axis=0) | np.squeeze(x, axis=0) | np.squeeze(x)",
+                  term: "Thêm & Bớt trục độ dài 1 (np.expand_dims, np.newaxis / None vs np.squeeze)",
+                  signature: "np.expand_dims(x, axis=0) | x[None, :, :] | x[:, np.newaxis] | np.squeeze(x, axis=0)",
                   meaning:
                         "Đôi khi tổng số phần tử không đổi nhưng ta cần bọc thêm hoặc gỡ bỏ một chiều có kích thước bằng `1`:\n" +
                         "• **`np.expand_dims(x, axis=...)`**: chèn thêm một trục mới độ dài `1` tại vị trí `axis` (vd biến một ảnh phổ `(4, 5)` thành một lô chứa 1 ảnh `(1, 4, 5)`).\n" +
+                        "• **`np.newaxis` (bí danh của `None` trong chỉ số mảng)**: cách viết ngắn gọn tương đương `expand_dims` ngay trong ngoặc vuông — vd `v[:, np.newaxis]` (hoặc `v[:, None]`) biến vector `(3,)` thành ma trận cột `(3, 1)`.\n" +
                         "• **`np.squeeze(x, axis=...)`**: xóa bỏ trục có độ dài `1` tại vị trí `axis` chỉ định (nếu trục đó có độ dài `> 1` sẽ báo `ValueError`).\n" +
                         "• **`np.squeeze(x)` (không truyền `axis`)**: tự động xóa sạch **mọi trục có độ dài `1`**, còn các trục có độ dài `> 1` được giữ nguyên.",
-                  why: "Khớp đúng số chiều đầu vào cho mô hình ảnh/CNN (thường đòi hỏi chiều Batch ở đầu) hoặc gỡ bỏ chiều thừa sau khi dự đoán.",
+                  why: "Khớp đúng số chiều đầu vào cho mô hình ảnh/CNN, biến nhanh vector 1D thành cột/hàng 2D cho Broadcasting hoặc gỡ bỏ chiều thừa.",
                   dataMechanism:
-                        "`spec` `(4, 5)` → `expand_dims(spec, axis=0)` chèn trục độ dài `1` vào đầu thành `(1, 4, 5)` → `squeeze(..., axis=0)` gỡ trục `0` trả lại `(4, 5)`. Với `multi1` `(1, 5, 1)`: `np.squeeze(multi1)` xóa cả 2 trục `1` và giữ nguyên trục độ dài `5` thành `(5,)`; còn `np.squeeze(multi1, axis=1)` báo `ValueError` vì trục `1` có độ dài `5 > 1`.",
+                        "`spec` `(4, 5)` → `expand_dims(spec, axis=0)` (hoặc `spec[None, :, :]`) chèn trục độ dài `1` vào đầu thành `(1, 4, 5)` → `squeeze(..., axis=0)` gỡ trục `0` trả lại `(4, 5)`. Vector `v` `(3,)` qua `v[:, np.newaxis]` thêm trục `1` ở cuối thành ma trận cột `(3, 1)`.",
                   exampleFromNotebook:
-                        'import numpy as np\nspec = np.zeros((4, 5))\nbatched = np.expand_dims(spec, axis=0)\nback = np.squeeze(batched, axis=0)\nmulti1 = np.zeros((1, 5, 1))\nprint("batched:", batched.shape, "back:", back.shape)\nprint("squeeze all:", np.squeeze(multi1).shape)\ntry:\n    np.squeeze(multi1, axis=1)\nexcept ValueError as err:\n    print("err:", type(err).__name__)',
+                        'import numpy as np\nspec = np.zeros((4, 5))\nbatched = np.expand_dims(spec, axis=0)\nback = np.squeeze(batched, axis=0)\ncol = np.array([1, 2, 3])[:, np.newaxis]\nmulti1 = np.zeros((1, 5, 1))\nprint("batched:", batched.shape, "back:", back.shape, "col:", col.shape)\nprint("squeeze all:", np.squeeze(multi1).shape)\ntry:\n    np.squeeze(multi1, axis=1)\nexcept ValueError as err:\n    print("err:", type(err).__name__)',
                   exampleOutput:
-                        "batched: (1, 4, 5) back: (4, 5)\nsqueeze all: (5,)\nerr: ValueError",
+                        "batched: (1, 4, 5) back: (4, 5) col: (3, 1)\nsqueeze all: (5,)\nerr: ValueError",
                   beginnerGotcha:
                         "Gọi `np.squeeze(x)` mà **không truyền `axis=`** sẽ xóa sạch **mọi** chiều bằng `1` — rất dễ xóa nhầm luôn chiều Batch `= 1` khi chỉ suy luận 1 mẫu!",
                   realWorldLink:
@@ -445,20 +451,20 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   notebookId: "shared",
                   difficulty: "intermediate",
                   topic: "numpy_math",
-                  term: "Ghép mảng: np.concatenate vs np.stack",
+                  term: "Ghép mảng: np.concatenate, np.vstack / np.hstack vs np.stack",
                   signature:
-                        "np.concatenate([a, b], axis=0) | np.stack([a, b], axis=0)",
+                        "np.concatenate([a, b], axis=0) | np.vstack([m1, m2]) | np.hstack([m1, m2]) | np.stack([a, b], axis=0)",
                   meaning:
-                        "Khi cần gộp nhiều mảng thành một mảng lớn, hãy phân biệt 2 cách:\n" +
-                        "• **`np.concatenate([a, b], axis=...)`**: nối nối tiếp dọc theo **một chiều đã có sẵn** (số chiều `.ndim` giữ nguyên). Ví dụ nối 2 vector `(3,)` thành `(6,)`.\n" +
+                        "Khi cần gộp nhiều mảng thành một mảng lớn, hãy phân biệt hai nhóm thao tác:\n" +
+                        "• **`np.concatenate([a, b], axis=...)`**: nối tiếp dọc theo **một chiều đã có sẵn** (số chiều `.ndim` giữ nguyên). Có hai hàm viết tắt hay gặp: **`np.vstack([a, b])`** xếp nối dọc theo hàng (vertical, như `axis=0` trên mảng 2D, và với vector 1D `(3,)` sẽ tự xem như 2 hàng tạo `(2, 3)`) và **`np.hstack([a, b])`** nối ngang theo cột (horizontal, `axis=1` trên 2D hoặc nối đuôi trên 1D).\n" +
                         "• **`np.stack([a, b], axis=...)`**: xếp chồng các mảng có **shape y hệt nhau** lên nhau và **tạo thêm 1 chiều mới** tại vị trí `axis` (số chiều `.ndim` tăng thêm `1`).",
-                  why: "Ghép nhiều vector đặc trưng (như trung bình và độ lệch chuẩn) thành một vector dài hơn (`concatenate`), hoặc gom nhiều mẫu thành một batch (`stack`).",
+                  why: "Ghép nhiều vector đặc trưng hoặc thêm hàng/cột vào bảng dữ liệu (`concatenate`/`vstack`/`hstack`), hoặc gom nhiều mẫu thành một batch (`stack`).",
                   dataMechanism:
-                        "`a, b` đều `(3,)`: `concatenate([a, b])` nối đuôi cho `(6,)`; `stack([a, b], axis=0)` đặt `a`, `b` làm 2 hàng cho `(2, 3)`; còn `stack([a, b], axis=1)` đặt `a`, `b` làm 2 cột cho `(3, 2)`. Trên 2 bảng `2 × 2` (`m1, m2`), `concatenate(..., axis=0)` xếp chồng theo chiều hàng thành `(4, 2)`, còn `axis=1` ghép nối ngang theo chiều cột thành `(2, 4)`.",
+                        "`a, b` đều `(3,)`: `concatenate([a, b])` nối đuôi cho `(6,)`; `stack([a, b], axis=0)` và `vstack([a, b])` đều cho `(2, 3)`; `hstack([a, b])` cho `(6,)`. Trên 2 bảng `2 × 2` (`m1, m2`), `vstack([m1, m2])` (tức `axis=0`) cho `(4, 2)` còn `hstack([m1, m2])` (tức `axis=1`) cho `(2, 4)`.",
                   exampleFromNotebook:
-                        'import numpy as np\na = np.array([1, 2, 3])\nb = np.array([4, 5, 6])\nc = np.concatenate([a, b])\ns0 = np.stack([a, b], axis=0)\ns1 = np.stack([a, b], axis=1)\nm1 = np.array([[1, 2], [3, 4]])\nm2 = np.array([[5, 6], [7, 8]])\nprint("concat 1D:", c.shape, c)\nprint("stack axis=0:", s0.shape)\nprint(s0)\nprint("stack axis=1:", s1.shape)\nprint(s1)\nprint("concat 2D axis=0:", np.concatenate([m1, m2], axis=0).shape)\nprint(np.concatenate([m1, m2], axis=0))\nprint("concat 2D axis=1:", np.concatenate([m1, m2], axis=1).shape)\nprint(np.concatenate([m1, m2], axis=1))',
+                        'import numpy as np\na = np.array([1, 2, 3])\nb = np.array([4, 5, 6])\nc = np.concatenate([a, b])\ns0 = np.stack([a, b], axis=0)\ns1 = np.stack([a, b], axis=1)\nm1 = np.array([[1, 2], [3, 4]])\nm2 = np.array([[5, 6], [7, 8]])\nprint("concat 1D:", c.shape, c)\nprint("stack axis=0:", s0.shape)\nprint(s0)\nprint("stack axis=1:", s1.shape)\nprint(s1)\nprint("vstack 2D:", np.vstack([m1, m2]).shape, "hstack 2D:", np.hstack([m1, m2]).shape)\nprint(np.vstack([m1, m2]))\nprint(np.hstack([m1, m2]))',
                   exampleOutput:
-                        "concat 1D: (6,) [1 2 3 4 5 6]\nstack axis=0: (2, 3)\n[[1 2 3]\n [4 5 6]]\nstack axis=1: (3, 2)\n[[1 4]\n [2 5]\n [3 6]]\nconcat 2D axis=0: (4, 2)\n[[1 2]\n [3 4]\n [5 6]\n [7 8]]\nconcat 2D axis=1: (2, 4)\n[[1 2 5 6]\n [3 4 7 8]]",
+                        "concat 1D: (6,) [1 2 3 4 5 6]\nstack axis=0: (2, 3)\n[[1 2 3]\n [4 5 6]]\nstack axis=1: (3, 2)\n[[1 4]\n [2 5]\n [3 6]]\nvstack 2D: (4, 2) hstack 2D: (2, 4)\n[[1 2]\n [3 4]\n [5 6]\n [7 8]]\n[[1 2 5 6]\n [3 4 7 8]]",
                   beginnerGotcha:
                         "Các mảng đưa vào `np.concatenate` phải khớp kích thước ở **mọi chiều trừ chiều nối**; còn `np.stack` bắt buộc các mảng phải có **shape giống hệt nhau hoàn toàn**.",
                   realWorldLink:
@@ -605,18 +611,18 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "numpy_math",
-                  term: "Ufuncs & Toán tử từng phần tử (+, -, *, /, np.abs, np.sqrt, np.exp, np.log)",
-                  signature: "A + B | A - B | A * B | A / B | np.abs(x) | np.sqrt(x) | np.exp(x) | np.log(x)",
+                  term: "Ufuncs & Toán tử từng phần tử (+, -, *, /, //, np.abs, np.sqrt, np.exp, np.log)",
+                  signature: "A + B | A - B | A * B | A / B | A // B | np.abs(x) | np.sqrt(x) | np.exp(x) | np.log(x)",
                   meaning:
                         "Với Python `list`, toán tử `+` dùng để nối hai danh sách và không thể viết `list_a * list_b` hay `math.sqrt(list_a)` mà phải lặp `for` từng phần tử.\n" +
-                        "Trong NumPy, các phép toán `+`, `-`, `*`, `/` và **Ufuncs (Universal Functions)** như `np.abs`, `np.sqrt`, `np.exp`, `np.log` chạy bằng mã C đã biên dịch và tự động áp dụng phép tính lên **từng ô tương ứng (element-wise)** cùng lúc.",
+                        "Trong NumPy, các phép toán `+`, `-`, `*`, `/`, `//` và **Ufuncs (Universal Functions)** như `np.abs`, `np.sqrt`, `np.exp`, `np.log` chạy bằng mã C đã biên dịch và tự động áp dụng phép tính lên **từng ô tương ứng (element-wise)** cùng lúc. Lưu ý phép chia thường `/` trên mảng nguyên vẫn trả về `float64`, còn chia lấy phần nguyên **`//`** làm tròn xuống (floor) và giữ kiểu nguyên nếu hai vế đều nguyên.",
                   why: "Thay thế vòng lặp Python chậm chạp bằng biểu thức toán mảng ngắn gọn, chạy nhanh gấp hàng chục đến hàng trăm lần trên dữ liệu lớn.",
                   dataMechanism:
-                        "`w = [1., 2., 3.]` và `x = [4., 5., 6.]`: `+`, `-`, `*`, `/` tính trên từng cặp vị trí (`1*4, 2*5, 3*6 → [4., 10., 18.]`); `np.abs` lấy trị tuyệt đối từng ô; `np.sqrt([4, 9])` lấy căn (`[2., 3.]`); `np.exp` tính $e^x$ và `np.log` tính logarit tự nhiên $\\ln(x)$ (lưu ý `np.log` đòi hỏi đầu vào dương `> 0`, gặp `0` cho `-inf`).",
+                        "`w = [1., 2., 3.]` và `x = [4., 5., 6.]`: `+`, `-`, `*`, `/` tính trên từng cặp vị trí (`1*4, 2*5, 3*6 → [4., 10., 18.]`); trên mảng nguyên `np.array([7, 8])`, `/ 2` ra `float64([3.5, 4.])` còn `// 2` ra `int64([3, 4])`; `np.abs` lấy trị tuyệt đối từng ô; `np.sqrt([4, 9])` lấy căn (`[2., 3.]`); `np.exp` tính $e^x$ và `np.log` tính $\\ln(x)$.",
                   exampleFromNotebook:
-                        'import numpy as np\nw = np.array([1.0, 2.0, 3.0])\nx = np.array([4.0, 5.0, 6.0])\nprint("+:", w + x, "-:", x - w)\nprint("*:", w * x, "/:", np.round(x / w, 2))\nprint("abs:", np.abs(np.array([-3, 0, 5])))\nprint("sqrt:", np.sqrt(np.array([4, 9])))\nprint("exp:", np.round(np.exp(np.array([0.0, 1.0])), 2))\nprint("log:", np.round(np.log(np.array([1.0, 2.0])), 2))',
+                        'import numpy as np\nw = np.array([1.0, 2.0, 3.0])\nx = np.array([4.0, 5.0, 6.0])\nints = np.array([7, 8])\nprint("+:", w + x, "-:", x - w)\nprint("*:", w * x, "/:", np.round(x / w, 2))\nprint("int / vs //:", ints / 2, ints // 2)\nprint("abs:", np.abs(np.array([-3, 0, 5])))\nprint("sqrt:", np.sqrt(np.array([4, 9])))\nprint("exp:", np.round(np.exp(np.array([0.0, 1.0])), 2))\nprint("log:", np.round(np.log(np.array([1.0, 2.0])), 2))',
                   exampleOutput:
-                        "+: [5. 7. 9.] -: [3. 3. 3.]\n*: [ 4. 10. 18.] /: [4.  2.5 2. ]\nabs: [3 0 5]\nsqrt: [2. 3.]\nexp: [1.   2.72]\nlog: [0.   0.69]",
+                        "+: [5. 7. 9.] -: [3. 3. 3.]\n*: [ 4. 10. 18.] /: [4.  2.5 2. ]\nint / vs //: [3.5 4. ] [3 4]\nabs: [3 0 5]\nsqrt: [2. 3.]\nexp: [1.   2.72]\nlog: [0.   0.69]",
                   beginnerGotcha:
                         "Toán tử `*` trong NumPy luôn là **nhân từng ô tương ứng**, KHÔNG phải nhân ma trận (hai mảng phải cùng shape hoặc tương thích Broadcasting, nếu lệch shape sẽ báo `ValueError`).",
                   realWorldLink:
@@ -661,19 +667,19 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   topic: "numpy_math",
                   term: "Quy tắc Broadcasting (3 bước đối chiếu từ phải sang trái)",
                   signature:
-                        "(2, 3) + scalar | (2, 3) + (3,) → (2, 3) | (2, 3) + (2,) → ValueError | (2, 3) + (2, 1) → (2, 3)",
+                        "(2, 3) + scalar | (2, 3) + (3,) → (2, 3) | (3, 1) + (1, 2) → (3, 2) | (2, 3) + (2,) → ValueError",
                   meaning:
-                        '**Broadcasting** là cơ chế NumPy tự "co giãn ảo" mảng nhỏ (như 1 số `10` hoặc 1 vector) để cộng/trừ/nhân/chia với mảng lớn mà không nhân bản tốn thêm RAM. Máy kiểm tra hợp lệ theo **3 bước từ phải sang trái**:\n' +
+                        '**Broadcasting** là cơ chế NumPy tự "co giãn ảo" các chiều có kích thước `1` để thực hiện phép toán giữa hai mảng khác shape (như 2 mảng `1D`/`2D`, hay batch 4D `(B, C, H, W)` cộng với vector trung bình từng kênh `(1, C, 1, 1)`) mà không nhân bản tốn thêm RAM. Máy kiểm tra hợp lệ theo **3 bước từ phải sang trái**:\n' +
                         "1. **Bước 1 (Đệm số `1` bên trái):** Nếu hai mảng khác số chiều, thêm kích thước `1` vào **bên trái** shape ngắn hơn (vd số đơn `()` thành `(1, 1)`, vector `(3,)` thành `(1, 3)`).\n" +
-                        "2. **Bước 2 (Đối chiếu từng cặp từ phải sang trái):** Hai chiều khớp nhau nếu **bằng nhau** hoặc **một trong hai bằng `1`**. Nếu khác nhau và không số nào là `1` → báo `ValueError`.\n" +
+                        "2. **Bước 2 (Đối chiếu từng cặp từ phải sang trái):** Hai chiều khớp nhau nếu **bằng nhau** hoặc **một trong hai bằng `1`**. Cả hai vế đều có thể cùng co giãn ở các chiều khác nhau — ví dụ `(3, 1) + (1, 2) → (3, 2)`! Nếu khác nhau và không số nào là `1` → báo `ValueError`.\n" +
                         "3. **Bước 3 (Co giãn ảo):** Chiều nào bằng `1` được lặp lại ảo cho khớp kích thước chiều kia.",
-                  why: "Giải thích vì sao có thể cộng 1 hằng số hay 1 vector vào từng hàng/từng cột ma trận chỉ bằng một phép tính mà không cần vòng `for`.",
+                  why: "Giải thích vì sao có thể cộng 1 hằng số, tạo bảng tích/hiệu giữa vector cột và hàng `(m, 1) + (1, n)`, hoặc chuẩn hóa theo từng kênh `(B, C, H, W) - (1, C, 1, 1)` không cần vòng `for`.",
                   dataMechanism:
-                        "• `(2, 3) + 10`: số `10` đệm thành `(1, 1)` → cộng `10` vào mọi ô.\n• `(2, 3) + (3,)`: đệm thành `(1, 3)` → đối chiếu `3==3`, `2 vs 1` → hợp lệ, cộng theo từng cột.\n• `(2, 3) + (2,)`: đệm thành `(1, 2)` → chiều cuối `3 vs 2` xung đột → `ValueError`!\n• `(2, 3) + (2, 1)`: chiều cuối `3 vs 1`, đầu `2==2` → hợp lệ, cộng theo từng hàng.",
+                        "• `(2, 3) + 10`: số `10` đệm thành `(1, 1)` → cộng `10` vào mọi ô.\n• `(2, 3) + (3,)`: đệm `(1, 3)` → hợp lệ, cộng theo cột.\n• `(3, 1) + (1, 2)` (broadcast 2 phía): cột `(3, 1)` giãn sang 2 cột, hàng `(1, 2)` giãn xuống 3 hàng → cho ma trận `(3, 2)`.\n• `(2, 3) + (2,)`: đệm `(1, 2)` → chiều cuối `3 vs 2` xung đột → `ValueError`!",
                   exampleFromNotebook:
-                        'import numpy as np\nmat = np.array([[1, 2, 3], [4, 5, 6]])\nrow_vec = np.array([10, 20, 30])\ncol_vec = np.array([[10], [100]])\nprint("mat + 10:")\nprint(mat + 10)\nprint("mat + row_vec:")\nprint(mat + row_vec)\nprint("mat + col_vec:")\nprint(mat + col_vec)\ntry:\n    mat + np.array([10, 20])\nexcept ValueError as err:\n    print("mismatch err:", type(err).__name__)',
+                        'import numpy as np\nmat = np.array([[1, 2, 3], [4, 5, 6]])\nrow_vec = np.array([10, 20, 30])\ncol_vec = np.array([[10], [100]])\nb2 = np.array([[1], [2], [3]]) + np.array([[10, 20]])\nprint("mat + 10:")\nprint(mat + 10)\nprint("mat + row_vec:")\nprint(mat + row_vec)\nprint("mat + col_vec:")\nprint(mat + col_vec)\nprint("2-sided (3,1)+(1,2):", b2.shape)\nprint(b2)\ntry:\n    mat + np.array([10, 20])\nexcept ValueError as err:\n    print("mismatch err:", type(err).__name__)',
                   exampleOutput:
-                        "mat + 10:\n[[11 12 13]\n [14 15 16]]\nmat + row_vec:\n[[11 22 33]\n [14 25 36]]\nmat + col_vec:\n[[ 11  12  13]\n [104 105 106]]\nmismatch err: ValueError",
+                        "mat + 10:\n[[11 12 13]\n [14 15 16]]\nmat + row_vec:\n[[11 22 33]\n [14 25 36]]\nmat + col_vec:\n[[ 11  12  13]\n [104 105 106]]\n2-sided (3,1)+(1,2): (3, 2)\n[[11 21]\n [12 22]\n [13 23]]\nmismatch err: ValueError",
                   beginnerGotcha:
                         "Bẫy ma trận vuông: chia `(3, 3) / (3,)` **không hề báo lỗi** — Bước 1 tự đệm `(3,)` thành `(1, 3)` rồi chia nhầm theo từng **cột** thay vì theo từng **hàng** (muốn chia theo hàng phải có shape `(3, 1)`)!",
                   realWorldLink:
@@ -794,19 +800,19 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "numpy_math",
                   term: "[Mở rộng] Trị riêng & Vector riêng (np.linalg.eig)",
-                  signature: "res = np.linalg.eig(A) | res.eigenvalues | res.eigenvectors",
+                  signature: "vals, vecs = np.linalg.eig(A) | vals[k] | vecs[:, k]",
                   meaning:
-                        "Khi nhân ma trận vuông `A` với một vector bất kỳ, vector đó thường bị xoay sang hướng khác. Tuy nhiên có những hướng đặc biệt $v$ mà khi nhân qua `A`, nó **không bị xoay mà chỉ co giãn** theo một hệ số $\\lambda$: $Av = \\lambda v$.\n" +
-                        "• **Vector riêng (`eigenvectors`)**: các hướng đặc biệt giữ nguyên phương.\n" +
-                        "• **Trị riêng (`eigenvalues`)**: hệ số co giãn $\\lambda$ tương ứng trên mỗi hướng đó. Vì tổng quát một ma trận thực có thể có nghiệm phức (`complex`), ta thường lấy thuộc tính **`.real`** để trích phần thực khi `A` đối xứng (trị riêng đều là số thực).",
+                        "Khi nhân ma trận vuông `A` với một vector bất kỳ, vector đó thường bị xoay sang hướng khác. Tuy nhiên có những hướng đặc biệt $v$ mà khi nhân qua `A`, nó **không bị xoay mà chỉ co giãn** theo một hệ số $\\lambda$: $Av = \\lambda v$. Hàm **`np.linalg.eig(A)`** trả về cặp `(vals, vecs)`:\n" +
+                        "• **Vector riêng (`vecs`):** các hướng đặc biệt giữ nguyên phương.\n" +
+                        "• **Trị riêng (`vals`):** hệ số co giãn $\\lambda$ tương ứng trên mỗi hướng đó. Vì tổng quát một ma trận thực có thể có nghiệm phức (`complex`), ta thường lấy thuộc tính **`.real`** để trích phần thực khi `A` đối xứng (trị riêng đều là số thực).",
                   why: "Là nền toán trực tiếp của thuật toán giảm chiều **PCA** (tìm các trục phương sai lớn nhất của dữ liệu).",
                   dataMechanism:
-                        "`res = np.linalg.eig(A)` trả về trị riêng `res.eigenvalues` và ma trận `res.eigenvectors` (mỗi **cột** `[:, k]` là một vector riêng ứng với `eigenvalues[k]`). Với `A` đối xứng, `.real` lấy phần thực để in `[1.38 3.62]`. Với cột `0`, `A @ v0` khớp `lam0 * v0` theo `np.allclose`.",
+                        "`vals, vecs = np.linalg.eig(A)` giải nén tương thích cả NumPy 1.x lẫn 2.x, trả về mảng trị riêng `vals` và ma trận `vecs` (mỗi **cột** `[:, k]` là một vector riêng ứng với `vals[k]`). Với `A` đối xứng, `.real` lấy phần thực để in `[1.38 3.62]`. Với cột `0`, `A @ v0` khớp `lam0 * v0` theo `np.allclose`.",
                   exampleFromNotebook:
-                        'import numpy as np\nA = np.array([[2.0, 1.0], [1.0, 3.0]])\nres = np.linalg.eig(A)\nlam0 = res.eigenvalues[0]\nv0 = res.eigenvectors[:, 0]\nprint("eigvals:", np.round(res.eigenvalues.real, 2))\nprint("A@v0 == lam0*v0:", np.allclose(A @ v0, lam0 * v0))',
+                        'import numpy as np\nA = np.array([[2.0, 1.0], [1.0, 3.0]])\nvals, vecs = np.linalg.eig(A)\nlam0 = vals[0]\nv0 = vecs[:, 0]\nprint("eigvals:", np.round(vals.real, 2))\nprint("A@v0 == lam0*v0:", np.allclose(A @ v0, lam0 * v0))',
                   exampleOutput: "eigvals: [1.38 3.62]\nA@v0 == lam0*v0: True",
                   beginnerGotcha:
-                        "Cú pháp `res.eigenvalues` và `res.eigenvectors` yêu cầu **NumPy >= 2.0** (NumPy 1.x trả về cặp tuple `vals, vecs = np.linalg.eig(A)`). Lưu ý từng vector riêng nằm theo **cột** `vecs[:, k]`, không phải theo hàng `vecs[k]`!",
+                        "Lưu ý từng vector riêng nằm theo **cột** `vecs[:, k]`, không phải theo hàng `vecs[k]`! (Trên **NumPy >= 2.0**, đối tượng trả về còn cho phép đọc dạng thuộc tính `res.eigenvalues`, `res.eigenvectors`, nhưng giải nén `vals, vecs = ...` chạy được trên mọi phiên bản NumPy).",
                   realWorldLink:
                         "Nền toán cho phép phân tích thành phần chính `PCA` (`GĐ 6`).",
             },
@@ -1150,7 +1156,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                         'import numpy as np, tempfile, os\npath = os.path.join(tempfile.gettempdir(), "demo_mm.dat")\nw = np.memmap(path, dtype="float32", mode="w+", shape=(4, 3))\nw[:] = np.arange(12, dtype="float32").reshape(4, 3)\nw.flush()\nrw = np.memmap(path, dtype="float32", mode="r+", shape=(4, 3))\nrw[1, 2] = 99.0\nrw.flush()\nr = np.memmap(path, dtype="float32", mode="r", shape=(4, 3))\nprint(r[1:3].shape, r[0, 0], r[1, 2])',
                   exampleOutput: "(2, 3) 0.0 99.0",
                   beginnerGotcha:
-                        'Tệp nhị phân thô của `memmap` **không tự lưu thông tin `dtype` và `shape`**, nên lúc mở lại nếu truyền sai `dtype` hoặc `shape` sẽ đọc ra toàn số rác. Mở bằng `mode="w+"` sẽ **xóa trắng dữ liệu cũ** — muốn sửa giữ dữ liệu cũ phải dùng `mode="r+"`.',
+                        'Tệp nhị phân thô của `memmap` **không tự lưu thông tin `dtype` và `shape`**, nên lúc mở lại nếu truyền sai `dtype` hoặc `shape` sẽ đọc ra toàn số rác. Mở bằng `mode="w+"` sẽ **xóa trắng dữ liệu cũ** — muốn sửa giữ dữ liệu cũ phải dùng `mode="r+"`. Trên Windows, khi vẫn còn biến `memmap` giữ file đang mở, hệ điều hành sẽ khóa tệp (`PermissionError` nếu xóa ngay trước khi `del` biến).',
                   realWorldLink:
                         "Mở rộng lưu và tải mảng đặc trưng quy mô lớn ngoài 2 notebook.",
             },
@@ -1681,6 +1687,158 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   explanation:
                         "Ma trận có định thức `det(A) == 0` là ma trận suy biến (singular matrix), không tồn tại ma trận nghịch đảo nên `np.linalg.inv(A)` ném `LinAlgError`.",
             },
+            {
+                  id: "q-2-1-1b-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-1-1", "u-2-1-1b"],
+                  assesses: ["u-2-1-1", "u-2-1-1b"],
+                  prompt: "Cho `batch = np.zeros((8, 3, 64, 64))` biểu diễn một lô 8 ảnh RGB cỡ 64×64. Giá trị `batch.ndim` và ý nghĩa trục đầu tiên (`8`) là gì?",
+                  options: [
+                        "`ndim = 3`, `8` là số kênh màu của từng ảnh",
+                        "`ndim = 4`, `8` là số lượng ảnh (batch size) trong lô",
+                        "`ndim = 4`, `8` là chiều cao tính theo pixel của ảnh",
+                        "`ndim = 8`, `64` là số lượng ảnh trong lô dữ liệu",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Bộ shape `(8, 3, 64, 64)` có `4` chiều (`batch.ndim == 4`): `8` ảnh trong batch, `3` kênh màu RGB và ảnh cao × rộng `64 × 64`.",
+            },
+            {
+                  id: "q-2-1-2-c",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "numpy_math",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-2-1-2"],
+                  assesses: ["u-2-1-2"],
+                  prompt: "Lệnh nào tạo đúng mảng `2 × 3` toàn số `0.0` bằng `np.zeros`?",
+                  options: [
+                        "`np.zeros(2, 3)`",
+                        "`np.zeros([2], [3])`",
+                        "`np.zeros((2, 3))`",
+                        "`np.zeros_like(2, 3)`",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "`np.zeros((2, 3))` truyền hình dạng dưới dạng một `tuple` `(2, 3)` làm đối số đầu tiên; viết `np.zeros(2, 3)` sẽ lỗi vì số `3` bị hiểu nhầm thành `dtype`.",
+            },
+            {
+                  id: "q-2-2-1-c",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-2-1"],
+                  assesses: ["u-2-2-1"],
+                  prompt: "Cho ảnh dạng kênh-trước `img_chw` có `shape = (3, 32, 32)`. Lệnh `np.transpose(img_chw, (1, 2, 0)).shape` trả về kết quả nào?",
+                  options: [
+                        "`(32, 32, 3)`",
+                        "`(3, 32, 32)`",
+                        "`(32, 3, 32)`",
+                        "`(3072,)`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Bộ trục `(1, 2, 0)` đưa trục `1` (`32`), trục `2` (`32`) lên đầu và đẩy trục `0` (`3`) ra cuối thành `(32, 32, 3)`.",
+            },
+            {
+                  id: "q-2-2-2c-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "confusable",
+                  prerequisites: ["u-2-2-2c"],
+                  assesses: ["u-2-2-2c"],
+                  prompt: "Với mảng `a = np.arange(7)` (7 phần tử), điều gì xảy ra khi gọi `np.split(a, 3)` so với `np.array_split(a, 3)`?",
+                  options: [
+                        "Cả hai đều cắt ra 3 mảng có độ dài `[3, 2, 2]`",
+                        "`np.split` trả về 2 mảng, còn `np.array_split` trả về 3 mảng",
+                        "`np.split` tự thêm số `0` vào cuối để chia hết cho `3`",
+                        "`np.split(a, 3)` báo `ValueError`, còn `np.array_split(a, 3)` chia được `[3, 2, 2]`",
+                  ],
+                  correctIndex: 3,
+                  explanation:
+                        "`np.split` bắt buộc độ dài phải chia hết cho số phần (`7 % 3 != 0` → `ValueError`), còn `np.array_split` cho phép chia lệch đều gần nhất (`[3, 2, 2]`).",
+            },
+            {
+                  id: "q-2-3-1-b",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-3-1"],
+                  assesses: ["u-2-3-1"],
+                  prompt: "Cho `a = np.array([7, 8])`. Kết quả của `a / 2` và `a // 2` lần lượt là gì?",
+                  options: [
+                        "`[3 4]` và `[3.5 4.]`",
+                        "`[3.5 4. ]` và `[3 4]`",
+                        "`[3 4]` và `[3 4]`",
+                        "Báo lỗi `TypeError` vì `a` không thể chia cho số nguyên `2`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Trên mảng NumPy nguyên, phép chia thường `/` trả về mảng số thực (`[3.5, 4. ]`), còn phép chia lấy phần nguyên `//` làm tròn xuống thành mảng nguyên (`[3, 4]`).",
+            },
+            {
+                  id: "q-2-4-0-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-4-0"],
+                  assesses: ["u-2-4-0"],
+                  prompt: "Cho `arr = np.array([2.0, 4.0, 6.0])`. Cặp giá trị `(arr.sum(), arr.mean())` là gì?",
+                  options: [
+                        "`(6.0, 2.0)`",
+                        "`(12.0, 6.0)`",
+                        "`(12.0, 4.0)`",
+                        "`(3.0, 4.0)`",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "`arr.sum()` cộng toàn bộ phần tử (`2 + 4 + 6 = 12.0`) và `arr.mean()` lấy trung bình cộng (`12.0 / 3 = 4.0`).",
+            },
+            {
+                  id: "q-2-4-2c-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "confusable",
+                  prerequisites: ["u-2-4-2c"],
+                  assesses: ["u-2-4-2c"],
+                  prompt: "Khác biệt chính về định dạng kết quả giữa `np.nonzero(mask)` và `np.argwhere(mask)` trên mảng 2D `mask` có `3` ô `True` là gì?",
+                  options: [
+                        "`np.nonzero` trả về tuple các mảng chỉ số từng trục; `np.argwhere` trả về mảng 2D `(3, 2)` mỗi hàng một cặp tọa độ",
+                        "`np.nonzero` chỉ tìm số khác `0`, không dùng được cho mảng `bool`",
+                        "`np.argwhere` trả về tuple 2 phần tử, còn `np.nonzero` trả về mảng 1D phẳng",
+                        "Cả hai trả về đúng cùng kiểu `ndarray` có shape `(3, 2)`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`np.nonzero(mask)` tách tọa độ thành tuple `(mảng_chỉ_số_hàng, mảng_chỉ_số_cột)` để dùng cắt mảng `arr[np.nonzero(mask)]`, còn `np.argwhere(mask)` gom mỗi điểm thành 1 hàng `[hàng, cột]` với shape `(3, 2)`.",
+            },
+            {
+                  id: "q-2-4-3a-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "numpy_math",
+                  questionType: "trace",
+                  prerequisites: ["u-2-4-3a"],
+                  assesses: ["u-2-4-3a"],
+                  prompt: "Cho xác suất 4 lớp `probs = np.array([0.1, 0.7, 0.15, 0.05])`. Kết quả của `(probs.argmax(), probs.argmin())` là gì?",
+                  options: [
+                        "`(0.7, 0.05)`",
+                        "`(0, 3)`",
+                        "`(2, 0)`",
+                        "`(1, 3)`",
+                  ],
+                  correctIndex: 3,
+                  explanation:
+                        "`.argmax()` trả về **chỉ số** của giá trị lớn nhất (`0.7` nằm ở vị trí `1`), còn `.argmin()` trả về **chỉ số** của giá trị nhỏ nhất (`0.05` nằm ở vị trí `3`).",
+            },
       ],
       fillBlanks: [
             {
@@ -2119,6 +2277,52 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   hint: "Độ lệch chuẩn của mảng và hằng số rất nhỏ epsilon.",
                   explanation:
                         "Công thức Z-score an toàn là `(x - x.mean()) / (x.std() + 1e-6)`.",
+            },
+            {
+                  id: "fb-2-1-4c",
+                  notebookId: "shared",
+                  difficulty: "basic",
+                  topic: "numpy_math",
+                  questionType: "concept",
+                  prerequisites: ["u-2-1-4c"],
+                  assesses: ["u-2-1-4c"],
+                  prompt: "Làm tròn mảng `x` tới 2 chữ số thập phân và kiểm tra `a` có gần bằng `b` trong ngưỡng sai số số thực chuẩn không:",
+                  codeTemplate:
+                        "x_r = np.___BLANK___(x, 2)\nok = np.___BLANK___(a, b)",
+                  answer: "round",
+                  blanks: [
+                        {
+                              id: "b1",
+                              answer: "round",
+                              hint: "Hàm làm tròn số thực của NumPy",
+                        },
+                        {
+                              id: "b2",
+                              answer: "allclose",
+                              hint: "Hàm so sánh hai mảng gần bằng nhau",
+                        },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["round", "allclose", "equal", "floor", "clip"],
+                  hint: "Dùng `np.round(..., 2)` để làm tròn và `np.allclose(...)` thay cho `==` với số thực.",
+                  explanation:
+                        "`np.round(x, 2)` làm tròn 2 chữ số thập phân và `np.allclose(a, b)` kiểm tra sai số số thực dấu phẩy động an toàn.",
+            },
+            {
+                  id: "fb-2-4-1b",
+                  notebookId: "shared",
+                  difficulty: "intermediate",
+                  topic: "numpy_math",
+                  questionType: "concept",
+                  prerequisites: ["u-2-4-1"],
+                  assesses: ["u-2-4-1"],
+                  prompt: "Tính trung bình từng cột (nén dọc theo trục hàng) trên ma trận `X` có shape `(100, 4)` để thu về vector shape `(4,)`:",
+                  codeTemplate: "col_means = X.mean(___BLANK___=0)",
+                  answer: "axis",
+                  choices: ["axis", "dim", "keepdims", "dtype"],
+                  hint: "Tên tham số chỉ định trục cần gộp trong các hàm tổng hợp NumPy.",
+                  explanation:
+                        "`X.mean(axis=0)` chạy dọc qua các hàng (trục `0`), giữ lại `4` giá trị trung bình của `4` cột.",
             },
       ],
       reorders: [

@@ -142,7 +142,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Đóng gói Tham số khi Định nghĩa Hàm (*args & **kwargs)",
                   signature:
                         "def f(tag, *args, **kwargs): ...",
-                  meaning: '**Vấn đề:** Khi viết một hàm tiện ích (như hàm ghi log hoặc hàm bọc lại hàm khác), bạn không biết trước người gọi sẽ truyền bao nhiêu đối số vị trí (positional argument) hay đối số có tên (keyword argument).\nKhi đặt dấu `*` và `**` ngay ở dòng **`def`**:\n- **`*args`:** **gom** mọi đối số vị trí thừa từ vị trí đó trở đi thành một **`tuple`** tên `args` (nếu không truyền gì thêm thì `args == ()`).\n- **`**kwargs`:** **gom** mọi đối số dạng `tên=giá_trị` chưa khớp tham số nào thành một **`dict`** tên `kwargs` (nếu không truyền gì thêm thì `kwargs == {}`).\n*(Lưu ý: `args` và `kwargs` chỉ là tên đặt theo quy ước phổ biến; thứ tự khai báo trong `def` bắt buộc là: tham số thường → `*args` → `**kwargs`.)*',
+                  meaning: '**Vấn đề:** Khi viết một hàm tiện ích (như hàm ghi log hoặc hàm bọc lại hàm khác), bạn không biết trước người gọi sẽ truyền bao nhiêu đối số vị trí (positional argument) hay đối số có tên (keyword argument).\nKhi đặt dấu `*` và `**` ngay ở dòng **`def`**:\n- **`*args`:** **gom** mọi đối số vị trí thừa từ vị trí đó trở đi thành một **`tuple`** tên `args` (nếu không truyền gì thêm thì `args == ()`).\n- **`**kwargs`:** **gom** mọi đối số dạng `tên=giá_trị` chưa khớp tham số nào thành một **`dict`** tên `kwargs` (nếu không truyền gì thêm thì `kwargs == {}`).\n*(Lưu ý: `args` và `kwargs` chỉ là tên đặt theo quy ước phổ biến; thứ tự chuẩn trong `def` là: tham số vị trí → `*args` → tham số keyword-only nếu có → `**kwargs`.)*',
                   why: "Giúp viết các hàm nhận số lượng đầu vào linh hoạt và dễ truyền tiếp toàn bộ tham số vào hàm khác.",
                   dataMechanism:
                         'Khi gọi `record("train", 10, 20, lr=0.01)`: `"train"` khớp tham số `tag`; hai số `10, 20` bị `*args` gom thành `tuple` `(10, 20)`; còn `lr=0.01` bị `**kwargs` gom thành `dict` `{"lr": 0.01}`. Khi gọi `record("eval")`, không có đối số thừa nên `args` là `()` và `kwargs` là `{}`.',
@@ -173,7 +173,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         'def span(low, high):\n    return round(high - low, 2)\nbounds = (0.85, 1.15)\ncfg = {"sep": "-", "end": "!"}\nprint(span(*bounds))\nprint("A", "B", **cfg)',
                   exampleOutput: "0.3\nA-B!",
                   beginnerGotcha:
-                        'Nếu bung `**cfg` trong lời gọi mà lại truyền trùng một khóa ở ngoài (vd `plot_cm(cmap="Reds", **cm_args)` khi `cm_args` cũng có `"cmap"`), Python lập tức báo `TypeError: got multiple values for keyword argument`. Số phần tử bung từ `*seq` cũng phải khớp số tham số của hàm.',
+                        'Nếu bung `**cfg` trong lời gọi mà lại truyền trùng một khóa ở ngoài (vd `plot_cm(cmap="Reds", **cm_args)` khi `cm_args` cũng có `"cmap"`), Python lập tức báo `TypeError: got multiple values for keyword argument`. Khi hàm không có tham số mặc định hay `*args`, số phần tử bung từ `*seq` phải khớp số tham số còn thiếu.',
                   realWorldLink:
                         "Mở khóa `random.uniform(*STRETCH_RATE_RANGE)` (`us` C11) và `ConfusionMatrixDisplay.from_predictions(..., **cm_args)` (`income` C36).",
             },
@@ -188,7 +188,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Iterator (iter / next / StopIteration)",
                   signature:
                         "it = iter(xs) | next(it) | next(it, default) → StopIteration",
-                  meaning: "**Vấn đề:** Khi cần đọc từng phần tử từ luồng dữ liệu lớn mà không muốn nạp hết vào RAM cùng lúc, vòng `for` cần một cơ chế lấy từng mục một.\n**Hai khái niệm cốt lõi:**\n- **Iterable:** đối tượng có thể đem đi duyệt nhiều lượt (như `list`, `str`, `tuple`, `dict`).\n- **Iterator:** đối tượng giữ **con trỏ vị trí hiện tại** và chỉ cung cấp từng phần tử một theo chiều tiến tới.\n\n**Cơ chế `iter()` và `next()`:**\n- `iter(xs)` yêu cầu một iterator mới từ iterable `xs`.\n- `next(it)` lấy phần tử tiếp theo và dịch con trỏ tiến lên 1 bước.\n- Khi đã hết phần tử, `next(it)` báo hiệu kết thúc bằng ngoại lệ `StopIteration`; nếu muốn trả giá trị thay thế thay vì văng lỗi, viết `next(it, default)`.\nVòng `for` của Python thực chất ngầm gọi `iter()` một lần rồi lặp `next()` cho tới khi gặp `StopIteration` (cách tự cài giao thức này cho `class` sẽ học ở cụm `1.3b`).",
+                  meaning: "**Vấn đề:** Khi cần đọc từng phần tử từ luồng dữ liệu lớn mà không muốn nạp hết vào RAM cùng lúc, vòng `for` cần một cơ chế lấy từng mục một.\n**Hai khái niệm cốt lõi:**\n- **Iterable:** bất kỳ đối tượng nào có thể đem truyền vào `iter(...)` để bắt đầu lặp (gồm các container duyệt được nhiều lượt như `list`, `str`, `tuple`, `dict`, lẫn các luồng chỉ duyệt được một lượt như generator hay file đang mở).\n- **Iterator:** đối tượng giữ **con trỏ vị trí hiện tại** và chỉ cung cấp từng phần tử một theo chiều tiến tới (bản thân mọi iterator cũng là một `Iterable`, nhưng chỉ duyệt được 1 lượt).\n\n**Cơ chế `iter()` và `next()`:**\n- `iter(xs)` yêu cầu một iterator từ `xs`.\n- `next(it)` lấy phần tử tiếp theo và dịch con trỏ tiến lên 1 bước.\n- Khi đã hết phần tử, `next(it)` báo hiệu kết thúc bằng ngoại lệ `StopIteration`; nếu muốn trả giá trị thay thế thay vì văng lỗi, viết `next(it, default)`.\nVòng `for` của Python thực chất ngầm gọi `iter()` một lần rồi lặp `next()` cho tới khi gặp `StopIteration` (cách hỗ trợ giao thức lặp theo chỉ số `__len__`/`__getitem__` cho `class` sẽ học ở cụm `1.3b`).",
                   why: "Hiểu vì sao `enumerate`, `zip` hay luồng đọc file chỉ duyệt được 1 lượt và nắm cơ chế kéo từng phần tử mà không nạp hết dữ liệu vào RAM.",
                   dataMechanism:
                         'Với `it = iter([10, 20])`: `next(it)` lần 1 trả `10` và dịch con trỏ sang `20`; `next(it)` lần 2 trả `20` và chạm cuối dãy; `next(it, "done")` lần 3 thấy đã cạn nên trả `"done"` thay vì ném `StopIteration`.',
@@ -267,6 +267,29 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "`print(map(...))` chỉ hiện `<map object at 0x...>` chứ không hiện giá trị (phải bọc `list(...)` hoặc duyệt `for`). Vì là iterator nên chỉ duyệt hết được 1 lượt.",
                   realWorldLink:
                         "Nền tảng lập trình hàm Python Intermediate để đọc pipeline biến đổi dữ liệu.",
+            },
+            {
+                  id: "u-1-2-1d",
+                  unitCode: "1.2.1d",
+                  stageOrder: 1,
+                  lessonGroup: "1.2",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Nâng cao Generator: yield from, Luồng vô hạn & Bẫy bool(gen) / len(gen)",
+                  signature:
+                        "yield from sub_gen() | while True: yield n | bool(gen) -> True",
+                  meaning: "Khi xây dựng chuỗi generator lồng nhau hoặc luồng sinh dữ liệu dài bất tận, có 3 kỹ thuật và bẫy quan trọng:\n- **`yield from sub()`:** ủy quyền phát tiếp mọi phần tử từ một iterable/generator con `sub()` mà không cần viết vòng `for x in sub(): yield x`.\n- **Generator vô hạn:** Dùng `while True: yield n; n += 1` để tạo luồng sinh ID/batch chạy mãi theo yêu cầu, chỉ lấy từng bước bằng `next(...)` (không bao giờ truyền vào `list(g)`).\n- **Bẫy `bool(gen)` và `len(gen)`:** Mọi đối tượng generator đều có **`bool(gen) == True`** (ngay cả khi bên trong không còn phần tử nào để phát!) và gọi `len(gen)` sẽ báo **`TypeError`** vì generator tính lười không biết trước tổng số phần tử.",
+                  why: "Kết nối nhiều generator con gọn sạch bằng `yield from`, tạo luồng ID/lô dữ liệu không giới hạn kích thước và tránh kiểm tra nhầm generator rỗng bằng `if gen:`.",
+                  dataMechanism:
+                        "`outer()` dùng `yield from sub()` để phát lần lượt `'a'`, `'b'` từ `sub()` rồi phát tiếp `'c'`. Trước khi duyệt, `bool(g)` là `True` (thậm chí một generator rỗng cũng có `bool == True`); `list(g)` kéo hết 3 phần tử `['a', 'b', 'c']`. `counter()` có vòng `while True:` nhưng nhờ `yield` nên mỗi lần `next(c)` chỉ tiến đúng 1 bước (`1`, rồi `2`).",
+                  exampleFromNotebook:
+                        'def sub():\n    yield "a"\n    yield "b"\ndef outer():\n    yield from sub()\n    yield "c"\ndef counter():\n    n = 1\n    while True:\n        yield n\n        n += 1\ng = outer()\nc = counter()\nprint(bool(g), list(g), next(c), next(c))',
+                  exampleOutput: "True ['a', 'b', 'c'] 1 2",
+                  beginnerGotcha:
+                        "Kiểm tra generator còn dữ liệu bằng `if gen:` luôn ra `True` (kể cả khi `gen` rỗng hoàn toàn hoặc đã duyệt cạn!). Ngoài ra gọi `list(counter())` trên generator vô hạn sẽ lặp vô tận làm treo/tràn RAM.",
+                  realWorldLink:
+                        "Cơ chế đọc luồng batch liên tục (`infinite loader`) và ghép chuỗi xử lý stream theo tầng.",
             },
             {
                   id: "u-1-2-3",
@@ -424,7 +447,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         'from contextlib import contextmanager\n@contextmanager\ndef session(name):\n    print("open", name)\n    try:\n        yield {"name": name}\n    finally:\n        print("close", name)\nwith session("train") as s:\n    print("work", s["name"])',
                   exampleOutput: "open train\nwork train\nclose train",
                   beginnerGotcha:
-                        "Quên bọc `yield` trong `try ... finally` khiến bước dọn dẹp bị bỏ qua nếu khối `with` bên trong phát sinh lỗi! Hàm gắn `@contextmanager` bắt buộc phải có **đúng 1 lần `yield`** (0 lần hoặc >1 lần đều báo `RuntimeError`).",
+                        "Quên bọc `yield` trong `try ... finally` khiến bước dọn dẹp bị bỏ qua nếu khối `with` bên trong phát sinh lỗi! Hàm generator gắn `@contextmanager` lúc chạy phải `yield` đúng 1 lần (rẽ nhánh không tới `yield` hoặc `yield` >1 lần đều báo `RuntimeError`; còn nếu hàm không chứa từ khóa `yield` nào sẽ báo `TypeError`).",
                   realWorldLink:
                         "Giải thích cơ chế gọn nhẹ đằng sau các block ngữ cảnh như `with torch.no_grad():` và timer đo hiệu năng.",
             },
@@ -496,6 +519,29 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "Quên gọi `super().__init__()` khi viết `__init__` ở lớp con khiến mọi thuộc tính của lớp cha chưa từng được tạo và gây `AttributeError` lúc sử dụng. *(Lưu ý thú vị: ngay trong Python chuẩn, kiểu `bool` cũng kế thừa từ `int`, nên `isinstance(True, int)` là `True` và `True + True == 2`.)*",
                   realWorldLink:
                         "Mở khóa bắt buộc `super().__init__()` trong `CachedUrbanSoundDataset(Dataset)`, `ConvBlock(nn.Module)` và `UrbanSoundCNN(nn.Module)` (`us` C16, C22).",
+            },
+            {
+                  id: "u-1-4-2b",
+                  unitCode: "1.3.2b",
+                  stageOrder: 1,
+                  lessonGroup: "1.3",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Lớp Trừu tượng (abc.ABC, @abstractmethod), MRO (__mro__) & Ngoại lệ Tùy biến",
+                  signature:
+                        "class Base(ABC): @abstractmethod def run(self): ... | class MyError(Exception): pass",
+                  meaning: "Khi thiết kế khung lớp cho nhiều thành viên hoặc tạo loại lỗi riêng cho ứng dụng, Python cung cấp 3 cơ chế chuẩn:\n- **Lớp trừu tượng (`abc.ABC` & `@abstractmethod`):** Định nghĩa khuôn mẫu bắt buộc mọi lớp con phải cài lại phương thức gắn `@abstractmethod`; nếu khởi tạo trực tiếp lớp cha trừu tượng hoặc lớp con quên cài phương thức đó, Python báo **`TypeError`**.\n- **Thứ tự phân giải phương thức (`__mro__`):** Khi có đa kế thừa (`class C(A, B):`), thuộc tính `. __mro__` (Method Resolution Order) ghi nhận chính xác thứ tự Python tìm phương thức và thứ tự `super()` chuyển tiếp.\n- **Ngoại lệ tùy biến:** Kế thừa từ **`Exception`** (`class CustomErr(Exception): pass`) để đặt tên lỗi mang đúng ngữ nghĩa bài toán (vd `InvalidSampleRateError`) thay vì ném chung chung `ValueError`.",
+                  why: "Ép buộc mọi lớp cài đặt con tuân thủ đúng giao diện (như mọi bộ tiền xử lý đều phải có `.transform()`) và phân loại rõ lỗi nghiệp vụ riêng.",
+                  dataMechanism:
+                        "`Base` kế thừa `ABC` với `@abstractmethod def run(self)`. `Worker(Base)` cài đầy đủ `run(self)` nên khởi tạo thành công `Worker().run() -> 'ok'`; `Worker.__mro__[:3]` cho thấy thứ tự tìm kiếm `Worker -> Base -> ABC`; `CustomErr` là lớp con hợp lệ của `Exception`.",
+                  exampleFromNotebook:
+                        'from abc import ABC, abstractmethod\nclass Base(ABC):\n    @abstractmethod\n    def run(self): ...\nclass CustomErr(Exception):\n    pass\nclass Worker(Base):\n    def run(self):\n        return "ok"\nprint([cls.__name__ for cls in Worker.__mro__[:3]], Worker().run(), issubclass(CustomErr, Exception))',
+                  exampleOutput: "['Worker', 'Base', 'ABC'] ok True",
+                  beginnerGotcha:
+                        "Cố tạo đối tượng trực tiếp từ lớp trừu tượng `Base()` hoặc lớp con quên cài `@abstractmethod` sẽ ném `TypeError: Can't instantiate abstract class`. Khi tạo lỗi tùy biến, phải kế thừa `Exception` chứ không kế thừa `BaseException`.",
+                  realWorldLink:
+                        "Thiết kế giao diện chuẩn cho Transformer/Dataset và tách biệt lỗi miền nghiệp vụ trong dự án thực chiến.",
             },
             {
                   id: "u-1-4-4b",
@@ -612,6 +658,29 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "Mở khóa cài đặt `CachedUrbanSoundDataset.__len__` & `__getitem__` cho `DataLoader` (`us` C16).",
             },
             {
+                  id: "u-1-4-3e",
+                  unitCode: "1.3b.1b",
+                  stageOrder: 1,
+                  lessonGroup: "1.3b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Giao thức Lặp trên Class (__iter__, __next__) & So sánh (__eq__, __lt__, __hash__)",
+                  signature:
+                        "def __iter__(self): ... | def __next__(self): ... | def __eq__(self, other): ...",
+                  meaning: "Để một lớp tự thiết kế hỗ trợ vòng `for` (kể cả duyệt **nhiều lượt** như `list`), và so sánh giá trị bằng `==` / `<` thay vì so sánh địa chỉ RAM:\n- **Tách Container (`__iter__`) và Iterator (`__next__`):** Nếu `__iter__(self)` trả về một **đối tượng Iterator mới** (cài `__next__` và ném `StopIteration` khi hết), thì container `seq` có thể gọi `list(seq)` hay `for x in seq:` **nhiều lần độc lập**. (Nếu `class` trả về `self` từ `__iter__`, đối tượng chỉ duyệt được 1 lượt rồi cạn.)\n- **So sánh (`__eq__`, `__lt__`):** Mặc định `a == b` trên class tự định nghĩa so sánh định danh (`a is b`). Cài `__eq__(self, other)` để định nghĩa `==` theo giá trị (nhớ trả `NotImplemented` hoặc `False` nếu `other` khác kiểu); cài `__lt__` để hỗ trợ `<` và `sorted(...)`.\n- **Bẫy `__hash__`:** Khi bạn tự viết `__eq__`, Python mặc định đặt `__hash__ = None` khiến đối tượng mất khả năng làm khóa `dict`/`set` trừ khi bạn tự cài thêm `__hash__` nhất quán.",
+                  why: "Hoàn thiện lời hứa ở bài `1.2.1` về tự cài giao thức lặp trên `class` và tùy biến toán tử `==`, `<` cho đối tượng miền dữ liệu.",
+                  dataMechanism:
+                        "`CounterSeq(3)` cài `__iter__(self)` trả về một `CounterIter(3)` mới mỗi lần lặp, nên gọi `list(seq)` hai lần đều cho `[0, 1, 2]` (không bị cạn ở lượt 2). Nhờ cài `__eq__`, `seq == CounterSeq(3)` trả `True` dù là hai instance khác nhau.",
+                  exampleFromNotebook:
+                        'class CounterSeq:\n    def __init__(self, limit):\n        self.limit = limit\n    def __iter__(self):\n        return CounterIter(self.limit)\n    def __eq__(self, other):\n        return isinstance(other, CounterSeq) and self.limit == other.limit\nclass CounterIter:\n    def __init__(self, limit):\n        self.cur, self.limit = 0, limit\n    def __iter__(self): return self\n    def __next__(self):\n        if self.cur >= self.limit:\n            raise StopIteration\n        val = self.cur\n        self.cur += 1\n        return val\nseq = CounterSeq(3)\nprint(list(seq), list(seq), seq == CounterSeq(3))',
+                  exampleOutput: "[0, 1, 2] [0, 1, 2] True",
+                  beginnerGotcha:
+                        "Gom `__iter__` trả `self` chung với `__next__` ngay trên cùng một lớp container làm đối tượng chỉ duyệt được đúng 1 lần rồi rỗng mãi mãi! Ngoài ra tự viết `__eq__` mà quên `__hash__` sẽ khiến `{obj}` báo `TypeError: unhashable type`.",
+                  realWorldLink:
+                        "Hiểu cách `range()`, `dict.keys()`, PyTorch `DataLoader` cho phép duyệt lặp lại nhiều epoch mà không bị cạn sau epoch 1.",
+            },
+            {
                   id: "u-1-4-3b",
                   unitCode: "1.3b.2",
                   stageOrder: 1,
@@ -704,6 +773,29 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "Cấu trúc chuẩn của mọi script Python thực chiến và các lệnh `import ... as ...` ở đầu 2 notebook.",
             },
             {
+                  id: "u-1-3-1g",
+                  unitCode: "1.4.1g",
+                  stageOrder: 1,
+                  lessonGroup: "1.4",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Package (__init__.py, Import tương đối), Môi trường ảo (venv) & sys.path",
+                  signature:
+                        "mypkg/__init__.py | from .core import greet | sys.path | python -m venv .venv | pip freeze",
+                  meaning: "Khi dự án có nhiều file `.py`, ta gom chúng vào một thư mục gọi là **Package**:\n- **`__init__.py`:** File đánh dấu thư mục là package và đóng vai trò cổng xuất API công khai (vd `from .core import greet` dùng **import tương đối** dấu chấm `.` nghĩa là \"cùng thư mục hiện tại\", giúp người ngoài chỉ cần `import mypkg` là dùng được `mypkg.greet()`).\n- **Cách Python tìm module (`sys.path`):** Khi chạy `import x`, Python dò tuần tự các thư mục trong danh sách `sys.path` (thư mục chứa script chạy đầu tiên → thư viện chuẩn → thư mục gói cài qua `pip`).\n- **Môi trường ảo (`python -m venv .venv`):** Cô lập bộ thư viện riêng cho từng dự án (kích hoạt xong mới chạy `pip install ...` và lưu danh sách phiên bản bằng `pip freeze > requirements.txt`), tránh xung đột phiên bản thư viện giữa các dự án.",
+                  why: "Tổ chức dự án Python chuyên nghiệp nhiều module mà không đụng lỗi `ModuleNotFoundError` hay xung đột thư viện toàn máy.",
+                  dataMechanism:
+                        "Ví dụ tạo thư mục tạm `mypkg/` chứa `__init__.py` (chứa `from .core import greet`) và `core.py`, đưa thư mục cha vào `sys.path` rồi `import mypkg`: Python nạp `__init__.py`, giải quyết import tương đối `.core` và trả `mypkg.greet() -> 'hello pkg'`.",
+                  exampleFromNotebook:
+                        'import sys, tempfile\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as tmp:\n    pkg = Path(tmp) / "mypkg"\n    pkg.mkdir()\n    (pkg / "__init__.py").write_text("from .core import greet\\n", encoding="utf-8")\n    (pkg / "core.py").write_text(\'def greet(): return "hello pkg"\\n\', encoding="utf-8")\n    sys.path.insert(0, tmp)\n    try:\n        import mypkg\n        print(mypkg.greet(), Path(mypkg.__file__).name)\n    finally:\n        sys.path.remove(tmp)\n        sys.modules.pop("mypkg.core", None)\n        sys.modules.pop("mypkg", None)',
+                  exampleOutput: "hello pkg __init__.py",
+                  beginnerGotcha:
+                        "Không bao giờ đặt tên file của bạn trùng với tên thư viện chuẩn/ngoài (như đặt file `random.py` hay `torch.py`) — vì thư mục hiện tại đứng đầu `sys.path`, lệnh `import random` sẽ nạp nhầm chính file của bạn!",
+                  realWorldLink:
+                        "Đóng gói mã nguồn thành package Python chuẩn (`src/...`), chia sẻ `requirements.txt` tái lập môi trường.",
+            },
+            {
                   id: "u-1-3-1b",
                   unitCode: "1.4.1b",
                   stageOrder: 1,
@@ -726,6 +818,29 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "Gom nhóm mẫu theo fold và thống kê tần suất nhãn ở các bước khám phá dữ liệu.",
             },
             {
+                  id: "u-1-3-1h",
+                  unitCode: "1.4.1h",
+                  stageOrder: 1,
+                  lessonGroup: "1.4",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "collections (deque, namedtuple) & Thời gian lịch (datetime, timedelta)",
+                  signature:
+                        'deque([1, 2], maxlen=3) | namedtuple("Point", ["x", "y"]) | datetime.date + timedelta(days=5)',
+                  meaning: "Ngoài `Counter` và `defaultdict`, thư viện chuẩn có thêm bộ công cụ cho hàng đợi tốc độ cao, bản ghi nhẹ và ngày giờ:\n- **`collections.deque(xs, maxlen=k)`:** Hàng đợi hai đầu tối ưu thêm/lấy ở cả hai đầu với độ phức tạp $O(1)$ (khác `list.pop(0)` vốn tốn $O(n)$). Khi đặt `maxlen=k`, thêm phần tử mới lúc đầy sẽ tự đẩy phần tử cũ nhất ra.\n- **`collections.namedtuple`:** Tạo lớp `tuple` bất biến nhưng truy cập được trường theo tên (`pt.x`, `pt.y`) thay vì chỉ nhớ chỉ số `pt[0]` (chính là kiểu dòng mà `df.itertuples()` trong Pandas trả về!).\n- **`datetime` & `timedelta`:** Biểu diễn ngày/giờ chuẩn (`datetime.date`, `datetime.datetime`), cộng trừ khoảng thời gian chính xác bằng `timedelta(days=...)`, và xuất chuỗi chuẩn quốc tế `.isoformat()`.",
+                  why: "Xây dựng cửa sổ trượt lịch sử gần nhất (`deque(maxlen=...)`), đọc bản ghi có tên trường nhẹ RAM (`namedtuple`) và tính chênh lệch ngày an toàn.",
+                  dataMechanism:
+                        "`deque([1, 2, 3], maxlen=3)` đầy 3 phần tử nên khi `.append(4)`, số `1` tự động bị đẩy ra thành `[2, 3, 4]`. `Point(3, 4)` truy cập qua tên `.x`, `.y`. `datetime.date(2026, 1, 10) + timedelta(days=5)` tính lịch sang `'2026-01-15'`.",
+                  exampleFromNotebook:
+                        'from collections import deque, namedtuple\nimport datetime\nq = deque([1, 2, 3], maxlen=3)\nq.append(4)\nPoint = namedtuple("Point", ["x", "y"])\npt = Point(3, 4)\nd0 = datetime.date(2026, 1, 10)\nd1 = d0 + datetime.timedelta(days=5)\nprint(list(q), pt.x, pt.y, d1.isoformat())',
+                  exampleOutput: "[2, 3, 4] 3 4 2026-01-15",
+                  beginnerGotcha:
+                        "`namedtuple` bản chất vẫn là `tuple` (bất biến — không gán đè `pt.x = 10` được; muốn sửa trường hãy dùng `@dataclass`). Còn `datetime.date` không chứa giờ phút, đừng cộng nhầm với `int` mà phải dùng `datetime.timedelta`.",
+                  realWorldLink:
+                        "Giải thích kiểu trả về `NamedTuple` của `subset.itertuples()` (`us` C16) và chuẩn hóa cột thời gian (`GĐ 4`).",
+            },
+            {
                   id: "u-1-3-1c",
                   unitCode: "1.4.1c",
                   stageOrder: 1,
@@ -736,7 +851,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Mô-đun random & random.seed() (Ngẫu nhiên có tái lập)",
                   signature:
                         "random.seed(42) | random.uniform(a, b) | random.randint(a, b) | random.shuffle(xs)",
-                  meaning: "**Vấn đề:** Khi xáo trộn dữ liệu hoặc tạo nhiễu ngẫu nhiên trong thí nghiệm, nếu mỗi lần chạy ra một dãy số khác nhau thì rất khó so sánh hoặc tái hiện lại kết quả cũ.\nModule chuẩn `random` dùng bộ sinh số giả ngẫu nhiên:\n- **`random.seed(42)`:** Đặt **hạt giống (seed)** khởi đầu; cùng một giá trị `seed`, mọi lần chạy lại đều sinh ra đúng chuỗi kết quả giống hệt nhau.\n- **`random.uniform(a, b)`:** trả về số thực ngẫu nhiên trong `[a, b]`.\n- **`random.randint(a, b)`:** trả về số nguyên ngẫu nhiên trong `[a, b]` (**gồm cả hai đầu mút `a` và `b`**).\n- **`random.shuffle(xs)`:** xáo trộn danh sách **tại chỗ** (sửa trực tiếp `xs` và trả về `None`).",
+                  meaning: "**Vấn đề:** Khi xáo trộn dữ liệu hoặc tạo nhiễu ngẫu nhiên trong thí nghiệm, nếu mỗi lần chạy ra một dãy số khác nhau thì rất khó so sánh hoặc tái hiện lại kết quả cũ.\nModule chuẩn `random` dùng bộ sinh số giả ngẫu nhiên:\n- **`random.seed(42)`:** Đặt **hạt giống (seed)** khởi đầu; cùng một giá trị `seed`, mọi lần chạy lại đều sinh ra đúng chuỗi kết quả giống hệt nhau.\n- **`random.uniform(a, b)`:** trả về số thực ngẫu nhiên trong khoảng `[a, b]` (đầu mút `b` có thể gồm hoặc không tùy làm tròn số thực).\n- **`random.randint(a, b)`:** trả về số nguyên ngẫu nhiên trong `[a, b]` (**gồm cả hai đầu mút `a` và `b`**).\n- **`random.shuffle(xs)`:** xáo trộn danh sách **tại chỗ** (sửa trực tiếp `xs` và trả về `None`).",
                   why: "Bảo đảm thí nghiệm chạy lại ra đúng kết quả cũ (reproducibility) khi xáo trộn dữ liệu hoặc tăng cường mẫu ngẫu nhiên.",
                   dataMechanism:
                         "`random.seed(42)` cố định trạng thái khởi đầu của bộ sinh số; `random.shuffle(xs)` hoán đổi thứ tự `[1, 2, 3]` tại chỗ thành `[2, 1, 3]`, `round(random.uniform(0.8, 1.2), 2)` luôn cho `0.81`, và `random.randint(1, 5)` sinh số nguyên `3` trong đoạn `[1, 5]`.",
@@ -841,6 +956,29 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "Nền tảng Python cho lưới tìm kiếm siêu tham số (`GridSearchCV` ở `GĐ 6`) và xử lý luồng dữ liệu lớn.",
             },
             {
+                  id: "u-1-3-1i",
+                  unitCode: "1.4.2b",
+                  stageOrder: 1,
+                  lessonGroup: "1.4",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Thao tác Tệp Hàng loạt (shutil) & Chạy Lệnh Ngoài (subprocess.run)",
+                  signature:
+                        "shutil.copy(src, dst) | shutil.rmtree(dir) | subprocess.run(cmd, capture_output=True, text=True, check=True)",
+                  meaning: "`pathlib.Path` chỉ tạo/xóa từng file hoặc thư mục rỗng; để sao chép file, xóa nguyên cây thư mục hoặc gọi lệnh terminal khác từ bên trong script Python, ta dùng hai module chuẩn:\n- **`shutil`:** `shutil.copy(src, dst)` sao chép tệp; `shutil.rmtree(dir)` xóa cả thư mục lẫn mọi file/thư mục con bên trong (cẩn thận vì không vào Thùng rác!).\n- **`subprocess.run(args_list, capture_output=True, text=True, check=True)`:** Chạy một tiến trình con an toàn theo danh sách tham số (tránh lỗi chèn shell injection), gom kết quả chuỗi vào `res.stdout` (`text=True`), và tự ném `CalledProcessError` nếu lệnh thất bại (`check=True`).",
+                  why: "Tự động hóa pipeline dọn thư mục cache, sao chép mô hình đã train và gọi công cụ dòng lệnh (`ffmpeg`, `git`, `pytest`) từ script Python.",
+                  dataMechanism:
+                        "`subprocess.run([sys.executable, \"-c\", \"print(2 + 3)\"], ...)` chạy một tiến trình Python con độc lập với trình thông dịch hiện tại (`sys.executable`), bắt output `'5'` vào `res.stdout`. Bên dưới, `shutil.copy(src, dst)` chép nội dung `'ok'` sang file mới `b.txt`.",
+                  exampleFromNotebook:
+                        'import shutil, subprocess, sys, tempfile\nfrom pathlib import Path\nres = subprocess.run([sys.executable, "-c", "print(2 + 3)"], capture_output=True, text=True, check=True)\nwith tempfile.TemporaryDirectory() as tmp:\n    src = Path(tmp) / "a.txt"\n    dst = Path(tmp) / "b.txt"\n    src.write_text("ok", encoding="utf-8")\n    shutil.copy(src, dst)\n    print(res.stdout.strip(), dst.read_text(encoding="utf-8"))',
+                  exampleOutput: "5 ok",
+                  beginnerGotcha:
+                        "Tránh truyền chuỗi lệnh kèm `shell=True` khi có đầu vào ngoài để ngăn lỗ hổng command injection; luôn truyền danh sách chuỗi `[cmd, arg1, ...]` và bật `check=True` để không bỏ qua lỗi ngầm của lệnh con.",
+                  realWorldLink:
+                        "Viết script tự động hóa dọn cache/tạo gói build hoặc chạy quy trình kiểm tra từ Python.",
+            },
+            {
                   id: "u-1-3-3",
                   unitCode: "1.4.3",
                   stageOrder: 1,
@@ -859,7 +997,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         'from enum import Enum\nclass Split(Enum):\n    TRAIN = "train"\n    VAL = "val"\n    TEST = "test"\nmode = Split("train")\nprint(mode is Split.TRAIN, mode.name, mode.value)',
                   exampleOutput: "True TRAIN train",
                   beginnerGotcha:
-                        'Ở `Enum` thường, phép so sánh `Split.TRAIN == "train"` trả về **`False`** vì khác kiểu (muốn so sánh với chuỗi gốc hãy đọc `Split.TRAIN.value`, hoặc dùng `IntEnum` / `StrEnum`). Không được phép gán lại giá trị cho thành viên `Enum` lúc chạy.',
+                        'Ở `Enum` thường, phép so sánh `Split.TRAIN == "train"` trả về **`False`** vì khác kiểu (muốn so sánh với chuỗi gốc hãy đọc `Split.TRAIN.value`, hoặc dùng `IntEnum`, hay `StrEnum` có từ **Python 3.11+**). Không được phép gán lại giá trị cho thành viên `Enum` lúc chạy.',
                   realWorldLink:
                         "Chuẩn hóa trạng thái/tập chia dữ liệu và nhãn lớp theo chuẩn Python Intermediate.",
             },
@@ -871,20 +1009,20 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  term: "Type Hints (Chú thích kiểu dữ liệu)",
+                  term: "Type Hints Hiện đại (Optional / | None, Callable, TypedDict & Literal)",
                   signature:
-                        "def scale(vals: list[float], factor: int = 2) -> list[float]:",
-                  meaning: "**Vấn đề:** Khi đọc dòng `def process(items, limit=10):`, người đọc không biết `items` là `list[str]` hay `dict`, còn hàm trả về kiểu gì nếu không đọc hết toàn bộ thân hàm.\n**Type Hints** là cú pháp ghi chú kiểu dữ liệu dự kiến cho biến (`x: int = 5`), tham số (`vals: list[float]`) và giá trị trả về (`-> list[float]`).\n**Cơ chế thực thi:** Python **không kiểm tra hay ép kiểu** theo Type Hints lúc chạy (nếu truyền chuỗi vào tham số ghi `int`, Python vẫn chạy bình thường miễn phép toán bên trong không lỗi). Type Hints chủ yếu phục vụ người đọc, IDE gợi ý code, công cụ kiểm tra tĩnh và là cơ sở để `@dataclass` ở bài kế tiếp nhận diện các trường dữ liệu.",
-                  why: "Đọc chữ ký hàm phức tạp biết ngay cấu trúc đầu vào/đầu ra kỳ vọng và làm nền tảng cho cú pháp khai báo trường của `@dataclass`.",
+                        "x: int | None | fn: Callable[[int], str] | class Row(TypedDict) | Literal['train', 'val']",
+                  meaning: "**Vấn đề:** Khi đọc dòng `def process(items, cb, split):`, người đọc không biết hàm có chấp nhận `None` không, hàm truyền vào nhận tham số gì, hay `dict` cấu hình có những khóa nào.\n**Type Hints** là cú pháp ghi chú kiểu dữ liệu dự kiến cho biến, tham số và giá trị trả về (`-> T`):\n- **`T | None` (hoặc `Optional[T]` ở Python < 3.10):** cho phép giá trị thuộc kiểu `T` hoặc `None`; **`A | B`** (`Union[A, B]`) nhận một trong hai kiểu.\n- **`Callable[[Arg1, ...], Ret]`:** chú thích kiểu cho một hàm/callback (nhận danh sách kiểu đối số và kiểu trả về).\n- **`TypedDict` & `Literal[...]`:** `TypedDict` mô tả cố định tên khóa + kiểu giá trị của một `dict` cấu hình; `Literal['train', 'val']` giới hạn giá trị chuỗi hợp lệ ngay lúc kiểm tra tĩnh.\n**Cơ chế thực thi:** Python **không chặn hay ép kiểu** theo Type Hints lúc chạy (chúng phục vụ người đọc, IDE, `@dataclass` và công cụ tĩnh như `mypy`/`pyright`).",
+                  why: "Đọc hiểu chữ ký hàm thực chiến của mọi thư viện hiện đại và chuẩn bị nền tảng khai báo trường cho `@dataclass`.",
                   dataMechanism:
-                        '`def repeat_tag(tag: str, times: int = 2) -> str:` ghi chú nhận `str` và `int`, trả `str`, còn `labels: list[str]` ghi chú biến là danh sách chuỗi. Khi gọi `repeat_tag(labels[0], 2)` trả `"catcat"`; khi gọi `repeat_tag("Hi", True)` (truyền `bool` thay cho `int`), Python không kiểm tra kiểu lúc chạy mà thực thi `"Hi" * True` thành `"Hi"` (vì `True` có giá trị số là `1`).',
+                        "`repeat_tag(tag: str, times: int | None = None)` nhận `None` hoặc `int`; `apply_fn` có kiểu `Callable[[str], str]` kiểm chứng đúng cấu trúc callback; `Cfg` kế thừa `TypedDict` dùng như `dict` thường ở runtime (`mode='train'` khớp `Literal['train', 'val']`).",
                   exampleFromNotebook:
-                        'def repeat_tag(tag: str, times: int = 2) -> str:\n    return tag * times\nlabels: list[str] = ["cat", "dog"]\nprint(repeat_tag(labels[0], 2), repeat_tag("Hi", True))',
-                  exampleOutput: "catcat Hi",
+                        'from typing import Callable, Literal, TypedDict\nclass Cfg(TypedDict):\n    mode: Literal["train", "val"]\n    lr: float\ndef apply_fn(text: str, fn: Callable[[str], str], limit: int | None = None) -> str:\n    out = fn(text)\n    return out[:limit] if limit is not None else out\ncfg: Cfg = {"mode": "train", "lr": 1e-3}\nprint(apply_fn("audio_clip", str.upper, 5), cfg["mode"])',
+                  exampleOutput: "AUDIO train",
                   beginnerGotcha:
-                        "Đừng lầm tưởng Type Hints tự động chặn dữ liệu sai kiểu lúc chạy (`f(\"abc\")` vẫn chạy dù ghi `x: int`). Cần phân biệt `list[str]` (kiểu dữ liệu lồng nhau từ Python 3.9+) với `list` thông thường.",
+                        "Đừng lầm tưởng Type Hints tự động ném lỗi sai kiểu lúc chạy (`f(\"abc\")` vẫn chạy dù ghi `x: int`). Lưu ý thêm cú pháp gạch đứng `int | None` cần **Python 3.10+** (Python 3.9 trở xuống dùng `Optional[int]` từ `typing`).",
                   realWorldLink:
-                        "Đọc hiểu chữ ký API của mọi thư viện Python hiện đại và chuẩn bị cho `@dataclass` ở bài sau.",
+                        "Đọc hiểu chữ ký API hiện đại (`typing`) và khai báo trường dữ liệu cho `@dataclass` ở bài sau.",
             },
             {
                   id: "u-1-3-4",
@@ -944,17 +1082,40 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   term: "Kiểm thử Tự động (unittest / pytest)",
                   signature:
                         'def test_fn(): assert clean(" a ") == "a" | pytest.approx(0.3) | assertAlmostEqual',
-                  meaning: "**Vấn đề:** Một thay đổi nhỏ có thể vô tình làm hỏng tính năng khác (lỗi hồi quy), còn kiểm tra bằng mắt rất dễ sót.\n**Kiểm thử tự động:** Viết các hàm kiểm tra bằng `assert` (đã học ở GĐ 0): điều kiện đúng thì đi tiếp, sai thì phát sinh `AssertionError`. Mặc định, `pytest` tìm các hàm `test_*` trong các file `test_*.py`, còn `unittest` (có sẵn trong thư viện chuẩn) dùng các lớp con của `unittest.TestCase` và chạy các method `test_*` bên trong.\n- **Kiểm tra số thực có dung sai:** Trong nhị phân máy tính, `0.1 + 0.2` bằng `0.30000000000000004` nên `0.1 + 0.2 == 0.3` là `False`. Trong thư viện chuẩn có `unittest.TestCase().assertAlmostEqual(a, b)` (hoặc viết `abs(a - b) < 1e-9`), còn trong `pytest` viết `assert 0.1 + 0.2 == pytest.approx(0.3)`.",
+                  meaning: "**Vấn đề:** Một thay đổi nhỏ có thể vô tình làm hỏng tính năng khác (lỗi hồi quy), còn kiểm tra bằng mắt rất dễ sót.\n**Kiểm thử tự động:** Viết các hàm kiểm tra bằng `assert` (đã học ở GĐ 0): điều kiện đúng thì đi tiếp, sai thì phát sinh `AssertionError`. Mặc định, `pytest` tìm các hàm `test_*` trong các file `test_*.py`, còn `unittest` (có sẵn trong thư viện chuẩn) yêu cầu tạo lớp kế thừa `unittest.TestCase` và đặt các phương thức `test_*` bên trong.\n- **Kiểm tra số thực có dung sai:** Trong nhị phân máy tính, `0.1 + 0.2` bằng `0.30000000000000004` nên `0.1 + 0.2 == 0.3` là `False`. Trong `unittest.TestCase` dùng `self.assertAlmostEqual(a, b)` (hoặc `delta=1e-4`), còn trong `pytest` viết `assert 0.1 + 0.2 == pytest.approx(0.3, abs=1e-4)` (tham số `abs=` chỉ định sai số tuyệt đối cho phép).",
                   why: "Bảo đảm khi sửa hoặc tối ưu code ở một phần sẽ không vô tình phá hỏng chức năng đang chạy đúng ở phần khác.",
                   dataMechanism:
-                        "Hàm `test_parse_prefix()` kiểm tra hai phép `assert` chuỗi đều đúng, rồi `unittest.TestCase().assertAlmostEqual(0.1 + 0.2, 0.3)` (tương đương vai trò `pytest.approx(0.3)`) xác nhận hai số thực bằng nhau trong dung sai nên chạy tới `print(\"Tests passed\")`.",
+                        "`TestClean(unittest.TestCase)` định nghĩa phương thức `test_parse_prefix(self)`: kiểm tra 2 phép `self.assertEqual(...)` trên chuỗi rồi dùng `self.assertAlmostEqual(0.1 + 0.2, 0.3)` (tương đương vai trò `pytest.approx(0.3, abs=...)`), sau đó gọi `.debug()` chạy test case đó và in `Tests passed`.",
                   exampleFromNotebook:
-                        'import unittest\ndef parse_prefix(raw):\n    return raw.split("-")[0].strip()\ndef test_parse_prefix():\n    assert parse_prefix(" MGR - Chief ") == "MGR"\n    assert parse_prefix("ENG") == "ENG"\n    unittest.TestCase().assertAlmostEqual(0.1 + 0.2, 0.3)\ntest_parse_prefix()\nprint("Tests passed")',
+                        'import unittest\ndef parse_prefix(raw):\n    return raw.split("-")[0].strip()\nclass TestClean(unittest.TestCase):\n    def test_parse_prefix(self):\n        self.assertEqual(parse_prefix(" MGR - Chief "), "MGR")\n        self.assertEqual(parse_prefix("ENG"), "ENG")\n        self.assertAlmostEqual(0.1 + 0.2, 0.3)\nTestClean("test_parse_prefix").debug()\nprint("Tests passed")',
                   exampleOutput: "Tests passed",
                   beginnerGotcha:
                         'So sánh số thực bằng `==` dễ trượt vì sai số dấu phẩy động (`0.1 + 0.2 == 0.3` là `False`), cần dùng `pytest.approx(0.3)` hoặc `assertAlmostEqual`. Nếu chỉ test ca "đẹp" mà bỏ qua đầu vào rỗng/sai kiểu, lỗi sẽ vẫn lọt vào sản phẩm.',
                   realWorldLink:
                         "Kiểm định tự động các hàm tiền xử lý dữ liệu và mô hình trong quy trình kỹ thuật phần mềm ML.",
+            },
+            {
+                  id: "u-1-3-6b",
+                  unitCode: "1.4.6b",
+                  stageOrder: 1,
+                  lessonGroup: "1.4b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  term: "Kiểm thử Nâng cao (assertRaises / pytest.raises, Parametrize, Fixture & Mock)",
+                  signature:
+                        "with self.assertRaises(ValueError): | @pytest.mark.parametrize(...) | @pytest.fixture | mock.patch",
+                  meaning: "Khi kiểm thử hệ thống thật, ngoài kiểm tra đầu ra đúng, ta cần kiểm tra **hàm có ném đúng lỗi khi gặp dữ liệu xấu không**, chạy **nhiều ca đầu vào** không lặp code và **cô lập file/mạng giả lập**:\n- **Kiểm tra ngoại lệ (`assertRaises` / `pytest.raises`):** Bọc lệnh sai trong `with self.assertRaises(ValueError):` (hoặc `with pytest.raises(ValueError):` trong `pytest`) — test chỉ đạt khi lệnh bên trong **thực sự phát sinh đúng lỗi đó**.\n- **Chạy nhiều bộ test (`subTest` / `@pytest.mark.parametrize`):** Định nghĩa 1 hàm test rồi nạp bảng `[(input, expected), ...]` để kiểm tra hàng loạt ca biên mà không nhân bản hàm.\n- **Tài nguyên chuẩn bị sẵn & Giả lập (`@pytest.fixture`, `tmp_path`, `monkeypatch` / `unittest.mock.patch`):** Tạo dữ liệu dùng chung sạch cho từng test, thư mục tạm tự dọn dẹp và thay thế tạm thời hàm đọc mạng/biến môi trường lúc test.",
+                  why: "Xác nhận cả luồng lỗi (`ValueError`), kiểm phủ mọi ca biên gọn gàng và kiểm thử hàm phụ thuộc hệ thống tệp/môi trường mà không làm bẩn máy thật.",
+                  dataMechanism:
+                        "`parse_pos(-1)` ném `ValueError` nên khối `with self.assertRaises(ValueError):` đạt yêu cầu; vòng `for raw, expected` kèm `self.subTest(raw=raw)` kiểm tra độc lập cả `'5'` lẫn `' 10 '` (tương đương `@pytest.mark.parametrize`), còn `mock.patch.dict(os.environ, ...)` giả lập tạm biến môi trường.",
+                  exampleFromNotebook:
+                        'import os, unittest\nfrom unittest import mock\ndef parse_pos(txt):\n    n = int(txt)\n    if n <= 0: raise ValueError("must be > 0")\n    return n\nclass TestAdvanced(unittest.TestCase):\n    def test_invalid_raises(self):\n        with self.assertRaises(ValueError):\n            parse_pos("-1")\n    def test_cases(self):\n        for raw, exp in [("5", 5), (" 10 ", 10)]:\n            with self.subTest(raw=raw):\n                self.assertEqual(parse_pos(raw), exp)\n    def test_env_mock(self):\n        with mock.patch.dict(os.environ, {"APP_MODE": "test"}):\n            self.assertEqual(os.environ["APP_MODE"], "test")\ntc = TestAdvanced()\ntc.test_invalid_raises(); tc.test_cases(); tc.test_env_mock()\nprint("Advanced tests passed")',
+                  exampleOutput: "Advanced tests passed",
+                  beginnerGotcha:
+                        "Gọi thẳng `parse_pos(\"-1\")` bên ngoài khối `with self.assertRaises(...):` sẽ làm test **sập trước** thay vì đánh dấu đạt! Ngoài ra tránh chia sẻ biến mutable tạo sẵn cho nhiều test cùng sửa làm test sau phụ thuộc test trước.",
+                  realWorldLink:
+                        "Chuẩn hóa bộ test cho toàn bộ pipeline Python và kiểm chứng các hàm phụ thuộc file/env.",
             },
             {
                   id: "u-1-3-7",
@@ -1694,18 +1855,280 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   notebookId: "general",
                   difficulty: "intermediate",
                   topic: "python_intermediate",
-                  questionType: "confusable",
-                  prerequisites: ["u-1-5-1b"],
-                  prompt: "Khi cần xử lý song song tác vụ **tính toán nặng thuần CPU** trên nhiều nhân (không phải chờ đọc file/mạng), lựa chọn nào tránh được giới hạn GIL của Python?",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-5-1", "u-1-5-1b"],
+                  assesses: ["u-1-5-1", "u-1-5-1b"],
+                  prompt: "Khi dùng `ProcessPoolExecutor` trên Windows để chạy song song hàm `heavy(n)` ở cấp mô-đun, vì sao bắt buộc đặt lời gọi trong khối `if __name__ == \"__main__\":` (và khi nào nên đổi sang `ThreadPoolExecutor`)?",
                   options: [
-                        "`threading.Thread`",
-                        "`asyncio.gather`",
-                        "`ProcessPoolExecutor` (`multiprocessing`)",
-                        "`ThreadPoolExecutor`",
+                        "Vì tiến trình con mới import lại file nên thiếu guard sẽ đẻ tiến trình vô hạn; còn khi tác vụ chủ yếu chờ mạng/đĩa (I/O-bound) thì dùng `ThreadPoolExecutor` nhẹ hơn",
+                        "Vì `if __name__ == \"__main__\":` giúp `ThreadPoolExecutor` tắt hẳn GIL trên mọi nhân CPU",
+                        "Vì `ProcessPoolExecutor` chỉ chạy được hàm `lambda` vô danh nếu không có khối `__main__`",
+                        "Vì trên Windows, `ThreadPoolExecutor` cũng tự động nhân bản tiến trình giống hệt `ProcessPoolExecutor`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Windows dùng cơ chế `spawn` nên mỗi tiến trình con sẽ nạp lại file từ đầu; thiếu `if __name__ == \"__main__\":` sẽ tạo tiến trình đệ quy vô hạn. Với tác vụ chờ I/O (tải web, đọc nhiều tệp), `ThreadPoolExecutor` phù hợp và ít tốn RAM hơn.",
+            },
+            {
+                  id: "q-1-2-1d-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-2-1d"],
+                  assesses: ["u-1-2-1d"],
+                  prompt: "Vì sao kiểm tra generator còn phần tử bằng câu lệnh `if gen:` lại sai về mặt logic?",
+                  options: [
+                        "Mọi đối tượng generator luôn có `bool(gen) == True` kể cả khi đã cạn phần tử",
+                        "Kiểm tra `if gen:` tự động tiêu thụ mất phần tử đầu tiên của generator",
+                        "Python không cho phép dùng `gen` bên trong biểu thức điều kiện `if`",
+                        "Generator rỗng luôn trả về `None` khiến `if gen:` gây `TypeError`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Generator không định nghĩa `__len__` hay `__bool__`, nên Python mặc định xem mọi instance generator đều Truthy (`True`) dù rỗng.",
+            },
+            {
+                  id: "q-1-2-3-c",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-2-3"],
+                  assesses: ["u-1-2-3"],
+                  prompt: "Dựa vào quy tắc LEGB và Closure, đoạn code dưới đây in ra kết quả nào?",
+                  codeSnippet: "def make_mul(k):\n    def mul(x):\n        return x * k\n    return mul\ntimes3 = make_mul(3)\nprint(times3(5))",
+                  options: ["`NameError`", "`15`", "`8`", "`None`"],
+                  correctIndex: 1,
+                  explanation:
+                        "Hàm con `mul` đóng gói biến `k = 3` từ phạm vi Enclosing của `make_mul` ngay cả sau khi `make_mul(3)` đã trả về, nên `times3(5)` tính `5 * 3 = 15`.",
+            },
+            {
+                  id: "q-1-4-2b-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-4-2", "u-1-4-2b"],
+                  assesses: ["u-1-4-2b"],
+                  prompt: "Điều gì xảy ra nếu `class Child(Base):` kế thừa lớp `abc.ABC` nhưng quên cài lại một phương thức gắn `@abstractmethod`?",
+                  options: [
+                        "Lớp `Child` tự bỏ qua phương thức đó và khởi tạo bình thường",
+                        "Python phát sinh `SyntaxError` ngay khi chạy file",
+                        "Khởi tạo `Child()` sẽ báo `TypeError` vì vẫn còn phương thức trừu tượng chưa cài",
+                        "Python tự sinh ra thân hàm trả về `None` cho lớp con",
                   ],
                   correctIndex: 2,
                   explanation:
-                        "Trong Python chuẩn (CPython), `threading`/`ThreadPoolExecutor` và `asyncio` vẫn chạy trên 1 tiến trình bị khóa bởi GIL; `ProcessPoolExecutor` tạo nhiều tiến trình riêng biệt tận dụng đa nhân CPU.",
+                        "Một lớp con kế thừa `ABC` chỉ có thể khởi tạo thành công sau khi đã ghi đè đầy đủ toàn bộ `@abstractmethod` của lớp cha.",
+            },
+            {
+                  id: "q-1-4-3b-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-4-3b"],
+                  assesses: ["u-1-4-3b"],
+                  prompt: "Cho lớp `Box` có cả `__str__` và `__repr__`. Kết quả in ra của `print(b, [b])` là gì?",
+                  codeSnippet: 'class Box:\n    def __str__(self): return "Hộp"\n    def __repr__(self): return "Box()"\nb = Box()\nprint(b, [b])',
+                  options: [
+                        "`Box() [Box()]`",
+                        "`Hộp [Hộp]`",
+                        "`Box() [Hộp]`",
+                        "`Hộp [Box()]`",
+                  ],
+                  correctIndex: 3,
+                  explanation:
+                        "`print(b)` gọi `str(b)` (`__str__` → `Hộp`), còn khi đối tượng nằm trong `list` (`[b]`) thì Python luôn dùng `__repr__` (`[Box()]`).",
+            },
+            {
+                  id: "q-1-4-3e-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "confusable",
+                  prerequisites: ["u-1-2-1", "u-1-4-3e"],
+                  assesses: ["u-1-4-3e"],
+                  prompt: "Để một container `MySeq` cho phép duyệt vòng `for x in seq:` **nhiều lượt độc lập** mà không bị cạn sau lượt đầu, `__iter__(self)` phải làm gì?",
+                  options: [
+                        "Trả về một đối tượng Iterator mới tách biệt cho mỗi lần gọi `__iter__`",
+                        "Luôn viết `return self` và lưu con trỏ ngay trên `MySeq`",
+                        "Trả về `None` để vòng `for` tự tạo lại biến đếm",
+                        "Gọi `yield` cùng với `self.cur = 0` trong `__next__`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Nếu `__iter__` trả `self`, trạng thái duyệt gắn chết vào container nên duyệt hết lượt 1 là cạn; trả về Iterator mới giữ từng lượt duyệt độc lập.",
+            },
+            {
+                  id: "q-1-3-1g-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-3-1", "u-1-3-1g"],
+                  assesses: ["u-1-3-1g"],
+                  prompt: "Tại sao đặt tên một script trong dự án là `random.py` hoặc `logging.py` lại dễ gây lỗi `AttributeError` khi chạy `import random`?",
+                  options: [
+                        "Vì tên file chuẩn của Python không được dài quá 6 ký tự",
+                        "Vì thư mục chứa script đứng đầu `sys.path`, khiến Python nạp nhầm file cục bộ thay vì thư viện chuẩn",
+                        "Vì module có tên trùng thư viện chuẩn bắt buộc phải đặt trong `requirements.txt`",
+                        "Vì Python luôn bỏ qua mọi thư viện trong môi trường ảo `venv`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`sys.path` ưu tiên thư mục chứa script hiện tại trước thư viện chuẩn (module shadowing), làm `import` nạp nhầm file cục bộ.",
+            },
+            {
+                  id: "q-1-3-1h-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-1h"],
+                  assesses: ["u-1-3-1h"],
+                  prompt: "Khi thêm phần tử thứ 4 vào `deque` giới hạn `maxlen=3`, kết quả in ra là gì?",
+                  codeSnippet: "from collections import deque\nq = deque([10, 20, 30], maxlen=3)\nq.append(40)\nprint(list(q))",
+                  options: ["`[10, 20, 30]`", "`[10, 20, 40]`", "`[20, 30, 40]`", "`IndexError`"],
+                  correctIndex: 2,
+                  explanation:
+                        "`deque(..., maxlen=3)` giữ tối đa 3 phần tử gần nhất: khi `.append(40)` vào cuối, phần tử cũ nhất `10` ở đầu tự động bị đẩy ra.",
+            },
+            {
+                  id: "q-1-3-1e-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "confusable",
+                  prerequisites: ["u-1-3-1e"],
+                  assesses: ["u-1-3-1e"],
+                  prompt: "Vì sao chuẩn đo thời gian chạy code (benchmark) khuyến cáo dùng `time.perf_counter()` thay vì `time.time()`?",
+                  options: [
+                        "`time.perf_counter()` tự động dừng chương trình nếu chạy quá 1 giây",
+                        "`time.time()` chỉ trả về số nguyên giây nên không đo được mili-giây",
+                        "`time.perf_counter()` tự động đổi đơn vị từ giây sang phút",
+                        "`time.perf_counter()` là đồng hồ đơn điệu độ phân giải cao, không bị nhảy ngược khi hệ thống đồng bộ giờ",
+                  ],
+                  correctIndex: 3,
+                  explanation:
+                        "`time.time()` phụ thuộc giờ hệ thống (có thể bị chỉnh đồng bộ NTP làm nhảy thời gian), còn `perf_counter()` đơn điệu và chính xác cao.",
+            },
+            {
+                  id: "q-1-3-1f-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-1f"],
+                  assesses: ["u-1-3-1f"],
+                  prompt: "Đoạn lệnh `warnings.filterwarnings(\"ignore\")` ở đầu notebook thực chất làm gì?",
+                  options: [
+                        "Ẩn các thông báo `Warning` (không làm gián đoạn chạy) chứ không tắt các `Exception` lỗi thật",
+                        "Chặn toàn bộ `ValueError` và `KeyError` giúp notebook không bao giờ dừng vì lỗi",
+                        "Biến mọi `print()` trong notebook thành log ghi xuống tệp",
+                        "Tự động nâng cấp mọi thư viện cũ lên phiên bản mới nhất",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`warnings.filterwarnings(\"ignore\")` chỉ lọc hiển thị cảnh báo; các ngoại lệ thực sự (`Exception`) vẫn văng lỗi bình thường.",
+            },
+            {
+                  id: "q-1-3-1d-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-1-3-1d"],
+                  assesses: ["u-1-3-1d"],
+                  prompt: "Vì sao gọi ngay `re.search(r\"\\d+\", text).group()` rất dễ gây lỗi `AttributeError` trên dữ liệu thật?",
+                  options: [
+                        "Vì `re.search` trả về `list` nên không có phương thức `.group()`",
+                        "Vì nếu chuỗi không có chữ số nào, `re.search` trả về `None` và `None.group()` báo lỗi",
+                        "Vì `re.search` đòi hỏi chuỗi mẫu phải viết bằng f-string thay vì raw string `r\"...\"`",
+                        "Vì `.group()` chỉ hoạt động sau khi đã chạy `re.sub` trước đó",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Khi không tìm thấy kết quả khớp, `re.search(...)` trả về `None`, nên luôn phải kiểm tra `if m is not None:` trước khi đọc `m.group()`.",
+            },
+            {
+                  id: "q-1-3-3b-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-3-3b"],
+                  assesses: ["u-1-3-3b"],
+                  prompt: "Cho hàm có Type Hint `def add_one(x: int) -> int: return x + 1`. Điều gì xảy ra lúc chạy khi gọi `add_one(2.5)` trong Python?",
+                  options: [
+                        "Python chặn lại và ném `TypeError` vì `2.5` là `float`, không phải `int`",
+                        "Python tự động ép `2.5` thành `2` theo Type Hint rồi trả `3`",
+                        "Python vẫn chạy bình thường và in ra `3.5` vì Type Hint không kiểm tra kiểu lúc chạy",
+                        "Python báo `SyntaxError` do thiếu `Optional[float]`",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "Type Hints chỉ là siêu dữ liệu cho người đọc và công cụ kiểm tra tĩnh; ở runtime Python vẫn thực thi `2.5 + 1` thành `3.5`.",
+            },
+            {
+                  id: "q-1-3-1i-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "confusable",
+                  prerequisites: ["u-1-3-1i"],
+                  assesses: ["u-1-3-1i"],
+                  prompt: "Khi gọi `subprocess.run([\"git\", \"status\"], capture_output=True, text=True, check=True)`, hai tham số `text=True` và `check=True` có tác dụng gì?",
+                  options: [
+                        "Gộp thư mục hiện tại vào file zip và chạy lệnh bên trong shell ẩn",
+                        "Chạy lệnh ở chế độ nền và tự động bỏ qua mã thoát lỗi của hệ điều hành",
+                        "Chỉ cho phép chạy các lệnh văn bản trên Windows, không chạy được trên Linux",
+                        "Giải mã output về chuỗi `str` (thay vì `bytes`) và ném `CalledProcessError` nếu lệnh thất bại",
+                  ],
+                  correctIndex: 3,
+                  explanation:
+                        "`text=True` trả `res.stdout` dạng `str` thay vì `bytes`, còn `check=True` bảo đảm phát hiện ngay khi tiến trình con trả mã thoát khác `0`.",
+            },
+            {
+                  id: "q-1-3-6b-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "confusable",
+                  prerequisites: ["u-1-3-6", "u-1-3-6b"],
+                  assesses: ["u-1-3-6b"],
+                  prompt: "Trong `pytest` (hoặc `unittest`), khi muốn kiểm tra một hàm bắt buộc phải ném `ValueError` với đầu vào âm, cách viết nào đúng?",
+                  options: [
+                        "Bọc lệnh gọi bên trong `with pytest.raises(ValueError):` (hoặc `with self.assertRaises(ValueError):`)",
+                        "Gọi thẳng `func(-1)` ở đầu hàm test rồi mới viết `assert True` bên dưới",
+                        "Dùng `try: func(-1) except Exception: pass` và bỏ qua toàn bộ kiểm tra",
+                        "Đặt `@pytest.fixture` ngay trên lệnh gọi `func(-1)`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Đặt lời gọi trong khối `with pytest.raises(ValueError):` hoặc `self.assertRaises(ValueError)` giúp trình test xác nhận đúng ngoại lệ dự kiến đã xảy ra.",
+            },
+            {
+                  id: "q-1-4-3e-read",
+                  notebookId: "general",
+                  difficulty: "advanced",
+                  topic: "python_intermediate",
+                  questionType: "trace",
+                  prerequisites: ["u-1-1-1b", "u-1-2-1", "u-1-3-1h", "u-1-3-4", "u-1-4-3e"],
+                  assesses: ["u-1-4-3e", "u-1-3-1h"],
+                  prompt: "Đọc đoạn chương trình Python Intermediate tổng hợp (không gắn notebook) bên dưới. Kết quả in ra màn hình là gì?",
+                  codeSnippet:
+                        "from collections import deque\nfrom dataclasses import dataclass\n\n@dataclass\nclass Job:\n    name: str\n    ms: int\n\nclass BatchStream:\n    def __init__(self, jobs):\n        self._q = deque(jobs, maxlen=2)\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if not self._q:\n            raise StopIteration\n        return self._q.popleft()\n\njobs = [Job(\"a\", 10), Job(\"b\", 25), Job(\"c\", 40)]\nstream = BatchStream(jobs)\ntotals = {j.name: j.ms for j in stream}\nprint(totals)",
+                  options: [
+                        "`{'a': 10, 'b': 25, 'c': 40}`",
+                        "`{'b': 25, 'c': 40}`",
+                        "`{'a': 10, 'b': 25}`",
+                        "Báo lỗi `StopIteration` chưa được xử lý",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`deque(jobs, maxlen=2)` chỉ giữ lại **2 phần tử cuối** (`Job('b', 25)` và `Job('c', 40)`); vòng `for j in stream:` tự gọi `__iter__` và `__next__` lấy từng phần tử qua `.popleft()` cho tới khi `StopIteration` dừng lặp gọn gàng.",
             },
       ],
       fillBlanks: [
@@ -2092,7 +2515,7 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                         "class MyBlock(BaseBlock):\n    def __init__(self):\n        ___BLANK___().__init__()",
                   answer: "super",
                   choices: ["super", "self", "parent", "base"],
-                  hint: "Hàm dựng sẵn trả về đối tượng ủy quyền tới lớp cha.",
+                  hint: "Hàm dựng sẵn trả về đối tượng ủy quyền tới lớp cha (hoặc lớp kế tiếp trong thứ tự MRO).",
                   explanation:
                         "`super().__init__()` bảo đảm mọi trạng thái nội bộ của lớp cha được thiết lập trước khi lớp con thêm thuộc tính.",
             },
@@ -2357,6 +2780,119 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   explanation:
                         "`@property` giúp truy xuất `model.weights` như thuộc tính và `self.__w` kích hoạt name mangling `_Model__w`.",
             },
+            {
+                  id: "fb-1-2-1d",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-2-1d"],
+                  assesses: ["u-1-2-1d"],
+                  prompt: "Ủy quyền cho generator ngoài phát toàn bộ giá trị từ generator con `sub()`:",
+                  codeTemplate: "def outer():\n    ___BLANK___ ___BLANK___ sub()",
+                  answer: "yield",
+                  blanks: [
+                        { id: "b1", answer: "yield", hint: "Từ khóa phát giá trị của generator" },
+                        { id: "b2", answer: "from", hint: "Từ khóa ủy quyền tới iterable con" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["yield", "from", "return", "in", "next"],
+                  hint: "Cặp từ khóa ủy quyền luồng phát trong generator Python.",
+                  explanation:
+                        "`yield from sub()` phát lần lượt mọi phần tử của `sub()` ra ngoài như viết `for x in sub(): yield x`.",
+            },
+            {
+                  id: "fb-1-4-3d",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-4-3d"],
+                  assesses: ["u-1-4-3d"],
+                  prompt: "Hoàn thiện cặp magic method giao thức Context Manager để lớp `Guard` dùng được với câu lệnh `with`:",
+                  codeTemplate:
+                        "class Guard:\n    def ___BLANK___(self): return self\n    def ___BLANK___(self, exc_type, exc_val, exc_tb): pass",
+                  answer: "__enter__",
+                  blanks: [
+                        { id: "b1", answer: "__enter__", hint: "Chạy lúc bước vào khối with" },
+                        { id: "b2", answer: "__exit__", hint: "Chạy lúc thoát khỏi khối with" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["__enter__", "__exit__", "__init__", "__call__", "__iter__"],
+                  hint: "Cặp dunder mở và dọn dẹp ngữ cảnh của câu lệnh `with`.",
+                  explanation:
+                        "`__enter__` chạy khi vào khối `with` (giá trị trả về gắn cho biến sau `as`), còn `__exit__` luôn chạy khi thoát khối.",
+            },
+            {
+                  id: "fb-1-4-3e",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-4-3e"],
+                  assesses: ["u-1-4-3e"],
+                  prompt: "Hoàn thiện phương thức cho đối tượng lặp `CounterSeq` và tín hiệu dừng của `CounterIter.__next__`:",
+                  codeTemplate:
+                        "class CounterSeq:\n    def ___BLANK___(self): return CounterIter(self.n)\nclass CounterIter:\n    def __next__(self):\n        if self.i >= self.n: raise ___BLANK___",
+                  answer: "__iter__",
+                  blanks: [
+                        { id: "b1", answer: "__iter__", hint: "Phương thức trả về đối tượng iterator cho vòng for" },
+                        { id: "b2", answer: "StopIteration", hint: "Ngoại lệ báo hiệu kết thúc lặp" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["__iter__", "StopIteration", "__next__", "__len__", "ValueError"],
+                  hint: "Giao thức lặp chuẩn của class Python.",
+                  explanation:
+                        "`__iter__` tạo iterator mới cho mỗi lượt duyệt, còn `__next__` ném `StopIteration` khi đã hết phần tử.",
+            },
+            {
+                  id: "fb-1-3-1d",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-1d"],
+                  assesses: ["u-1-3-1d"],
+                  prompt: "Trích xuất danh sách mọi cụm chữ số xuất hiện trong chuỗi tên tệp `name` bằng `re`:",
+                  codeTemplate: 'import re\nnums = re.___BLANK___(r"\\d+", name)',
+                  answer: "findall",
+                  choices: ["findall", "search", "sub", "split"],
+                  hint: "Hàm `re` trả về `list` chứa toàn bộ các đoạn khớp mẫu.",
+                  explanation:
+                        "`re.findall(r\"\\d+\", name)` trả về toàn bộ các chuỗi số tìm thấy dưới dạng `list[str]`.",
+            },
+            {
+                  id: "fb-1-3-3b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-3b"],
+                  assesses: ["u-1-3-3b"],
+                  prompt: "Khai báo hàm `load_cfg` trả về `dict[str, int]` hoặc `None` theo Type Hint Python 3.10+:",
+                  codeTemplate: "def load_cfg(path: str) -> dict[str, int] ___BLANK___ None:",
+                  answer: "|",
+                  choices: ["|", "or", "&", ","],
+                  hint: "Toán tử hợp (Union) nối nhiều kiểu dữ liệu hợp lệ trong Type Hint hiện đại.",
+                  explanation:
+                        "`dict[str, int] | None` biểu thị hàm có thể trả về một `dict` hoặc `None`.",
+            },
+            {
+                  id: "fb-1-3-6b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-6b"],
+                  assesses: ["u-1-3-6b"],
+                  prompt: "Xác nhận hàm `parse_pos(-1)` ném đúng ngoại lệ `ValueError` trong `unittest.TestCase`:",
+                  codeTemplate: 'with self.___BLANK___(ValueError):\n    parse_pos("-1")',
+                  answer: "assertRaises",
+                  choices: ["assertRaises", "assertEqual", "assertAlmostEqual", "subTest"],
+                  hint: "Context manager của `unittest.TestCase` kiểm tra ngoại lệ mong đợi.",
+                  explanation:
+                        "`with self.assertRaises(ValueError):` đảm bảo test chỉ đạt khi khối bên trong ném ra `ValueError`.",
+            },
       ],
       reorders: [
             {
@@ -2377,6 +2913,63 @@ export const STAGE_1_BUNDLE: StageDataBundle = {
                   hint: "Hàm ngoài nhận `fn`, gắn `@functools.wraps(fn)` ngay trên `wrapper`, rồi `return wrapper` ở cùng cấp `def wrapper`.",
                   explanation:
                         "Decorator trả về hàm `wrapper` sau khi đã bọc `@functools.wraps(fn)` để bảo toàn `__name__` và docstring.",
+            },
+            {
+                  id: "ro-1-4-2b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-4-2b"],
+                  assesses: ["u-1-4-2b"],
+                  prompt: "Sắp xếp 4 dòng sau để định nghĩa lớp trừu tượng `Runner(ABC)` với phương thức bắt buộc `run`:",
+                  correctLines: [
+                        "from abc import ABC, abstractmethod",
+                        "class Runner(ABC):",
+                        "    @abstractmethod",
+                        "    def run(self): ...",
+                  ],
+                  hint: "Import từ `abc` trước, khai báo lớp con của `ABC`, gắn decorator `@abstractmethod` ngay phía trên `def run`.",
+                  explanation:
+                        "Mọi phương thức trừu tượng cần gắn `@abstractmethod` trực tiếp phía trên phần khai báo `def` bên trong lớp kế thừa `ABC`.",
+            },
+            {
+                  id: "ro-1-1-1",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-1-1b", "u-1-2-1c"],
+                  assesses: ["u-1-1-1b", "u-1-2-1c"],
+                  prompt: "Sắp xếp 4 dòng sau để dựng Dict Comprehension chuẩn hóa điểm trên tập hợp khóa hợp lệ rồi cộng tổng lười bằng Generator Expression:",
+                  correctLines: [
+                        'raw = {"an": 8, "binh": -1, "chi": 10}',
+                        "clean = {k: v for k, v in raw.items() if v >= 0}",
+                        "bonus_stream = (v + 1 for v in clean.values())",
+                        "total_bonus = sum(bonus_stream)",
+                  ],
+                  hint: "Khai báo `raw` trước, lọc tạo `clean` bằng `{k: v for ...}`, tạo generator expression `( ... )`, rồi mới tiêu thụ bằng `sum(...)`.",
+                  explanation:
+                        "Dict Comprehension tạo dictionary sạch `{'an': 8, 'chi': 10}`, sau đó Generator Expression `(v + 1 for ...)` tính lười từng phần tử khi `sum(...)` kéo qua.",
+            },
+            {
+                  id: "ro-1-3-1h",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_intermediate",
+                  questionType: "concept",
+                  prerequisites: ["u-1-3-1h"],
+                  assesses: ["u-1-3-1h"],
+                  prompt: "Sắp xếp 4 dòng sau để tạo hàng đợi hai đầu giữ tối đa 2 nhật ký gần nhất và tính hạn ngày kế tiếp bằng `timedelta`:",
+                  correctLines: [
+                        "from collections import deque",
+                        "from datetime import date, timedelta",
+                        "recent = deque([10, 20, 30], maxlen=2)",
+                        "tomorrow = date(2026, 5, 1) + timedelta(days=1)",
+                  ],
+                  hint: "Import từ `collections` và `datetime` trước khi gọi `deque(..., maxlen=2)` và `timedelta(days=1)`.",
+                  explanation:
+                        "`deque([10, 20, 30], maxlen=2)` tự đẩy `10` ra để giữ `[20, 30]`, còn `date(2026, 5, 1) + timedelta(days=1)` cộng thêm 1 ngày chuẩn lịch.",
             },
       ],
 };

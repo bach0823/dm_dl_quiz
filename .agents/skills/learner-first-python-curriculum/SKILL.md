@@ -104,15 +104,25 @@ Chi tiết rubric kiểm định xem [first-time-learner-audit.md](./references/
 
 ### A. Thứ tự audit thực tế (không biến thành mẫu 7–8 mục cứng cho mọi thẻ)
 
-1. **Đọc trực tiếp source of truth:** Kiểm tra `git status` trước khi sửa; đọc `src/data/curriculum/stages/stage0.ts`–`stage8.ts`, `index.ts` và các component thực sự render (`FlashcardView.tsx`, `LessonPlayer.tsx`, `RoadmapView.tsx`, `index.html`, `manifest.webmanifest`) thay vì dựa vào handoff hay tóm tắt cũ.
-2. **Audit thủ công theo góc nhìn người mới học:** Đọc liên tiếp mọi thẻ trong phạm vi, bắt thuật ngữ/cú pháp/API chưa dạy xuất hiện trong ví dụ hoặc lời giải thích, mâu thuẫn giữa `dataMechanism` và `exampleFromNotebook`, và câu hỏi hỏi trước khi dạy. Chỉ sửa/tách khi có lý do sư phạm rõ ràng.
-3. **Kiểm chứng thực thi Python & môi trường:**
+1. **Đọc trực tiếp source of truth:** Kiểm tra `git status` trước khi sửa; đọc `src/data/curriculum/stages/stage0.ts`–`stage8.ts`, `index.ts`, `walkthroughs.ts`, `walkthroughMapper.ts`, `annotatedNotebooks.json` và các component thực sự render (`FlashcardView.tsx`, `LessonPlayer.tsx`, `RoadmapView.tsx`, `index.html`, `manifest.webmanifest`) thay vì dựa vào handoff hay tóm tắt cũ.
+2. **Phân tách `Core` vs `Extension` và `assesses` vs `prerequisites`:**
+   - Gắn nhãn rõ các thẻ/bài `[Mở rộng]` là `Extension` trong ma trận bao phủ (`docs/curriculum_coverage_matrix.md`) để tách bạch với kiến thức `Core` bắt buộc.
+   - Không suy diễn câu hỏi chỉ ghi `prerequisites` là đang trực tiếp kiểm tra mọi thẻ trong mảng đó: tách trường **`assesses`** (`src/data/curriculum/types.ts`) để ghi chính xác thẻ/kiến thức bài tập trực tiếp kiểm tra, khác với `prerequisites` (kiến thức nền cần biết trước).
+3. **Kiểm toán độc lập & Ma trận bao phủ 3 tầng (chống tự tham chiếu vòng):**
+   - Không dùng chính `docs/curriculum_coverage_matrix.md` làm bằng chứng duy nhất rằng chương trình đã đủ rộng và sâu. Khi kiểm toán, luôn đối chiếu độc lập 3 chiều: **(1) tài liệu chính thức từng thư viện**, **(2) tác vụ thực tế của lĩnh vực**, và **(3) nội dung + bài tập thực thi được trong mã nguồn**.
+   - Trong `scripts/audit_learner_first.mjs`, kiểm tra độc lập 3 tầng cho từng dòng ma trận:
+     - *Tầng lý thuyết (`meaning`):* bắt buộc token phải được giải thích trực tiếp trong `.meaning` (không chấp nhận chỉ nhắc ở `term`, `why` hay `beginnerGotcha`).
+     - *Tầng thực hành mẫu (`example`):* bắt buộc token code phải xuất hiện trong `.exampleFromNotebook` chạy được.
+     - *Tầng bài tập (`exercise`):* bắt buộc bài tập liên kết phải đánh giá trực tiếp thẻ của nhóm (`assesses ?? prerequisites`), và báo cáo minh bạch mọi token thực hành chưa có bài tập kiểm tra trực tiếp.
+   - Đối chiếu [annotatedNotebooks.json](../../src/data/annotatedNotebooks.json) với [walkthroughs.ts](../../src/data/curriculum/walkthroughs.ts) để `cellIndex` và từng dòng code trích dẫn khớp đúng cell thực tế.
+4. **Audit thủ công theo góc nhìn người mới học:** Đọc liên tiếp mọi thẻ trong phạm vi, bắt thuật ngữ/cú pháp/API chưa dạy xuất hiện trong ví dụ hoặc lời giải thích, mâu thuẫn giữa `dataMechanism`/`beginnerGotcha` và `exampleFromNotebook` (vd ví dụ chọn lọc đặc trưng lại chạy trên toàn tập chưa chia trong khi `beginnerGotcha` cảnh báo cấm rò rỉ), và câu hỏi hỏi trước khi dạy. Chỉ sửa/tách khi có lý do sư phạm rõ ràng.
+5. **Kiểm chứng thực thi Python & môi trường:**
    - Chạy toàn bộ `exampleFromNotebook` trong một tiến trình Python duy nhất (dùng backend `Agg` cho Matplotlib và thư mục tạm có `ignore_cleanup_errors=True` nếu có `memmap` trên Windows) để so khớp `stdout`, `stderr`, kiểu dữ liệu và ngoại lệ với `exampleOutput`.
    - Ghi rõ phiên bản thư viện/hệ điều hành/thiết bị khi hành vi phụ thuộc môi trường (vd: dấu ngăn cách `os.path.join` Windows vs Linux/macOS, `Pandas 3.x` `str`/`datetime64[us]` vs `2.x` `object`/`datetime64[ns]`, `NumPy 2.x` `np.float64(...)` và `eig(...).eigenvalues`, `logging` ghi ra `stderr`, `torch.amp.autocast("cuda")` trên GPU thực, `torch.load` `weights_only=True` từ PyTorch 2.6+).
    - Kiểm tra cả các ví dụ dùng hàm ngẫu nhiên (`random_state` / `seed`) và thời gian chạy (`time.time()`) để không gắn cứng output bất định như thể là hằng số đảm bảo.
-4. **Sửa an toàn, giữ nguyên định danh tiến độ:** Giữ nguyên ID thẻ/câu hỏi, `prerequisites`, schema lưu trữ và mastery identity trừ khi bắt buộc (nếu cần đổi phải báo rủi ro trước). Sửa tối thiểu đúng dòng lỗi để tránh format churn.
-5. **Kiểm tra quiz có trọng điểm:** Ưu tiên sửa câu hỏi mâu thuẫn trực tiếp với bài, hỏi trước khi dạy (vd `fb-1-2-1` dùng `yield` trên prerequisite `u-1-2-1`), đáp án/giải thích sai, hoặc lệch schema (`___BLANK___`, `blanks`, `correctLines`).
-6. **Kiểm định kỹ thuật & báo cáo minh bạch:**
+6. **Sửa an toàn, giữ nguyên định danh tiến độ:** Giữ nguyên ID thẻ/câu hỏi, `prerequisites`, schema lưu trữ và mastery identity trừ khi bắt buộc (nếu cần đổi phải báo rủi ro trước). Sửa tối thiểu đúng dòng lỗi để tránh format churn.
+7. **Kiểm tra quiz có trọng điểm:** Ưu tiên sửa câu hỏi mâu thuẫn trực tiếp với bài, hỏi trước khi dạy (vd `fb-1-2-1` dùng `yield` trên prerequisite `u-1-2-1`), đáp án/giải thích sai, hoặc lệch schema (`___BLANK___`, `blanks`, `correctLines`).
+8. **Kiểm định kỹ thuật & báo cáo minh bạch:**
    - **Concept Dependency Graph** ([concept-dependency-graph.md](./references/concept-dependency-graph.md)): Không hỏi trước khi dạy trên mọi dạng bài (`MCQ`, `Fill-in-the-blank`, `Reorder`, `Parameterized`, `Walkthrough`, `Module Quiz`, `Spiral Review`) và cả 3 chế độ roadmap (`all`, `income_prediction`, `urbansound8k`).
    - **Trạng thái nắm vững (`storage.ts`):** Phân biệt `unseen`, `viewed`, `understood`, `needs_review`, `mastered`. Không gắn `mastered` chỉ từ 1 câu trả lời đúng hay thao tác chuyển thẻ.
    - Chạy `node scripts/audit_learner_first.mjs --strict`, `npx tsc --noEmit`, `npm run build`, `git diff --check`, và kiểm thử trình duyệt (Playwright nếu có).

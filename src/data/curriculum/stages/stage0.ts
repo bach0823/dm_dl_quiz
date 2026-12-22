@@ -94,7 +94,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   signature:
                         "steps = 10 | steps = 20 | SAMPLE_RATE = 22050",
                   meaning:
-                        "Khi viết chương trình, ta cần lưu giữ dữ liệu (tuổi, tên, điểm số) để dùng lại ở nhiều dòng sau.\n• **Biến (variable) & phép gán `=`:** Trong Python, `steps = 10` **không phải** phép so sánh bằng trong toán học, mà là lệnh **gán**: tạo giá trị `10` trong bộ nhớ RAM rồi dán nhãn tên `steps` trỏ tới giá trị đó. Nếu gán lại `steps = 20`, nhãn `steps` chỉ dời sang trỏ tới `20`.\n• **Quy tắc đặt tên biến:** Chỉ dùng chữ cái, chữ số và dấu gạch dưới `_` (không bắt đầu bằng số, không chứa dấu cách); phân biệt chữ hoa/thường (`age` khác `Age`).\n• **Hằng số (constant):** Là giá trị cấu hình cố định không muốn đổi trong lúc chạy; theo quy ước, lập trình viên viết hoa toàn bộ tên như `SAMPLE_RATE = 22050` (`UPPER_SNAKE_CASE`).",
+                        "Khi viết chương trình, ta cần lưu giữ dữ liệu (tuổi, tên, điểm số) để dùng lại ở nhiều dòng sau.\n• **Biến (variable) & phép gán `=`:** Trong Python, `steps = 10` **không phải** phép so sánh bằng trong toán học, mà là lệnh **gán**: tạo giá trị `10` trong bộ nhớ RAM rồi dán nhãn tên `steps` trỏ tới giá trị đó. Nếu gán lại `steps = 20`, nhãn `steps` chỉ dời sang trỏ tới `20`.\n• **Quy tắc đặt tên biến:** Chỉ dùng chữ cái, chữ số và dấu gạch dưới `_` (không bắt đầu bằng số, không chứa dấu cách), phân biệt chữ hoa/thường (`age` khác `Age`), và **không trùng từ khóa dự trữ của Python** (`if`, `for`, `class`, `None`, `True`... nếu đặt làm tên biến sẽ báo `SyntaxError`).\n• **Hằng số (constant):** Là giá trị cấu hình cố định không muốn đổi trong lúc chạy; theo quy ước, lập trình viên viết hoa toàn bộ tên như `SAMPLE_RATE = 22050` (`UPPER_SNAKE_CASE`).",
                   why: "Hiểu đúng biến là nhãn dán trỏ tới giá trị trong RAM (nền tảng để hiểu tham chiếu ở bài `0.3.6`) và biết cách đặt tên biến/hằng số sạch sẽ.",
                   dataMechanism:
                         "1. `SAMPLE_RATE = 22050` → tạo `22050` trong RAM và đặt tên viết hoa theo quy ước hằng số.\n2. `steps = 10` → tạo `10` và dán nhãn `steps` vào.\n3. `steps = 20` → tạo `20` mới và dời nhãn `steps` sang `20`.\n4. `print(SAMPLE_RATE, steps)` in ra `22050 20`.",
@@ -118,10 +118,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   signature:
                         'age = 25 | rate = 0.5 | label = "cat" | ok = True | cache = None',
                   meaning:
-                        "Mỗi giá trị mà biến trỏ tới trong Python đều thuộc một **kiểu dữ liệu (data type)** xác định nó là số, chữ hay đúng/sai. Có 5 kiểu nền tảng:\n• `int` (số nguyên): `25`, `-3`, `0`.\n• `float` (số thực có dấu chấm thập phân): `3.14`, `0.5`, `0.0`.\n• `str` (chuỗi ký tự nằm trong nháy kép `\"...\"` hoặc nháy đơn `'...'`): `\"25\"`, `\"cat\"`, `\"\"` (chuỗi rỗng).\n• `bool` (đúng/sai): chỉ có đúng 2 giá trị `True` hoặc `False` (bắt buộc viết hoa chữ cái đầu).\n• `None` (giá trị rỗng duy nhất): biểu thị \"chưa có dữ liệu / trống\".",
-                  why: "Phân biệt chính xác 5 kiểu giá trị gốc giúp tránh lỗi cộng nhầm chuỗi chữ với con số hay viết sai trạng thái.",
+                        "Mỗi giá trị mà biến trỏ tới trong Python đều thuộc một **kiểu dữ liệu (data type)** xác định nó là số, chữ hay đúng/sai. Có 5 giá trị/kiểu nền tảng thường gặp:\n• `int` (số nguyên): `25`, `-3`, `0`.\n• `float` (số thực có dấu chấm thập phân): `3.14`, `0.5`, `0.0`.\n• `str` (chuỗi ký tự nằm trong nháy kép `\"...\"` hoặc nháy đơn `'...'`): `\"25\"`, `\"cat\"`, `\"\"` (chuỗi rỗng).\n• `bool` (đúng/sai): chỉ có đúng 2 giá trị `True` hoặc `False` (bắt buộc viết hoa chữ cái đầu).\n• `None` (giá trị duy nhất của kiểu **`NoneType`**): biểu thị \"chưa có dữ liệu / trống\" (`type(None)` trả về `<class 'NoneType'>`).",
+                  why: "Phân biệt chính xác 5 nhóm giá trị gốc (`int`, `float`, `str`, `bool`, `None`/`NoneType`) giúp tránh lỗi cộng nhầm chuỗi chữ với con số hay viết sai trạng thái.",
                   dataMechanism:
-                        '1. `age = 25` (`int`), `rate = 0.5` (`float`), `label = "cat"` (`str`).\n2. `is_ready = True` (`bool`), `cache = None` (`None`).\n3. `print(...)` in lần lượt giá trị của cả 5 biến.',
+                        '1. `age = 25` (`int`), `rate = 0.5` (`float`), `label = "cat"` (`str`).\n2. `is_ready = True` (`bool`), `cache = None` (kiểu `NoneType`).\n3. `print(...)` in lần lượt giá trị của cả 5 biến.',
                   exampleFromNotebook:
                         'age = 25\nrate = 0.5\nlabel = "cat"\nis_ready = True\ncache = None\nprint(age, rate, label, is_ready, cache)',
                   exampleOutput: "25 0.5 cat True None",
@@ -222,6 +222,29 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Rất nhiều người mới nghĩ `round(2.5)` luôn lên thành `3`, nhưng thực tế `round(2.5)` ra `2` (vì `2` là số chẵn gần nhất) còn `round(3.5)` ra `4`. Ngoài ra gọi `min(1, \"a\")` sẽ gây `TypeError` vì không thể so sánh số với chuỗi.",
                   realWorldLink:
                         "Mở khóa `round(..., 2)` / `round(..., 4)` làm tròn bảng kết quả (`income` C10, C37) và `min(...)`/`max(...)` chuẩn hóa biên.",
+            },
+            {
+                  id: "u-0-1-2c",
+                  unitCode: "0.1.2c",
+                  stageOrder: 0,
+                  lessonGroup: "0.1",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Nhập mô-đun (import math), Sai số Số thực & math.isclose",
+                  signature:
+                        "import math | math.isclose(0.1 + 0.2, 0.3) | math.sqrt(16) | math.floor(3.9) | math.ceil(3.1)",
+                  meaning: "Không phải công cụ nào cũng có sẵn ở phạm vi toàn cục như `len()` hay `round()` — Python tổ chức nhiều công cụ vào từng **mô-đun (module)** đi kèm trong thư viện chuẩn (như `math` cho toán học).\n• **Nạp mô-đun (`import`):** Viết `import math` ở đầu file rồi gọi `math.ten_ham(...)` (hoặc `from math import isclose` để gọi thẳng `isclose(...)`).\n• **Sai số số thực nhị phân:** Máy tính lưu số thực theo hệ nhị phân (cơ số 2) nên các số như `0.1` và `0.2` chỉ được lưu xấp xỉ: `0.1 + 0.2` thực chất bằng `0.30000000000000004`, vì thế viết `0.1 + 0.2 == 0.3` cho **`False`**!\n• **`math.isclose(a, b)`:** Kiểm tra hai số thực có gần bằng nhau trong một sai số rất nhỏ hay không (chuẩn hơn hẳn phép `==`). Ngoài ra `math` có `math.sqrt(x)` (căn bậc hai, trả `float`), `math.floor(x)` (làm tròn xuống số nguyên `<= x`), `math.ceil(x)` (làm tròn lên `>= x`).",
+                  why: "Dùng được các hàm trong thư viện chuẩn Python qua `import` và tránh lỗi so sánh số thực `==` trượt oan do biểu diễn nhị phân.",
+                  dataMechanism:
+                        "1. `raw_sum = 0.1 + 0.2` mang giá trị `0.30000000000000004` nên `raw_sum == 0.3` trả `False`, còn `math.isclose(raw_sum, 0.3)` trả `True`.\n2. `math.floor(3.9)` hạ xuống `3`, `math.ceil(3.1)` nâng lên `4`, `math.sqrt(16)` tính căn bậc hai thành `4.0`.",
+                  exampleFromNotebook:
+                        "import math\nraw_sum = 0.1 + 0.2\nprint(raw_sum == 0.3, math.isclose(raw_sum, 0.3), math.floor(3.9), math.ceil(3.1), math.sqrt(16))",
+                  exampleOutput: "False True 3 4 4.0",
+                  beginnerGotcha:
+                        "Đừng so sánh hai kết quả tính `float` bằng `==` trong kiểm tra logic hoặc test: `0.1 + 0.2 == 0.3` là `False` trên mọi ngôn ngữ dùng chuẩn IEEE-754!",
+                  realWorldLink:
+                        "Nền tảng sử dụng `import` ở toàn bộ giáo trình và là lý do cần `math.isclose` / `np.allclose` / `pytest.approx`.",
             },
             {
                   id: "u-0-1-3",
@@ -332,6 +355,52 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'Gọi `raw.strip()` mà quên gán lại (`clean = raw.strip()`) sẽ làm kết quả sạch biến mất vì `raw` gốc không hề thay đổi! Ngoài ra `"-1".isdigit()` và `"3.5".isdigit()` đều là `False`, còn `"²".isdigit()` lại là `True` dù `int("²")` gây `ValueError`; muốn chắc chắn chỉ gồm chữ số ASCII (`0`–`9`), kiểm tra thêm `s.isascii()`.',
                   realWorldLink:
                         "Mở khóa `row[4].isdigit()` (`income` C8) và làm sạch chuỗi nhãn trong bước tiền xử lý.",
+            },
+            {
+                  id: "u-0-1-4d",
+                  unitCode: "0.1.4d",
+                  stageOrder: 0,
+                  lessonGroup: "0.1b",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: 'Ghép (+), Lặp (*), Ký tự thoát (\\n, r"...") & Tìm con trong Chuỗi (in)',
+                  signature:
+                        'a + b | s * 3 | "\\n" | r"C:\\new\\data" | "sub" in s | s[::-1]',
+                  meaning: "Ngoài cắt lát cơ bản `s[a:b]`, khi làm việc với văn bản và đường dẫn ta thường xuyên dùng:\n• **Ghép (`+`) & Lặp (`*`) chuỗi:** `\"AI\" + \"-Lab\"` nối hai chuỗi thành `\"AI-Lab\"`; `\"=\" * 4` lặp thành `\"====\"` (khác hoàn toàn phép cộng/nhân số học).\n• **Ký tự thoát (escape) & Raw string `r\"...\"`:** Dấu `\\` mang nghĩa đặc biệt trong chuỗi: `\"\\n\"` là xuống dòng, `\"\\t\"` là tab, `\"\\\\\"` là một dấu gạch chéo ngược thật. Để Python giữ nguyên mọi dấu `\\` (rất hữu ích cho đường dẫn Windows hay mẫu tìm kiếm), đặt chữ **`r`** trước dấu nháy: `r\"C:\\new\\data\"`.\n• **Kiểm tra chuỗi con (`in` / `not in`):** `\"Lab\" in msg` kiểm tra nhanh chuỗi con có xuất hiện trong `msg` không (`True`/`False`).\n• **Bước nhảy & đảo chuỗi (`s[start:stop:step]`):** Truyền tham số thứ 3 `step` để lấy cách quãng hoặc `s[::-1]` để đảo ngược chuỗi.",
+                  why: "Tránh lỗi biến `\\n` trong đường dẫn Windows thành ký tự xuống dòng và biết cách ghép, kiểm tra nội dung chuỗi gọn nhẹ.",
+                  dataMechanism:
+                        '1. `"AI" + "-" + "Lab"` → `"AI-Lab"`; `"=" * 4` → `"===="`.\n2. `"Lab" in msg` kiểm tra chuỗi con → `True`; `"AB"[::-1]` đi bước `-1` từ cuối về đầu → `"BA"`.\n3. `r"C:\\new\\data"` giữ nguyên hai dấu `\\` thay vì hiểu `\\n` là xuống dòng.',
+                  exampleFromNotebook:
+                        'msg = "AI" + "-" + "Lab"\nline = "=" * 4\nraw_win = r"C:\\new\\data"\nprint(msg, line, "Lab" in msg, "AB"[::-1], raw_win)',
+                  exampleOutput: "AI-Lab ==== True BA C:\\new\\data",
+                  beginnerGotcha:
+                        'Viết chuỗi Windows thường `"C:\\new\\data"` mà thiếu `r` ở đầu sẽ biến `\\n` thành xuống dòng giữa đường dẫn! Ngoài ra không dùng `+` ghép chuỗi với số (`"age=" + 20` gây `TypeError`, hãy dùng f-string).',
+                  realWorldLink:
+                        "Giải thích ký tự `\\n` khi ghi file (`0.4c`) và tiền tố `r\"...\"` trong biểu thức chính quy (`1.4`).",
+            },
+            {
+                  id: "u-0-1-4e",
+                  unitCode: "0.1.4e",
+                  stageOrder: 0,
+                  lessonGroup: "0.1b",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Biến đổi & Tìm kiếm Chuỗi (.lower, .upper, .replace, .startswith, .find, .count)",
+                  signature:
+                        's.lower() | s.replace("_", "-") | s.startswith("cat") | s.find("x") | s.count("a")',
+                  meaning: "Để chuẩn hóa chữ viết hoa/thường và tìm kiếm trong chuỗi `str` (nhớ lại chuỗi là **bất biến**, nên mọi phương thức biến đổi đều trả về **chuỗi mới**):\n• **`.lower()` / `.upper()`:** chuyển toàn bộ chữ về chữ thường / chữ HOA (rất cần trước khi so sánh để `\"Dog\"` khớp `\"dog\"`).\n• **`.replace(old, new)`:** thay toàn bộ chuỗi con `old` bằng `new` và trả về chuỗi mới.\n• **`.startswith(prefix)` / `.endswith(suffix)`:** trả về `True`/`False` kiểm tra chuỗi có bắt đầu/kết thúc bằng mẫu chỉ định không (vd kiểm tra đuôi `.wav`, `.csv`).\n• **`.find(sub)` / `.count(sub)`:** `.find` trả về chỉ mục xuất hiện đầu tiên (trả **`-1`** nếu không thấy, an toàn hơn `.index()` vốn báo `ValueError`); `.count` đếm số lần chuỗi con xuất hiện không chồng lấn.",
+                  why: "Chuẩn hóa tên file, lọc đúng phần mở rộng `.wav`/`.csv` và đếm/thay thế ký tự bẩn mà không cần công cụ phức tạp.",
+                  dataMechanism:
+                        'Trên `s = "  Cat_Audio_01.WAV  "`: `.strip().lower()` ra `"cat_audio_01.wav"`; `.startswith("cat")` và `.endswith(".wav")` đều `True`; `.replace("_", "-")` ra `"cat-audio-01.wav"`; `.find("audio")` là `4`; `.count("a")` đếm được `3` chữ `"a"` (ở `"cat"`, `"audio"`, `"wav"`).',
+                  exampleFromNotebook:
+                        's = "  Cat_Audio_01.WAV  "\nclean = s.strip().lower()\nprint(clean.startswith("cat"), clean.endswith(".wav"), clean.replace("_", "-"), clean.find("audio"), clean.count("a"))',
+                  exampleOutput: "True True cat-audio-01.wav 4 3",
+                  beginnerGotcha:
+                        "Gọi `clean.replace(\"_\", \"-\")` mà quên gán lại sẽ không giữ thay đổi vì chuỗi gốc bất biến. Cũng lưu ý `.find(\"z\")` trả về `-1` chứ không phải `False` — nếu viết `if s.find(\"z\"):`, Python coi `-1` là Truthy (`True`)!",
+                  realWorldLink:
+                        "Áp dụng trực tiếp khi lọc tên tệp `.wav`/`.csv` và là nền cho nhóm phương thức `.str.*` của Pandas ở GĐ 4.",
             },
             {
                   id: "u-0-1-4b",
@@ -538,6 +607,29 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Mở khóa `all_preds.extend(...)` (`us` C25) và gom nhãn dự đoán qua các batch.",
             },
             {
+                  id: "u-0-3-1f",
+                  unitCode: "0.3.1f",
+                  stageOrder: 0,
+                  lessonGroup: "0.3",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Xóa, Chèn trong List (.pop, .remove, .insert, del) & List 2D (grid[r][c])",
+                  signature:
+                        "xs.pop(i) | xs.remove(val) | xs.insert(i, x) | del xs[i] | grid[r][c]",
+                  meaning: "Ngoài thêm phần tử vào cuối với `.append`/`.extend`, ta thường cần chèn hoặc xóa ở vị trí bất kỳ và thao tác bảng lồng nhau:\n• **`xs.pop(i)`:** xóa phần tử tại chỉ mục `i` (bỏ `i` sẽ xóa phần tử cuối) và **trả về giá trị vừa lấy ra**.\n• **`xs.remove(val)`:** tìm và xóa **lần xuất hiện đầu tiên** mang giá trị `val` (trả `None`; báo `ValueError` nếu không có `val`).\n• **`xs.insert(i, x)`:** chèn `x` vào vị trí `i`, đẩy phần còn lại sang phải.\n• **`del xs[i]`** & **`x in xs`:** `del` xóa theo chỉ mục (không trả về giá trị); `in` kiểm tra phần tử có nằm trong `list` không (`True`/`False`).\n• **List 2D (`grid[r][c]`):** một `list` có thể chứa các `list` con làm từng hàng; `grid[r]` lấy hàng `r`, thêm `[c]` lấy ô cột `c`.",
+                  why: "Quản lý danh sách hàng chờ/cấu hình cần xóa đúng mục theo vị trí hoặc giá trị và đọc hiểu bảng dữ liệu lồng nhau.",
+                  dataMechanism:
+                        "`xs = [10, 20, 30, 20]`: `xs.pop(1)` rút `20` ở vị trí `1` trả về `popped = 20` (còn `[10, 30, 20]`); `xs.remove(20)` xóa tiếp số `20` đầu tiên còn lại (`[10, 30]`); `xs.insert(1, 99)` chèn vào giữa (`[10, 99, 30]`); `del xs[0]` bỏ `10` thành `[99, 30]`. Với `grid = [[1, 2], [3, 4]]`, `grid[1][0]` lấy hàng `1` (`[3, 4]`) rồi lấy cột `0` là `3`.",
+                  exampleFromNotebook:
+                        'xs = [10, 20, 30, 20]\npopped = xs.pop(1)\nxs.remove(20)\nxs.insert(1, 99)\ndel xs[0]\ngrid = [[1, 2], [3, 4]]\nprint(popped, xs, 99 in xs, grid[1][0])',
+                  exampleOutput: "20 [99, 30] True 3",
+                  beginnerGotcha:
+                        "Đừng xóa phần tử khỏi `list` ngay bên trong vòng `for x in xs:` đang duyệt chính `xs` đó — các phần tử phía sau bị dồn chỉ số làm vòng `for` nhảy cóc bỏ sót phần tử! Hãy duyệt bản sao `xs.copy()` hoặc dựng list mới.",
+                  realWorldLink:
+                        "Hoàn thiện bộ thao tác `list` chuẩn Python Tutorial và dùng chỉ mục hai chiều tương tự bảng `matrix[r][c]`.",
+            },
+            {
                   id: "u-0-3-1b",
                   unitCode: "0.3.1c",
                   stageOrder: 0,
@@ -720,6 +812,29 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Mở khóa `aug.get(...)` (`us` C16) và `scale_map.get(...)` (`us` C35).",
             },
             {
+                  id: "u-0-3-4d",
+                  unitCode: "0.3.4d",
+                  stageOrder: 0,
+                  lessonGroup: "0.3b",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  term: "Cập nhật, Xóa & Duyệt Giá trị Dict (.values, .pop, .update, del, dict())",
+                  signature:
+                        'dict(pairs) | d.update(other) | d.pop(k, default) | d.values() | del d[k]',
+                  meaning: "Ngoài tra cứu khóa an toàn bằng `.get`, `dict` có bộ công cụ khởi tạo, gộp và xóa cặp khóa–giá trị:\n• **`dict(...)`:** khởi tạo từ danh sách cặp `(key, val)` như `dict([(\"a\", 1), (\"b\", 2)])` hoặc `dict(enumerate(names))` (từ Python 3.7+, `dict` **giữ nguyên thứ tự chèn**).\n• **`d.update(other)`:** gộp thêm hoặc **ghi đè** các cặp khóa–giá trị từ `other` vào `d` tại chỗ.\n• **`d.pop(k, default)` & `del d[k]`:** `.pop(k)` xóa khóa `k` và **trả về giá trị** (truyền `default` để không lỗi `KeyError` khi thiếu); `del d[k]` xóa thẳng khóa `k`.\n• **`d.values()` & `len(d)`:** `.values()` trả về tất cả giá trị trong `d`; `len(d)` trả về số lượng khóa hiện có.",
+                  why: "Trộn cấu hình mặc định với cấu hình người dùng bằng `.update()`, trích xuất sạch khóa tạm bằng `.pop()` và hiểu `dict(enumerate(...))`.",
+                  dataMechanism:
+                        '`d = dict([("a", 1), ("b", 2)])` tạo `{\'a\': 1, \'b\': 2}`; `d.update({"b": 20, "c": 3})` ghi đè `"b"` thành `20` và thêm `"c": 3`; `d.pop("c")` xóa `"c"` trả `3`; `del d["a"]` xóa `"a"`, còn lại `len(d) == 1` với `list(d.values()) == [20]`.',
+                  exampleFromNotebook:
+                        'd = dict([("a", 1), ("b", 2)])\nd.update({"b": 20, "c": 3})\nval_c = d.pop("c")\ndel d["a"]\nprint(val_c, len(d), list(d.values()), d)',
+                  exampleOutput: "3 1 [20] {'b': 20}",
+                  beginnerGotcha:
+                        "Gọi `d.pop(\"missing\")` không có đối số dự phòng sẽ báo `KeyError` — hãy viết `d.pop(\"missing\", None)` giống `.get`. Lưu ý `d.update(...)` trả về `None`, không gán lại vào biến.",
+                  realWorldLink:
+                        "Mở khóa `dict(enumerate(CLASS_NAMES))` (`us` C6) và trộn cấu hình tham số hàm.",
+            },
+            {
                   id: "u-0-3-4c",
                   unitCode: "0.3.4c",
                   stageOrder: 0,
@@ -730,15 +845,15 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Tính chất Hashable (Điều kiện làm key của dict)",
                   signature:
                         'hash("SEX") | hash((1, 2)) | {[1, 2]: "err"} -> TypeError',
-                  meaning: "Tại sao `dict` tìm khóa cực nhanh ngay cả khi chứa hàng triệu cặp? Vì bên trong `dict` dùng hàm `hash(x)` biến khóa thành một **mã số nguyên cố định** (giống mã vạch chỉ đúng ngăn chứa trong RAM).\n• **Hashable (băm được):** Một đối tượng chỉ có mã băm cố định suốt vòng đời khi nội dung nó **không thể thay đổi (bất biến)** — gồm `int`, `float`, `str`, `bool`, `None` và `tuple` (chỉ chứa phần tử bất biến).\n• **Unhashable (không băm được):** `list` và `dict` (cùng tập hợp `set` sẽ học ở bài kế tiếp) có thể sửa nội dung sau khi tạo — nếu cho làm khóa, khi sửa nội dung thì mã băm đổi và `dict` sẽ mất dấu ngăn chứa — nên Python **cấm** dùng chúng làm key của `dict`.",
+                  meaning: "Tại sao `dict` tìm khóa cực nhanh ngay cả khi chứa hàng triệu cặp? Vì bên trong `dict` dùng hàm `hash(x)` biến khóa thành một **mã số nguyên cố định** trong suốt vòng đời đối tượng (giống mã vạch chỉ đúng ngăn chứa trong RAM).\n• **Hashable (băm được):** Một đối tượng chỉ làm key an toàn khi giá trị băm và quy tắc so sánh bằng (`==`) của nó không thay đổi sau khi đưa vào `dict` — đối với các kiểu dữ liệu có sẵn, đó là các kiểu **bất biến** (`int`, `float`, `str`, `bool`, `None` và `tuple` chỉ chứa phần tử bất biến).\n• **Unhashable (không băm được):** Các tập hợp **mutable** có sẵn như `list`, `dict`, `set` có thể bị sửa nội dung sau khi tạo nên Python tắt hẳn `hash` cho chúng (cố đưa làm key `dict` hay phần tử `set` sẽ báo `TypeError`).",
                   why: "Hiểu điều kiện này giúp bạn biết ngay tại sao có thể dùng `(row, col)` (`tuple`) làm khóa cho `dict`, còn `[row, col]` (`list`) thì không.",
                   dataMechanism:
-                        '1. `coord_map = {(0, 1): "top-right", "status": "ok"}`: `(0, 1)` là `tuple` chỉ chứa `int` và `"status"` là `str` → đều hashable nên hợp lệ.\n2. `coord_map[(0, 1)]` băm `(0, 1)` tìm ngay `"top-right"`.\n3. `hash("status") != 0` trả về `True` (chứng minh `"status"` có mã băm số nguyên).\n4. Nếu thử `{[0, 1]: "err"}` sẽ văng `TypeError: unhashable type: \'list\'`.',
+                        '1. `coord_map = {(0, 1): "top-right", "status": "ok"}`: `(0, 1)` là `tuple` chỉ chứa `int` và `"status"` là `str` → đều hashable nên hợp lệ.\n2. `coord_map[(0, 1)]` băm `(0, 1)` tìm ngay `"top-right"`.\n3. `isinstance(hash("status"), int)` trả về `True` (chứng minh `"status"` tạo được mã băm số nguyên; không kiểm tra `== 0` hay `!= 0` vì `hash(str)` được ngẫu nhiên hóa mỗi lần chạy Python).\n4. Nếu thử `{[0, 1]: "err"}` sẽ văng `TypeError: unhashable type: \'list\'`.',
                   exampleFromNotebook:
-                        'coord_map = {(0, 1): "top-right", "status": "ok"}\nprint(coord_map[(0, 1)], hash("status") != 0)',
+                        'coord_map = {(0, 1): "top-right", "status": "ok"}\nprint(coord_map[(0, 1)], isinstance(hash("status"), int))',
                   exampleOutput: "top-right True",
                   beginnerGotcha:
-                        "Một `tuple` như `([1, 2], 3)` tuy bên ngoài là `tuple` nhưng lại chứa `list` mutable bên trong nên **vẫn không hashable** và không làm key `dict` được.",
+                        "Một `tuple` như `([1, 2], 3)` tuy bên ngoài là `tuple` nhưng lại chứa `list` mutable bên trong nên **vẫn không hashable** và không làm key `dict` được. Lưu ý thêm trong Python: `1 == 1.0 == True` và chúng có cùng `hash` nên trong cùng một `dict`, khóa `1` và `True` sẽ ghi đè lẫn nhau!",
                   realWorldLink:
                         "Giải thích triệt để lỗi `TypeError: unhashable type` khi dùng khóa sai kiểu cho `dict` hoặc `set` (`income` C19).",
             },
@@ -752,7 +867,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   term: "set (Khử trùng lặp & Phép toán tập hợp)",
                   signature: "empty = set() | A - B | A & B | A | B",
-                  meaning: "Khi cần lọc bỏ giá trị trùng lặp hoặc kiểm tra nhóm phần tử nào có mặt ở tập A mà thiếu ở tập B, dùng `list` sẽ rất chậm và dài dòng.\n• **`set` (tập hợp):** Lưu các phần tử **duy nhất** (tự động loại bỏ trùng lặp), **không có thứ tự/chỉ mục**, và mọi phần tử bên trong bắt buộc phải **hashable** (như khóa của `dict`).\n• **Tạo `set`:** Viết `{11, 21}` khi có sẵn phần tử, hoặc `set(...)` để chuyển từ `list`/tạo tập hợp rỗng `set()`.\n• **Kiểm tra thuộc (`in`) & Phép toán tập hợp:** Toán tử `x in my_set` kiểm tra phần tử `x` có nằm trong tập hay không (`True`/`False`, tốc độ tra cứu `O(1)` gần như không đổi dù tập lớn). Hiệu `A - B` (có ở A nhưng không có ở B), giao `A & B` (có ở cả hai), hợp `A | B` (gộp cả hai).",
+                  meaning: "Khi cần lọc bỏ giá trị trùng lặp hoặc kiểm tra nhóm phần tử nào có mặt ở tập A mà thiếu ở tập B, dùng `list` sẽ rất chậm và dài dòng.\n• **`set` (tập hợp):** Lưu các phần tử **duy nhất** (tự động loại bỏ trùng lặp), **không có thứ tự/chỉ mục**, và mọi phần tử bên trong bắt buộc phải **hashable** (như khóa của `dict`).\n• **Tạo & Thêm phần tử (`set()`, `.add(x)`):** Viết `{11, 21}` khi có sẵn phần tử, `set(...)` để chuyển từ `list`/tạo tập hợp rỗng `set()`, và gọi `s.add(x)` để thêm một phần tử mới vào `set` (bỏ qua nếu `x` đã tồn tại).\n• **Kiểm tra thuộc (`in`) & Phép toán tập hợp:** Toán tử `x in my_set` kiểm tra phần tử `x` có nằm trong tập hay không (`True`/`False`, tốc độ tra cứu `O(1)` gần như không đổi dù tập lớn). Hiệu `A - B` (có ở A nhưng không có ở B), giao `A & B` (có ở cả hai), hợp `A | B` (gộp cả hai).",
                   why: "Loại bỏ phần tử trùng lặp và tìm ngay các mã lạ xuất hiện trong dữ liệu thực tế nhưng chưa từng khai báo trong từ điển chuẩn bằng hiệu hai tập hợp.",
                   dataMechanism:
                         '1. `empty = set()` tạo tập hợp rỗng (`len(empty) == 0`).\n2. `actual = set([11, 21, 11, 99])` tự động khử số `11` bị trùng còn `{11, 21, 99}`; `known = {11, 21}` và `11 in known` trả `True`.\n3. Phép hiệu `actual - known` giữ lại phần tử chỉ có ở `actual` → `{99}`.\n4. Phép giao `actual & known` lấy `{11, 21}`; phép hợp `actual | known` gộp thành `{11, 21, 99}` (dùng `sorted(...)` để in thứ tự ổn định).',
@@ -1063,6 +1178,29 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Nền tảng xử lý ngoại lệ an toàn trước khi học Context Manager `with` tự động dọn dẹp tài nguyên.",
             },
             {
+                  id: "u-0-4-4e",
+                  unitCode: "0.4.9c",
+                  stageOrder: 0,
+                  lessonGroup: "0.4b",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  term: "Phân cấp Lỗi (Exception vs BaseException), Bắt nhiều lỗi & Ném lại (raise)",
+                  signature:
+                        "except (ValueError, TypeError) as err: | except Exception: | raise",
+                  meaning: "Không phải mọi lỗi trong Python đều ngang hàng nhau — chúng xếp thành **cây kế thừa** (sẽ học kỹ OOP ở GĐ 1):\n• **`BaseException`** là gốc trên cùng, bao gồm cả tín hiệu dừng hệ thống như `KeyboardInterrupt` (khi người dùng nhấn `Ctrl+C`) và `SystemExit`.\n• **`Exception`** nằm bên dưới `BaseException`, chứa toàn bộ lỗi chương trình thường gặp (`ValueError`, `TypeError`, `KeyError`, `ZeroDivisionError`, `FileNotFoundError`).\n• **Bắt nhiều loại lỗi:** Đặt bộ nhiều loại lỗi vào tuple `except (ValueError, TypeError) as err:` để xử lý cùng một cách gọn gàng.\n• **Ném lại lỗi (`raise` đứng một mình):** Bên trong khối `except`, viết `raise` không đối số để **ghi nhận log rồi đẩy tiếp nguyên lỗi gốc ra ngoài** thay vì nuốt lỗi.",
+                  why: "Nếu viết `except:` trần (không ghi tên lỗi), bạn sẽ bắt nhầm cả `Ctrl+C` (`KeyboardInterrupt`) làm chương trình không dừng được! Luôn ghi rõ loại lỗi hoặc tối đa `except Exception:`.",
+                  dataMechanism:
+                        "`parse_pos(\"abc\")` gặp `ValueError` từ `int(\"abc\")`, `parse_pos(None)` gặp `TypeError` từ `int(None)` — cả hai đều lọt vào nhánh `except (ValueError, TypeError):` in `bad input`; còn `parse_pos(\"2\")` không lỗi trả `10 // 2 = 5`.",
+                  exampleFromNotebook:
+                        'def parse_pos(txt):\n    try:\n        n = int(txt)\n        if n <= 0:\n            raise ValueError("must be > 0")\n        return 10 // n\n    except (ValueError, TypeError):\n        return "bad input"\n\nprint(parse_pos("abc"), parse_pos(None), parse_pos("2"))',
+                  exampleOutput: "bad input bad input 5",
+                  beginnerGotcha:
+                        "Tuyệt đối tránh viết `except:` trần hoặc `except Exception: pass` (nuốt lỗi im lặng), vì khi code hỏng thật bạn sẽ không thấy traceback nào để sửa.",
+                  realWorldLink:
+                        "Chuẩn xử lý lỗi Python Official Tutorial §8 và nền tảng cho tạo lớp lỗi tùy biến ở GĐ 1.",
+            },
+            {
                   id: "u-0-4-5c",
                   unitCode: "0.4.10",
                   stageOrder: 0,
@@ -1119,8 +1257,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   term: "Đọc & Ghi File văn bản (open, File Object, r/w/a & encoding)",
                   signature:
-                        'f = open(path, mode, encoding="utf-8") | f.write(...) | f.read() | f.close()',
-                  meaning: '`open(path, mode, encoding=...)` mở một tệp trên đĩa và trả về một **File Object** (đối tượng kết nối để đọc/ghi dữ liệu và nhớ vị trí đang đọc).\n• **Mode `"w"` (write):** mở để ghi mới (tạo tệp nếu chưa có, **xóa trắng nội dung cũ** nếu tệp đã tồn tại).\n• **Mode `"a"` (append):** ghi nối thêm vào cuối tệp cũ.\n• **Mode `"r"` (read):** chỉ đọc; báo `FileNotFoundError` nếu tệp chưa tồn tại.\n• **`f.write(s)`:** ghi chuỗi `s` vào file và **không tự thêm ký tự xuống dòng** `\\n` (cần xuống dòng phải tự ghi `"\\n"`).\n• **`encoding="utf-8"` / `"utf-8-sig"`:** quy định bảng mã ký tự (`utf-8-sig` tự bỏ ký tự ẩn BOM ở đầu file CSV xuất từ Excel).\n• **Con trỏ đọc & EOF:** khi đọc `f.read()`, con trỏ di chuyển từ đầu đến cuối file (EOF), nên đọc tiếp lần 2 sẽ nhận chuỗi rỗng `""`. Sau khi dùng xong phải gọi `f.close()`.',
+                        'f = open(path, mode="r", encoding="utf-8") | f.write(...) | f.read() | f.close()',
+                  meaning: '`open(path, mode="r", encoding=...)` mở một tệp trên đĩa và trả về một **File Object** (đối tượng kết nối để đọc/ghi dữ liệu và nhớ vị trí đang đọc). Nếu không truyền `mode`, Python **mặc định chọn `"r"`** (chỉ đọc).\n• **Mode `"w"` (write):** mở để ghi mới (tạo tệp nếu chưa có, **xóa trắng nội dung cũ** nếu tệp đã tồn tại).\n• **Mode `"a"` (append):** ghi nối thêm vào cuối tệp cũ.\n• **Mode `"r"` (read):** chỉ đọc; báo `FileNotFoundError` nếu tệp chưa tồn tại.\n• **`f.write(s)`:** ghi chuỗi `s` vào file và **không tự thêm ký tự xuống dòng** `\\n` (cần xuống dòng phải tự ghi `"\\n"`).\n• **`encoding="utf-8"` / `"utf-8-sig"`:** quy định bảng mã ký tự (`utf-8-sig` tự bỏ ký tự ẩn BOM ở đầu file CSV xuất từ Excel).\n• **Con trỏ đọc & EOF:** khi đọc `f.read()`, con trỏ di chuyển từ đầu đến cuối file (EOF), nên đọc tiếp lần 2 sẽ nhận chuỗi rỗng `""`. Sau khi dùng xong phải gọi `f.close()`.',
                   why: "Lưu kết quả lâu dài xuống ổ đĩa và đọc lại đúng chữ tiếng Việt không lỗi font.",
                   dataMechanism:
                         '1. `f = open("demo_log.txt", "w")` → tạo hoặc xóa trắng file → `f.write("A")` → file chứa `"A"` → `f.close()`.\n2. `f = open("demo_log.txt", "a")` → `f.write("B")` → nối cuối thành `"AB"` → `f.close()`.\n3. `f = open("demo_log.txt", "r")` → `f.read()` đọc `"AB"`, gọi tiếp `f.read()` lần 2 trả `""` (độ dài `0`, vì đã chạm EOF) → `f.close()`.',
@@ -1156,6 +1294,29 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Mở khóa `with open(...)` (`income` C8) và chuẩn bị cho `with torch.no_grad():` (`us` C48).",
             },
             {
+                  id: "u-0-4-6d",
+                  unitCode: "0.4.13b",
+                  stageOrder: 0,
+                  lessonGroup: "0.4c",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  term: "Đọc File theo dòng (for line in f, .readlines) & Tiện ích Path (.read_text, .glob)",
+                  signature:
+                        'for line in f: | f.readlines() | p.exists() | p.read_text() | p.write_text() | p.glob("*.txt")',
+                  meaning: "Gọi `f.read()` nạp **toàn bộ tệp lớn** vào một chuỗi trong RAM nên dễ tràn bộ nhớ. Thay vào đó, Python hỗ trợ đọc từng dòng và thao tác nhanh qua `Path`:\n• **`for line in f:`** Đọc lần lượt **từng dòng** từ tệp đang mở mà không nạp cả tệp vào RAM (lưu ý mỗi `line` vẫn giữ dấu `\\n` ở cuối nên thường dùng `line.strip()`). Cần gom hết các dòng thành `list[str]` ngay thì dùng `f.readlines()`.\n• **Thao tác nhanh trên `Path`:** `p.exists()` kiểm tra tệp/thư mục tồn tại (`True`/`False`); `p.write_text(s, encoding=\"utf-8\")` và `p.read_text(encoding=\"utf-8\")` tự mở–ghi/đọc–đóng tệp ngắn gọn chỉ trong 1 dòng.\n• **Tìm tệp theo mẫu (`p.glob(\"*.txt\")`):** Liệt kê các đối tượng `Path` khớp mẫu trong thư mục `p`.",
+                  why: "Đọc các tệp log/CSV dung lượng lớn tiết kiệm RAM (`for line in f`) và xử lý nhanh các tệp cấu hình nhỏ qua `Path`.",
+                  dataMechanism:
+                        "`p.write_text(\"line1\\nline2\\n\")` tự mở, ghi 2 dòng rồi đóng ngay. Khối `with open(p, \"r\") as f:` duyệt từng dòng bằng `for line in f:` thu `['line1', 'line2']`, sau đó `p.glob(\"*.txt\")` tìm thấy đúng tệp `log.txt` trong thư mục tạm.",
+                  exampleFromNotebook:
+                        'from pathlib import Path\nimport tempfile\nwith tempfile.TemporaryDirectory() as tmp:\n    p = Path(tmp) / "log.txt"\n    p.write_text("line1\\nline2\\n", encoding="utf-8")\n    lines = []\n    with open(p, "r", encoding="utf-8") as f:\n        for line in f:\n            lines.append(line.strip())\n    names = []\n    for item in Path(tmp).glob("*.txt"):\n        names.append(item.name)\n    print(p.exists(), lines, len(p.read_text(encoding="utf-8").splitlines()), sorted(names))',
+                  exampleOutput: "True ['line1', 'line2'] 2 ['log.txt']",
+                  beginnerGotcha:
+                        "`p.glob(\"*.txt\")` chỉ quét **1 tầng thư mục hiện tại** (muốn quét đệ quy mọi thư mục con bên dưới phải dùng `p.rglob(\"*.txt\")`). Ngoài ra không nên dùng `p.read_text()` cho tệp nặng hàng trăm MB.",
+                  realWorldLink:
+                        "Tiền đề để quét tự động tệp `.wav`/`.pt` theo thư mục và xử lý dữ liệu lớn bằng iterator ở GĐ 1.",
+            },
+            {
                   id: "u-0-4-5b",
                   unitCode: "0.4.14",
                   stageOrder: 0,
@@ -1169,11 +1330,11 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   meaning: 'Trước khi có `pathlib`, Python dùng module `os.path` (nằm trong module `os`) để xử lý đường dẫn dạng chuỗi `str`:\n• `os.path.join(dir, file)`: ghép thư mục và tên file theo đúng dấu ngăn cách của hệ điều hành.\n• `os.path.splitext(p)`: tách phần tên gốc và phần đuôi mở rộng thành cặp `(stem, ext)`.\n• `os.path.basename(p)`: lấy tên file cuối cùng trong đường dẫn.\n• `os.path.exists(p)`: trả về `True`/`False` kiểm tra file hoặc thư mục có thật sự tồn tại trên ổ đĩa không.',
                   why: "Nhiều dự án và thư viện ML/DL vẫn dùng `os.path` để nối đường dẫn cache, tách đuôi `.wav` và kiểm tra file cache đã tồn tại chưa.",
                   dataMechanism:
-                        '1. `p = os.path.join("fold1", "dog.wav")` → `"fold1/dog.wav"` (hoặc `\\` trên Windows).\n2. `os.path.splitext(p)` tách thành `("fold1/dog", ".wav")` và giải nén vào `stem, ext`.\n3. `os.path.basename(p)` trích `"dog.wav"`; `os.path.exists(p)` kiểm tra trên đĩa không có file này nên trả về `False`.',
+                        '1. `p = os.path.join("fold1", "dog.wav")` → ghép thành `"fold1\\\\dog.wav"` trên Windows hoặc `"fold1/dog.wav"` trên Linux/macOS.\n2. `os.path.splitext(p)` tách thành `(stem, ".wav")` với `stem` đúng bằng `os.path.join("fold1", "dog")` (`True` trên mọi hệ điều hành).\n3. `os.path.basename(p)` trích `"dog.wav"`; `os.path.exists(p)` kiểm tra trên đĩa không có file này nên trả về `False`.',
                   exampleFromNotebook:
-                        'import os\np = os.path.join("fold1", "dog.wav")\nstem, ext = os.path.splitext(p)\nname = os.path.basename(p)\nexists = os.path.exists(p)\nprint(stem, "|", ext, "|", name, "|", exists)',
+                        'import os\np = os.path.join("fold1", "dog.wav")\nstem, ext = os.path.splitext(p)\nname = os.path.basename(p)\nexists = os.path.exists(p)\nprint(stem == os.path.join("fold1", "dog"), "|", ext, "|", name, "|", exists)',
                   exampleOutput:
-                        "fold1/dog | .wav | dog.wav | False  # Linux/macOS; trên Windows dấu ngăn cách là fold1\\dog",
+                        "True | .wav | dog.wav | False",
                   beginnerGotcha:
                         '`os.path.splitext("a.tar.gz")` chỉ tách ở dấu chấm **cuối cùng** thành `("a.tar", ".gz")`. Ngoài ra `os.path.join` trả về `str` thuần chứ không phải đối tượng `Path` nên không gọi được `.mkdir()`.',
                   realWorldLink:
@@ -1216,7 +1377,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "Dòng CSV `SEX,1,\"Male, Adult\"`:\n• Dùng `.split(\",\")` → `['SEX', '1', '\"Male', ' Adult\"']` (sai thành 4 cột!).\n• Dùng `csv.reader(f)` → `['SEX', '1', 'Male, Adult']` (đúng 3 cột).",
                   exampleFromNotebook:
-                        'import csv\nwith open("dict_sample.csv", "w", encoding="utf-8", newline="") as f:\n    f.write(\'SEX,1,"Male, Adult"\\n\')\n\nwith open("dict_sample.csv", "r", encoding="utf-8") as f:\n    reader = csv.reader(f)\n    for row in reader:\n        print(row, "cols:", len(row))',
+                        'import csv\nwith open("dict_sample.csv", "w", encoding="utf-8", newline="") as f:\n    f.write(\'SEX,1,"Male, Adult"\\n\')\n\nwith open("dict_sample.csv", "r", encoding="utf-8", newline="") as f:\n    reader = csv.reader(f)\n    for row in reader:\n        print(row, "cols:", len(row))',
                   exampleOutput: "['SEX', '1', 'Male, Adult'] cols: 3",
                   beginnerGotcha:
                         'Trên Windows, khi mở file cho module `csv` nên truyền `newline=""` vào `open(...)` để tránh bị thêm dòng trống thừa. Nếu file CSV xuất từ Excel, thêm `encoding="utf-8-sig"` để không bị dính ký tự lạ `\\ufeff` ở cột đầu tiên.',
@@ -1989,14 +2150,20 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "basic",
                   topic: "python_core",
                   questionType: "trace",
-                  prerequisites: ["u-0-3-1e"],
-                  prompt: "Giá trị của `a` và `b` sau khi chạy đoạn code dưới đây là gì?",
+                  prerequisites: ["u-0-3-1f"],
+                  assesses: ["u-0-3-1f"],
+                  prompt: "Kết quả in ra của đoạn code thao tác trên list `xs` dưới đây là gì?",
                   codeSnippet:
-                        "a = [1, 2]\nb = [1, 2]\na.append([3, 4])\nb.extend([3, 4])\nprint(len(a), len(b))",
-                  options: ["`4 4`", "`3 3`", "`4 3`", "`3 4`"],
-                  correctIndex: 3,
+                        'xs = ["a", "c"]\nxs.insert(1, "b")\nremoved = xs.pop(0)\nprint(removed, xs)',
+                  options: [
+                        '`a ["b", "c"]`',
+                        '`b ["a", "c"]`',
+                        '`c ["a", "b"]`',
+                        '`a ["a", "b", "c"]`',
+                  ],
+                  correctIndex: 0,
                   explanation:
-                        "`.append([3, 4])` nhét nguyên list làm **1 phần tử** cuối (`len == 3`), còn `.extend([3, 4])` đổ **2 phần tử** vào cuối (`len == 4`).",
+                        '`xs.insert(1, "b")` chèn `"b"` vào trước vị trí `1` thành `["a", "b", "c"]`; sau đó `xs.pop(0)` lấy và xóa phần tử đầu `"a"` ra khỏi `xs`, còn lại `["b", "c"]`.',
             },
             {
                   id: "q-0-3-4-c",
@@ -2012,6 +2179,217 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   correctIndex: 3,
                   explanation:
                         'Lần 1 khóa `"A"` chưa có nên `.setdefault("A", [])` gán `[]` và thêm `1`; lần 2 khóa `"A"` đã tồn tại nên trả về chính list `[1]` đó để thêm `2` thành `[1, 2]`.',
+            },
+            {
+                  id: "q-0-1-1-var",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-0-1-1"],
+                  assesses: ["u-0-1-1"],
+                  prompt: "Tên biến nào sau đây gây lỗi cú pháp `SyntaxError` trong Python?",
+                  options: ["`class = 10`", "`_score = 10`", "`step_2 = 10`", "`MAX_EPOCHS = 10`"],
+                  correctIndex: 0,
+                  explanation:
+                        "`class` là từ khóa dự trữ của Python nên không thể đặt làm tên biến (còn `_score`, `step_2`, `MAX_EPOCHS` đều hợp lệ).",
+            },
+            {
+                  id: "q-0-1-2-b2",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2"],
+                  assesses: ["u-0-1-2"],
+                  prompt: "Đoạn code dưới đây in ra kết quả nào?",
+                  codeSnippet: 'x = 3.5\nprint(isinstance(x, (int, float)), type(x) is int)',
+                  options: ["`False True`", "`True False`", "`True True`", "`False False`"],
+                  correctIndex: 1,
+                  explanation:
+                        "`x = 3.5` là kiểu `float`: thuộc bộ kiểu `(int, float)` nên `isinstance` trả `True`, còn `type(x) is int` là `False`.",
+            },
+            {
+                  id: "q-0-1-2c-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2c"],
+                  assesses: ["u-0-1-2c"],
+                  prompt: "Khi chạy hai phép kiểm tra số thực sau trên Python, kết quả in ra là gì?",
+                  codeSnippet: "import math\nprint(0.1 + 0.2 == 0.3, math.isclose(0.1 + 0.2, 0.3))",
+                  options: ["`True True`", "`False False`", "`False True`", "`True False`"],
+                  correctIndex: 2,
+                  explanation:
+                        "Do biểu diễn nhị phân, `0.1 + 0.2 == 0.30000000000000004` nên phép `==` ra `False`, còn `math.isclose` kiểm tra sai số xấp xỉ trả `True`.",
+            },
+            {
+                  id: "q-0-1-4-s",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4"],
+                  assesses: ["u-0-1-4"],
+                  prompt: "Đoạn code cắt lát chuỗi dưới đây in ra gì?",
+                  codeSnippet: 'tag = "AUDIO-2026"\nprint(tag[0:5], tag[-1])',
+                  options: ["`AUDIO- 6`", "`AUDI 2026`", "`AUDIO 2026`", "`AUDIO 6`"],
+                  correctIndex: 3,
+                  explanation:
+                        "`tag[0:5]` lấy chỉ mục `0..4` (bỏ mốc dừng `5` là `'-'`) thành `'AUDIO'`; `tag[-1]` lấy ký tự cuối cùng là `'6'`.",
+            },
+            {
+                  id: "q-0-1-4d-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "confusable",
+                  prerequisites: ["u-0-1-4d"],
+                  assesses: ["u-0-1-4d"],
+                  prompt: "Vì sao đường dẫn Windows nên viết dưới dạng raw string `r\"C:\\new\\test\"` thay vì chuỗi thường `\"C:\\new\\test\"`?",
+                  options: [
+                        "Chuỗi thường tự biến `\\n` và `\\t` thành ký tự xuống dòng và tab",
+                        "Raw string tự động chạy trên Linux mà không cần thư viện `os`",
+                        "Chuỗi thường không hỗ trợ dùng toán tử `in` để kiểm tra chuỗi con",
+                        "Raw string giúp chuỗi chuyển sang kiểu có thể sửa từng ký tự tại chỗ",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Trong chuỗi thường, `\\n` là xuống dòng và `\\t` là tab; thêm tiền tố `r` bảo Python giữ nguyên ký tự `\\` theo nghĩa đen.",
+            },
+            {
+                  id: "q-0-1-4e-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4c", "u-0-1-4e"],
+                  assesses: ["u-0-1-4e"],
+                  prompt: "Đoạn code xử lý chuỗi dưới đây in ra kết quả nào?",
+                  codeSnippet: 'name = "Dog_01"\nname.replace("_", "-")\nprint(name, name.lower().startswith("dog"))',
+                  options: [
+                        "`Dog-01 True`",
+                        "`Dog_01 True`",
+                        "`dog-01 False`",
+                        "`Dog_01 False`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Chuỗi bất biến nên `name.replace(...)` không tự gán lại vào `name` (vẫn là `'Dog_01'`), còn `name.lower()` tạm ra `'dog_01'` bắt đầu bằng `'dog'` nên `True`.",
+            },
+            {
+                  id: "q-0-2-2-loop",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-2-2"],
+                  assesses: ["u-0-2-2"],
+                  prompt: "Biến `total` có giá trị bao nhiêu sau khi vòng `for` kết thúc?",
+                  codeSnippet: "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
+                  options: ["`15`", "`14`", "`10`", "`6`"],
+                  correctIndex: 2,
+                  explanation:
+                        "`range(1, 5)` sinh các số `1, 2, 3, 4` (không gồm `5`), tổng `1 + 2 + 3 + 4 = 10`.",
+            },
+            {
+                  id: "q-0-2-2b-w",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-2-2b"],
+                  assesses: ["u-0-2-2b"],
+                  prompt: "Vòng lặp `while` dưới đây in ra kết quả nào?",
+                  codeSnippet: "n = 1\ntotal = 0\nwhile n < 8:\n    total += n\n    n *= 2\nprint(total, n)",
+                  options: ["`15 16`", "`7 4`", "`15 8`", "`7 8`"],
+                  correctIndex: 3,
+                  explanation:
+                        "`n` cộng vào `total` qua 3 lượt `1 + 2 + 4 = 7`; sau lượt `n = 4`, `n *= 2` thành `8` làm điều kiện `8 < 8` sai nên thoát vòng và in `7 8`.",
+            },
+            {
+                  id: "q-0-3-1-idx",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1"],
+                  assesses: ["u-0-3-1"],
+                  prompt: "Đoạn code thao tác danh sách sau in ra gì?",
+                  codeSnippet: "xs = [10, 20, 30, 40]\nxs[1] = 99\nprint(xs[1:3], xs[-1])",
+                  options: ["`[99, 30] 40`", "`[99, 30, 40] 40`", "`[20, 30] 30`", "`[99, 20] 40`"],
+                  correctIndex: 0,
+                  explanation:
+                        "`xs[1] = 99` sửa phần tử vị trí `1` thành `99`; lát cắt `xs[1:3]` lấy chỉ mục `1, 2` là `[99, 30]`, còn `xs[-1]` là `40`.",
+            },
+            {
+                  id: "q-0-3-1f-a",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1f"],
+                  assesses: ["u-0-3-1f"],
+                  prompt: "Đoạn code dùng `.pop()` và `.remove()` in ra kết quả nào?",
+                  codeSnippet: "xs = [5, 10, 15]\na = xs.pop(1)\nb = xs.remove(5)\nprint(a, b, xs)",
+                  options: ["`10 None [15]`", "`None 5 [15]`", "`10 5 [15]`", "`5 None [10, 15]`"],
+                  correctIndex: 0,
+                  explanation:
+                        "`.pop(1)` xóa vị trí `1` và trả về `10`; `.remove(5)` xóa phần tử giá trị `5` tại chỗ và trả về `None`, để lại `[15]`.",
+            },
+            {
+                  id: "q-0-3-6-alias",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-6"],
+                  assesses: ["u-0-3-6"],
+                  prompt: "Vì `list` là mutable còn `int` là immutable, đoạn code sau in ra gì?",
+                  codeSnippet: "a = [1, 2]\nb = a\nb.append(3)\nx = 10\ny = x\ny += 5\nprint(a, x)",
+                  options: ["`[1, 2] 10`", "`[1, 2, 3] 10`", "`[1, 2, 3] 15`", "`[1, 2] 15`"],
+                  correctIndex: 1,
+                  explanation:
+                        "`b = a` trỏ chung vùng nhớ list nên `b.append(3)` làm `a` đổi thành `[1, 2, 3]`; còn `y += 5` gắn lại `y` tới số `15` mới nên `x` vẫn là `10`.",
+            },
+            {
+                  id: "q-0-4-4e-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "confusable",
+                  prerequisites: ["u-0-4-4e"],
+                  assesses: ["u-0-4-4e"],
+                  prompt: "Vì sao chuẩn Python khuyến cáo dùng `except Exception:` thay cho `except:` không ghi loại lỗi?",
+                  options: [
+                        "Vì `except:` không bắt được `ValueError` hay `TypeError` phát sinh từ dữ liệu",
+                        "Vì `except:` chỉ chạy được một lần trong mỗi chương trình",
+                        "Vì `except:` bắt nhầm cả tín hiệu hệ thống như `KeyboardInterrupt` khi bấm Ctrl+C",
+                        "Vì `except:` tự động chạy thêm phần `finally` hai lần liên tiếp",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "`KeyboardInterrupt` và `SystemExit` kế thừa trực tiếp `BaseException` (không thuộc `Exception`), nên `except:` trần nuốt cả Ctrl+C khiến khó ngắt chương trình.",
+            },
+            {
+                  id: "q-0-4-6d-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-4-6d"],
+                  assesses: ["u-0-4-6d"],
+                  prompt: "Khi cần đọc tệp văn bản nặng nhiều GB theo từng dòng mà không làm tràn RAM, cách viết nào phù hợp nhất?",
+                  options: [
+                        "Gọi `p.read_text()` rồi tách chuỗi bằng `.splitlines()`",
+                        "Gọi `f.readlines()` rồi lọc trên list vừa tạo",
+                        "Đọc toàn bộ bằng `f.read()` vào một biến chuỗi duy nhất",
+                        "Dùng vòng `for line in f:` bên trong `with open(...) as f:`",
+                  ],
+                  correctIndex: 3,
+                  explanation:
+                        "`for line in f:` đọc tuần tự từng dòng theo luồng, tránh nạp toàn bộ tệp lớn vào RAM cùng lúc như `f.read()`, `f.readlines()` hay `p.read_text()`.",
             },
       ],
       fillBlanks: [
@@ -2360,33 +2738,34 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   questionType: "concept",
                   prerequisites: ["u-0-4-6", "u-0-4-4b", "u-0-4-6b"],
-                  prompt: "Mở file CSV có ký tự BOM từ Excel bằng khối ngữ cảnh tự đóng an toàn:",
+                  assesses: ["u-0-4-6b"],
+                  prompt: "Mở tệp CSV bằng bảng mã xử lý BOM Excel với `newline=\"\"` chuẩn rồi tạo bộ đọc từng hàng dạng list:",
                   codeTemplate:
-                        '___BLANK___ open(path, encoding=___BLANK___, newline="") as file:\n    reader = csv.reader(file)',
-                  answer: "with",
+                        'with open(path, encoding="utf-8-sig", ___BLANK___="") as file:\n    reader = csv.___BLANK___(file)',
+                  answer: "newline",
                   blanks: [
                         {
                               id: "b1",
-                              answer: "with",
-                              hint: "Từ khóa quản lý ngữ cảnh tự đóng file khi thoát khối",
+                              answer: "newline",
+                              hint: "Tham số ngăn Python tự chuyển đổi \\r\\n thành \\n trước khi CSV parser đọc",
                         },
                         {
                               id: "b2",
-                              answer: '"utf-8-sig"',
-                              hint: "Bảng mã UTF-8 tự bỏ ký tự BOM \\ufeff đầu file",
+                              answer: "reader",
+                              hint: "Hàm trong module csv đọc từng dòng thành list các chuỗi",
                         },
                   ],
                   inputMode: "token-bank",
                   choices: [
-                        "with",
-                        '"utf-8-sig"',
-                        '"ascii"',
-                        "try",
-                        '"latin-1"',
+                        "newline",
+                        "reader",
+                        "DictWriter",
+                        "delimiter",
+                        "loads",
                   ],
-                  hint: "Kết hợp cú pháp ngữ cảnh mở file và tên bảng mã xử lý BOM.",
+                  hint: "Dùng `newline=\"\"` khi mở file CSV và gọi `csv.reader(file)`.",
                   explanation:
-                        '`with open(..., encoding="utf-8-sig")` bảo đảm đóng luồng file an toàn và bỏ ký tự `\\ufeff` ở cột đầu.',
+                        '`open(..., newline="")` giao toàn quyền tách dòng chuẩn cho `csv.reader(file)` (tránh sinh dòng trắng trên Windows).',
             },
             {
                   id: "fb-0-4-4b",
@@ -2644,6 +3023,156 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   explanation:
                         "`csv.reader(f)` tách chuẩn các dòng CSV (kể cả chuỗi có dấu phẩy nằm trong ngoặc kép) thành `list[str]`.",
             },
+            {
+                  id: "fb-0-1-2c",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-1-2c"],
+                  assesses: ["u-0-1-2c"],
+                  prompt: "Kiểm tra hai số thực gần bằng nhau an toàn với sai số nhị phân bằng mô-đun `math`:",
+                  codeTemplate: "import math\nok = math.___BLANK___(0.1 + 0.2, 0.3)",
+                  answer: "isclose",
+                  choices: ["isclose", "equal", "approx", "round"],
+                  hint: "Hàm kiểm tra hai số thực gần bằng nhau trong thư viện chuẩn `math`.",
+                  explanation:
+                        "`math.isclose(0.1 + 0.2, 0.3)` trả về `True` dù phép `==` trả `False` do biểu diễn dấu phẩy động.",
+            },
+            {
+                  id: "fb-0-1-4e",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-1-4c", "u-0-1-4e"],
+                  assesses: ["u-0-1-4e"],
+                  prompt: "Đổi chuỗi về chữ thường rồi thay dấu gạch dưới `_` thành dấu gạch ngang `-`:",
+                  codeTemplate: 'slug = raw.strip().___BLANK___().___BLANK___("_", "-")',
+                  answer: "lower",
+                  blanks: [
+                        { id: "b1", answer: "lower", hint: "Chuyển toàn bộ ký tự về chữ thường" },
+                        { id: "b2", answer: "replace", hint: "Thay thế chuỗi con cũ bằng chuỗi mới" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["lower", "replace", "strip", "split", "find"],
+                  hint: "Gọi liên tiếp phương thức chuyển chữ thường và thay thế chuỗi.",
+                  explanation:
+                        "`.lower()` đổi chữ hoa sang thường, rồi `.replace(\"_\", \"-\")` trả về chuỗi mới đã đổi ký tự phân cách.",
+            },
+            {
+                  id: "fb-0-2-2-while",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-2-2b"],
+                  assesses: ["u-0-2-2b"],
+                  prompt: "Hoàn thiện vòng lặp chạy lại khi `attempts` còn nhỏ hơn `3`:",
+                  codeTemplate: "attempts = 0\n___BLANK___ attempts < 3:\n    attempts += 1",
+                  answer: "while",
+                  choices: ["while", "for", "if", "elif"],
+                  hint: "Từ khóa lặp dựa trên một điều kiện đúng/sai thay vì duyệt dãy cho sẵn.",
+                  explanation:
+                        "`while attempts < 3:` tiếp tục chạy thân vòng lặp chừng nào biểu thức điều kiện còn đúng.",
+            },
+            {
+                  id: "fb-0-3-1b-sort",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "confusable",
+                  prerequisites: ["u-0-3-1b", "u-0-3-1c"],
+                  assesses: ["u-0-3-1b", "u-0-3-1c"],
+                  prompt: "Tạo bản sao danh sách đã xếp giảm dần mà không sửa `scores` gốc, đồng thời kiểm tra danh sách cờ `flags` có ít nhất 1 `True` và tất cả đều `True`:",
+                  codeTemplate:
+                        "ranked = ___BLANK___(scores, reverse=True)\nhas_top = ___BLANK___(flags)\nall_ok = ___BLANK___(flags)",
+                  answer: "sorted",
+                  blanks: [
+                        { id: "b1", answer: "sorted", hint: "Hàm trả về list mới đã sắp xếp, giữ nguyên gốc" },
+                        { id: "b2", answer: "any", hint: "Đúng nếu có ít nhất 1 phần tử đúng" },
+                        { id: "b3", answer: "all", hint: "Đúng nếu mọi phần tử đều đúng" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["sorted", "any", "all", "sort", "sum"],
+                  hint: "Ba hàm dựng sẵn trả về list mới và giá trị boolean tổng hợp.",
+                  explanation:
+                        "`sorted(...)` giữ nguyên `scores` ban đầu, `any(...)` kiểm tra có ít nhất một giá trị đúng, còn `all(...)` đòi hỏi mọi giá trị đều đúng.",
+            },
+            {
+                  id: "fb-0-3-4-items",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-3-4"],
+                  assesses: ["u-0-3-4"],
+                  prompt: "Duyệt lấy đồng thời từng cặp `(khóa, giá_trị)` trong từ điển `cfg`:",
+                  codeTemplate: "for k, v in cfg.___BLANK___():\n    print(k, v)",
+                  answer: "items",
+                  choices: ["items", "keys", "values", "get"],
+                  hint: "Phương thức của dict trả về các cặp (key, value).",
+                  explanation:
+                        "`cfg.items()` trả về từng bộ `(key, value)` để giải nén vào `k, v` trong mỗi lượt lặp.",
+            },
+            {
+                  id: "fb-0-3-4d",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-3-4d"],
+                  assesses: ["u-0-3-4d"],
+                  prompt: "Gộp cấu hình `extra` vào `cfg` rồi lấy và xóa an toàn khóa `\"temp\"` (trả `0` nếu thiếu):",
+                  codeTemplate: 'cfg.___BLANK___(extra)\ntemp_val = cfg.___BLANK___("temp", 0)',
+                  answer: "update",
+                  blanks: [
+                        { id: "b1", answer: "update", hint: "Trộn thêm các cặp từ dict khác vào cfg" },
+                        { id: "b2", answer: "pop", hint: "Xóa khóa và trả về giá trị kèm mặc định" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["update", "pop", "get", "setdefault", "remove"],
+                  hint: "Cặp phương thức trộn dict và rút khóa an toàn.",
+                  explanation:
+                        "`cfg.update(extra)` cập nhật tại chỗ từ `extra`; `cfg.pop(\"temp\", 0)` vừa xóa khóa vừa trả giá trị (hoặc `0` nếu thiếu).",
+            },
+            {
+                  id: "fb-0-4-4e",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-4-4e"],
+                  assesses: ["u-0-4-4e"],
+                  prompt: "Bắt đồng thời hai loại lỗi `ValueError` và `TypeError` trong cùng một nhánh `except`:",
+                  codeTemplate: "try:\n    n = int(raw)\nexcept ___BLANK___:\n    n = 0",
+                  answer: "(ValueError, TypeError)",
+                  choices: ["(ValueError, TypeError)", "[ValueError, TypeError]", "ValueError or TypeError", "BaseException"],
+                  hint: "Trong Python, nhiều lớp ngoại lệ phải nhóm thành một tuple.",
+                  explanation:
+                        "Cú pháp `except (ValueError, TypeError):` yêu cầu gói các lớp lỗi trong một `tuple`.",
+            },
+            {
+                  id: "fb-0-4-6d",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-4-5", "u-0-4-6d"],
+                  assesses: ["u-0-4-6d"],
+                  prompt: "Tìm tất cả file `.txt` trong thư mục `Path(\"logs\")` và đọc nội dung của từng file đó:",
+                  codeTemplate: 'for p in Path("logs").___BLANK___("*.txt"):\n    txt = p.___BLANK___(encoding="utf-8")',
+                  answer: "glob",
+                  blanks: [
+                        { id: "b1", answer: "glob", hint: "Tìm tệp khớp mẫu trong thư mục hiện tại" },
+                        { id: "b2", answer: "read_text", hint: "Đọc toàn bộ văn bản từ đối tượng Path" },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["glob", "read_text", "rglob", "write_text", "exists"],
+                  hint: "Hai phương thức gắn trên đối tượng `Path` của `pathlib`.",
+                  explanation:
+                        "`Path.glob(\"*.txt\")` liệt kê các tệp khớp mẫu trong thư mục, còn `p.read_text(...)` mở, đọc toàn bộ text và tự đóng tệp.",
+            },
       ],
       reorders: [
             {
@@ -2682,6 +3211,82 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   hint: "Lấy biến môi trường trước, ghép đường dẫn con, tạo thư mục rồi mới mở file để ghi.",
                   explanation:
                         "Phải tạo thư mục tồn tại trước (`mkdir(..., parents=True, exist_ok=True)`) rồi mới mở file bên trong để ghi.",
+            },
+            {
+                  id: "ro-0-2-2b",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-2-2b"],
+                  assesses: ["u-0-2-2b"],
+                  prompt: "Sắp xếp 4 dòng sau để viết vòng lặp `while` cộng dồn các số `1, 2, 3` vào `total`:",
+                  correctLines: [
+                        "total, i = 0, 1",
+                        "while i <= 3:",
+                        "    total += i",
+                        "    i += 1",
+                  ],
+                  hint: "Khởi tạo biến đếm trước, mở điều kiện `while`, cộng vào `total` rồi tăng `i` cuối thân lặp.",
+                  explanation:
+                        "Phải khởi tạo `total, i` trước khi kiểm tra điều kiện `while i <= 3:`, và cập nhật `i += 1` bên trong để vòng lặp dừng đúng.",
+            },
+            {
+                  id: "ro-0-4-6d",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-4-4b", "u-0-4-6d"],
+                  assesses: ["u-0-4-6d"],
+                  prompt: "Sắp xếp 4 dòng sau để đọc từng dòng từ `log.txt` bằng Context Manager và lưu dòng sạch không rỗng:",
+                  correctLines: [
+                        "lines = []",
+                        'with open("log.txt", "r", encoding="utf-8") as f:',
+                        "    for line in f:",
+                        "        if line.strip(): lines.append(line.strip())",
+                  ],
+                  hint: "Tạo list kết quả, mở file bằng `with`, duyệt `for line in f:`, rồi lọc và lưu dòng đã `.strip()`.",
+                  explanation:
+                        "`for line in f:` đọc tuần tự từng dòng mà không nạp hết file lớn vào RAM.",
+            },
+            {
+                  id: "ro-0-1-4e",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-1-4c", "u-0-1-4e"],
+                  assesses: ["u-0-1-4e"],
+                  prompt: "Sắp xếp 4 dòng sau để làm sạch chuỗi tên tệp thô, thay khoảng trắng bằng gạch dưới rồi kiểm tra tiền tố và vị trí dấu chấm:",
+                  correctLines: [
+                        'raw = "  Model Report.txt  "',
+                        'clean = raw.strip().lower().replace(" ", "_")',
+                        'is_model = clean.startswith("model_")',
+                        'dot_pos = clean.find(".")',
+                  ],
+                  hint: "Khai báo chuỗi gốc trước, làm sạch rồi mới kiểm tra `.startswith()` và `.find()`.",
+                  explanation:
+                        "Chuỗi làm sạch: `raw.strip().lower().replace(\" \", \"_\")` → `\"model_report.txt\"`, sau đó `.startswith(\"model_\")` cho `True` và `.find(\".\")` tìm vị trí dấu chấm.",
+            },
+            {
+                  id: "ro-0-3-4d",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-3-4", "u-0-3-4d"],
+                  assesses: ["u-0-3-4d"],
+                  prompt: "Sắp xếp 4 dòng sau để tạo từ điển cấu hình, cập nhật thêm khóa, rút khóa tạm an toàn và tính tổng giá trị các khóa còn lại:",
+                  correctLines: [
+                        'cfg = dict(lr=1, epochs=5, tmp=99)',
+                        'cfg.update({"epochs": 10})',
+                        'old_tmp = cfg.pop("tmp", 0)',
+                        "total_nums = sum(cfg.values())",
+                  ],
+                  hint: "Khởi tạo `cfg` trước, cập nhật bằng `.update()`, rút `" + '"tmp"' + "` bằng `.pop()`, rồi mới cộng `.values()`.",
+                  explanation:
+                        '`cfg` khởi tạo → `.update({"epochs": 10})` đổi `epochs` thành `10` → `.pop("tmp", 0)` xóa `"tmp"` → `sum(cfg.values())` cộng các giá trị còn lại (`1 + 10 = 11`).',
             },
       ],
 };

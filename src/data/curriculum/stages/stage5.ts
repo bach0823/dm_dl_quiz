@@ -342,9 +342,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   signature:
                         'sns.heatmap(cm_norm, annot=True, fmt=".2f", cmap="Greens", cbar=True, ax=axes[1])',
                   meaning:
-                        "`sns.heatmap(...)` tô màu từng ô của một **bảng số 2 chiều** (như ma trận nhầm lẫn *confusion matrix* hay bảng tương quan) theo độ lớn giá trị số:\n" +
-                        "• **Đầu vào 2D (`matrix`):** nhận trực tiếp mảng NumPy 2D hoặc `DataFrame` bảng số (không dùng dạng long-form).\n" +
-                        '• `cmap="Greens"` / `"Blues"`: bảng màu chuyển sắc (giá trị nhỏ → màu nhạt, giá trị lớn → màu đậm); `cbar=True` (mặc định bật) hiện thanh chú giải màu ở cạnh phải mỗi ô.\n' +
+                        "`sns.heatmap(...)` tô màu từng ô của một **bảng số 2 chiều** (như ma trận nhầm lẫn *confusion matrix* hay **ma trận tương quan `corr = df.corr(numeric_only=True)`** giữa các cột số) theo độ lớn giá trị số:\n" +
+                        "• **Đầu vào 2D (`matrix`):** nhận trực tiếp mảng NumPy 2D hoặc `DataFrame` bảng số (không dùng dạng long-form). Với dữ liệu bảng thô cần xem tương quan từng cặp đặc trưng, gọi `df.corr(numeric_only=True)` trước rồi truyền bảng vuông thu được vào `sns.heatmap(..., annot=True, fmt=\".2f\", cmap=\"coolwarm\", vmin=-1, vmax=1)`.\n" +
+                        '• `cmap="Greens"` / `"Blues"` / `"coolwarm"`: bảng màu chuyển sắc (giá trị nhỏ → màu nhạt, giá trị lớn → màu đậm); `cbar=True` (mặc định bật) hiện thanh chú giải màu ở cạnh phải mỗi ô.\n' +
                         "• `annot=True` (*annotation*): bật việc in trực tiếp giá trị số vào chính giữa mỗi ô.\n" +
                         '• `fmt="d"` vs `fmt=".2f"`: quy định định dạng số khi `annot=True` — `"d"` chỉ dùng cho **số nguyên** (vd `45`), còn `".2f"` dùng cho **số thực** để in 2 chữ số thập phân (vd `0.90`).',
                   why: "Đọc nhanh ma trận nhầm lẫn số đếm nguyên hoặc ma trận chuẩn hóa `0.00..1.00` (đường chéo chính càng đậm màu = mô hình đoán đúng càng cao).",
@@ -388,8 +388,8 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                         "• **3 họ Figure-level & tham số `kind=`:**\n" +
                         '  - `sns.relplot(..., kind=...)` (quan hệ): mặc định `kind="scatter"` (`scatterplot`), đổi `kind="line"` (`lineplot`).\n' +
                         '  - `sns.displot(..., kind=...)` (phân bố): mặc định `kind="hist"` (`histplot`), đổi `kind="kde"` (`kdeplot`) hoặc `"ecdf"`.\n' +
-                        '  - `sns.catplot(..., kind=...)` (phân loại): mặc định `kind="strip"`, đổi `"box"` (`boxplot`), `"bar"` (`barplot`), `"count"` (`countplot`), `"violin"`.\n' +
-                        '• **Chia ô tự động (`col=` / `row=`):** truyền tên cột phân loại vào `col="..."` (tách theo cột ngang) và/hoặc `row="..."` (tách theo hàng dọc) — Seaborn tự tạo đủ số ô, tự đồng bộ thang trục và gắn tiêu đề cho từng ô.',
+                        '  - `sns.catplot(..., kind=...)` (phân loại): mặc định `kind="strip"` (tương ứng `sns.stripplot` — vẽ từng điểm rời tránh che lấp nhau), đổi `"box"` (`boxplot`), `"bar"` (`barplot`), `"count"` (`countplot`), `"violin"` (tương ứng `sns.violinplot` — kết hợp hộp thống kê và đường cong mật độ đối xứng).\n' +
+                        '• **Chia ô tự động (`col=` / `row=`):** truyền tên cột phân loại vào `col="..."` (tách theo cột ngang) và/hoặc `row="..."` (tách theo hàng dọc) — Seaborn tự tạo đủ số ô, tự đồng bộ thang trục và gắn tiêu đề cho từng ô. Khi muốn quét nhanh biểu đồ phân tán từng cặp của *mọi* cột số trong bảng, Seaborn còn cung cấp **`sns.pairplot(df, hue=...)`** dựng cả lưới `k × k` dựa trên `PairGrid`.',
                   why: "Khi cần đối chiếu cùng một kiểu biểu đồ qua nhiều phân nhóm (`train` vs `val`, hay từng phân khúc), hàm Figure-level kèm `col=`/`row=` giúp dựng cả lưới nhiều ô có trục đồng bộ và một legend dùng chung chỉ bằng một lệnh.",
                   dataMechanism:
                         '`sns.relplot(data=df, x="hours", y="score", hue="group", col="split", kind="scatter", height=3, aspect=1.05)` khởi tạo một `FacetGrid` gồm `1` hàng × `2` cột ô (`g.axes.shape == (1, 2)`) ứng với `split = train` và `split = val`, vẽ từng điểm `(hours, score)` tô màu theo `group` và đặt một legend chung bên phải.',
@@ -533,6 +533,25 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   correctIndex: 0,
                   explanation:
                         "`annot=True` (viết tắt của annotate) bật hiển thị chữ số trên từng ô; `fmt=` chỉ định định dạng số; `cmap=` chọn bảng màu; `cbar=True` bật thanh chú giải màu bên cạnh.",
+            },
+            {
+                  id: "q-5-1-4-a",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-5-1-0", "u-5-1-4"],
+                  assesses: ["u-5-1-4"],
+                  prompt: "Khi dùng nhóm hàm Figure-level (`sns.relplot`, `sns.displot`, `sns.catplot`), hành vi nào sau đây là đúng?",
+                  options: [
+                        "Có thể truyền `ax=axes[0]` để nhét trực tiếp vào ô con của `plt.subplots` giống `scatterplot`",
+                        "Hàm trả về `FacetGrid` tự quản lý toàn bộ `Figure` và hỗ trợ `col=` / `row=` chia ô tự động",
+                        "`sns.heatmap` là hàm Figure-level nên bắt buộc dùng `col=` thay vì `ax=`",
+                        '`sns.relplot(..., kind="count")` vẽ biểu đồ cột đếm số lượng theo từng danh mục',
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Các hàm Figure-level (`relplot`, `displot`, `catplot`) tự tạo `Figure`/`FacetGrid` và nhận `col=`/`row=` để tách ô; truyền `ax=` sẽ bị bỏ qua kèm `UserWarning`. Biểu đồ đếm thuộc `sns.catplot(..., kind=\"count\")`, còn `sns.heatmap` chỉ là Axes-level.",
             },
       ],
       fillBlanks: [
@@ -694,6 +713,36 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   hint: "Hàm vẽ biểu đồ phân tán 2 biến số và tham số nhận bảng DataFrame gốc.",
                   explanation:
                         '`sns.scatterplot(data=df, x="hours", y="score", hue="group")` đặt mỗi quan sát thành một điểm tại `(hours, score)` và tô màu theo `group`.',
+            },
+            {
+                  id: "fb-5-1-4",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "seaborn_viz",
+                  questionType: "concept",
+                  prerequisites: ["u-5-1-4"],
+                  assesses: ["u-5-1-4"],
+                  prompt: 'Dùng hàm Figure-level tách biểu đồ phân tán thành 2 ô ngang theo cột `"split"` và trả về `FacetGrid`:',
+                  codeTemplate:
+                        'g = sns.___BLANK___(data=df, x="hours", y="score", ___BLANK___="split", kind="scatter")',
+                  answer: "relplot",
+                  blanks: [
+                        {
+                              id: "b1",
+                              answer: "relplot",
+                              hint: "Hàm Figure-level họ quan hệ (scatter / line)",
+                        },
+                        {
+                              id: "b2",
+                              answer: "col",
+                              hint: "Tham số tách các ô con theo từng cột ngang",
+                        },
+                  ],
+                  inputMode: "token-bank",
+                  choices: ["relplot", "col", "displot", "catplot", "ax"],
+                  hint: "Dùng `sns.relplot` cho họ scatter/line và `col=` để chia ô theo chiều ngang.",
+                  explanation:
+                        '`sns.relplot(..., col="split", kind="scatter")` dựng lưới `FacetGrid` gồm các ô xếp ngang ứng với từng giá trị của `"split"`.',
             },
       ],
       reorders: [

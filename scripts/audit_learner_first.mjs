@@ -226,6 +226,42 @@ const CONCEPT_DETECTORS = [
   },
   // Stage 2-8 Core APIs
   {
+    key: 'math_isclose',
+    label: 'math.isclose()',
+    regex: /\bmath\.isclose\s*\(/,
+    taughtByCardIds: ['u-0-1-2c'],
+  },
+  {
+    key: 'yield_from',
+    label: 'yield from',
+    regex: /\byield\s+from\b/,
+    taughtByCardIds: ['u-1-2-1d'],
+  },
+  {
+    key: 'abc_abstractmethod',
+    label: 'abc.ABC / @abstractmethod',
+    regex: /(@abstractmethod\b|\bclass\s+\w+\(ABC\))/,
+    taughtByCardIds: ['u-1-4-2b'],
+  },
+  {
+    key: 'collections_deque',
+    label: 'collections.deque / namedtuple',
+    regex: /\b(deque|namedtuple)\s*\(/,
+    taughtByCardIds: ['u-1-3-1h'],
+  },
+  {
+    key: 'subprocess_run',
+    label: 'subprocess.run()',
+    regex: /\bsubprocess\.run\s*\(/,
+    taughtByCardIds: ['u-1-3-1i'],
+  },
+  {
+    key: 'np_transpose_axes',
+    label: 'np.transpose(arr, axes)',
+    regex: /\bnp\.transpose\s*\(/,
+    taughtByCardIds: ['u-2-2-1'],
+  },
+  {
     key: 'np_round_allclose',
     label: 'np.round() / np.allclose()',
     regex: /\bnp\.(round|allclose)\s*\(/,

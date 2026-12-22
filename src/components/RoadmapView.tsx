@@ -188,6 +188,20 @@ export function RoadmapView({
                       >
                         {topicMeta.label}
                       </span>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          stage.order <= 1
+                            ? 'border-blue-200 bg-blue-50 text-blue-800'
+                            : 'border-amber-200 bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {stage.order <= 1 ? 'Lõi Python' : 'Mở rộng DS/ML/DL'}
+                      </span>
+                      {stage.order === 1 && stageDone && (
+                        <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-800">
+                          Đạt mốc Python Intermediate
+                        </span>
+                      )}
                       {stageDone && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -242,6 +256,11 @@ export function RoadmapView({
                               {lesson.isModuleQuiz && (
                                 <span className="rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-700">
                                   Module Quiz
+                                </span>
+                              )}
+                              {lesson.title.includes('[Mở rộng]') && (
+                                <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                                  Mở rộng
                                 </span>
                               )}
                             </div>
