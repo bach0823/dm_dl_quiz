@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -258,6 +258,17 @@ export function LessonPlayer({
   }, [lesson.id, lesson.steps.length]);
 
   const currentStep = activeSteps[stepIdx] ?? null;
+  const optionShuffleSeedRef = useRef(Math.random().toString(36).slice(2));
+  const displayedMcqOptionIndices = useMemo(
+    () =>
+      currentStep?.kind === 'mcq'
+        ? shuffleDeterministic(
+            currentStep.question.options.map((_, index) => index),
+            `${currentStep.question.id}:${optionShuffleSeedRef.current}`
+          )
+        : [],
+    [currentStep?.key]
+  );
 
   useEffect(() => {
     setPendingOption(null);
@@ -1242,7 +1253,8 @@ export function LessonPlayer({
             )}
 
             <div className="mt-4 space-y-2.5">
-              {currentStep.question.options.map((opt, optIdx) => {
+              {displayedMcqOptionIndices.map((optIdx, displayedIdx) => {
+                const opt = currentStep.question.options[optIdx];
                 const isMultiSelect = Boolean(currentStep.question.correctIndices);
                 const submitted = localMcqChecked !== null;
                 const isCorrectOpt = isMultiSelect
@@ -1298,7 +1310,7 @@ export function LessonPlayer({
                         ? isPending || isChosen
                           ? '✓'
                           : ''
-                        : OPTION_LABELS[optIdx]}
+                        : OPTION_LABELS[displayedIdx]}
                     </span>
                     <span className="flex-1 whitespace-pre-line text-sm leading-relaxed">{renderInlinePrompt(opt)}</span>
                     {submitted && isMissedMulti && (

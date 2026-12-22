@@ -337,6 +337,7 @@ function checkPythonExamples(mod, opts) {
       stageOrder: c.stageOrder,
       code: c.exampleFromNotebook,
       expectedOutput: c.exampleOutput,
+      expectedError: c.exampleExpectedError ?? null,
     }));
 
   if (payload.length === 0) {
@@ -348,7 +349,7 @@ import os
 os.environ["MPLBACKEND"] = "Agg"
 import warnings
 warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive, and thus cannot be shown", category=UserWarning)
-import io, json, sys, contextlib, tempfile
+import io, json, sys, contextlib, tempfile, traceback, linecache
 from collections import Counter
 
 payload = json.loads(sys.stdin.read())
@@ -372,6 +373,7 @@ with tempfile.TemporaryDirectory() as tmpdir:
             buf = io.StringIO()
             ns = {"__name__": "__main__"}
             try:
+                linecache.cache[item["id"]] = (len(code), None, code.splitlines(keepends=True), item["id"])
                 with contextlib.redirect_stdout(buf):
                     exec(compile(code, item["id"], "exec"), ns)
                 actual = buf.getvalue().replace("\\r\\n", "\\n").strip()
@@ -385,7 +387,25 @@ with tempfile.TemporaryDirectory() as tmpdir:
             except FileNotFoundError as exc:
                 results.append({"id": item["id"], "status": "skipped", "reason": f"missing file: {exc.filename}"})
             except Exception as exc:
-                results.append({"id": item["id"], "status": "error", "reason": f"{type(exc).__name__}: {exc}"})
+                if item.get("expectedError"):
+                    expected = item["expectedOutput"].replace("\\r\\n", "\\n").strip()
+                    expected_error = item["expectedError"]
+                    frame = traceback.extract_tb(exc.__traceback__)[-1]
+                    frame_line = f'  File "{frame.filename}", line {frame.lineno}, in {frame.name}'
+                    source_line = f"    {frame.line.strip()}" if frame.line else ""
+                    valid_traceback = (
+                        expected.startswith("Traceback (most recent call last):")
+                        and frame.filename == item["id"]
+                        and frame_line in expected
+                        and source_line in expected
+                        and expected.endswith(f"{expected_error['type']}: {expected_error['message']}")
+                    )
+                    if type(exc).__name__ == expected_error["type"] and str(exc) == expected_error["message"] and valid_traceback:
+                        results.append({"id": item["id"], "status": "passed"})
+                    else:
+                        results.append({"id": item["id"], "status": "mismatch", "actual": traceback.format_exc().strip(), "expected": expected})
+                else:
+                    results.append({"id": item["id"], "status": "error", "reason": f"{type(exc).__name__}: {exc}"})
             finally:
                 pyplot = sys.modules.get("matplotlib.pyplot")
                 if pyplot is not None:

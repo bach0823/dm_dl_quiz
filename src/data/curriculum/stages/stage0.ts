@@ -70,16 +70,15 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Chú thích (#) & Lệnh in print()",
                   signature: "# chú thích | print(a, b)",
-                  meaning:
-                        "• Chữ đứng sau `#` trên cùng dòng là ghi chú cho người đọc, Python bỏ qua hoàn toàn.\n• `print(...)` hiển thị chữ (trong ngoặc kép `\"...\"`) hoặc số ra màn hình.\n• Viết `print(\"An\", 10)` để in nhiều giá trị trên một dòng, tự cách nhau bằng dấu cách.",
+                  meaning: '• Chữ đứng sau `#` trên cùng dòng là ghi chú cho người đọc, Python bỏ qua hoàn toàn.\n• `print(...)` hiển thị chữ (trong ngoặc kép `"..."`) hoặc số ra màn hình.\n• Viết `print("An", 10)` để in nhiều giá trị trên một dòng, tự cách nhau bằng dấu cách.',
                   why: "Để vừa ghi lại ý nghĩa code cho con người đọc vừa xem được giá trị máy tính xử lý.",
                   dataMechanism:
-                        "1. Dòng `# Dong nay khong chay` bắt đầu bằng `#` nên Python bỏ qua.\n2. `print(\"An\", 10)` in `An`, một dấu cách, rồi `10` (bỏ qua ghi chú cuối dòng).\n3. `print(\"#1\")` nằm trong ngoặc kép nên in đúng chữ `#1`.",
+                        '1. Dòng `# Dong nay khong chay` bắt đầu bằng `#` nên Python bỏ qua.\n2. `print("An", 10)` in `An`, một dấu cách, rồi `10` (bỏ qua ghi chú cuối dòng).\n3. `print("#1")` nằm trong ngoặc kép nên in đúng chữ `#1`.',
                   exampleFromNotebook:
                         '# Dong nay khong chay\nprint("An", 10)  # ghi chu cuoi dong\n# print("Bo qua dong nay")\nprint("#1")',
                   exampleOutput: "An 10\n#1",
                   beginnerGotcha:
-                        "Đặt dấu `#` bên trong ngoặc kép như `print(\"#1\")` thì `#` trở thành ký tự chữ bình thường, không còn là chú thích.",
+                        'Đặt dấu `#` bên trong ngoặc kép như `print("#1")` thì `#` trở thành ký tự chữ bình thường, không còn là chú thích.',
                   realWorldLink:
                         "Xuất hiện ở đầu mọi đoạn code Python để giải thích mục đích từng bước và in kết quả kiểm tra.",
             },
@@ -94,8 +93,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Biến là nhãn tên & Phép gán (=)",
                   signature: "steps = 10 | steps = 20",
-                  meaning:
-                        "• Nếu muốn dùng lại một giá trị ở nhiều dòng sau, ta đặt cho nó một tên gọi gọi là **biến**.\n• Lệnh `steps = 10` gắn nhãn tên `steps` trỏ tới giá trị `10` (dấu `=` là gán nhãn, không phải so sánh).\n• Khi gán lại `steps = 20`, nhãn `steps` bỏ giá trị cũ và chuyển sang trỏ tới `20`.",
+                  meaning: "• Nếu muốn dùng lại một giá trị ở nhiều dòng sau, ta đặt cho nó một tên gọi gọi là **biến**.\n• Lệnh `steps = 10` gắn nhãn tên `steps` trỏ tới giá trị `10` (dấu `=` là gán nhãn, không phải so sánh).\n• Khi gán lại `steps = 20`, nhãn `steps` bỏ giá trị cũ và chuyển sang trỏ tới `20`.",
                   why: "Lưu dữ liệu theo tên gợi nhớ và cập nhật giá trị mới qua từng bước chạy.",
                   dataMechanism:
                         "1. `steps = 10` gắn nhãn `steps` tới `10` nên `print(steps)` in `10`.\n2. `steps = 20` dời nhãn `steps` sang `20` nên `print(steps)` in `20`.",
@@ -118,15 +116,19 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Đọc thông báo lỗi (Traceback) với NameError",
-                  signature: 'Traceback (most recent call last): File "main.py", line 2 -> NameError',
-                  meaning:
-                        "• Khi gõ nhầm tên biến chưa từng gắn giá trị, Python dừng lại và in **Traceback** (bản báo lỗi chỉ ra chỗ sai).\n• Đọc từ **dưới lên trên**: dòng cuối nêu loại lỗi (`NameError`: tên biến chưa được đặt giá trị).\n• Dòng `File ..., line N` ngay phía trên chỉ đúng tên file và số dòng xảy ra lỗi.",
+                  signature:
+                        'Traceback (most recent call last): File "main.py", line 2 -> NameError',
+                  meaning: "• Khi gõ nhầm tên biến chưa từng gắn giá trị, Python dừng lại và in **Traceback** (bản báo lỗi chỉ ra chỗ sai).\n• Đọc từ **dưới lên trên**: dòng cuối nêu loại lỗi (`NameError`: tên biến chưa được đặt giá trị).\n• Dòng `File ..., line N` ngay phía trên chỉ đúng tên file và số dòng xảy ra lỗi.",
                   why: "Giúp bạn nhìn ngay ra mình sai ở dòng nào và sai lỗi gì thay vì hoảng khi thấy chữ đỏ.",
                   dataMechanism:
                         "Giả sử file `main.py` có 2 dòng:\n1. `step = 10`\n2. `print(steps)` (gõ dư chữ `s`) → Python in:\n`Traceback (most recent call last):`\n`  File \"main.py\", line 2, in <module>`\n`    print(steps)`\n`NameError: name 'steps' is not defined`\n→ Sửa lại đúng tên `step` thì code chạy bình thường.",
-                  exampleFromNotebook:
-                        'step = 10\n# Neu viet nham print(steps) -> line 2 bao NameError\nprint(step)',
-                  exampleOutput: "10",
+                  exampleFromNotebook: "step = 10\nprint(total)",
+                  exampleOutput:
+                        "Traceback (most recent call last):\n  File \"u-0-4-3b\", line 2, in <module>\n    print(total)\nNameError: name 'total' is not defined",
+                  exampleExpectedError: {
+                        type: "NameError",
+                        message: "name 'total' is not defined",
+                  },
                   beginnerGotcha:
                         "Đừng đọc dòng đầu tiên của Traceback trước; hãy nhìn thẳng vào **dòng cuối cùng** để biết loại lỗi, rồi nhìn dòng `line ...` ngay phía trên.",
                   advancedNote:
@@ -145,8 +147,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Quy tắc đặt tên biến & Hằng số",
                   signature: "step_2 = 10 | _ok = 20 | SAMPLE_RATE = 22050",
-                  meaning:
-                        "• Tên biến chỉ gồm chữ cái, chữ số và `_`, không bắt đầu bằng số và phân biệt hoa/thường (`age` khác `Age`).\n• Không đặt trùng từ khóa dựng sẵn của Python (`if`, `for`, `class`, `None`, `True`).\n• Giá trị cố định không đổi khi chạy gọi là **hằng số**, quy ước viết hoa toàn bộ (`SAMPLE_RATE = 22050`).",
+                  meaning: "• Tên biến chỉ gồm chữ cái, chữ số và `_`, không bắt đầu bằng số và phân biệt hoa/thường (`age` khác `Age`).\n• Không đặt trùng từ khóa dựng sẵn của Python (`if`, `for`, `class`, `None`, `True`).\n• Giá trị cố định không đổi khi chạy gọi là **hằng số**, quy ước viết hoa toàn bộ (`SAMPLE_RATE = 22050`).",
                   why: "Tránh lỗi vi phạm cú pháp (`SyntaxError`) trước khi chạy và nhìn phát biết ngay đâu là cấu hình cố định.",
                   dataMechanism:
                         "1. `step_2 = 10` và `_ok = 20` hợp lệ.\n2. `SAMPLE_RATE = 22050` viết hoa toàn bộ theo quy ước hằng số.\n3. Tên `2step` (bắt đầu bằng số) và `class` (trùng từ khóa) bị Python chặn trước khi chạy (`SyntaxError`).",
@@ -171,8 +172,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "5 kiểu dữ liệu cơ bản (int, float, str, bool, None)",
                   signature:
                         'age = 25 | rate = 0.5 | label = "cat" | is_ready = True | cache = None',
-                  meaning:
-                        "• `int` là số nguyên (`25`, `-3`, `0`); `float` là số thực có dấu chấm (`0.5`, `3.14`).\n• `str` là chữ nằm trong ngoặc kép `\"...\"` hoặc ngoặc đơn `'...'` (`\"cat\"`, `\"25\"`).\n• `bool` chỉ nhận `True` hoặc `False` (viết hoa chữ đầu); `None` biểu thị chưa có giá trị.",
+                  meaning: '• `int` là số nguyên (`25`, `-3`, `0`); `float` là số thực có dấu chấm (`0.5`, `3.14`).\n• `str` là chữ nằm trong ngoặc kép `"..."` hoặc ngoặc đơn `\'...\'` (`"cat"`, `"25"`).\n• `bool` chỉ nhận `True` hoặc `False` (viết hoa chữ đầu); `None` biểu thị chưa có giá trị.',
                   why: "Giúp máy phân biệt số để tính toán với chữ để hiển thị, và đánh dấu trạng thái đúng/sai hay chưa có dữ liệu.",
                   dataMechanism:
                         '1. `age = 25` (`int`), `rate = 0.5` (`float`), `label = "cat"` (`str`).\n2. `is_ready = True` (`bool`), `cache = None` (`NoneType` — kiểu riêng của `None`).\n3. `print(...)` in lần lượt cả 5 giá trị ra một dòng.',
@@ -199,8 +199,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Ép kiểu cơ bản (int(), float(), str())",
                   signature: 'int("25") | int(3.9) | float("3.14") | str(25)',
-                  meaning:
-                        '• `int(x)` đổi chữ số như `"25"` thành số nguyên `25` để cộng trừ (`+`) được, hoặc cắt bỏ phần lẻ của số thực (`int(3.9)` thành `3`).\n• `float(x)` đổi chuỗi hoặc số nguyên sang số thực (`float("3.14")` thành `3.14`).\n• `str(x)` đổi số thành chuỗi chữ (`str(25)` thành `"25"`).',
+                  meaning: '• `int(x)` đổi chữ số như `"25"` thành số nguyên `25` để cộng trừ (`+`) được, hoặc cắt bỏ phần lẻ của số thực (`int(3.9)` thành `3`).\n• `float(x)` đổi chuỗi hoặc số nguyên sang số thực (`float("3.14")` thành `3.14`).\n• `str(x)` đổi số thành chuỗi chữ (`str(25)` thành `"25"`).',
                   why: "Chữ đọc từ file hoặc bàn phím là `str` nên không cộng toán học được cho tới khi ép sang `int` hoặc `float`.",
                   dataMechanism:
                         '1. `age = int("25")` đổi `"25"` thành số `25`, sau đó `age + 5` cộng hai số được `30`.\n2. `int(3.9)` cắt phần `.9` thành `3` (không làm tròn lên `4`).\n3. `float("3.14")` thành `3.14`; `str(25)` thành chuỗi `"25"`.',
@@ -224,8 +223,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Ép kiểu đúng/sai với bool()",
                   signature: 'bool("0") | bool("") | bool(0) | bool(None)',
-                  meaning:
-                        '• `bool(x)` đổi bất kỳ giá trị nào sang `True` hoặc `False`.\n• Số `0`, `0.0`, chuỗi rỗng `""` và `None` cho `False` (gọi là giá trị Falsy).\n• Mọi số khác `0` và mọi chuỗi có ít nhất 1 ký tự (kể cả `"0"`, `"False"`) đều cho `True` (Truthy).',
+                  meaning: '• `bool(x)` đổi bất kỳ giá trị nào sang `True` hoặc `False`.\n• Số `0`, `0.0`, chuỗi rỗng `""` và `None` cho `False` (gọi là giá trị Falsy).\n• Mọi số khác `0` và mọi chuỗi có ít nhất 1 ký tự (kể cả `"0"`, `"False"`) đều cho `True` (Truthy).',
                   why: "Biết trước Python coi giá trị nào là đúng hay sai khi sau này viết câu điều kiện.",
                   dataMechanism:
                         '1. `bool("0")` → `True` vì `"0"` có 1 ký tự (không rỗng).\n2. `bool("")` → `False` (chuỗi rỗng); `bool(0)` → `False`; `bool(None)` → `False`.',
@@ -248,8 +246,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Nhận dữ liệu từ bàn phím với input()",
                   signature: 'raw = input("Tuoi: ") | age = int(raw)',
-                  meaning:
-                        "• `input(loi_nhac)` in lời nhắc ra màn hình rồi dừng chờ người dùng gõ từ bàn phím và nhấn Enter.\n• `input(...)` **luôn trả về chuỗi (`str`)**, ngay cả khi người dùng gõ số `20`.\n• Muốn cộng trừ số học với dữ liệu vừa nhập, phải ép qua `int(...)` hoặc `float(...)`.",
+                  meaning: "• `input(loi_nhac)` in lời nhắc ra màn hình rồi dừng chờ người dùng gõ từ bàn phím và nhấn Enter.\n• `input(...)` **luôn trả về chuỗi (`str`)**, ngay cả khi người dùng gõ số `20`.\n• Muốn cộng trừ số học với dữ liệu vừa nhập, phải ép qua `int(...)` hoặc `float(...)`.",
                   why: "Giúp chương trình nhận dữ liệu động từ người dùng thay vì gắn cứng trong code.",
                   dataMechanism:
                         'Khi chạy, người dùng tự gõ số `20` (màn hình hiện `Tuoi: 20`) rồi Enter:\n1. `raw = input("Tuoi: ")` nhận chuỗi `"20"`.\n2. `age = int(raw)` đổi `"20"` sang số `20`.\n3. `print("Nam sau:", age + 1)` in dòng thứ hai `Nam sau: 21`.',
@@ -271,12 +268,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Kiểm tra kiểu dữ liệu (type & isinstance)",
-                  signature: 'type(x) | isinstance(42, int) | isinstance(text, int)',
-                  meaning:
-                        "• `type(x)` cho biết kiểu dữ liệu chính xác hiện tại của `x` (vd `<class 'str'>`).\n• `isinstance(x, kieu)` kiểm tra `x` có thuộc kiểu đó không và trả về `True` hoặc `False`.\n• Kiểm tra kiểu trước khi tính giúp chặn sớm lỗi truyền nhầm chữ thay cho số.",
+                  signature:
+                        "type(x) | isinstance(42, int) | isinstance(text, int)",
+                  meaning: "• `type(x)` cho biết kiểu dữ liệu chính xác hiện tại của `x` (vd `<class 'str'>`).\n• `isinstance(x, kieu)` kiểm tra `x` có thuộc kiểu đó không và trả về `True` hoặc `False`.\n• Kiểm tra kiểu trước khi tính giúp chặn sớm lỗi truyền nhầm chữ thay cho số.",
                   why: "Phát hiện sớm biến đang giữ sai kiểu dữ liệu trước khi phép tính phía sau bị lỗi.",
                   dataMechanism:
-                        '1. `text = "Male"` là chuỗi nên `type(text)` ra `<class \'str\'>`.\n2. `isinstance(42, int)` trả `True`; `isinstance(text, int)` trả `False`.',
+                        "1. `text = \"Male\"` là chuỗi nên `type(text)` ra `<class 'str'>`.\n2. `isinstance(42, int)` trả `True`; `isinstance(text, int)` trả `False`.",
                   exampleFromNotebook:
                         'text = "Male"\nprint(type(text))\nprint(isinstance(42, int), isinstance(text, int))',
                   exampleOutput: "<class 'str'>\nTrue False",
@@ -299,8 +296,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Đếm độ dài chuỗi với len()",
                   signature: 'len("Data Lab") | len("")',
-                  meaning:
-                        "• `len(s)` đếm tổng số ký tự có trong chuỗi `s`.\n• Mọi ký tự đều được đếm kể cả dấu cách (`len(\"a b\")` bằng `3`).\n• Chuỗi rỗng `\"\"` không có ký tự nào nên có độ dài `0`.",
+                  meaning: '• `len(s)` đếm tổng số ký tự có trong chuỗi `s`.\n• Mọi ký tự đều được đếm kể cả dấu cách (`len("a b")` bằng `3`).\n• Chuỗi rỗng `""` không có ký tự nào nên có độ dài `0`.',
                   why: "Kiểm tra chuỗi có đủ độ dài hay đang rỗng trước khi trích xuất phần bên trong.",
                   dataMechanism:
                         '1. `"Data Lab"` có 7 chữ cái và 1 dấu cách → `len(text)` là `8`.\n2. `""` không có ký tự nào → `len(empty)` là `0`.',
@@ -324,8 +320,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Giá trị tuyệt đối & Cực trị (abs, min, max)",
                   signature: "abs(-7) | min(4, 9, 2) | max(4, 9, 2)",
-                  meaning:
-                        "• `abs(x)` trả về giá trị không âm của `x` (bỏ dấu trừ nếu là số âm).\n• `min(a, b, ...)` tìm và trả về giá trị nhỏ nhất trong các số truyền vào.\n• `max(a, b, ...)` tìm và trả về giá trị lớn nhất trong các số truyền vào.",
+                  meaning: "• `abs(x)` trả về giá trị không âm của `x` (bỏ dấu trừ nếu là số âm).\n• `min(a, b, ...)` tìm và trả về giá trị nhỏ nhất trong các số truyền vào.\n• `max(a, b, ...)` tìm và trả về giá trị lớn nhất trong các số truyền vào.",
                   why: "Đo khoảng cách chênh lệch không cần xét âm/dương và tìm nhanh giá trị biên nhỏ nhất, lớn nhất.",
                   dataMechanism:
                         "1. `abs(-7)` bỏ dấu `-` thành `7`; `abs(5)` vẫn là `5`.\n2. Với bộ số `(4, 9, 2)`: `min(4, 9, 2)` chọn `2`, còn `max(4, 9, 2)` chọn `9`.",
@@ -348,8 +343,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Làm tròn round() & Quy tắc .5 chẵn",
                   signature: "round(3.14159, 2) | round(2.5) | round(3.5)",
-                  meaning:
-                        "• `round(x, ndigits)` làm tròn số `x` giữ lại `ndigits` chữ số sau dấu phẩy.\n• Nếu bỏ `ndigits` (`round(x)`), Python làm tròn về số nguyên gần nhất.\n• Riêng số nằm chính giữa như `.5`, Python đưa về **số chẵn gần nhất** (`round(2.5)` → `2`, `round(3.5)` → `4`).",
+                  meaning: "• `round(x, ndigits)` làm tròn số `x` giữ lại `ndigits` chữ số sau dấu phẩy.\n• Nếu bỏ `ndigits` (`round(x)`), Python làm tròn về số nguyên gần nhất.\n• Riêng số nằm chính giữa như `.5`, Python đưa về **số chẵn gần nhất** (`round(2.5)` → `2`, `round(3.5)` → `4`).",
                   why: "Hiển thị kết quả phần trăm hay điểm số gọn đẹp và tránh bị bất ngờ bởi quy tắc làm tròn đuôi `.5`.",
                   dataMechanism:
                         "1. `round(3.14159, 2)` giữ 2 số lẻ thành `3.14`.\n2. `round(2.5)` chọn số chẵn gần nhất là `2`; `round(3.5)` chọn số chẵn gần nhất là `4`.",
@@ -362,7 +356,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Khi có `ndigits`, `round(7, 2)` vẫn giữ kiểu `int` (`7`), còn `round(7.0, 2)` giữ kiểu `float` (`7.0`). Ngoài ra sai số số thực nhị phân khiến đôi khi số nhìn như `.x5` lại làm tròn hơi khác ở phần lẻ sâu.",
                   realWorldLink:
                         "Dùng `round(..., 2)` và `round(..., 4)` khi trình bày bảng kết quả đánh giá trong Income Prediction.",
-                  realWorldRefs: [{ nbId: "income_prediction", cells: [10, 37] }],
+                  realWorldRefs: [
+                        { nbId: "income_prediction", cells: [10, 37] },
+                  ],
             },
             {
                   id: "u-0-1-2e",
@@ -374,9 +370,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Nạp mô-đun có sẵn (import math / from ... import ...) & sqrt, floor, ceil",
-                  signature: "import math | from math import sqrt | math.floor(3.9) | math.ceil(3.1)",
-                  meaning:
-                        "• Nhiều hàm dựng sẵn nằm trong gói thư viện gọi là **mô-đun** (`math`).\n• Dùng `import math` rồi gọi `math.floor(3.9)` (làm tròn xuống `3`), `math.ceil(3.1)` (làm tròn lên `4`), `math.sqrt(16)` (căn bậc hai `4.0`).\n• Hoặc viết `from math import sqrt` để lấy thẳng hàm `sqrt` ra dùng không cần tiền tố `math.`.",
+                  signature:
+                        "import math | from math import sqrt | math.floor(3.9) | math.ceil(3.1)",
+                  meaning: "• Nhiều hàm dựng sẵn nằm trong gói thư viện gọi là **mô-đun** (`math`).\n• Dùng `import math` rồi gọi `math.floor(3.9)` (làm tròn xuống `3`), `math.ceil(3.1)` (làm tròn lên `4`), `math.sqrt(16)` (căn bậc hai `4.0`).\n• Hoặc viết `from math import sqrt` để lấy thẳng hàm `sqrt` ra dùng không cần tiền tố `math.`.",
                   why: "Tận dụng bộ công cụ toán học chuẩn xác có sẵn của Python mà không phải tự lập trình lại.",
                   dataMechanism:
                         "1. `import math` nạp cả mô-đun `math` để gọi `math.floor(3.9)` → `3` và `math.ceil(3.1)` → `4`.\n2. `from math import sqrt` kéo riêng hàm `sqrt` về → `sqrt(16)` trả `4.0`.",
@@ -401,8 +397,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Toán tử số học (/, //, %, **)",
                   signature: "6 / 2 | 2105 // 100 | 2105 % 100 | 1024 ** 2",
-                  meaning:
-                        "• Phép nhân dùng dấu `*` (`2 * 3` bằng `6`); phép chia `/` luôn trả số thực `float` (`6 / 2` thành `3.0`).\n• `//` chia lấy phần nguyên (làm tròn xuống tới số nguyên gần nhất); `%` lấy phần dư.\n• `**` là lũy thừa (`1024 ** 2` nghĩa là `1024` nhân `1024`).",
+                  meaning: "• Phép nhân dùng dấu `*` (`2 * 3` bằng `6`); phép chia `/` luôn trả số thực `float` (`6 / 2` thành `3.0`).\n• `//` chia lấy phần nguyên (làm tròn xuống tới số nguyên gần nhất); `%` lấy phần dư.\n• `**` là lũy thừa (`1024 ** 2` nghĩa là `1024` nhân `1024`).",
                   why: "Gom nhóm mã số bằng `//`, lấy phần dư kiểm tra chia hết bằng `%` và tính lũy thừa nhanh bằng `**`.",
                   dataMechanism:
                         "1. `2105 // 100` chia lấy phần nguyên được `21`.\n2. `2105 % 100` lấy phần dư được `5`.\n3. `1024 ** 2` tính `1024 * 1024` bằng `1048576`.",
@@ -429,8 +424,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Phép so sánh giá trị (==, !=, <, <=, >, >=)",
                   signature: "a == b | a != b | a < b | a >= b",
-                  meaning:
-                        "• Phép so sánh kiểm tra quan hệ giữa hai giá trị và trả về `True` hoặc `False`.\n• `==` kiểm tra bằng nhau, `!=` kiểm tra khác nhau (khác với dấu `=` đơn dùng để gán biến).\n• `<`, `<=`, `>`, `>=` kiểm tra nhỏ hơn, nhỏ hơn hoặc bằng, lớn hơn, lớn hơn hoặc bằng.",
+                  meaning: "• Phép so sánh kiểm tra quan hệ giữa hai giá trị và trả về `True` hoặc `False`.\n• `==` kiểm tra bằng nhau, `!=` kiểm tra khác nhau (khác với dấu `=` đơn dùng để gán biến).\n• `<`, `<=`, `>`, `>=` kiểm tra nhỏ hơn, nhỏ hơn hoặc bằng, lớn hơn, lớn hơn hoặc bằng.",
                   why: "Xác định đúng/sai trước khi lọc dữ liệu hay quyết định rẽ nhánh.",
                   dataMechanism:
                         "1. `25.5 % 1` cho phần dư `0.5`; so sánh `0.5 != 0` trả về `True`.\n2. `5 == 5.0` là `True` vì cùng giá trị 5; `0.25 < 1.0` là `True`; `10 >= 20` là `False`.",
@@ -454,8 +448,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Sai số số thực & math.isclose()",
                   signature: "import math | math.isclose(0.1 + 0.2, 0.3)",
-                  meaning:
-                        "• Máy tính lưu `float` theo hệ nhị phân nên nhiều số thập phân chỉ lưu xấp xỉ (`0.1 + 0.2` thành `0.30000000000000004`).\n• Vì thế phép `0.1 + 0.2 == 0.3` cho kết quả `False` ngoài dự kiến.\n• Dùng `math.isclose(a, b)` để kiểm tra hai số thực có gần bằng nhau trong ngưỡng sai số rất nhỏ hay không.",
+                  meaning: "• Máy tính lưu `float` theo hệ nhị phân nên nhiều số thập phân chỉ lưu xấp xỉ (`0.1 + 0.2` thành `0.30000000000000004`).\n• Vì thế phép `0.1 + 0.2 == 0.3` cho kết quả `False` ngoài dự kiến.\n• Dùng `math.isclose(a, b)` để kiểm tra hai số thực có gần bằng nhau trong ngưỡng sai số rất nhỏ hay không.",
                   why: "Tránh điều kiện kiểm tra bằng nhau trên `float` bị sai lệch do sai số nhị phân.",
                   dataMechanism:
                         "1. `raw_sum = 0.1 + 0.2` giữ `0.30000000000000004`.\n2. `raw_sum == 0.3` so khớp chính xác tuyệt đối nên ra `False`.\n3. `math.isclose(raw_sum, 0.3)` bỏ qua chênh lệch cực nhỏ nên ra `True`.",
@@ -478,8 +471,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "So sánh giá trị vs Định danh (== vs is)",
                   signature: "a == b vs a is b | x is None | x is not None",
-                  meaning:
-                        "• `==` so sánh giá trị bên trong (hai danh sách `a = [1, 2]` và `b = [1, 2]` có nội dung giống nhau nên `a == b` là `True`).\n• `is` (và phủ định `is not`) kiểm tra hai tên có cùng trỏ tới **một đối tượng duy nhất** trong bộ nhớ không (`a is b` là `False` vì tạo thành 2 danh sách riêng).\n• Toàn chương trình chỉ có một đối tượng `None` duy nhất, nên luôn kiểm tra bằng `x is None` hoặc `x is not None`.",
+                  meaning: "• `==` so sánh giá trị bên trong (hai danh sách `a = [1, 2]` và `b = [1, 2]` có nội dung giống nhau nên `a == b` là `True`).\n• `is` (và phủ định `is not`) kiểm tra hai tên có cùng trỏ tới **một đối tượng duy nhất** trong bộ nhớ không (`a is b` là `False` vì tạo thành 2 danh sách riêng).\n• Toàn chương trình chỉ có một đối tượng `None` duy nhất, nên luôn kiểm tra bằng `x is None` hoặc `x is not None`.",
                   why: "Phân biệt hai biến giống nhau về nội dung với việc thực sự trỏ chung một vùng nhớ, và kiểm tra `None` đúng chuẩn.",
                   dataMechanism:
                         "1. `x = None` → `x is None` là `True`.\n2. `a = [1, 2]` và `b = [1, 2]` tạo 2 danh sách tách biệt chứa cùng giá trị → `a == b` là `True`, nhưng `a is b` là `False`.\n3. `c = a` gán thêm tên `c` trỏ chung `a` → `a is c` là `True`.",
@@ -502,9 +494,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: 'Mốc dương vô cực float("inf") trong so sánh',
-                  signature: 'best_loss = float("inf") | current_loss < best_loss',
-                  meaning:
-                        '• `float("inf")` tạo giá trị dương vô cực (`inf`), lớn hơn mọi số thực thông thường.\n• Khi tìm giá trị nhỏ nhất (như sai số thấp nhất), ta đặt mốc ban đầu là `float("inf")` để lần so sánh đầu `current_loss < best_loss` luôn cho `True`.',
+                  signature:
+                        'best_loss = float("inf") | current_loss < best_loss',
+                  meaning: '• `float("inf")` tạo giá trị dương vô cực (`inf`), lớn hơn mọi số thực thông thường.\n• Khi tìm giá trị nhỏ nhất (như sai số thấp nhất), ta đặt mốc ban đầu là `float("inf")` để lần so sánh đầu `current_loss < best_loss` luôn cho `True`.',
                   why: "Tránh đặt nhầm mốc `0.0` làm điều kiện nhỏ hơn luôn sai với mọi số dương.",
                   dataMechanism:
                         '1. `best_loss = float("inf")` gắn giá trị dương vô cực.\n2. `0.25 < inf` trả về `True`.',
@@ -528,8 +520,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Biểu thức Logic & Dừng sớm (and, or, not)",
                   signature: "cond1 and cond2 | cond1 or cond2 | not cond",
-                  meaning:
-                        "• `not cond` đảo đúng/sai; `A and B` đòi hỏi cả hai đúng; `A or B` cần ít nhất một vế đúng (theo quy tắc `bool()`).\n• Python đọc từ trái sang phải và **dừng sớm**: với `A and B`, nếu `A` sai thì dừng ngay trả **`A`**, ngược lại trả **`B`**.\n• Với `A or B`, nếu `A` đúng thì dừng ngay trả **`A`**, ngược lại trả **`B`**.",
+                  meaning: "• `not cond` đảo đúng/sai; `A and B` đòi hỏi cả hai đúng; `A or B` cần ít nhất một vế đúng (theo quy tắc `bool()`).\n• Python đọc từ trái sang phải và **dừng sớm**: với `A and B`, nếu `A` sai thì dừng ngay trả **`A`**, ngược lại trả **`B`**.\n• Với `A or B`, nếu `A` đúng thì dừng ngay trả **`A`**, ngược lại trả **`B`**.",
                   why: "Viết điều kiện bảo vệ như `x is not None and (10 / x) > 2` mà không lo lỗi chia cho `None` nhờ vế trái dừng sớm.",
                   dataMechanism:
                         '1. `x = None`: `x is not None` ra `False`, `and` dừng ngay (không chạy `10 / x`) và trả `False`.\n2. `"" or "default_mode"`: `""` là Falsy nên `or` chạy tiếp vế phải và trả `"default_mode"`.\n3. `not False` trả `True`.',
@@ -553,8 +544,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Chỉ mục chuỗi (s[i])",
                   signature: "s[0] | s[-1]",
-                  meaning:
-                        "• Mỗi ký tự trong chuỗi có một vị trí đánh số gọi là **chỉ mục (index)**, đếm từ `0` bên trái (`s[0]` là ký tự đầu).\n• Có thể đếm ngược từ bên phải bằng số âm: `s[-1]` luôn lấy ký tự cuối cùng.\n• Thao tác `s[i]` chỉ đọc ký tự, không làm thay đổi chuỗi gốc.",
+                  meaning: "• Mỗi ký tự trong chuỗi có một vị trí đánh số gọi là **chỉ mục (index)**, đếm từ `0` bên trái (`s[0]` là ký tự đầu).\n• Có thể đếm ngược từ bên phải bằng số âm: `s[-1]` luôn lấy ký tự cuối cùng.\n• Thao tác `s[i]` chỉ đọc ký tự, không làm thay đổi chuỗi gốc.",
                   why: "Lấy nhanh ký tự đầu, ký tự cuối hoặc ký tự tại một vị trí xác định trong mã dữ liệu.",
                   dataMechanism:
                         'Với `code = "ENG-042"` (vị trí `0..6`):\n1. `code[0]` lấy ký tự vị trí `0` là `"E"`.\n2. `code[-1]` lấy ký tự cuối cùng là `"2"`; `code[4]` là `"0"`.',
@@ -577,8 +567,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Cắt lát chuỗi (s[start:stop] & s[::-1])",
                   signature: "s[start:stop] | s[:3] | s[4:] | s[::-1]",
-                  meaning:
-                        "• `s[start:stop]` cắt ra chuỗi con từ vị trí `start` đến **trước `stop`** (lấy `start`, dừng trước `stop`).\n• Bỏ `start` (`s[:3]`) là lấy từ đầu; bỏ `stop` (`s[4:]`) là lấy tới hết chuỗi.\n• Thêm bước nhảy thứ ba `s[start:stop:step]`: viết `s[::-1]` đi lùi mỗi bước `-1` để đảo ngược chuỗi.",
+                  meaning: "• `s[start:stop]` cắt ra chuỗi con từ vị trí `start` đến **trước `stop`** (lấy `start`, dừng trước `stop`).\n• Bỏ `start` (`s[:3]`) là lấy từ đầu; bỏ `stop` (`s[4:]`) là lấy tới hết chuỗi.\n• Thêm bước nhảy thứ ba `s[start:stop:step]`: viết `s[::-1]` đi lùi mỗi bước `-1` để đảo ngược chuỗi.",
                   why: "Tách nhanh phần tiền tố, phần đuôi hoặc đảo ngược chuỗi chỉ trong một biểu thức ngắn.",
                   dataMechanism:
                         'Với `code = "ENG-042"`:\n1. `code[0:3]` (và `code[:3]`) lấy vị trí `0, 1, 2` thành `"ENG"` (bỏ vị trí `3`).\n2. `code[4:]` lấy từ vị trí `4` tới hết thành `"042"`.\n3. `"AB"[::-1]` đi ngược từ cuối về đầu thành `"BA"`.',
@@ -601,8 +590,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Phương thức chuỗi, Tính bất biến & .strip()",
                   signature: "clean = raw.strip()",
-                  meaning:
-                        "• Hàm gắn riêng cho một đối tượng và gọi bằng dấu chấm `s.ten(...)` gọi là **phương thức (method)**.\n• `str` là kiểu **bất biến** (không sửa đổi nội dung trực tiếp được), nên mọi phương thức chuỗi đều trả về **chuỗi mới**.\n• `s.strip()` cắt sạch khoảng trắng và ký tự xuống dòng thừa ở hai đầu chuỗi.",
+                  meaning: "• Hàm gắn riêng cho một đối tượng và gọi bằng dấu chấm `s.ten(...)` gọi là **phương thức (method)**.\n• `str` là kiểu **bất biến** (không sửa đổi nội dung trực tiếp được), nên mọi phương thức chuỗi đều trả về **chuỗi mới**.\n• `s.strip()` cắt sạch khoảng trắng và ký tự xuống dòng thừa ở hai đầu chuỗi.",
                   why: "Dữ liệu đọc từ file thực tế hay dính dấu cách thừa hai đầu khiến so sánh bị sai.",
                   dataMechanism:
                         '1. `raw = "  042  "` có độ dài `7`.\n2. `clean = raw.strip()` tạo chuỗi mới `"042"` (độ dài `3`), còn `raw` gốc vẫn là `"  042  "` (độ dài `7`).',
@@ -626,8 +614,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Kiểm tra nội dung chuỗi (.isdigit() & .isascii())",
                   signature: "s.isdigit() | s.isascii()",
-                  meaning:
-                        "• Trước khi gọi `int(s)`, ta cần kiểm tra chuỗi có thực sự chỉ chứa chữ số hợp lệ hay không để tránh lỗi `ValueError`.\n• `s.isdigit()` trả `True` nếu chuỗi không rỗng và mọi ký tự là chữ số (theo Unicode, gồm cả chữ số đặc biệt như `\"²\"`).\n• `s.isascii()` trả `True` nếu toàn bộ ký tự nằm trong bảng mã ASCII chuẩn; ghép `s.isdigit() and s.isascii()` để lọc chặt chữ số `0`–`9`.",
+                  meaning: '• Trước khi gọi `int(s)`, ta cần kiểm tra chuỗi có thực sự chỉ chứa chữ số hợp lệ hay không để tránh lỗi `ValueError`.\n• `s.isdigit()` trả `True` nếu chuỗi không rỗng và mọi ký tự là chữ số (theo Unicode, gồm cả chữ số đặc biệt như `"²"`).\n• `s.isascii()` trả `True` nếu toàn bộ ký tự nằm trong bảng mã ASCII chuẩn; ghép `s.isdigit() and s.isascii()` để lọc chặt chữ số `0`–`9`.',
                   why: "Lọc an toàn chuỗi chữ số sạch trước khi ép sang `int` mà không làm sập chương trình.",
                   dataMechanism:
                         '1. `"042".isdigit()` và `"042".isascii()` đều là `True`.\n2. `"-1".isdigit()` là `False` (vì có dấu `-`).\n3. `"²".isdigit()` là `True`, nhưng `"²".isascii()` là `False` nên tránh được lỗi khi gọi `int("²")`.',
@@ -651,8 +638,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: 'Ký tự thoát (\\n, \\t) & Chuỗi thô (r"...")',
                   signature: '"dong1\\ndong2" | r"C:\\new\\data"',
-                  meaning:
-                        "• Trong chuỗi thường, dấu `\\` bắt đầu một ký tự đặc biệt (**escape character**): `\\n` là xuống dòng, `\\t` là dấu Tab.\n• Đôi khi đường dẫn Windows chứa chữ như `C:\\new\\data` lại có sẵn cặp `\\n` khiến Python tưởng bạn muốn xuống dòng.\n• Đặt chữ `r` ngay trước dấu nháy (`r\"C:\\new\\data\"`) tạo **chuỗi thô (raw string)** giữ nguyên từng dấu `\\` đúng nghĩa đen.",
+                  meaning: '• Trong chuỗi thường, dấu `\\` bắt đầu một ký tự đặc biệt (**escape character**): `\\n` là xuống dòng, `\\t` là dấu Tab.\n• Đôi khi đường dẫn Windows chứa chữ như `C:\\new\\data` lại có sẵn cặp `\\n` khiến Python tưởng bạn muốn xuống dòng.\n• Đặt chữ `r` ngay trước dấu nháy (`r"C:\\new\\data"`) tạo **chuỗi thô (raw string)** giữ nguyên từng dấu `\\` đúng nghĩa đen.',
                   why: "Biết cách xuống dòng khi định dạng chữ và tránh lỗi đường dẫn Windows bị hỏng bởi `\\n`, `\\t`.",
                   dataMechanism:
                         '1. `"A\\nB"` tự ngắt xuống dòng giữa `A` và `B`.\n2. `r"C:\\new\\data"` có tiền tố `r` nên không ngắt dòng mà in nguyên `C:\\new\\data`.',
@@ -662,7 +648,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   beginnerGotcha:
                         'Viết `"C:\\new\\data"` thiếu tiền tố `r` sẽ biến `\\n` thành xuống dòng giữa đường dẫn.',
                   realWorldLink:
-                        "Hiểu `\\n` khi ghi/đọc file văn bản ở bài `0.4c` và tiền tố `r\"...\"` trong biểu thức chính quy ở GĐ 1.",
+                        'Hiểu `\\n` khi ghi/đọc file văn bản ở bài `0.4c` và tiền tố `r"..."` trong biểu thức chính quy ở GĐ 1.',
             },
             {
                   id: "u-0-1-4h",
@@ -675,8 +661,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Ghép (+), Lặp (*) & Tìm chuỗi con (in)",
                   signature: 'a + b | s * 4 | "Lab" in msg',
-                  meaning:
-                        "• Phép `+` giữa hai chuỗi dùng để nối nối tiếp nhau (`\"AI\" + \"-\" + \"Lab\"` → `\"AI-Lab\"`).\n• Phép `*` giữa chuỗi và số nguyên lặp lại chuỗi nhiều lần (`\"=\" * 4` → `\"====\"`).\n• Toán tử `sub in s` kiểm tra chuỗi `s` có chứa chuỗi con `sub` không (`True` hoặc `False`).",
+                  meaning: '• Phép `+` giữa hai chuỗi dùng để nối nối tiếp nhau (`"AI" + "-" + "Lab"` → `"AI-Lab"`).\n• Phép `*` giữa chuỗi và số nguyên lặp lại chuỗi nhiều lần (`"=" * 4` → `"===="`).\n• Toán tử `sub in s` kiểm tra chuỗi `s` có chứa chuỗi con `sub` không (`True` hoặc `False`).',
                   why: "Nối nhãn đơn giản, tạo dòng phân cách và kiểm tra nhanh chuỗi có chứa từ khóa cần tìm hay không.",
                   dataMechanism:
                         '1. `"AI" + "-" + "Lab"` nối thành `"AI-Lab"`.\n2. `"=" * 4` lặp thành `"===="`.\n3. `"Lab" in msg` kiểm tra `"Lab"` nằm trong `"AI-Lab"` nên trả `True`.',
@@ -699,8 +684,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Biến đổi chữ: .lower(), .upper(), .replace()",
                   signature: 's.lower() | s.upper() | s.replace("_", "-")',
-                  meaning:
-                        "• `.lower()` đổi toàn bộ chữ cái thành chữ thường; `.upper()` đổi thành chữ hoa.\n• `.replace(old, new)` thay toàn bộ các đoạn `old` xuất hiện trong chuỗi thành `new`.\n• Nhớ tính bất biến của chuỗi: cả ba đều **trả về chuỗi mới**, không tự sửa biến gốc.",
+                  meaning: "• `.lower()` đổi toàn bộ chữ cái thành chữ thường; `.upper()` đổi thành chữ hoa.\n• `.replace(old, new)` thay toàn bộ các đoạn `old` xuất hiện trong chuỗi thành `new`.\n• Nhớ tính bất biến của chuỗi: cả ba đều **trả về chuỗi mới**, không tự sửa biến gốc.",
                   why: "Chuẩn hóa tên file về cùng chữ thường trước khi so sánh và thay thế dấu phân cách không đồng nhất.",
                   dataMechanism:
                         '1. `raw = "Cat_01.WAV"` → `low = raw.lower()` thành `"cat_01.wav"` (`raw` vẫn giữ nguyên).\n2. `low.replace("_", "-")` tạo `"cat-01.wav"`; `"ok".upper()` tạo `"OK"`.',
@@ -708,7 +692,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'raw = "Cat_01.WAV"\nlow = raw.lower()\nprint(low, low.replace("_", "-"), "ok".upper())',
                   exampleOutput: "cat_01.wav cat-01.wav OK",
                   beginnerGotcha:
-                        "Viết `raw.replace(\"_\", \"-\")` mà không gán vào biến mới thì giá trị `raw` không hề thay đổi.",
+                        'Viết `raw.replace("_", "-")` mà không gán vào biến mới thì giá trị `raw` không hề thay đổi.',
                   realWorldLink:
                         "Chuẩn hóa tên tệp và là nền tảng trực tiếp cho nhóm `.str.*` của Pandas ở GĐ 4.",
             },
@@ -722,9 +706,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Tìm kiếm & Đếm chuỗi con (.startswith, .endswith, .find, .count)",
-                  signature: 's.startswith("cat") | s.endswith(".wav") | s.find("x") | s.count("a")',
-                  meaning:
-                        "• `.startswith(p)` và `.endswith(q)` kiểm tra chuỗi có bắt đầu bằng `p` hoặc kết thúc bằng `q` không (`True`/`False`).\n• `.find(sub)` tìm vị trí xuất hiện đầu tiên của `sub` trong chuỗi (trả `-1` nếu không tìm thấy).\n• `.count(sub)` đếm số lần `sub` xuất hiện không chồng lấp trong chuỗi.",
+                  signature:
+                        's.startswith("cat") | s.endswith(".wav") | s.find("x") | s.count("a")',
+                  meaning: "• `.startswith(p)` và `.endswith(q)` kiểm tra chuỗi có bắt đầu bằng `p` hoặc kết thúc bằng `q` không (`True`/`False`).\n• `.find(sub)` tìm vị trí xuất hiện đầu tiên của `sub` trong chuỗi (trả `-1` nếu không tìm thấy).\n• `.count(sub)` đếm số lần `sub` xuất hiện không chồng lấp trong chuỗi.",
                   why: "Lọc nhanh đúng đuôi file `.wav`/`.csv`, tìm vị trí ký tự phân cách và đếm số lần xuất hiện từ khóa.",
                   dataMechanism:
                         'Với `name = "cat_audio_01.wav"`:\n1. `.startswith("cat")` và `.endswith(".wav")` đều ra `True`.\n2. `.find("audio")` ra `4` (bắt đầu từ chỉ mục 4); `.count("a")` đếm được `3` chữ `"a"`.',
@@ -748,8 +732,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Định dạng chuỗi với f-string (:, | :.1e | :.2f | :<N)",
                   signature:
                         'f"{val:,}" | f"{lr:.1e}" | f"{acc:.2f}" | f"{name:<5}"',
-                  meaning:
-                        "• Đặt chữ `f` trước dấu nháy (`f\"...\"`) để chèn thẳng giá trị biến vào trong `{...}`.\n• Thêm dấu `:` sau tên biến để định dạng số: `:,` thêm dấu phẩy hàng nghìn, `:.2f` giữ 2 số lẻ, `:.1e` hiển thị ký hiệu khoa học.\n• `:<5` căn lề trái trong khung rộng `5` ký tự (tự đệm dấu cách bên phải cho thẳng cột).",
+                  meaning: '• Đặt chữ `f` trước dấu nháy (`f"..."`) để chèn thẳng giá trị biến vào trong `{...}`.\n• Thêm dấu `:` sau tên biến để định dạng số: `:,` thêm dấu phẩy hàng nghìn, `:.2f` giữ 2 số lẻ, `:.1e` hiển thị ký hiệu khoa học.\n• `:<5` căn lề trái trong khung rộng `5` ký tự (tự đệm dấu cách bên phải cho thẳng cột).',
                   why: "In số liệu báo cáo đẹp, gọn và thẳng cột mà không cần nối cộng `+ str(...)`.",
                   dataMechanism:
                         "Với `rows = 270123`, `lr = 0.0003`, `acc = 0.876`: `{rows:,}` → `270,123`; `{lr:.1e}` → `3.0e-04`; `{acc:.2f}` → `0.88`; `{'cat':<5}` → `'cat  '`.",
@@ -775,10 +758,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Rẽ nhánh có điều kiện: if / elif / else & Thụt lề",
-                  signature:
-                        "if cond1: ... elif cond2: ... else: ...",
-                  meaning:
-                        "• Để code xử lý khác nhau tùy điều kiện, dùng `if`, `elif` (viết tắt *else if*) và `else`.\n• Cuối dòng điều kiện đặt dấu `:`, các dòng thụt vào 4 dấu cách bên dưới là khối lệnh thuộc nhánh đó.\n• Python kiểm tra từ trên xuống và chạy **duy nhất nhánh đúng đầu tiên**, bỏ qua mọi nhánh sau.",
+                  signature: "if cond1: ... elif cond2: ... else: ...",
+                  meaning: "• Để code xử lý khác nhau tùy điều kiện, dùng `if`, `elif` (viết tắt *else if*) và `else`.\n• Cuối dòng điều kiện đặt dấu `:`, các dòng thụt vào 4 dấu cách bên dưới là khối lệnh thuộc nhánh đó.\n• Python kiểm tra từ trên xuống và chạy **duy nhất nhánh đúng đầu tiên**, bỏ qua mọi nhánh sau.",
                   why: "Tách riêng trường hợp đặc biệt khỏi quy tắc chung dựa trên dữ liệu thực tế.",
                   dataMechanism:
                         'Với `raw_code = 2500`:\n1. `raw_code == 9920` là `False` → bỏ qua.\n2. `elif raw_code >= 2100:` là `True` → gán `label = "PREFIX_21+"` và dừng không xét `else:`.',
@@ -802,9 +783,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Biểu thức điều kiện 1 dòng (Ternary: A if cond else B)",
                   signature: "val = A if cond else B",
-                  meaning:
-                        "• Khi chỉ cần chọn một trong hai giá trị để gán vào biến, viết `A if cond else B` cho gọn.\n• Đọc là: lấy `A` nếu `cond` đúng, ngược lại lấy `B`.\n• Khác khối `if/else`, đây là một biểu thức tính ra giá trị trực tiếp nên gán được vào biến.",
-                  why: "Chọn nhanh cấu hình (như `\"cuda\"` hay `\"cpu\"`) trên một dòng gọn gàng.",
+                  meaning: "• Khi chỉ cần chọn một trong hai giá trị để gán vào biến, viết `A if cond else B` cho gọn.\n• Đọc là: lấy `A` nếu `cond` đúng, ngược lại lấy `B`.\n• Khác khối `if/else`, đây là một biểu thức tính ra giá trị trực tiếp nên gán được vào biến.",
+                  why: 'Chọn nhanh cấu hình (như `"cuda"` hay `"cpu"`) trên một dòng gọn gàng.',
                   dataMechanism:
                         '1. `has_gpu = False` → chọn vế sau `else` là `"cpu"`.\n2. `score = 85`: `score >= 50` là `True` → chọn vế trước `if` là `"Pass"`.',
                   exampleFromNotebook:
@@ -829,8 +809,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Vòng lặp for & Phép cộng dồn +=",
                   signature: "for ch in text: ... | count += 1",
-                  meaning:
-                        "• Vòng lặp `for x in seq:` lần lượt lấy từng phần tử trong dãy `seq` gán vào `x` rồi chạy khối lệnh thụt lề.\n• Mỗi lượt lặp chạy xong, Python tự động chuyển sang phần tử kế tiếp cho đến hết dãy.\n• `count += 1` là cách viết tắt của `count = count + 1` (tương tự `*=`, `-=`).",
+                  meaning: "• Vòng lặp `for x in seq:` lần lượt lấy từng phần tử trong dãy `seq` gán vào `x` rồi chạy khối lệnh thụt lề.\n• Mỗi lượt lặp chạy xong, Python tự động chuyển sang phần tử kế tiếp cho đến hết dãy.\n• `count += 1` là cách viết tắt của `count = count + 1` (tương tự `*=`, `-=`).",
                   why: "Tự động xử lý từng ký tự hay phần tử mà không phải lặp lại nhiều dòng code giống nhau.",
                   dataMechanism:
                         '1. `for ch in "AI":` lần lượt gán `ch = "A"` (in `A`, `count` thành `1`) rồi `ch = "I"` (in `I`, `count` thành `2`).\n2. Hết chuỗi, thoát vòng `for` và in `2`.',
@@ -858,9 +837,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Hàm tạo dãy số range()",
-                  signature: "range(stop) | range(start, stop) | range(start, stop, step)",
-                  meaning:
-                        "• Khi muốn vòng `for` chạy đúng `N` lần theo số đếm, dùng `range(...)` để sinh dãy số nguyên.\n• `range(3)` sinh `0, 1, 2`; `range(1, 4)` sinh từ `start` đến **trước `stop`** (`1, 2, 3`).\n• `range(0, 6, 2)` tăng mỗi bước thêm `step = 2` thành `0, 2, 4` (không gồm `6`).",
+                  signature:
+                        "range(stop) | range(start, stop) | range(start, stop, step)",
+                  meaning: "• Khi muốn vòng `for` chạy đúng `N` lần theo số đếm, dùng `range(...)` để sinh dãy số nguyên.\n• `range(3)` sinh `0, 1, 2`; `range(1, 4)` sinh từ `start` đến **trước `stop`** (`1, 2, 3`).\n• `range(0, 6, 2)` tăng mỗi bước thêm `step = 2` thành `0, 2, 4` (không gồm `6`).",
                   why: "Điều khiển số vòng lặp biết trước (như lặp qua 10 epoch hoặc đếm theo bước nhảy cố định).",
                   dataMechanism:
                         "1. `range(0, 6, 2)` lần lượt sinh `0`, `2`, `4` (dừng trước `6`).\n2. Biến `total` cộng dồn `0 + 0 + 2 + 4` cho kết quả `6`.",
@@ -884,8 +863,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Vòng lặp while (Lặp khi còn đúng điều kiện)",
                   signature: "while cond: ...",
-                  meaning:
-                        "• Dùng `while` khi chưa biết trước số lần lặp, chỉ biết lặp tiếp **chừng nào điều kiện còn đúng (`True`)**.\n• Mỗi vòng, Python kiểm tra điều kiện; nếu `True` thì chạy thân lặp rồi quay lên kiểm tra lại.\n• Bên trong thân `while` phải cập nhật biến điều kiện để tiến tới lúc điều kiện thành `False`.",
+                  meaning: "• Dùng `while` khi chưa biết trước số lần lặp, chỉ biết lặp tiếp **chừng nào điều kiện còn đúng (`True`)**.\n• Mỗi vòng, Python kiểm tra điều kiện; nếu `True` thì chạy thân lặp rồi quay lên kiểm tra lại.\n• Bên trong thân `while` phải cập nhật biến điều kiện để tiến tới lúc điều kiện thành `False`.",
                   why: "Lặp lại thao tác đến khi đạt ngưỡng (như giảm dần sai số hoặc chờ người dùng nhập đúng).",
                   dataMechanism:
                         "1. Khởi tạo `loss = 8`, `steps = 0`.\n2. `8 > 2` (`True`) → `loss = 4`, `steps = 1`.\n3. `4 > 2` (`True`) → `loss = 2`, `steps = 2`.\n4. `2 > 2` (`False`) → thoát `while`.",
@@ -908,8 +886,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Điều khiển vòng lặp: break vs continue (và pass)",
                   signature: "break | continue | pass",
-                  meaning:
-                        "• `continue` bỏ qua phần còn lại của **lượt hiện tại** và nhảy lên đầu vòng lặp sang lượt kế tiếp.\n• `break` thoát hẳn khỏi **toàn bộ vòng lặp** ngay lập tức.\n• `pass` là lệnh giữ chỗ rỗng không làm gì cả (dùng khi chưa viết nội dung cho một nhánh thụt lề).",
+                  meaning: "• `continue` bỏ qua phần còn lại của **lượt hiện tại** và nhảy lên đầu vòng lặp sang lượt kế tiếp.\n• `break` thoát hẳn khỏi **toàn bộ vòng lặp** ngay lập tức.\n• `pass` là lệnh giữ chỗ rỗng không làm gì cả (dùng khi chưa viết nội dung cho một nhánh thụt lề).",
                   why: "Dùng `continue` để bỏ qua dòng dữ liệu lỗi và `break` để dừng sớm ngay khi mô hình hết cải thiện.",
                   dataMechanism:
                         "Với `for n in range(1, 5)`:\n1. `n = 1`: gặp `pass` (không làm gì) → in `1`.\n2. `n = 2`: gặp `continue` → bỏ qua `print`, nhảy lên `n = 3` (in `3`).\n3. `n = 4`: gặp `break` → thoát luôn vòng `for`.",
@@ -933,11 +910,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Nhánh else của vòng lặp (for...else / while...else)",
                   signature: "for x in seq: ... else: ...",
-                  meaning:
-                        "• Khối `else:` gắn ngay sau `for` hoặc `while` chỉ chạy khi vòng lặp kết thúc tự nhiên mà **không hề gặp `break`**.\n• Nếu vòng lặp bị ngắt giữa chừng bằng `break`, Python bỏ qua khối `else:`.\n• Hữu ích khi viết vòng lặp tìm kiếm để xử lý trường hợp tìm hết mà không thấy.",
+                  meaning: "• Khối `else:` gắn ngay sau `for` hoặc `while` chỉ chạy khi vòng lặp kết thúc tự nhiên mà **không hề gặp `break`**.\n• Nếu vòng lặp bị ngắt giữa chừng bằng `break`, Python bỏ qua khối `else:`.\n• Hữu ích khi viết vòng lặp tìm kiếm để xử lý trường hợp tìm hết mà không thấy.",
                   why: "Viết logic tìm kiếm gọn sạch mà không cần thêm biến cờ `found = False`.",
                   dataMechanism:
-                        '1. Vòng `for` duyệt `1, 2, 3`, không số nào bằng `5` nên không gặp `break` → chạy `else:` in `5 not found`.\n2. Vòng `while` chạm `n == 3` gặp `break` → thoát luôn và bỏ qua `else:`.',
+                        "1. Vòng `for` duyệt `1, 2, 3`, không số nào bằng `5` nên không gặp `break` → chạy `else:` in `5 not found`.\n2. Vòng `while` chạm `n == 3` gặp `break` → thoát luôn và bỏ qua `else:`.",
                   exampleFromNotebook:
                         'for x in range(1, 4):\n    if x == 5:\n        break\nelse:\n    print("5 not found")\n\nn = 1\nwhile n < 5:\n    if n == 3:\n        print("Stopped at 3")\n        break\n    n += 1\nelse:\n    print("While finished")',
                   exampleOutput: "5 not found\nStopped at 3",
@@ -956,15 +932,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "list: Tạo, Chỉ mục, Sửa phần tử & Slicing",
-                  signature: "xs = [7.0, 8.5] | xs[0] = 7.5 | xs[-1] | xs[start:stop]",
-                  meaning:
-                        "• `list` (viết trong `[...]`) gom nhiều giá trị có thứ tự vào một biến.\n• Khác với `str`, `list` cho phép sửa trực tiếp phần tử tại một vị trí (`scores[0] = 7.5`).\n• Đọc phần tử (`xs[0]`, `xs[-1]`) và cắt lát (`xs[start:stop]`) hoạt động y hệt chuỗi.",
+                  signature:
+                        "xs = [7.0, 8.5] | xs[0] = 7.5 | xs[-1] | xs[start:stop]",
+                  meaning: "• `list` (viết trong `[...]`) gom nhiều giá trị có thứ tự vào một biến.\n• Khác với `str`, `list` cho phép sửa trực tiếp phần tử tại một vị trí (`scores[0] = 7.5`).\n• Đọc phần tử (`xs[0]`, `xs[-1]`) và cắt lát (`xs[start:stop]`) hoạt động y hệt chuỗi.",
                   why: "Lưu nhiều điểm số, nhãn hay dòng dữ liệu theo thứ tự để cập nhật và trích xuất từng đoạn.",
                   dataMechanism:
                         "1. `scores = [7.0, 8.5, 9.0]` tạo list 3 số.\n2. `scores[0] = 7.5` đổi phần tử đầu thành `7.5`.\n3. `scores[-1]` là `9.0`; `scores[1:]` tạo list mới `[8.5, 9.0]`.",
                   exampleFromNotebook:
                         'scores = [7.0, 8.5, 9.0]\nscores[0] = 7.5\nprint("all:", scores, "last:", scores[-1], "slice:", scores[1:])',
-                  exampleOutput: "all: [7.5, 8.5, 9.0] last: 9.0 slice: [8.5, 9.0]",
+                  exampleOutput:
+                        "all: [7.5, 8.5, 9.0] last: 9.0 slice: [8.5, 9.0]",
                   beginnerGotcha:
                         "Chỉ mục bắt đầu từ `0`, nên đọc `xs[len(xs)]` (vượt ngoài `0..N-1`) sẽ báo `IndexError`.",
                   realWorldLink:
@@ -982,14 +959,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Thêm phần tử vào list: .append(x) vs .extend(other)",
                   signature: "xs.append(x) vs xs.extend(other)",
-                  meaning:
-                        "• `xs.append(x)` nhét nguyên `x` làm **đúng 1 phần tử mới** ở cuối `xs` (dù `x` là một list khác).\n• `xs.extend(other)` mở `other` ra và đổ **từng phần tử** bên trong nối vào cuối `xs`.\n• Cả hai đều sửa trực tiếp `xs` tại chỗ và **trả về `None`**.",
+                  meaning: "• `xs.append(x)` nhét nguyên `x` làm **đúng 1 phần tử mới** ở cuối `xs` (dù `x` là một list khác).\n• `xs.extend(other)` mở `other` ra và đổ **từng phần tử** bên trong nối vào cuối `xs`.\n• Cả hai đều sửa trực tiếp `xs` tại chỗ và **trả về `None`**.",
                   why: "Chọn đúng khi muốn thêm một cụm gộp (`.append`) hay nối từng phần tử từ một lô (`.extend`).",
                   dataMechanism:
                         "1. `a.append([2, 3])` biến `[1]` thành `[1, [2, 3]]` (độ dài `2`).\n2. `b.extend([2, 3])` biến `[1]` thành `[1, 2, 3]` (độ dài `3`).",
                   exampleFromNotebook:
                         'a = [1]\na.append([2, 3])\nb = [1]\nb.extend([2, 3])\nprint("append:", a, "len:", len(a))\nprint("extend:", b, "len:", len(b))',
-                  exampleOutput: "append: [1, [2, 3]] len: 2\nextend: [1, 2, 3] len: 3",
+                  exampleOutput:
+                        "append: [1, [2, 3]] len: 2\nextend: [1, 2, 3] len: 3",
                   beginnerGotcha:
                         "Viết `a = a.append(2)` sẽ gán `None` vào `a` và làm mất toàn bộ list! Hãy gọi `a.append(2)` trên một dòng riêng.",
                   advancedNote:
@@ -1009,8 +986,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Xóa phần tử khỏi list (.pop, .remove, del)",
                   signature: "xs.pop(i) | xs.remove(val) | del xs[i]",
-                  meaning:
-                        "• `xs.pop(i)` xóa phần tử ở vị trí `i` (bỏ `i` xóa cuối) và **trả về giá trị vừa lấy ra**.\n• `del xs[i]` xóa tại vị trí `i` mà không trả về gì.\n• `xs.remove(val)` tìm và xóa lần xuất hiện **đầu tiên** mang giá trị `val` (trả `None`, lỗi `ValueError` nếu không thấy).",
+                  meaning: "• `xs.pop(i)` xóa phần tử ở vị trí `i` (bỏ `i` xóa cuối) và **trả về giá trị vừa lấy ra**.\n• `del xs[i]` xóa tại vị trí `i` mà không trả về gì.\n• `xs.remove(val)` tìm và xóa lần xuất hiện **đầu tiên** mang giá trị `val` (trả `None`, lỗi `ValueError` nếu không thấy).",
                   why: "Lấy ra phần tử cần xử lý theo vị trí (`.pop`) hoặc bỏ đi giá trị rác đầu tiên khớp mẫu (`.remove`).",
                   dataMechanism:
                         "1. `xs = [10, 20, 30, 20]`: `xs.pop(1)` rút `20` ở vị trí `1` → còn `[10, 30, 20]`.\n2. `xs.remove(20)` xóa tiếp `20` đầu tiên → `[10, 30]`.\n3. `del xs[0]` xóa vị trí `0` → còn `[30]`.",
@@ -1033,8 +1009,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Chèn phần tử (.insert) & Kiểm tra có mặt (in)",
                   signature: "xs.insert(i, x) | x in xs",
-                  meaning:
-                        "• `xs.insert(i, x)` chèn `x` vào đúng vị trí `i` và đẩy các phần tử từ `i` trở đi lùi sang phải (trả về `None`).\n• Toán tử `x in xs` kiểm tra giá trị `x` có nằm trong `list` `xs` hay không (`True` hoặc `False`).\n• Ghép `x not in xs` để kiểm tra phần tử chưa từng xuất hiện trước khi thêm.",
+                  meaning: "• `xs.insert(i, x)` chèn `x` vào đúng vị trí `i` và đẩy các phần tử từ `i` trở đi lùi sang phải (trả về `None`).\n• Toán tử `x in xs` kiểm tra giá trị `x` có nằm trong `list` `xs` hay không (`True` hoặc `False`).\n• Ghép `x not in xs` để kiểm tra phần tử chưa từng xuất hiện trước khi thêm.",
                   why: "Chèn thêm mục vào giữa danh sách đúng vị trí và tránh thêm trùng phần tử đã có.",
                   dataMechanism:
                         '1. `tags = ["a", "c"]` → `tags.insert(1, "b")` chèn `"b"` vào trước `"c"` thành `["a", "b", "c"]`.\n2. `"b" in tags` cho `True`; `"z" in tags` cho `False`.',
@@ -1057,8 +1032,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "List 2D (Danh sách lồng nhau grid[r][c])",
                   signature: "grid = [[1, 2], [3, 4]] | grid[r][c]",
-                  meaning:
-                        "• Một `list` có thể chứa các `list` con để biểu diễn bảng nhiều hàng.\n• Đọc 2 bước từ trái sang: `grid[r]` lấy hàng thứ `r`, rồi `[c]` lấy cột `c` trong hàng đó.\n• Hàng đánh số từ `0` từ trên xuống, cột từ `0` từ trái sang.",
+                  meaning: "• Một `list` có thể chứa các `list` con để biểu diễn bảng nhiều hàng.\n• Đọc 2 bước từ trái sang: `grid[r]` lấy hàng thứ `r`, rồi `[c]` lấy cột `c` trong hàng đó.\n• Hàng đánh số từ `0` từ trên xuống, cột từ `0` từ trái sang.",
                   why: "Làm quen tọa độ hàng–cột trước khi thao tác bảng dữ liệu NumPy và ảnh.",
                   dataMechanism:
                         "1. `grid = [[1, 2], [3, 4]]`: hàng `0` là `[1, 2]`, hàng `1` là `[3, 4]`.\n2. `grid[1]` lấy `[3, 4]`, rồi `[0]` lấy phần tử đầu là `3`.",
@@ -1082,8 +1056,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   term: "Sắp xếp danh sách: .sort() vs sorted()",
                   signature:
                         "xs.sort(reverse=True) vs new_xs = sorted(xs, reverse=True)",
-                  meaning:
-                        "• `xs.sort()` sắp xếp **trực tiếp trên `xs`** và **trả về `None`** (truyền `reverse=True` để giảm dần).\n• `sorted(xs)` giữ nguyên `xs` ban đầu và **trả về một `list` mới** đã sắp xếp.\n• Cần giữ nguyên danh sách gốc thì dùng `sorted(xs)`; muốn sửa ngay bản gốc dùng `xs.sort()`.",
+                  meaning: "• `xs.sort()` sắp xếp **trực tiếp trên `xs`** và **trả về `None`** (truyền `reverse=True` để giảm dần).\n• `sorted(xs)` giữ nguyên `xs` ban đầu và **trả về một `list` mới** đã sắp xếp.\n• Cần giữ nguyên danh sách gốc thì dùng `sorted(xs)`; muốn sửa ngay bản gốc dùng `xs.sort()`.",
                   why: "Xếp hạng kết quả mà không vô tình xóa mất dữ liệu hay ghi đè thành `None`.",
                   dataMechanism:
                         "1. `scores = [0.7, 0.9, 0.5]`.\n2. `ranked = sorted(scores, reverse=True)` tạo `[0.9, 0.7, 0.5]`, `scores` không đổi.\n3. `ret = scores.sort()` đổi `scores` thành `[0.5, 0.7, 0.9]` và trả `ret = None`.",
@@ -1108,8 +1081,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Tính tổng dãy số với sum()",
                   signature: "sum(nums) | sum(nums, start=0)",
-                  meaning:
-                        "• Thay vì viết vòng `for` với biến `total = 0` để cộng dồn, `sum(nums)` cộng toàn bộ các số trong `nums`.\n• Trả về tổng dưới dạng số (`0` nếu danh sách rỗng `[]`).\n• Có thể truyền giá trị khởi đầu ở đối số thứ 2 (`sum([1, 2], 10)` cho `13`).",
+                  meaning: "• Thay vì viết vòng `for` với biến `total = 0` để cộng dồn, `sum(nums)` cộng toàn bộ các số trong `nums`.\n• Trả về tổng dưới dạng số (`0` nếu danh sách rỗng `[]`).\n• Có thể truyền giá trị khởi đầu ở đối số thứ 2 (`sum([1, 2], 10)` cho `13`).",
                   why: "Tính nhanh tổng điểm, tổng số lượng hoặc trung bình (`sum(xs) / len(xs)`) chỉ trong một hàm ngắn.",
                   dataMechanism:
                         "1. `losses = [0.2, 0.5, 0.3]` → `sum(losses)` cộng `0.2 + 0.5 + 0.3` ra `1.0`.\n2. `sum([])` trả `0`.",
@@ -1132,9 +1104,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Kiểm tra điều kiện trên dãy: any() & all()",
                   signature: "any(flags) | all(flags)",
-                  meaning:
-                        "• `any(xs)` duyệt từ trái sang phải, trả `True` ngay khi gặp **ít nhất một** phần tử Truthy (đúng); nếu toàn bộ sai mới trả `False`.\n• `all(xs)` trả `True` chỉ khi **tất cả** phần tử đều Truthy; gặp một phần tử Falsy là dừng ngay trả `False`.\n• Rất gọn khi kiểm tra điều kiện toàn cục trên một danh sách giá trị đúng/sai.",
-                  why: "Thay thế vòng lặp gắn biến cờ khi muốn hỏi \"có cái nào đúng không?\" hay \"tất cả đều đúng chưa?\".",
+                  meaning: "• `any(xs)` duyệt từ trái sang phải, trả `True` ngay khi gặp **ít nhất một** phần tử Truthy (đúng); nếu toàn bộ sai mới trả `False`.\n• `all(xs)` trả `True` chỉ khi **tất cả** phần tử đều Truthy; gặp một phần tử Falsy là dừng ngay trả `False`.\n• Rất gọn khi kiểm tra điều kiện toàn cục trên một danh sách giá trị đúng/sai.",
+                  why: 'Thay thế vòng lặp gắn biến cờ khi muốn hỏi "có cái nào đúng không?" hay "tất cả đều đúng chưa?".',
                   dataMechanism:
                         "Với `flags = [True, False, True]`:\n1. `any(flags)` gặp `True` ngay vị trí đầu → trả `True`.\n2. `all(flags)` gặp `False` ở vị trí thứ 2 → dừng ngay trả `False`.",
                   exampleFromNotebook:
@@ -1156,8 +1127,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Chuyển đổi Chuỗi ↔ List (.split & .join)",
                   signature: "s.split(sep) | sep.join(parts)",
-                  meaning:
-                        "• `s.split(sep)` cắt chuỗi `s` tại mỗi chỗ có `sep`, trả về một `list` các chuỗi con (bỏ `sep` tự cắt theo khoảng trắng).\n• `sep.join(parts)` làm chiều ngược lại: dùng chuỗi phân cách `sep` nối mọi chuỗi trong `parts` thành một chuỗi duy nhất.\n• Rất tiện để tách dữ liệu ngăn cách bởi dấu `,` hoặc `-` và ghép lại thành chuỗi sạch.",
+                  meaning: "• `s.split(sep)` cắt chuỗi `s` tại mỗi chỗ có `sep`, trả về một `list` các chuỗi con (bỏ `sep` tự cắt theo khoảng trắng).\n• `sep.join(parts)` làm chiều ngược lại: dùng chuỗi phân cách `sep` nối mọi chuỗi trong `parts` thành một chuỗi duy nhất.\n• Rất tiện để tách dữ liệu ngăn cách bởi dấu `,` hoặc `-` và ghép lại thành chuỗi sạch.",
                   why: "Tách tiền tố từ nhãn ghép và nối nhiều tên cột thành một dòng CSV hoàn chỉnh.",
                   dataMechanism:
                         '1. `"ENG - Civil".split("-")` cắt thành `["ENG ", " Civil"]`, lấy `[0].strip()` ra `"ENG"`.\n2. `",".join(["AGE", "SEX"])` chèn `","` vào giữa thành `"AGE,SEX"`.',
@@ -1182,9 +1152,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "tuple (Bộ cố định), Dấu phẩy (x,) & isinstance đa kiểu",
-                  signature: "shape = (128, 173) | single = (3,) | isinstance(x, (int, float))",
-                  meaning:
-                        "• `tuple` viết bằng ngoặc tròn `(...)`: lưu bộ giá trị theo thứ tự và **không thêm/xóa/sửa** vị trí phần tử được.\n• Vì `(...)` cũng dùng nhóm phép toán, tuple 1 phần tử **bắt buộc có dấu phẩy cuối** `(3,)`.\n• `isinstance(x, (int, float))` kiểm tra `x` có thuộc một trong nhiều kiểu liệt kê trong tuple không.",
+                  signature:
+                        "shape = (128, 173) | single = (3,) | isinstance(x, (int, float))",
+                  meaning: "• `tuple` viết bằng ngoặc tròn `(...)`: lưu bộ giá trị theo thứ tự và **không thêm/xóa/sửa** vị trí phần tử được.\n• Vì `(...)` cũng dùng nhóm phép toán, tuple 1 phần tử **bắt buộc có dấu phẩy cuối** `(3,)`.\n• `isinstance(x, (int, float))` kiểm tra `x` có thuộc một trong nhiều kiểu liệt kê trong tuple không.",
                   why: "Bảo vệ cặp kích thước `(cao, rộng)` khỏi bị sửa nhầm và kiểm tra nhiều kiểu số hợp lệ cùng lúc.",
                   dataMechanism:
                         "1. `shape = (128, 173)` tạo tuple 2 phần tử (`shape[0]` là `128`).\n2. `single = (3,)` có `,` nên là `tuple`; `(3)` không dấu phẩy chỉ là `int`.\n3. `isinstance(3.5, (int, float))` trả `True`.",
@@ -1210,8 +1180,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Giải nén Tuple/List (Unpacking) & Biến bỏ qua (_)",
                   signature: "waveform, _ = (data, sr) | a, b = [10, 20]",
-                  meaning:
-                        "• Khi hàm trả về bộ nhiều giá trị như `(âm_thanh, tần_số)`, đặt nhiều biến bên trái `=` để tách thẳng từng phần tử gọi là **Unpacking**.\n• Phần tử thứ 0 gán vào biến thứ nhất, phần tử thứ 1 gán vào biến thứ hai từ trái sang.\n• Tên biến `_` là tên hợp lệ bình thường, theo quy ước dùng hứng giá trị mà bạn cố tình bỏ qua.",
+                  meaning: "• Khi hàm trả về bộ nhiều giá trị như `(âm_thanh, tần_số)`, đặt nhiều biến bên trái `=` để tách thẳng từng phần tử gọi là **Unpacking**.\n• Phần tử thứ 0 gán vào biến thứ nhất, phần tử thứ 1 gán vào biến thứ hai từ trái sang.\n• Tên biến `_` là tên hợp lệ bình thường, theo quy ước dùng hứng giá trị mà bạn cố tình bỏ qua.",
                   why: "Gán tên rõ nghĩa cho nhiều giá trị trả về mà không phải viết `res[0]`, `res[1]` khó nhớ.",
                   dataMechanism:
                         "1. `pair = ([0.1, -0.2], 22050)` → `waveform, _ = pair` gán `[0.1, -0.2]` vào `waveform` và bỏ qua `22050` vào `_`.\n2. `a, b = [10, 20]` gán `a = 10`, `b = 20`.",
@@ -1238,8 +1207,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Đánh số thứ tự khi lặp với enumerate()",
                   signature: "for idx, item in enumerate(xs, start=1): ...",
-                  meaning:
-                        "• `enumerate(xs)` ghép thêm số thứ tự đếm từ `0` vào từng phần tử thành từng cặp `(chỉ_số, phần_tử)`.\n• Truyền `start=1` (`enumerate(xs, start=1)`) để đếm từ `1` thay vì `0`.\n• Kết quả trả về từ `enumerate(...)` chỉ **duyệt được đúng 1 lượt**; muốn giữ lại dùng nhiều lần hãy bọc `list(...)`.",
+                  meaning: "• `enumerate(xs)` ghép thêm số thứ tự đếm từ `0` vào từng phần tử thành từng cặp `(chỉ_số, phần_tử)`.\n• Truyền `start=1` (`enumerate(xs, start=1)`) để đếm từ `1` thay vì `0`.\n• Kết quả trả về từ `enumerate(...)` chỉ **duyệt được đúng 1 lượt**; muốn giữ lại dùng nhiều lần hãy bọc `list(...)`.",
                   why: "Vừa có số thứ tự vừa có giá trị trong vòng `for` mà không phải tự tăng biến đếm thủ công.",
                   dataMechanism:
                         "1. `lrs = [0.1, 0.01]` → `enumerate(lrs, start=1)` sinh lần lượt `(1, 0.1)` và `(2, 0.01)`.\n2. `idx, lr` giải nén cặp đó ở mỗi lượt lặp để in `1 0.1` và `2 0.01`.",
@@ -1266,8 +1234,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Ghép cặp song song khi lặp với zip()",
                   signature: "for a, b in zip(list_a, list_b): ...",
-                  meaning:
-                        "• `zip(list_a, list_b)` ghép từng cặp phần tử cùng vị trí từ hai hay nhiều danh sách: `(a[0], b[0])`, `(a[1], b[1])`,...\n• Nếu độ dài các danh sách lệch nhau, `zip` mặc định **dừng ngay theo danh sách ngắn hơn**.\n• Giống `enumerate`, kết quả `zip(...)` cũng chỉ duyệt được **đúng 1 lượt** nếu không bọc `list(...)`.",
+                  meaning: "• `zip(list_a, list_b)` ghép từng cặp phần tử cùng vị trí từ hai hay nhiều danh sách: `(a[0], b[0])`, `(a[1], b[1])`,...\n• Nếu độ dài các danh sách lệch nhau, `zip` mặc định **dừng ngay theo danh sách ngắn hơn**.\n• Giống `enumerate`, kết quả `zip(...)` cũng chỉ duyệt được **đúng 1 lượt** nếu không bọc `list(...)`.",
                   why: "Duyệt song song hai danh sách tương ứng (như tên lớp và điểm số) mà không cần dùng chỉ số `i`.",
                   dataMechanism:
                         '1. `zip(["A", "B", "C"], [82, 87])` chỉ ghép được 2 cặp `("A", 82)` và `("B", 87)` (bỏ `"C"` vì list điểm chỉ có 2 phần tử).\n2. `for name, score in ...` giải nén và in từng cặp.',
@@ -1278,7 +1245,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Nếu một danh sách ngắn hơn danh sách kia, `zip(...)` im lặng cắt bỏ phần dư ở danh sách dài; ngoài ra duyệt xong 1 lượt thì đối tượng `zip` sẽ cạn rỗng.",
                   realWorldLink:
                         "Dùng `zip(bars, f1_scores)` để gán nhãn số lên từng cột biểu đồ ở UrbanSound8K CNN.",
-                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [40, 45] }],
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [40, 45] },
+                  ],
             },
             {
                   id: "u-0-3-4",
@@ -1290,9 +1259,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Dictionary cơ bản ({key: value}, d[k] & in)",
-                  signature: 'gender_map = {1: "Male", 2: "Female"} | gender_map[1]',
-                  meaning:
-                        "• `list` chỉ tra bằng số thứ tự `0, 1, 2`. Khi muốn tra cứu trực tiếp theo mã hoặc tên (như `1 → \"Male\"`), dùng **`dict`** lưu từng cặp `key: value` trong `{...}`.\n• `d[k]` đọc giá trị của khóa `k`; `d[k] = v` thêm mới hoặc ghi đè giá trị nếu `k` đã có.\n• `k in d` kiểm tra khóa `k` có tồn tại trong từ điển hay không (`True`/`False`).",
+                  signature:
+                        'gender_map = {1: "Male", 2: "Female"} | gender_map[1]',
+                  meaning: '• `list` chỉ tra bằng số thứ tự `0, 1, 2`. Khi muốn tra cứu trực tiếp theo mã hoặc tên (như `1 → "Male"`), dùng **`dict`** lưu từng cặp `key: value` trong `{...}`.\n• `d[k]` đọc giá trị của khóa `k`; `d[k] = v` thêm mới hoặc ghi đè giá trị nếu `k` đã có.\n• `k in d` kiểm tra khóa `k` có tồn tại trong từ điển hay không (`True`/`False`).',
                   why: "Tra bảng giải mã hoặc lưu cấu hình theo tên khóa rõ nghĩa thay vì nhớ vị trí số.",
                   dataMechanism:
                         '1. `gender_map = {1: "Male"}` tạo dict 1 cặp.\n2. `gender_map[2] = "Female"` thêm cặp mới.\n3. `1 in gender_map` cho `True`; `gender_map[1]` trả `"Male"`.',
@@ -1318,9 +1287,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Dict lồng nhau & Duyệt khóa/cặp (.keys, .items)",
-                  signature: 'nested["SEX"][1] = "Male" | for k, v in d.items(): ...',
-                  meaning:
-                        "• Giá trị trong `dict` có thể là một `dict` con khác (như `dict_values[\"SEX\"] = {}`), tạo bảng tra 2 tầng `d[cột][mã]`.\n• `.keys()` cho tập các khóa (cần bọc `list(...)` nếu muốn thành list); `.items()` trả từng cặp `(khóa, giá_trị)` để giải nén thẳng trong `for`.\n• Duyệt `for k, v in d.items():` là cách chuẩn để in hoặc xử lý cả khóa lẫn giá trị.",
+                  signature:
+                        'nested["SEX"][1] = "Male" | for k, v in d.items(): ...',
+                  meaning: '• Giá trị trong `dict` có thể là một `dict` con khác (như `dict_values["SEX"] = {}`), tạo bảng tra 2 tầng `d[cột][mã]`.\n• `.keys()` cho tập các khóa (cần bọc `list(...)` nếu muốn thành list); `.items()` trả từng cặp `(khóa, giá_trị)` để giải nén thẳng trong `for`.\n• Duyệt `for k, v in d.items():` là cách chuẩn để in hoặc xử lý cả khóa lẫn giá trị.',
                   why: "Lưu từ điển giải mã cho nhiều cột bảng cùng lúc và duyệt gọn toàn bộ cặp khóa–giá trị.",
                   dataMechanism:
                         '1. `dict_values = {"SEX": {}}` khởi tạo trước dict con cho `"SEX"` rồi gán `[1]` và `[2]`.\n2. `list(dict_values.keys())` lấy `[\'SEX\']`; `.items()` của dict con lần lượt trả `(1, "Male")` và `(2, "Female")`.',
@@ -1345,9 +1314,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Truy xuất an toàn: .get() vs .setdefault()",
-                  signature: 'd.get("k", default) vs d.setdefault("k", default)',
-                  meaning:
-                        "• `d.get(k, default)` trả giá trị của `k` nếu có; nếu thiếu thì trả `default` và **không sửa `d`** (bỏ `default` trả `None`).\n• `d.setdefault(k, default)` nếu `k` chưa có thì **ghi thêm `k: default` vào `d`** rồi trả giá trị đó.\n• Dùng `.get()` khi chỉ đọc an toàn; dùng `.setdefault()` khi muốn tạo sẵn giá trị khởi đầu nếu thiếu.",
+                  signature:
+                        'd.get("k", default) vs d.setdefault("k", default)',
+                  meaning: "• `d.get(k, default)` trả giá trị của `k` nếu có; nếu thiếu thì trả `default` và **không sửa `d`** (bỏ `default` trả `None`).\n• `d.setdefault(k, default)` nếu `k` chưa có thì **ghi thêm `k: default` vào `d`** rồi trả giá trị đó.\n• Dùng `.get()` khi chỉ đọc an toàn; dùng `.setdefault()` khi muốn tạo sẵn giá trị khởi đầu nếu thiếu.",
                   why: "Đọc khóa tùy chọn không sợ `KeyError` và khởi tạo nhanh thùng chứa mặc định khi nhóm dữ liệu.",
                   dataMechanism:
                         '1. `cfg = {"lr": 0.001}`: `cfg.get("epochs", 10)` trả `10` nhưng `cfg` giữ nguyên.\n2. `buf = cfg.setdefault("tags", [])` ghi thêm `"tags": []` vào `cfg`, sau đó `buf.append("base")` hiện luôn trong `cfg`.',
@@ -1356,10 +1325,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   exampleOutput:
                         "after get: 10 {'lr': 0.001}\nafter setdefault: {'lr': 0.001, 'tags': ['base']}",
                   beginnerGotcha:
-                        "Không truyền đối số dự phòng cho `.get(\"k\")` sẽ nhận `None` khi khóa thiếu; nhớ kiểm tra `if val is None:` trước khi tính toán.",
+                        'Không truyền đối số dự phòng cho `.get("k")` sẽ nhận `None` khi khóa thiếu; nhớ kiểm tra `if val is None:` trước khi tính toán.',
                   realWorldLink:
                         "Dùng `aug.get(...)` và `scale_map.get(...)` đọc cấu hình tùy chọn trong UrbanSound8K CNN.",
-                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [16, 35] }],
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [16, 35] },
+                  ],
             },
             {
                   id: "u-0-3-4d",
@@ -1372,9 +1343,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Cập nhật, Xóa & Duyệt Giá trị Dict (.values, .pop, .update, del, dict())",
                   signature:
-                        'dict(pairs) | d.update(other) | d.pop(k, default) | d.values() | del d[k]',
-                  meaning:
-                        "• `dict(...)` tạo dict từ danh sách cặp `(k, v)` (giữ nguyên thứ tự chèn); `.update(other)` gộp hoặc ghi đè cặp từ `other` vào `d` tại chỗ.\n• `.pop(k, default)` xóa khóa `k` và **trả về giá trị** (trả `default` nếu thiếu); `del d[k]` xóa thẳng khóa `k`.\n• `.values()` trả về tất cả giá trị đang nằm trong `d`.",
+                        "dict(pairs) | d.update(other) | d.pop(k, default) | d.values() | del d[k]",
+                  meaning: "• `dict(...)` tạo dict từ danh sách cặp `(k, v)` (giữ nguyên thứ tự chèn); `.update(other)` gộp hoặc ghi đè cặp từ `other` vào `d` tại chỗ.\n• `.pop(k, default)` xóa khóa `k` và **trả về giá trị** (trả `default` nếu thiếu); `del d[k]` xóa thẳng khóa `k`.\n• `.values()` trả về tất cả giá trị đang nằm trong `d`.",
                   why: "Trộn cấu hình mặc định với tùy chỉnh người dùng và rút bỏ an toàn các khóa tạm.",
                   dataMechanism:
                         '1. `d = dict([("a", 1), ("b", 2)])` → `d.update({"b": 20, "c": 3})` cập nhật `"b"` thành `20` và thêm `"c": 3`.\n2. `d.pop("c")` trả `3` và xóa `"c"`; `del d["a"]` xóa `"a"`, còn `list(d.values())` là `[20]`.',
@@ -1382,7 +1352,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'd = dict([("a", 1), ("b", 2)])\nd.update({"b": 20, "c": 3})\nval_c = d.pop("c")\ndel d["a"]\nprint(val_c, len(d), list(d.values()), d)',
                   exampleOutput: "3 1 [20] {'b': 20}",
                   beginnerGotcha:
-                        "Gọi `d.pop(\"missing\")` thiếu giá trị dự phòng sẽ văng `KeyError`; `d.update(...)` sửa tại chỗ và trả `None`.",
+                        'Gọi `d.pop("missing")` thiếu giá trị dự phòng sẽ văng `KeyError`; `d.update(...)` sửa tại chỗ và trả `None`.',
                   realWorldLink:
                         "Dùng `dict(enumerate(CLASS_NAMES))` trong UrbanSound8K CNN để tạo bảng ánh xạ id → nhãn âm thanh.",
                   realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [6] }],
@@ -1398,14 +1368,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "set (Khử trùng lặp & Phép toán tập hợp)",
                   signature: "empty = set() | A - B | A & B | A | B",
-                  meaning:
-                        "• `set` (tập hợp) chỉ giữ mỗi phần tử **duy nhất 1 lần**, không có thứ tự hay chỉ mục `s[0]`.\n• Tạo rỗng bằng `set()`, thêm bằng `.add(x)`, kiểm tra nhanh có mặt bằng `x in my_set`.\n• Phép toán hai tập hợp: hiệu `A - B` (có ở A, thiếu ở B), giao `A & B` (chung cả hai), hợp `A | B` (gộp hai tập).",
+                  meaning: "• `set` (tập hợp) chỉ giữ mỗi phần tử **duy nhất 1 lần**, không có thứ tự hay chỉ mục `s[0]`.\n• Tạo rỗng bằng `set()`, thêm bằng `.add(x)`, kiểm tra nhanh có mặt bằng `x in my_set`.\n• Phép toán hai tập hợp: hiệu `A - B` (có ở A, thiếu ở B), giao `A & B` (chung cả hai), hợp `A | B` (gộp hai tập).",
                   why: "Loại bỏ giá trị trùng và tìm ngay các mã lạ xuất hiện trong dữ liệu nhưng thiếu trong bảng chuẩn.",
                   dataMechanism:
                         "1. `actual = set([11, 21, 11, 99])` tự khử trùng thành `{11, 21, 99}`.\n2. `actual - known` lấy phần riêng `{99}`; `actual & known` lấy `{11, 21}`; `actual | known` gộp cả hai.",
                   exampleFromNotebook:
                         'empty = set()\nactual = set([11, 21, 11, 99])\nknown = {11, 21}\nprint("empty len:", len(empty), "| in:", 11 in known)\nprint("diff:", actual - known, "inter:", sorted(actual & known), "union:", sorted(actual | known))',
-                  exampleOutput: "empty len: 0 | in: True\ndiff: {99} inter: [11, 21] union: [11, 21, 99]",
+                  exampleOutput:
+                        "empty len: 0 | in: True\ndiff: {99} inter: [11, 21] union: [11, 21, 99]",
                   beginnerGotcha:
                         "Viết `{}` tạo ra **`dict` rỗng**, KHÔNG phải `set` rỗng (`{}.add(1)` gây `AttributeError`); muốn `set` rỗng phải viết `set()`.",
                   advancedNote:
@@ -1424,15 +1394,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Mô hình bộ nhớ: Mutable vs Immutable & Tham chiếu",
-                  signature: "b = a (cùng đối tượng) | list/dict (mutable) vs int/str/tuple (immutable)",
-                  meaning:
-                        "• Gán `b = a` không sao chép dữ liệu mà chỉ gắn thêm nhãn `b` trỏ tới **cùng đối tượng** với `a`.\n• Kiểu **immutable** (bất biến: `int`, `float`, `str`, `tuple`) không đổi được bên trong; gán `y += 1` trỏ `y` sang số mới nên `x` giữ nguyên.\n• Kiểu **mutable** (khả biến: `list`, `dict`, `set`) sửa trực tiếp nội dung bên trong nên mọi tên biến trỏ chung đều thấy đổi theo.",
+                  signature:
+                        "b = a (cùng đối tượng) | list/dict (mutable) vs int/str/tuple (immutable)",
+                  meaning: "• Gán `b = a` không sao chép dữ liệu mà chỉ gắn thêm nhãn `b` trỏ tới **cùng đối tượng** với `a`.\n• Kiểu **immutable** (bất biến: `int`, `float`, `str`, `tuple`) không đổi được bên trong; gán `y += 1` trỏ `y` sang số mới nên `x` giữ nguyên.\n• Kiểu **mutable** (khả biến: `list`, `dict`, `set`) sửa trực tiếp nội dung bên trong nên mọi tên biến trỏ chung đều thấy đổi theo.",
                   why: "Giải thích vì sao sửa `b` sau `b = a` lại khiến `a` bị đổi theo khi làm việc với `list` hoặc `dict`.",
                   dataMechanism:
                         "1. `x = 10; y = x; y += 1`: `int` bất biến nên `y` trỏ sang `11`, `x` vẫn `10` (`x is y` là `False`).\n2. `a = [1, 2]; b = a; b.append(3)`: sửa chung 1 list trong RAM nên `a` cũng thành `[1, 2, 3]` (`a is b` là `True`).",
                   exampleFromNotebook:
                         'x = 10\ny = x\ny += 1\na = [1, 2]\nb = a\nb.append(3)\nprint("immutable:", x, y, x is y)\nprint("mutable a:", a, "b:", b, "same:", a is b)',
-                  exampleOutput: "immutable: 10 11 False\nmutable a: [1, 2, 3] b: [1, 2, 3] same: True",
+                  exampleOutput:
+                        "immutable: 10 11 False\nmutable a: [1, 2, 3] b: [1, 2, 3] same: True",
                   beginnerGotcha:
                         "Gán `b = a` trên `list` rồi sửa `b[0] = 99` sẽ sửa luôn `a[0]`; phép `b += [3]` trên `list` cũng sửa trực tiếp tại chỗ.",
                   realWorldLink:
@@ -1449,9 +1420,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Tính chất Hashable (Điều kiện làm key dict & phần tử set)",
-                  signature: 'hash("SEX") | hash((1, 2)) | {[1, 2]: "err"} -> TypeError',
-                  meaning:
-                        "• Để `dict` và `set` tìm kiếm cực nhanh, Python gọi `hash(x)` biến khóa thành mã số nguyên cố định chỉ tới ngăn nhớ.\n• **Hashable** nghĩa là nội dung không thể đổi sau khi đưa vào `dict`/`set`: `int`, `float`, `str`, `bool`, `None` và `tuple` chỉ chứa phần tử bất biến.\n• Kiểu mutable (`list`, `dict`, `set`) có thể bị sửa nội dung nên bị tắt `hash`; dùng làm key `dict` hay phần tử `set` sẽ báo `TypeError`.",
+                  signature:
+                        'hash("SEX") | hash((1, 2)) | {[1, 2]: "err"} -> TypeError',
+                  meaning: "• Để `dict` và `set` tìm kiếm cực nhanh, Python gọi `hash(x)` biến khóa thành mã số nguyên cố định chỉ tới ngăn nhớ.\n• **Hashable** nghĩa là nội dung không thể đổi sau khi đưa vào `dict`/`set`: `int`, `float`, `str`, `bool`, `None` và `tuple` chỉ chứa phần tử bất biến.\n• Kiểu mutable (`list`, `dict`, `set`) có thể bị sửa nội dung nên bị tắt `hash`; dùng làm key `dict` hay phần tử `set` sẽ báo `TypeError`.",
                   why: "Biết ngay khi nào dùng được `tuple` làm khóa `dict` / phần tử `set` và tránh lỗi `unhashable type`.",
                   dataMechanism:
                         '1. `(0, 1)` và `"status"` đều bất biến → hợp lệ làm khóa cho `coord_map` và `isinstance(hash("status"), int)` là `True`.\n2. `{[0, 1]: "err"}` dùng `list` làm khóa nên văng `TypeError`.',
@@ -1477,8 +1448,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Sao chép dữ liệu: Shallow (.copy()) vs Deep (copy.deepcopy())",
                   signature: "shallow = a.copy() vs deep = copy.deepcopy(a)",
-                  meaning:
-                        "• Để tách bản sao `list`/`dict` không dính sửa chung như `b = a`, ta cần sao chép sang đối tượng mới (nạp công cụ từ `import copy`).\n• **Shallow copy (`a.copy()`):** tạo vỏ ngoài mới, nhưng các `list`/`dict` con lồng bên trong **vẫn trỏ chung** với bản gốc.\n• **Deep copy (`copy.deepcopy(a)`):** sao chép toàn bộ mọi tầng lồng bên trong thành các bản mới tách rời 100%.",
+                  meaning: "• Để tách bản sao `list`/`dict` không dính sửa chung như `b = a`, ta cần sao chép sang đối tượng mới (nạp công cụ từ `import copy`).\n• **Shallow copy (`a.copy()`):** tạo vỏ ngoài mới, nhưng các `list`/`dict` con lồng bên trong **vẫn trỏ chung** với bản gốc.\n• **Deep copy (`copy.deepcopy(a)`):** sao chép toàn bộ mọi tầng lồng bên trong thành các bản mới tách rời 100%.",
                   why: "Ngăn lỗi sửa cấu hình con lồng nhau của thí nghiệm sau làm hỏng luôn cấu hình thí nghiệm trước.",
                   dataMechanism:
                         "1. `orig = [[1, 2]]` → `shallow = orig.copy()` có `shallow[0]` trỏ chung `[1, 2]` với `orig`.\n2. `shallow[0].append(99)` sửa cả `orig` thành `[[1, 2, 99]]`, còn `deep` (`copy.deepcopy`) vẫn là `[[1, 2]]`.",
@@ -1507,8 +1477,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Định nghĩa Hàm (def) & Giá trị trả về (return vs print())",
                   signature: "def double(n): return n * 2 | res = double(5)",
-                  meaning:
-                        "• Thay vì chép lặp một phép tính nhiều nơi, `def double(n):` đóng gói đoạn code thụt lề (thân hàm) vào một tên duy nhất (`n` là biến chờ nhận đầu vào).\n• Python chỉ **ghi nhớ** khi gặp `def`; thân hàm chỉ chạy lúc gọi như `double(5)`.\n• `return` gửi kết quả về nơi gọi để lưu biến/tính tiếp, còn `print()` chỉ in chữ ra màn hình (hàm thiếu `return` trả về `None`).",
+                  meaning: "• Thay vì chép lặp một phép tính nhiều nơi, `def double(n):` đóng gói đoạn code thụt lề (thân hàm) vào một tên duy nhất (`n` là biến chờ nhận đầu vào).\n• Python chỉ **ghi nhớ** khi gặp `def`; thân hàm chỉ chạy lúc gọi như `double(5)`.\n• `return` gửi kết quả về nơi gọi để lưu biến/tính tiếp, còn `print()` chỉ in chữ ra màn hình (hàm thiếu `return` trả về `None`).",
                   why: "Tái sử dụng logic xử lý một nơi duy nhất và hiểu rõ khác biệt giữa hiển thị (`print`) với trả giá trị (`return`).",
                   dataMechanism:
                         "1. `def double(n):` lưu hàm vào RAM (chưa chạy).\n2. `a = double(5)` gán `n = 5`, `return 10` gửi `10` về gán cho `a`.\n3. `b = show(5)` chỉ in `In: 10`, không có `return` nên `b = None`.",
@@ -1530,9 +1499,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Tham số (Parameter), Đối số (Argument) & Giá trị mặc định",
-                  signature: 'def greet(name, punct="!"): ... | greet("An") | greet("An", "?")',
-                  meaning:
-                        "• **Parameter (tham số)** là biến chờ ở dòng `def` (`name`, `punct`); **Argument (đối số)** là giá trị thật truyền vào khi gọi (`\"An\"`).\n• Đặt `punct=\"!\"` tạo **giá trị mặc định**: nếu lúc gọi bỏ qua đối số này, Python tự dùng `\"!\"`.\n• Khi truyền không ghi tên (`greet(\"An\", \"?\")`), Python ghép từng đối số theo thứ tự từ trái sang phải.",
+                  signature:
+                        'def greet(name, punct="!"): ... | greet("An") | greet("An", "?")',
+                  meaning: '• **Parameter (tham số)** là biến chờ ở dòng `def` (`name`, `punct`); **Argument (đối số)** là giá trị thật truyền vào khi gọi (`"An"`).\n• Đặt `punct="!"` tạo **giá trị mặc định**: nếu lúc gọi bỏ qua đối số này, Python tự dùng `"!"`.\n• Khi truyền không ghi tên (`greet("An", "?")`), Python ghép từng đối số theo thứ tự từ trái sang phải.',
                   why: "Cho phép hàm có tùy chọn linh hoạt mà lời gọi thông thường vẫn ngắn gọn nhờ giá trị mặc định.",
                   dataMechanism:
                         'Với `def greet(name, punct="!")`:\n1. `greet("An")`: `name = "An"`, `punct` không truyền nên lấy mặc định `"!"` → `"Hello An!"`.\n2. `greet("An", "?")`: ghép theo thứ tự → `name = "An"`, `punct = "?"` → `"Hello An?"`.',
@@ -1558,10 +1527,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Positional vs Keyword Arguments & Quy tắc thứ tự",
-                  signature: 'greet("An", punct="?") | greet(punct=".", name="An")',
-                  meaning:
-                        "• **Positional argument** truyền giá trị trần, Python ghép theo vị trí từ trái sang phải.\n• **Keyword argument** ghi rõ `tên_tham_số=giá_trị`, Python ghép theo tên nên đổi thứ tự vẫn chạy đúng.\n• Khi trộn cả hai trong cùng một lời gọi, **positional bắt buộc đứng trước keyword**.",
-                  why: "Giúp lời gọi có nhiều tham số cấu hình (`sr=22050`, `encoding=\"utf-8\"`) dễ đọc và không phụ thuộc vị trí.",
+                  signature:
+                        'greet("An", punct="?") | greet(punct=".", name="An")',
+                  meaning: "• **Positional argument** truyền giá trị trần, Python ghép theo vị trí từ trái sang phải.\n• **Keyword argument** ghi rõ `tên_tham_số=giá_trị`, Python ghép theo tên nên đổi thứ tự vẫn chạy đúng.\n• Khi trộn cả hai trong cùng một lời gọi, **positional bắt buộc đứng trước keyword**.",
+                  why: 'Giúp lời gọi có nhiều tham số cấu hình (`sr=22050`, `encoding="utf-8"`) dễ đọc và không phụ thuộc vị trí.',
                   dataMechanism:
                         '1. `greet(punct=".", name="An")` ghép theo tên → `name="An"`, `punct="."` → `"Hello An."`.\n2. `greet("An", punct="?")` đặt positional `"An"` trước keyword `punct="?"` → hợp lệ.\n3. Viết `greet(name="An", "?")` gây `SyntaxError` vì sau `name="An"` Python không biết `"?"` ghép vào đâu.',
                   exampleFromNotebook:
@@ -1587,8 +1556,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Bẫy tham số mặc định mutable (buf=[] vs buf=None)",
                   signature: "def f(x, buf=None): if buf is None: buf = []",
-                  meaning:
-                        "• Với `def add_bad(x, buf=[]):`, Python tạo chiếc `list` `[]` **đúng 1 lần lúc đọc lệnh `def`**.\n• Vì `list` là mutable và `.append()` sửa tại chỗ, các lần gọi thiếu `buf` đều dùng lại và dồn tiếp vào **cùng chiếc `list` mặc định đó**.\n• Cách an toàn: đặt mặc định `buf=None`, rồi tạo `buf = []` mới bên trong hàm khi `buf is None`.",
+                  meaning: "• Với `def add_bad(x, buf=[]):`, Python tạo chiếc `list` `[]` **đúng 1 lần lúc đọc lệnh `def`**.\n• Vì `list` là mutable và `.append()` sửa tại chỗ, các lần gọi thiếu `buf` đều dùng lại và dồn tiếp vào **cùng chiếc `list` mặc định đó**.\n• Cách an toàn: đặt mặc định `buf=None`, rồi tạo `buf = []` mới bên trong hàm khi `buf is None`.",
                   why: "Tránh lỗi dữ liệu của lần gọi trước âm thầm dính sang lần gọi sau.",
                   dataMechanism:
                         "1. `a = add_bad(1)` dùng list mặc định và thêm `1` → `[1]`.\n2. `b = add_bad(2)` dùng lại chính list đó thêm `2` → `[1, 2]`, khiến `a` và `b` cùng trỏ một list (`a is b` là `True`).\n3. `add_safe` tạo `[]` mới mỗi khi `buf is None` nên `add_safe(1)` và `add_safe(2)` tách riêng `[1]` và `[2]`.",
@@ -1611,9 +1579,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Phạm vi biến (Local vs Global) & từ khóa global",
-                  signature: "total = 10 (global) | def f(): total = 5 (local) | global total",
-                  meaning:
-                        "• **Scope (phạm vi)** là vùng code nơi tên biến tồn tại: biến tạo trong hàm gọi là **Local** (mỗi lần gọi có ngăn riêng, hàm khác dùng trùng tên không đè nhau).\n• Biến tạo ngoài mọi hàm gọi là **Global**; thân hàm có thể đọc biến Global nếu bên trong không gán trùng tên.\n• Muốn thân hàm **gán đổi** trực tiếp biến Global ngoài hàm, phải khai báo `global ten_bien` ở đầu hàm.",
+                  signature:
+                        "total = 10 (global) | def f(): total = 5 (local) | global total",
+                  meaning: "• **Scope (phạm vi)** là vùng code nơi tên biến tồn tại: biến tạo trong hàm gọi là **Local** (mỗi lần gọi có ngăn riêng, hàm khác dùng trùng tên không đè nhau).\n• Biến tạo ngoài mọi hàm gọi là **Global**; thân hàm có thể đọc biến Global nếu bên trong không gán trùng tên.\n• Muốn thân hàm **gán đổi** trực tiếp biến Global ngoài hàm, phải khai báo `global ten_bien` ở đầu hàm.",
                   why: "Giữ các hàm độc lập không ghi đè nhầm biến của nhau, đồng thời biết cách đọc hoặc sửa biến chung khi thật sự cần.",
                   dataMechanism:
                         "1. `first()` (`total = 5`) và `second()` (`total = 20`) có Local riêng nên không đè `total = 10` ngoài hàm.\n2. `read_global()` đọc `10`; `bump_global(5)` có `global total` nên đổi `total` ngoài thành `15`.",
@@ -1635,9 +1603,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Bẫy UnboundLocalError: Python phân loại Local ra sao?",
-                  signature: "def update(): print(total); total = 5  -> UnboundLocalError",
-                  meaning:
-                        "• Nếu ngoài hàm có `total = 10`, nhưng trong thân hàm có lệnh gán `total = 5` mà không khai báo `global total`, thì lệnh `print(total)` đứng trước đó sẽ báo **`UnboundLocalError`**!\n• Lý do: trước khi chạy, Python quét cả thân hàm; thấy có phép gán `total = ...` nên đánh dấu `total` là **Local cho toàn bộ thân hàm** đó.\n• Khi chạy `print(total)`, biến Local `total` chưa được gán giá trị nên văng lỗi thay vì ra ngoài đọc `10`.",
+                  signature:
+                        "def update(): print(total); total = 5  -> UnboundLocalError",
+                  meaning: "• Nếu ngoài hàm có `total = 10`, nhưng trong thân hàm có lệnh gán `total = 5` mà không khai báo `global total`, thì lệnh `print(total)` đứng trước đó sẽ báo **`UnboundLocalError`**!\n• Lý do: trước khi chạy, Python quét cả thân hàm; thấy có phép gán `total = ...` nên đánh dấu `total` là **Local cho toàn bộ thân hàm** đó.\n• Khi chạy `print(total)`, biến Local `total` chưa được gán giá trị nên văng lỗi thay vì ra ngoài đọc `10`.",
                   why: "Hiểu vì sao `print(total)` hoặc `total += 1` trong hàm lại báo `UnboundLocalError` và sửa bằng tham số + `return`.",
                   dataMechanism:
                         "1. Nếu viết `def bad(): print(total); total = 5` → `UnboundLocalError` ngay ở dòng `print(total)`.\n2. Cách sửa chuẩn: truyền `total` vào tham số `current`, gán trong hàm rồi `return current`.",
@@ -1659,9 +1627,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Đệ quy nhập môn (Recursion, Base Case & Call Stack)",
-                  signature: "def sum_to(n): if n <= 0: return 0; return n + sum_to(n - 1)",
-                  meaning:
-                        "• **Đệ quy (Recursion)** là kỹ thuật hàm tự gọi lại chính nó với bài toán nhỏ hơn (`sum_to(n - 1)`).\n• Mọi hàm đệ quy phải có **Base Case** (điều kiện dừng, như `n <= 0` trả `0`) để không gọi vô tận.\n• Mỗi lượt gọi có khung nhớ **Call Stack** riêng cho `n`; khi chạm Base Case, kết quả trả ngược dần từ trong ra ngoài.",
+                  signature:
+                        "def sum_to(n): if n <= 0: return 0; return n + sum_to(n - 1)",
+                  meaning: "• **Đệ quy (Recursion)** là kỹ thuật hàm tự gọi lại chính nó với bài toán nhỏ hơn (`sum_to(n - 1)`).\n• Mọi hàm đệ quy phải có **Base Case** (điều kiện dừng, như `n <= 0` trả `0`) để không gọi vô tận.\n• Mỗi lượt gọi có khung nhớ **Call Stack** riêng cho `n`; khi chạm Base Case, kết quả trả ngược dần từ trong ra ngoài.",
                   why: "Giải gọn các bài toán có cấu trúc lặp lồng nhau như tính giai thừa hoặc duyệt thư mục, cây nhiều cấp.",
                   dataMechanism:
                         "`sum_to(3)` chờ `3 + sum_to(2)` → `2 + sum_to(1)` → `1 + sum_to(0)` → chạm Base Case trả `0`. Trả ngược: `1 → 3 → 6`.",
@@ -1687,11 +1655,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Kiểm tra giả định nội bộ với assert",
                   signature: 'assert điều_kiện, "thông báo lỗi"',
-                  meaning:
-                        "• Điều kiện bạn mặc định tin là phải đúng (như danh sách không rỗng) gọi là giả định; `assert` kiểm tra giả định đó ngay trong code.\n• Nếu điều kiện đúng (`True`) thì đi tiếp; nếu sai (`False`) thì dừng ngay và phát sinh `AssertionError` kèm thông báo.\n• `assert` chỉ dành cho kiểm tra nội bộ khi phát triển/test, không dùng chặn dữ liệu nhập từ người dùng.",
+                  meaning: "• Điều kiện bạn mặc định tin là phải đúng (như danh sách không rỗng) gọi là giả định; `assert` kiểm tra giả định đó ngay trong code.\n• Nếu điều kiện đúng (`True`) thì đi tiếp; nếu sai (`False`) thì dừng ngay và phát sinh `AssertionError` kèm thông báo.\n• `assert` chỉ dành cho kiểm tra nội bộ khi phát triển/test, không dùng chặn dữ liệu nhập từ người dùng.",
                   why: "Chặn ngay sai sót âm thầm tại điểm phát sinh trước khi lỗi lan sang nhiều bước sau.",
                   dataMechanism:
-                        '1. `calc_average([8, 9, 10])`: `len(scores) > 0` là `True` nên `assert` cho đi tiếp và tính `27 / 3 = 9.0`.\n2. Nếu truyền `[]`, `assert` ném `AssertionError: scores cannot be empty`.',
+                        "1. `calc_average([8, 9, 10])`: `len(scores) > 0` là `True` nên `assert` cho đi tiếp và tính `27 / 3 = 9.0`.\n2. Nếu truyền `[]`, `assert` ném `AssertionError: scores cannot be empty`.",
                   exampleFromNotebook:
                         'def calc_average(scores):\n    assert len(scores) > 0, "scores cannot be empty"\n    return sum(scores) / len(scores)\n\nprint(calc_average([8, 9, 10]))',
                   exampleOutput: "9.0",
@@ -1711,8 +1678,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Ngoại lệ (Exception) & Đón bắt lỗi bằng try / except",
                   signature: "try: val = int(raw) except ValueError: val = 0",
-                  meaning:
-                        "• Lỗi xảy ra khi chương trình đang chạy (như `int(\"abc\")` văng `ValueError`) gọi là **ngoại lệ (exception)**.\n• Bọc đoạn code dễ lỗi trong `try:`; nếu xảy ra đúng loại lỗi nêu ở `except TenLoi:`, Python nhảy vào nhánh đó xử lý dự phòng thay vì làm sập chương trình.\n• Khác với `SyntaxError` (bị chặn từ lúc đọc cú pháp trước khi chạy), ngoại lệ lúc chạy có thể đón bắt bằng `try / except`.",
+                  meaning: '• Lỗi xảy ra khi chương trình đang chạy (như `int("abc")` văng `ValueError`) gọi là **ngoại lệ (exception)**.\n• Bọc đoạn code dễ lỗi trong `try:`; nếu xảy ra đúng loại lỗi nêu ở `except TenLoi:`, Python nhảy vào nhánh đó xử lý dự phòng thay vì làm sập chương trình.\n• Khác với `SyntaxError` (bị chặn từ lúc đọc cú pháp trước khi chạy), ngoại lệ lúc chạy có thể đón bắt bằng `try / except`.',
                   why: "Giúp chương trình không dừng đột ngột chỉ vì một dòng dữ liệu nhập sai định dạng.",
                   dataMechanism:
                         '1. `try:` chạy `int("abc")` → phát sinh `ValueError`.\n2. Python dừng `try:`, nhảy vào `except ValueError:` in thông báo và gán `num = -1`.\n3. Tiếp tục chạy dòng `print("Result:", -1)`.',
@@ -1734,9 +1700,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Chủ động báo lỗi với raise (ValueError) & as err",
-                  signature: 'if age < 0: raise ValueError("age cannot be negative")',
-                  meaning:
-                        "• Khi hàm nhận dữ liệu hợp kiểu nhưng sai miền giá trị (như `age = -5`), dùng `raise ValueError(\"thông báo\")` để chủ động dừng hàm và báo lỗi.\n• Bên ngoài dùng `except ValueError as err:` để hứng đối tượng lỗi vừa ném vào biến `err` và đọc thông báo.\n• Khác `assert`, `raise` luôn chạy ở mọi chế độ kể cả `python -O`.",
+                  signature:
+                        'if age < 0: raise ValueError("age cannot be negative")',
+                  meaning: '• Khi hàm nhận dữ liệu hợp kiểu nhưng sai miền giá trị (như `age = -5`), dùng `raise ValueError("thông báo")` để chủ động dừng hàm và báo lỗi.\n• Bên ngoài dùng `except ValueError as err:` để hứng đối tượng lỗi vừa ném vào biến `err` và đọc thông báo.\n• Khác `assert`, `raise` luôn chạy ở mọi chế độ kể cả `python -O`.',
                   why: "Ngăn dữ liệu vô lý gây sai lệch kết quả âm thầm và trả lý do lỗi rõ ràng cho nơi gọi hàm.",
                   dataMechanism:
                         '1. `validate_age(20)` trả `20`.\n2. `validate_age(-5)` chạm `raise ValueError(...)`, thoát hàm nhảy vào `except ValueError as err:` và in `"age cannot be negative"`.',
@@ -1744,7 +1710,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'def validate_age(age):\n    if age < 0:\n        raise ValueError("age cannot be negative")\n    return age\n\ntry:\n    print("valid:", validate_age(20))\n    validate_age(-5)\nexcept ValueError as err:\n    print("caught:", err)',
                   exampleOutput: "valid: 20\ncaught: age cannot be negative",
                   beginnerGotcha:
-                        "Quên từ khóa `raise` mà chỉ viết `ValueError(\"msg\")` chỉ tạo đối tượng rồi bỏ qua, không hề ném lỗi dừng hàm.",
+                        'Quên từ khóa `raise` mà chỉ viết `ValueError("msg")` chỉ tạo đối tượng rồi bỏ qua, không hề ném lỗi dừng hàm.',
                   realWorldLink:
                         "Dùng `raise ValueError(...)` để chặn mã ngành lạ khi kiểm tra bảng Income Prediction.",
                   realWorldRefs: [{ nbId: "income_prediction", cells: [19] }],
@@ -1760,8 +1726,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Nhánh else & finally trong khối try / except",
                   signature: "try: ... except ...: ... else: ... finally: ...",
-                  meaning:
-                        "• Nhánh `else:` sau `except` **chỉ chạy khi `try:` không có lỗi nào** (giúp phần code trong `try:` gọn nhỏ, chỉ bọc đúng dòng dễ lỗi).\n• Nhánh `finally:` **luôn luôn chạy** ở cuối bất kể `try:` thành công hay bị nhảy vào `except:`.\n• Thường dùng `finally:` cho bước dọn dẹp bắt buộc (như đóng kết nối hoặc ghi nhận hoàn tất).",
+                  meaning: "• Nhánh `else:` sau `except` **chỉ chạy khi `try:` không có lỗi nào** (giúp phần code trong `try:` gọn nhỏ, chỉ bọc đúng dòng dễ lỗi).\n• Nhánh `finally:` **luôn luôn chạy** ở cuối bất kể `try:` thành công hay bị nhảy vào `except:`.\n• Thường dùng `finally:` cho bước dọn dẹp bắt buộc (như đóng kết nối hoặc ghi nhận hoàn tất).",
                   why: "Tách sạch code chạy khi thành công (`else`) khỏi bước dọn dẹp luôn chạy (`finally`).",
                   dataMechanism:
                         "1. `safe_div(10, 2)`: không lỗi → bỏ `except`, chạy `else` (`OK: 5`) rồi chạy `finally` (`Done`).\n2. `safe_div(10, 0)`: gặp `ZeroDivisionError` → chạy `except` (`Error: div by 0`), bỏ `else`, vẫn chạy `finally` (`Done`).",
@@ -1783,9 +1748,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Phân cấp Lỗi (BaseException vs Exception), Bắt nhiều lỗi & raise lại",
-                  signature: "except (ValueError, TypeError) as err: | except Exception: | raise",
-                  meaning:
-                        "• `BaseException` là lớp gốc cao nhất (chứa cả `KeyboardInterrupt` khi nhấn `Ctrl+C`); `Exception` nằm dưới nó, chứa các lỗi chương trình thường gặp (`ValueError`, `TypeError`, `KeyError`).\n• Đặt nhiều loại lỗi vào tuple `except (ValueError, TypeError):` để xử lý chung một cách.\n• Bên trong `except`, viết `raise` đứng một mình để đẩy tiếp nguyên lỗi gốc ra ngoài sau khi xử lý sơ bộ.",
+                  signature:
+                        "except (ValueError, TypeError) as err: | except Exception: | raise",
+                  meaning: "• `BaseException` là lớp gốc cao nhất, gồm cả `KeyboardInterrupt` và `SystemExit`; `Exception` nằm dưới nó và chứa các lỗi chương trình thường gặp như `ValueError`, `TypeError`, `KeyError`. `except Exception:` bắt lỗi thuộc `Exception`, còn `except:` trần có thể bắt cả `KeyboardInterrupt` và `SystemExit`.\n• Đặt nhiều loại lỗi vào tuple `except (ValueError, TypeError):` để xử lý chung một cách.\n• Bên trong `except`, viết `raise` đứng một mình để đẩy tiếp nguyên lỗi gốc ra ngoài sau khi xử lý sơ bộ.",
                   why: "Bắt nhiều loại lỗi gọn gàng mà không nuốt nhầm tín hiệu dừng hệ thống `Ctrl+C`.",
                   dataMechanism:
                         '1. `parse_pos("abc")` gây `ValueError`; `parse_pos(None)` gây `TypeError` — cả hai đều lọt vào `except (ValueError, TypeError):` trả `"bad"`. \n2. `parse_pos("2")` hợp lệ trả `10 // 2 = 5`.',
@@ -1807,17 +1772,18 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Khái niệm File, Folder (Thư mục) & Path (Đường dẫn)",
-                  signature: "data/notes.txt (tương đối) vs C:/Users/name/data/notes.txt (tuyệt đối)",
-                  meaning:
-                        "• **File (tệp)** lưu dữ liệu lâu dài trên ổ đĩa (`.txt`, `.csv`, `.wav`); **Folder** (thư mục) chứa và phân loại các file.\n• **Path (đường dẫn)** là chuỗi chỉ vị trí của file/thư mục.\n• **Đường dẫn tương đối** tính từ thư mục hiện tại đang chạy (`data/train.csv`); **đường dẫn tuyệt đối** ghi đầy đủ từ gốc ổ đĩa.",
+                  signature:
+                        "data/notes.txt (tương đối) vs C:/Users/name/data/notes.txt (tuyệt đối)",
+                  meaning: "• **File (tệp)** lưu dữ liệu lâu dài trên ổ đĩa (`.txt`, `.csv`, `.wav`); **Folder** (thư mục) chứa và phân loại các file.\n• **Path (đường dẫn)** là chuỗi chỉ vị trí của file/thư mục.\n• **Đường dẫn tương đối** tính từ thư mục hiện tại đang chạy (`data/train.csv`); **đường dẫn tuyệt đối** ghi đầy đủ từ gốc ổ đĩa.",
                   why: "Python cần biết chính xác đường dẫn trên đĩa thì mới tìm đúng file để mở đọc hoặc ghi lưu.",
                   dataMechanism:
                         '1. `rel_path = "data/users.csv"` tính từ thư mục làm việc hiện tại.\n2. `abs_hint = "/content/project/data/users.csv"` bắt đầu từ gốc `/` chỉ vị trí cố định.',
                   exampleFromNotebook:
                         'rel_path = "data/users.csv"\nabs_hint = "/content/project/data/users.csv"\nprint("relative:", rel_path)\nprint("absolute:", abs_hint)',
-                  exampleOutput: "relative: data/users.csv\nabsolute: /content/project/data/users.csv",
+                  exampleOutput:
+                        "relative: data/users.csv\nabsolute: /content/project/data/users.csv",
                   beginnerGotcha:
-                        "Windows dùng `\\` còn Linux/macOS dùng `/`; tự ghép đường dẫn bằng chuỗi `+ \"/\"` dễ hỏng khi chuyển máy — nên dùng `Path` hoặc `os.path`.",
+                        'Windows dùng `\\` còn Linux/macOS dùng `/`; tự ghép đường dẫn bằng chuỗi `+ "/"` dễ hỏng khi chuyển máy — nên dùng `Path` hoặc `os.path`.',
                   realWorldLink:
                         "Kiến thức nền bắt buộc trước khi thao tác file với `Path`, `open()`, `csv` và `json`.",
             },
@@ -1831,9 +1797,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Pathlib: Đối tượng Path & Toán tử / ghép đường dẫn",
-                  signature: 'from pathlib import Path | p = Path("out") / "cache" / "log.txt"',
-                  meaning:
-                        "• `from pathlib import Path` lấy lớp `Path` biến chuỗi đường dẫn thành **đối tượng đường dẫn** tự khớp dấu `/` hoặc `\\` theo hệ điều hành.\n• Khi đứng cạnh `Path`, toán tử `/` không chia số mà **ghép nối thêm thư mục/tên file** rất gọn.\n• Dùng `.name` để lấy tên mục cuối cùng và `.parent` để lấy đường dẫn thư mục cha chứa nó.",
+                  signature:
+                        'from pathlib import Path | p = Path("out") / "cache" / "log.txt"',
+                  meaning: "• `from pathlib import Path` lấy lớp `Path` biến chuỗi đường dẫn thành **đối tượng đường dẫn** tự khớp dấu `/` hoặc `\\` theo hệ điều hành.\n• Khi đứng cạnh `Path`, toán tử `/` không chia số mà **ghép nối thêm thư mục/tên file** rất gọn.\n• Dùng `.name` để lấy tên mục cuối cùng và `.parent` để lấy đường dẫn thư mục cha chứa nó.",
                   why: "Ghép đường dẫn đa nền tảng sạch sẽ và trích tên file / thư mục cha mà không cần tự cắt chuỗi.",
                   dataMechanism:
                         '1. `p = Path("out") / "cache" / "log.txt"` ghép thành đối tượng `out/cache/log.txt`.\n2. `p.name` trả `"log.txt"`; `p.parent.name` trả tên thư mục cha `"cache"`.',
@@ -1856,9 +1822,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Tạo thư mục an toàn với Path.mkdir(parents=True, exist_ok=True)",
-                  signature: 'Path("out/cache").mkdir(parents=True, exist_ok=True)',
-                  meaning:
-                        "• Trước khi lưu file kết quả vào thư mục mới, cần bảo đảm thư mục đó đã tồn tại bằng `.mkdir(...)`.\n• `parents=True` cho phép tự tạo luôn các thư mục cha còn thiếu ở phía trên (`out` rồi tới `cache`).\n• `exist_ok=True` bỏ qua êm đẹp nếu thư mục đã có từ lần chạy trước, không báo lỗi `FileExistsError`.",
+                  signature:
+                        'Path("out/cache").mkdir(parents=True, exist_ok=True)',
+                  meaning: "• Trước khi lưu file kết quả vào thư mục mới, cần bảo đảm thư mục đó đã tồn tại bằng `.mkdir(...)`.\n• `parents=True` cho phép tự tạo luôn các thư mục cha còn thiếu ở phía trên (`out` rồi tới `cache`).\n• `exist_ok=True` bỏ qua êm đẹp nếu thư mục đã có từ lần chạy trước, không báo lỗi `FileExistsError`.",
                   why: "Chạy lại script lưu kết quả nhiều lần liên tiếp mà không bị crash vì thư mục cha chưa có hoặc thư mục đích đã tồn tại.",
                   dataMechanism:
                         '1. `out_dir = Path("out") / "cache"`.\n2. Gọi `out_dir.mkdir(parents=True, exist_ok=True)` lần 1 tạo đủ thư mục; gọi lại lần 2 vẫn không lỗi và `.exists()` trả `True`.',
@@ -1869,7 +1835,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "Gọi `.mkdir()` mặc định (không có `exist_ok=True`) sẽ văng `FileExistsError` ngay ở lần chạy thứ 2!",
                   realWorldLink:
                         "Dùng `mkdir(parents=True, exist_ok=True)` trước khi xuất bảng và hình ảnh kết quả trong Income Prediction.",
-                  realWorldRefs: [{ nbId: "income_prediction", cells: [18, 19, 31] }],
+                  realWorldRefs: [
+                        { nbId: "income_prediction", cells: [18, 19, 31] },
+                  ],
             },
             {
                   id: "u-0-4-6",
@@ -1881,9 +1849,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Mở, Ghi & Đóng File: open(), modes r/w/a, write(), close()",
-                  signature: 'f = open(path, mode="w", encoding="utf-8") | f.write(...) | f.close()',
-                  meaning:
-                        "• `open(path, mode)` mở tệp và trả về **File Object** để đọc/ghi (mặc định `mode=\"r\"` là chỉ đọc).\n• `mode=\"w\"` (write): tạo mới hoặc **xóa trắng toàn bộ nội dung cũ** nếu tệp đã có; `mode=\"a\"` (append): ghi nối thêm vào cuối.\n• `f.write(s)` ghi chuỗi `s` (không tự thêm `\\n`), sau đó cần gọi `f.close()` để đẩy hết dữ liệu đệm xuống đĩa.",
+                  signature:
+                        'f = open(path, mode="w", encoding="utf-8") | f.write(...) | f.close()',
+                  meaning: '• `open(path, mode)` mở tệp và trả về **File Object** để đọc/ghi (mặc định `mode="r"` là chỉ đọc).\n• `mode="w"` (write): tạo mới hoặc **xóa trắng toàn bộ nội dung cũ** nếu tệp đã có; `mode="a"` (append): ghi nối thêm vào cuối.\n• `f.write(s)` ghi chuỗi `s` (không tự thêm `\\n`), sau đó cần gọi `f.close()` để đẩy hết dữ liệu đệm xuống đĩa.',
                   why: "Lưu kết quả xử lý ra tệp lâu dài hoặc ghi nối thêm log qua nhiều lượt chạy.",
                   dataMechanism:
                         '1. `open("demo.txt", "w")` tạo mới (hoặc xóa sạch cũ) và `f.write("A")` ghi `"A"`, rồi `.close()`.\n2. `open("demo.txt", "a")` giữ `"A"` và `f.write("B")` nối cuối thành `"AB"`.',
@@ -1891,7 +1859,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'f = open("demo_log.txt", "w", encoding="utf-8")\nf.write("A")\nf.close()\n\nf = open("demo_log.txt", "a", encoding="utf-8")\nf.write("B")\nf.close()\nprint("written ok")',
                   exampleOutput: "written ok",
                   beginnerGotcha:
-                        "Mở tệp đã có bằng mode `\"w\"` sẽ **xóa trắng nội dung cũ** ngay lập tức; quên `f.close()` có thể làm mất dữ liệu chưa kịp ghi xuống đĩa.",
+                        'Mở tệp đã có bằng mode `"w"` sẽ **xóa trắng nội dung cũ** ngay lập tức; quên `f.close()` có thể làm mất dữ liệu chưa kịp ghi xuống đĩa.',
                   realWorldLink:
                         "Nền tảng mở file trước khi đọc dữ liệu từ bảng CSV trong Income Prediction.",
                   realWorldRefs: [{ nbId: "income_prediction", cells: [8] }],
@@ -1906,9 +1874,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Đọc File (.read()), Con trỏ EOF & encoding",
-                  signature: 'f = open(path, "r", encoding="utf-8") | text = f.read()',
-                  meaning:
-                        "• `f.read()` đọc toàn bộ nội dung còn lại từ vị trí con trỏ hiện tại đến cuối file (**EOF — End Of File**) và trả về `str`.\n• Sau khi đọc hết tới EOF, gọi `f.read()` lần thứ hai sẽ trả về chuỗi rỗng `\"\"`.\n• Luôn truyền `encoding=\"utf-8\"` để đọc/ghi tiếng Việt không lỗi font (dùng `\"utf-8-sig\"` khi file CSV xuất từ Excel có ký tự ẩn BOM ở đầu).",
+                  signature:
+                        'f = open(path, "r", encoding="utf-8") | text = f.read()',
+                  meaning: '• `f.read()` đọc toàn bộ nội dung còn lại từ vị trí con trỏ hiện tại đến cuối file (**EOF — End Of File**) và trả về `str`.\n• Sau khi đọc hết tới EOF, gọi `f.read()` lần thứ hai sẽ trả về chuỗi rỗng `""`.\n• Luôn truyền `encoding="utf-8"` để đọc/ghi tiếng Việt không lỗi font (dùng `"utf-8-sig"` khi file CSV xuất từ Excel có ký tự ẩn BOM ở đầu).',
                   why: "Hiểu vì sao đọc lại lần 2 bị rỗng và tránh lỗi chữ hay ký tự lạ `\\ufeff` khi mở file tiếng Việt/Excel.",
                   dataMechanism:
                         '1. Ghi `"AB"` vào `"read_demo.txt"` rồi mở lại mode `"r"`.\n2. `f.read()` lần 1 đọc từ đầu tới EOF trả `"AB"`; `f.read()` lần 2 đang đứng sẵn ở EOF nên trả `""` (độ dài `0`).',
@@ -1916,9 +1884,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         'f = open("read_demo.txt", "w", encoding="utf-8")\nf.write("AB")\nf.close()\nf = open("read_demo.txt", "r", encoding="utf-8")\nprint("read 1:", f.read())\nprint("read 2 len:", len(f.read()))\nf.close()',
                   exampleOutput: "read 1: AB\nread 2 len: 0",
                   beginnerGotcha:
-                        "Mở tệp chưa tồn tại bằng mode `\"r\"` sẽ báo `FileNotFoundError`; quên `encoding=\"utf-8\"` trên Windows dễ gây lỗi font hoặc `UnicodeDecodeError`.",
+                        'Mở tệp chưa tồn tại bằng mode `"r"` sẽ báo `FileNotFoundError`; quên `encoding="utf-8"` trên Windows dễ gây lỗi font hoặc `UnicodeDecodeError`.',
                   realWorldLink:
-                        "Dùng `encoding=\"utf-8-sig\"` khi đọc Data Dictionary CSV xuất từ Excel trong Income Prediction.",
+                        'Dùng `encoding="utf-8-sig"` khi đọc Data Dictionary CSV xuất từ Excel trong Income Prediction.',
                   realWorldRefs: [{ nbId: "income_prediction", cells: [8] }],
             },
             {
@@ -1931,9 +1899,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "core",
                   term: "Context Manager (with ... as ...): Tự đóng File an toàn",
-                  signature: 'with open(path, mode, encoding="utf-8") as f: ...',
-                  meaning:
-                        "• Nếu chỉ dùng `open()` rồi `f.close()`, khi code ở giữa văng lỗi thì dòng `f.close()` phía dưới bị bỏ qua.\n• `with open(...) as f:` mở file gắn vào `f` và **tự động gọi `f.close()`** ngay khi rời khỏi khối thụt lề — kể cả khi bên trong có lỗi hay `return`.\n• Thuộc tính `f.closed` là `False` khi đang ở trong khối `with` và tự chuyển sang `True` khi thoát ra ngoài.",
+                  signature:
+                        'with open(path, mode, encoding="utf-8") as f: ...',
+                  meaning: "• Nếu chỉ dùng `open()` rồi `f.close()`, khi code ở giữa văng lỗi thì dòng `f.close()` phía dưới bị bỏ qua.\n• `with open(...) as f:` mở file gắn vào `f` và **tự động gọi `f.close()`** ngay khi rời khỏi khối thụt lề — kể cả khi bên trong có lỗi hay `return`.\n• Thuộc tính `f.closed` là `False` khi đang ở trong khối `with` và tự chuyển sang `True` khi thoát ra ngoài.",
                   why: "Luôn đóng sạch file an toàn mà không cần viết `try ... finally: f.close()` dài dòng.",
                   dataMechanism:
                         '1. Vào khối `with`: mở `"notes.txt"`, `f.closed` là `False`, ghi `"ready"`.\n2. Hết khối thụt lề: Python tự đóng `f`, nên `f.closed` ngoài khối thành `True`.',
@@ -1959,17 +1927,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Đọc theo dòng (for line in f, .readlines) & Tiện ích Path (.read_text, .glob)",
-                  signature: 'for line in f: | p.exists() | p.read_text() | p.write_text() | p.glob("*.txt")',
-                  meaning:
-                        "• `for line in f:` đọc tuần tự **từng dòng** không làm tràn RAM khi file nặng (nhớ `.strip()` bỏ `\\n` cuối dòng); `.readlines()` gom hết thành `list[str]`.\n• Trên đối tượng `Path`: `p.exists()` kiểm tra tồn tại, `p.write_text(...)` / `p.read_text(...)` ghi hoặc đọc gọn 1 dòng.\n• `p.glob(\"*.txt\")` liệt kê các file khớp mẫu nằm trong thư mục `p`.",
+                  signature:
+                        'for line in f: | p.exists() | p.read_text() | p.write_text() | p.glob("*.txt")',
+                  meaning: '• `for line in f:` đọc tuần tự **từng dòng** không làm tràn RAM khi file nặng (nhớ `.strip()` bỏ `\\n` cuối dòng); `.readlines()` gom hết thành `list[str]`.\n• Trên đối tượng `Path`: `p.exists()` kiểm tra tồn tại, `p.write_text(...)` / `p.read_text(...)` ghi hoặc đọc gọn 1 dòng.\n• `p.glob("*.txt")` liệt kê các file khớp mẫu nằm trong thư mục `p`.',
                   why: "Đọc file lớn tiết kiệm RAM bằng `for line in f:` và thao tác nhanh file nhỏ qua `Path`.",
                   dataMechanism:
-                        '1. `p.write_text("line1\\nline2\\n")` tự mở, ghi và đóng ngay.\n2. `for line in f:` đọc từng dòng và `.strip()` thu `[\'line1\', \'line2\']`; `out.glob("*.txt")` tìm thấy file vừa tạo.',
+                        "1. `p.write_text(\"line1\\nline2\\n\")` tự mở, ghi và đóng ngay.\n2. `for line in f:` đọc từng dòng và `.strip()` thu `['line1', 'line2']`; `out.glob(\"*.txt\")` tìm thấy file vừa tạo.",
                   exampleFromNotebook:
                         'from pathlib import Path\nout = Path("logs_demo")\nout.mkdir(exist_ok=True)\np = out / "log.txt"\np.write_text("line1\\nline2\\n", encoding="utf-8")\nlines = []\nwith open(p, "r", encoding="utf-8") as f:\n    for line in f:\n        lines.append(line.strip())\nprint(p.exists(), lines, "line1" in p.read_text(encoding="utf-8"), len(list(out.glob("*.txt"))))',
                   exampleOutput: "True ['line1', 'line2'] True 1",
                   beginnerGotcha:
-                        "`p.glob(\"*.txt\")` chỉ tìm trong **1 tầng thư mục** hiện tại (muốn tìm đệ quy cả thư mục con phải dùng `p.rglob(\"*.txt\")`); tránh `p.read_text()` cho file nặng hàng trăm MB.",
+                        '`p.glob("*.txt")` chỉ tìm trong **1 tầng thư mục** hiện tại (muốn tìm đệ quy cả thư mục con phải dùng `p.rglob("*.txt")`); tránh `p.read_text()` cho file nặng hàng trăm MB.',
                   realWorldLink:
                         "Tiền đề quét danh sách tệp `.wav` theo thư mục và xử lý dữ liệu lớn ở GĐ 1.",
             },
@@ -1983,9 +1951,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Công cụ đường dẫn cổ điển: os.path (join, splitext, basename, exists)",
-                  signature: "os.path.join(...) | os.path.splitext(p) | os.path.basename(p) | os.path.exists(p)",
-                  meaning:
-                        "• `os.path` (trong `import os`) xử lý đường dẫn dạng chuỗi `str`: `os.path.join(dir, file)` ghép đường dẫn theo hệ điều hành.\n• `os.path.splitext(p)` tách phần tên gốc và đuôi mở rộng `(stem, ext)`; `os.path.basename(p)` lấy tên file cuối cùng.\n• `os.path.exists(p)` trả `True`/`False` kiểm tra đường dẫn có thật trên đĩa không.",
+                  signature:
+                        "os.path.join(...) | os.path.splitext(p) | os.path.basename(p) | os.path.exists(p)",
+                  meaning: "• `os.path` (trong `import os`) xử lý đường dẫn dạng chuỗi `str`: `os.path.join(dir, file)` ghép đường dẫn theo hệ điều hành.\n• `os.path.splitext(p)` tách phần tên gốc và đuôi mở rộng `(stem, ext)`; `os.path.basename(p)` lấy tên file cuối cùng.\n• `os.path.exists(p)` trả `True`/`False` kiểm tra đường dẫn có thật trên đĩa không.",
                   why: "Rất nhiều dự án và thư viện ML/DL dùng `os.path` để tạo đường dẫn file cache và kiểm tra file đã có sẵn chưa.",
                   dataMechanism:
                         '1. `p = os.path.join("fold1", "dog.wav")` nối thư mục với tên file.\n2. `os.path.splitext(p)` tách `".wav"`; `os.path.basename(p)` trả `"dog.wav"`; `os.path.exists(p)` trả `False`.',
@@ -1996,7 +1964,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         '`os.path.join` trả về `str` thuần nên không gọi được `.mkdir()`, còn `os.path.splitext("a.tar.gz")` chỉ tách ở dấu chấm cuối cùng thành `("a.tar", ".gz")`.',
                   realWorldLink:
                         "Dùng `os.path.join`, `os.path.exists`, `os.path.splitext` trong pipeline xử lý và lưu cache của UrbanSound8K CNN.",
-                  realWorldRefs: [{ nbId: "urbansound8k_cnn", cells: [13, 48, 49] }],
+                  realWorldRefs: [
+                        { nbId: "urbansound8k_cnn", cells: [13, 48, 49] },
+                  ],
             },
             {
                   id: "u-0-4-5d",
@@ -2009,8 +1979,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Biến môi trường hệ thống với os.environ.get",
                   signature: 'os.environ.get("KEY", default)',
-                  meaning:
-                        "• Biến môi trường là các cấu hình do hệ điều hành giữ sẵn bên ngoài Python (như `LOCALAPPDATA` trên Windows hoặc `PATH`); `os.environ` hoạt động giống một `dict`.\n• Kiểm tra tồn tại bằng `\"KEY\" in os.environ` giống trên `dict`.\n• Dùng `os.environ.get(\"KEY\", default)` để trả về `default` an toàn nếu biến chưa được đặt trên máy khác.",
+                  meaning: '• Biến môi trường là các cấu hình do hệ điều hành giữ sẵn bên ngoài Python (như `LOCALAPPDATA` trên Windows hoặc `PATH`); `os.environ` hoạt động giống một `dict`.\n• Kiểm tra tồn tại bằng `"KEY" in os.environ` giống trên `dict`.\n• Dùng `os.environ.get("KEY", default)` để trả về `default` an toàn nếu biến chưa được đặt trên máy khác.',
                   why: "Giúp code chạy thông suốt trên nhiều môi trường (Windows, Linux, Colab) mà không crash vì thiếu biến cục bộ.",
                   dataMechanism:
                         '1. `os.environ.get("MISSING_CACHE_DIR", ".")` tìm không thấy biến nên trả `"."`.\n2. `"PATH" in os.environ` kiểm tra biến hệ thống chuẩn và trả `True`.',
@@ -2034,16 +2003,15 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   tier: "later",
                   term: "Đọc bảng dữ liệu CSV với csv.reader",
                   signature: "reader = csv.reader(f) | for row in reader: ...",
-                  meaning:
-                        "• File CSV lưu bảng dạng văn bản cách nhau bởi dấu `,`, nhưng ô chữ bên trong có thể chứa dấu phẩy (như `\"Male, Adult\"`) nên tự dùng `.split(\",\")` sẽ cắt sai cột.\n• `csv.reader(f)` từ `import csv` đọc từng dòng thành `list[str]` và tự giữ nguyên dấu phẩy nằm trong ngoặc kép `\"\"`.\n• Luôn truyền `newline=\"\"` vào `open(...)` khi dùng `csv.reader(f)` để tránh sinh dòng trống thừa trên Windows.",
+                  meaning: '• File CSV lưu bảng dạng văn bản cách nhau bởi dấu `,`, nhưng ô chữ bên trong có thể chứa dấu phẩy (như `"Male, Adult"`) nên tự dùng `.split(",")` sẽ cắt sai cột.\n• `csv.reader(f)` từ `import csv` đọc từng dòng thành `list[str]` và tự giữ nguyên dấu phẩy nằm trong ngoặc kép `""`.\n• Luôn truyền `newline=""` vào `open(...)` khi dùng `csv.reader(f)` để tránh sinh dòng trống thừa trên Windows.',
                   why: "Đọc chuẩn xác file CSV thực tế mà không bị lệch cột khi dữ liệu có dấu phẩy bên trong.",
                   dataMechanism:
-                        '1. Ghi dòng `SEX,1,"Male, Adult"` vào `"dict_sample.csv"`.\n2. `csv.reader(f)` đọc ra đúng 3 cột `[\'SEX\', \'1\', \'Male, Adult\']` thay vì 4 cột như `.split(",")`.',
+                        "1. Ghi dòng `SEX,1,\"Male, Adult\"` vào `\"dict_sample.csv\"`.\n2. `csv.reader(f)` đọc ra đúng 3 cột `['SEX', '1', 'Male, Adult']` thay vì 4 cột như `.split(\",\")`.",
                   exampleFromNotebook:
                         'import csv\nwith open("dict_sample.csv", "w", encoding="utf-8", newline="") as f:\n    f.write(\'SEX,1,"Male, Adult"\\n\')\nwith open("dict_sample.csv", "r", encoding="utf-8", newline="") as f:\n    for row in csv.reader(f):\n        print(row, "cols:", len(row))',
                   exampleOutput: "['SEX', '1', 'Male, Adult'] cols: 3",
                   beginnerGotcha:
-                        "Nếu file CSV xuất từ Excel có ký tự lạ `\\ufeff` ở ô đầu tiên, hãy thêm `encoding=\"utf-8-sig\"` vào `open(...)`.",
+                        'Nếu file CSV xuất từ Excel có ký tự lạ `\\ufeff` ở ô đầu tiên, hãy thêm `encoding="utf-8-sig"` vào `open(...)`.',
                   realWorldLink:
                         "Dùng `csv.reader(f)` để đọc từ điển Data Dictionary CSV trong Income Prediction.",
                   realWorldRefs: [{ nbId: "income_prediction", cells: [8] }],
@@ -2058,12 +2026,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   tier: "later",
                   term: "Đọc & Ghi JSON (json.dump/load vs json.dumps/loads)",
-                  signature: "json.dump(obj, f) / json.load(f) vs json.dumps(obj) / json.loads(s)",
-                  meaning:
-                        "• JSON là định dạng chuỗi văn bản trao đổi dữ liệu có cấu trúc (giống `dict`/`list`, khóa luôn dùng nháy kép `\"\"`).\n• Cặp **không `s`** làm việc trực tiếp với **file**: `json.dump(cfg, f)` ghi xuống file, `json.load(f)` đọc từ file.\n• Cặp **có `s`** (`s` = string) làm việc với **chuỗi**: `json.dumps(cfg)` đổi `dict` → `str`, `json.loads(text)` đổi `str` → `dict`.",
+                  signature:
+                        "json.dump(obj, f) / json.load(f) vs json.dumps(obj) / json.loads(s)",
+                  meaning: '• JSON là định dạng chuỗi văn bản trao đổi dữ liệu có cấu trúc (giống `dict`/`list`, khóa luôn dùng nháy kép `""`).\n• Cặp **không `s`** làm việc trực tiếp với **file**: `json.dump(cfg, f)` ghi xuống file, `json.load(f)` đọc từ file.\n• Cặp **có `s`** (`s` = string) làm việc với **chuỗi**: `json.dumps(cfg)` đổi `dict` → `str`, `json.loads(text)` đổi `str` → `dict`.',
                   why: "Lưu cấu hình, kết quả thí nghiệm ra file `.json` hoặc đọc chuỗi JSON từ API.",
                   dataMechanism:
-                        "1. `json.dumps(cfg)` tạo chuỗi `str`; `json.loads(text)` chuyển lại thành `dict` đọc được `parsed[\"epochs\"]`.\n2. `json.dump(cfg, f)` ghi xuống `" + '"cfg.json"' + "` rồi `json.load(f)` đọc lại thành `dict`.",
+                        '1. `json.dumps(cfg)` tạo chuỗi `str`; `json.loads(text)` chuyển lại thành `dict` đọc được `parsed["epochs"]`.\n2. `json.dump(cfg, f)` ghi xuống `' +
+                        '"cfg.json"' +
+                        "` rồi `json.load(f)` đọc lại thành `dict`.",
                   exampleFromNotebook:
                         'import json\ncfg = {"lr": 0.001, "epochs": 30}\ntext = json.dumps(cfg)\nparsed = json.loads(text)\nprint("type:", type(text).__name__, "| epochs:", parsed["epochs"])\nwith open("cfg.json", "w", encoding="utf-8") as f: json.dump(cfg, f)\nwith open("cfg.json", "r", encoding="utf-8") as f: loaded = json.load(f)\nprint("from file:", loaded)',
                   exampleOutput:
@@ -2090,7 +2060,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   options: ["#3 10", "99 #3 10", "#3", "SyntaxError"],
                   correctIndex: 0,
                   explanation:
-                        "Dòng `# print(99)` và ghi chú cuối dòng bị Python bỏ qua; còn `#` nằm bên trong ngoặc kép `\"#3\"` là chữ bình thường nên in ra `#3 10`.",
+                        'Dòng `# print(99)` và ghi chú cuối dòng bị Python bỏ qua; còn `#` nằm bên trong ngoặc kép `"#3"` là chữ bình thường nên in ra `#3 10`.',
             },
             {
                   id: "q-0-1-1-assign",
@@ -2115,16 +2085,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-1-1d"],
                   assesses: ["u-0-1-1d"],
-                  prompt: 'Cho `age = "25"`, `rate = 0.5`, `flag = False`, `empty = None`. Kiểu dữ liệu tương ứng của 4 biến là gì?',
+                  prompt: 'Cho `age = 25`, `rate = 0.5`, `label = "cat"`, `flag = False`, `cache = None`. Mô tả nào đúng về cả năm giá trị?',
                   options: [
-                        "int, float, bool, str",
-                        "str, float, bool, NoneType",
-                        "str, int, str, NoneType",
-                        "int, str, bool, float",
+                        "`age` là `int`, `rate` là `float`, `label` là `str`, `flag` là `bool`, `cache` là `None`",
+                        "`age` là `str`, `rate` là `float`, `label` là `str`, `flag` là `bool`, `cache` là `None`",
+                        '`age` là `int`, `rate` là `int`, `label` là `str`, `flag` là `bool`, `cache` là chuỗi `"None"`',
+                        "`age` là `float`, `rate` là `float`, `label` là `str`, `flag` là số `0`, `cache` là `None`",
                   ],
-                  correctIndex: 1,
+                  correctIndex: 0,
                   explanation:
-                        '`"25"` nằm trong ngoặc kép nên là `str` (không phải `int`), `0.5` là `float`, `False` là `bool`, và `None` là giá trị rỗng `NoneType`.',
+                        "`25` không có dấu chấm nên là `int`; `0.5` là `float`; chữ trong ngoặc kép là `str`; `False` là `bool`; `None` biểu thị chưa có giá trị.",
             },
             {
                   id: "q-0-1-1b-cast",
@@ -2172,18 +2142,18 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-0-1-3d"],
                   assesses: ["u-0-1-3d"],
-                  prompt: "Đoạn code khởi tạo mốc tìm giá trị mất mát thấp nhất dưới đây có lỗi logic ở đâu?",
+                  prompt: "Giả sử loss không âm, đoạn code khởi tạo mốc tìm giá trị thấp nhất dưới đây có vấn đề gì?",
                   codeSnippet:
                         "best_loss = 0.0\ncurrent_loss = 0.25\nis_better = current_loss < best_loss\nprint(is_better)",
                   options: [
-                        "Tên biến `best_loss` phải đặt theo chuẩn viết hoa toàn bộ",
-                        "Khởi tạo `best_loss = 0.0` nên `current_loss < best_loss` luôn sai",
-                        "Không thể so sánh hai biến kiểu `float` bằng toán tử `<`",
-                        "Phải ép `0.25` thành `int` trước khi so sánh nhỏ hơn",
+                        "Tên `best_loss` phải viết hoa để Python nhận ra đây là giá trị cấu hình",
+                        "Với `current_loss = 0.25`, phép so sánh `0.25 < 0.0` là `False` nên mốc chưa được cập nhật",
+                        "Toán tử `<` không so sánh được hai giá trị kiểu `float`",
+                        "Cần đổi `current_loss` thành `int` trước khi so sánh với `best_loss`",
                   ],
                   correctIndex: 1,
                   explanation:
-                        'Giá trị `loss` luôn dương nên so với mốc `0.0` sẽ không bao giờ nhỏ hơn; cần khởi tạo bằng `float("inf")` để lần so sánh đầu tiên luôn là `True`.',
+                        'Trong ví dụ này, `0.25 < 0.0` là `False`, nên `best_loss` không được cập nhật. Nếu loss không âm, có thể khởi tạo mốc bằng `float("inf")` để giá trị hữu hạn đầu tiên nhỏ hơn mốc.',
             },
             {
                   id: "q-0-1-1c-a",
@@ -2193,7 +2163,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-1-1c"],
                   assesses: ["u-0-1-1c"],
-                  prompt: 'Nếu người dùng gõ `20` rồi nhấn Enter cho lời gọi `input()`, đoạn code sau cho kết quả gì?',
+                  prompt: "Nếu người dùng gõ `20` rồi nhấn Enter cho lời gọi `input()`, đoạn code sau cho kết quả gì?",
                   codeSnippet: 'age = input("Tuoi: ")\nprint(age + 1)',
                   options: ["21", "201", "TypeError", "ValueError"],
                   correctIndex: 2,
@@ -2225,7 +2195,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-1-3e"],
                   prompt: "Đoạn code kiểm tra các phép so sánh dưới đây in ra kết quả nào?",
                   codeSnippet: "print(5 != 6, 10 <= 10, 4 > 9)",
-                  options: ["True True False", "False True False", "True False True", "True False False"],
+                  options: [
+                        "True True False",
+                        "False True False",
+                        "True False True",
+                        "True False False",
+                  ],
                   correctIndex: 0,
                   explanation:
                         "`5 != 6` là `True` (khác nhau), `10 <= 10` là `True` (nhỏ hơn hoặc bằng), và `4 > 9` là `False`.",
@@ -2257,15 +2232,15 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-1-3b", "u-0-1-3c"],
                   prompt: "Chọn tất cả phát biểu đúng về `==`, `is` và short-circuiting trong Python:",
                   options: [
-                        "Luôn dùng `is None` / `is not None` để kiểm tra đối tượng rỗng",
+                        "Khi kiểm tra một biến có đúng là `None` hay không, dùng `x is None`",
                         "Trong `False and (10 / 0 > 1)`, biểu thức vế phải không được chạy",
-                        "`==` kiểm tra hai biến có cùng trỏ một địa chỉ bộ nhớ hay không",
+                        "`==` kiểm tra hai biến có cùng trỏ tới một đối tượng trong bộ nhớ hay không",
                         'Biểu thức `"ok" or "fallback"` trả về chuỗi `"ok"` thay vì giá trị `bool`',
                   ],
                   correctIndex: 0,
                   correctIndices: [0, 1, 3],
                   explanation:
-                        '`==` so sánh giá trị bên trong còn `is` mới kiểm tra cùng đối tượng trong bộ nhớ (nên phát biểu 3 sai); `is None`, ngắn mạch `False and ...` và `"ok" or "fallback"` trả về `"ok"` đều đúng chuẩn Python.',
+                        "`==` so sánh giá trị bên trong, còn `is` kiểm tra xem hai tên có trỏ cùng một đối tượng hay không. `and` dừng khi vế trái sai; `or` dừng khi vế trái đúng và trả về chính giá trị đó.",
             },
             {
                   id: "q-0-1-4-a",
@@ -2279,10 +2254,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   codeSnippet:
                         'label = "  MGR  "\nlabel.strip()\nprint(len(label), label)',
                   options: [
-                        "`str` bất biến nên `.strip()` trả chuỗi mới mà chưa gán lại",
-                        "Hàm `len()` luôn cộng thêm 4 ký tự dự phòng cho mỗi chuỗi",
-                        'Thiếu tham số `chars=" "` truyền tường minh vào `.strip()`',
-                        "Hàm `.strip()` chỉ xóa khoảng trắng ở đầu bên trái chuỗi",
+                        "`.strip()` trả chuỗi mới; `label` vẫn giữ giá trị cũ vì kết quả không được gán lại",
+                        "`.strip()` xóa dấu cách ở đầu nhưng không xóa dấu cách ở cuối",
+                        "`.strip()` sửa `label` tại chỗ nên `len(label)` phải bằng `3`",
+                        "`len(label)` đếm số byte thay vì số ký tự trong chuỗi này",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -2319,7 +2294,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   options: ["done\n3", "4", "3", "done\n4"],
                   correctIndex: 2,
                   explanation:
-                        "Vòng lặp bị ngắt sớm bởi `break` khi `i == 3`, do đó khối `else:` không chạy (bỏ phương án có `done`) và biến `i` giữ giá trị `3` ở ngoài vòng lặp (chưa chạy tới `4`).",
+                        "Vòng lặp bị ngắt sớm bởi `break` khi `i == 3`, nên khối `else:` không in `done`; biến `i` giữ giá trị `3` ở ngoài vòng lặp vì chương trình chưa chạy tới `4`.",
             },
             {
                   id: "q-0-3-1-a",
@@ -2350,10 +2325,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   codeSnippet:
                         "items = [30, 10, 20]\nitems = items.sort()\nprint(items)",
                   options: [
-                        "Hàm `.sort()` sửa trực tiếp tại chỗ và trả về `None`",
-                        "Danh sách phải có ít nhất 4 phần tử mới gọi được `.sort()`",
-                        "Thiếu tham số `reverse=False` khi gọi `.sort()`",
-                        "Hàm `.sort()` chỉ sắp xếp được danh sách chuỗi chữ",
+                        "Hàm `.sort()` sắp xếp tại chỗ và trả về `None`",
+                        "Hàm `.sort()` tạo danh sách mới đã sắp xếp, còn danh sách ban đầu giữ nguyên",
+                        "Hàm `.sort()` trả về phần tử đầu tiên sau khi sắp xếp",
+                        "Gán kết quả `.sort()` vào `items` gây `TypeError` vì thiếu `reverse=True`",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -2429,10 +2404,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   codeSnippet:
                         'dict_values = {}\ndict_values["SEX"][1] = "Male"',
                   options: [
-                        "Tên biến `dict_values` trùng từ khóa dành riêng của Python",
-                        "Khóa bên trong không được phép dùng số nguyên `1` làm key",
-                        'Giá trị `"Male"` chưa được ép kiểu sang định dạng chuỗi JSON',
-                        'Khóa `"SEX"` chưa khởi tạo `{}` trước khi gán chỉ số `[1]`',
+                        'Dùng cú pháp `dict_values.SEX` thay vì tra khóa bằng `dict_values["SEX"]`',
+                        "Số nguyên `1` không thể dùng làm khóa của từ điển con",
+                        'Cần chuyển `"Male"` thành JSON trước khi lưu vào `dict`',
+                        'Khóa ngoài `"SEX"` chưa được thêm vào `dict_values` trước khi truy cập `[1]`',
                   ],
                   correctIndex: 3,
                   explanation:
@@ -2451,9 +2426,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   codeSnippet: "seen = {}\nseen.add(101)",
                   options: [
                         "`{}` tạo ra `dict` rỗng chứ không phải `set` rỗng",
-                        "Phải viết `{}` với dấu cách `{ }` mới tạo thành `set`",
-                        "`set` không cho phép thêm phần tử sau khi khởi tạo",
-                        "Hàm `.add()` chỉ nhận chuỗi chứ không nhận số nguyên",
+                        "`set` không cho phép thêm phần tử sau khi đã được tạo",
+                        "`.add()` trả về một `set` mới nên cần gán kết quả vào `seen`",
+                        "Số nguyên `101` cần được đặt trong list trước khi thêm vào `set`",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -2488,13 +2463,18 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-0-4-1"],
                   assesses: ["u-0-4-1"],
-                  prompt: "Đoạn code phân biệt `print()` và `return` dưới đây in ra `res` bằng bao nhiêu?",
+                  prompt: "Dòng nào được in ra, kể cả giá trị trả về của `calc(4)`?",
                   codeSnippet:
                         'def calc(x):\n    print(x * 3)\n\nres = calc(4)\nprint("res:", res)',
-                  options: ["res: 12", "res: 4", "res: None", "NameError"],
-                  correctIndex: 2,
+                  options: [
+                        "`12\nres: None`",
+                        "`12\nres: 12`",
+                        "`4\nres: None`",
+                        "`None\nres: None`",
+                  ],
+                  correctIndex: 0,
                   explanation:
-                        "`print(12)` chỉ hiện số `12` lên màn hình chứ không gửi giá trị về chỗ gọi hàm. Vì `calc` không có lệnh `return`, Python mặc định trả về `None` cho `res` (nên `res: 12` là nhầm lẫn phổ biến).",
+                        "`print(x * 3)` tạo dòng `12` nhưng không trả giá trị cho chỗ gọi; hàm ngầm trả `None`, nên dòng sau là `res: None`.",
             },
             {
                   id: "q-0-4-1-a",
@@ -2562,12 +2542,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-0-4-2b"],
                   assesses: ["u-0-4-2b"],
-                  prompt: "Vì sao không nên dùng `assert user_age >= 18` để chặn dữ liệu nhập sai từ người dùng trên môi trường chạy thật?",
+                  prompt: "Vì sao không nên dùng `assert user_age >= 18` để kiểm tra dữ liệu nhập từ người dùng trong chương trình chạy thật?",
                   options: [
-                        "Từ khóa `assert` chỉ hoạt động bên trong thân vòng lặp `for`",
-                        "Khi chạy Python với cờ `python -O`, mọi lệnh `assert` bị bỏ qua",
-                        "Lệnh `assert` chỉ kiểm tra được chuỗi chữ chứ không kiểm tra số",
-                        "Lệnh `assert` tự động sửa `user_age` thành `18` thay vì báo lỗi",
+                        "`assert` bắt ngoại lệ đã xảy ra thay vì kiểm tra điều kiện",
+                        "Chế độ `python -O` có thể loại bỏ lệnh `assert`, nên lệnh này không phù hợp để xác thực dữ liệu đầu vào",
+                        "`assert` không chấp nhận thông báo tùy chỉnh sau dấu phẩy",
+                        "Khi điều kiện sai, `assert` trả `False` rồi chương trình tiếp tục",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -2597,18 +2577,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-4-3b"],
                   assesses: ["u-0-4-3b"],
-                  prompt: "Khi đọc Traceback dưới đây, dòng nào trực tiếp gây lỗi và vì sao?",
-                  codeSnippet:
-                        'Traceback (most recent call last):\n  File "main.py", line 2, in <module>\n    print(steps)\nNameError: name \'steps\' is not defined',
+                  prompt: "Khi chạy đoạn code, dòng nào trực tiếp gây `NameError`?",
+                  codeSnippet: "step = 10\nprint(steps)",
                   options: [
-                        'Dòng 1: quên đóng dấu ngoặc ở đầu chương trình',
-                        'Dòng 2: biến `steps` chưa được gán giá trị trước khi in',
-                        'Dòng 2: lệnh `print()` không nhận được tên biến',
-                        'Dòng 4: tên file `main.py` viết sai quy tắc Python',
+                        "`NameError` ở dòng 1: `step` chưa được gán trước đó",
+                        "`NameError` ở dòng 2: `steps` chưa được định nghĩa",
+                        "`TypeError` ở dòng 2: `print` không nhận tên biến",
+                        "`SyntaxError` ở dòng 2: thiếu dấu chấm phẩy sau `print`",
                   ],
                   correctIndex: 1,
                   explanation:
-                        "Đọc Traceback từ dưới lên: dòng cuối báo `NameError: name 'steps' is not defined` (biến chưa có giá trị), dòng ngay phía trên chỉ tới `line 2` với lệnh `print(steps)`.",
+                        "Dòng 1 tạo tên `step`; dòng 2 tham chiếu tên khác là `steps`, nên chính dòng 2 phát sinh `NameError`.",
             },
             {
                   id: "q-0-4-4-try",
@@ -2650,17 +2629,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-0-4-6", "u-0-4-6e", "u-0-4-6c"],
                   assesses: ["u-0-4-6c"],
-                  prompt: "Chọn tất cả phát biểu đúng về `json` và mở file trong Python:",
+                  prompt: "Chọn tất cả phát biểu đúng về việc chuyển đổi JSON giữa chuỗi và dữ liệu Python:",
                   options: [
-                        "`json.dumps(d)` chuyển `dict` thành chuỗi JSON để lưu hoặc truyền tải",
-                        "`json.loads(s)` đọc trực tiếp từ đối tượng file đang mở chứ không nhận `str`",
-                        'Mở file với mode `"w"` sẽ xóa trắng toàn bộ nội dung đang có trước khi ghi',
-                        '`encoding="utf-8-sig"` giúp loại bỏ ký tự BOM `\\ufeff` ở đầu file CSV xuất từ Excel',
+                        "`json.loads(text)` phân tích chuỗi JSON thành giá trị Python",
+                        "`json.load(text)` phân tích trực tiếp một chuỗi JSON",
+                        "`json.dumps(data)` chuyển dữ liệu Python thành chuỗi JSON",
+                        "`json.dump(data, file)` trả chuỗi JSON thay vì ghi vào file",
                   ],
                   correctIndex: 0,
-                  correctIndices: [0, 2, 3],
+                  correctIndices: [0, 2],
                   explanation:
-                        "`json.loads(s)` phân tích từ chuỗi (`s`), còn `json.load(f)` mới đọc trực tiếp từ đối tượng file.",
+                        "`json.loads(text)` nhận chuỗi và trả dữ liệu Python; `json.dumps(data)` tạo chuỗi JSON. `json.load` đọc từ file còn `json.dump` ghi vào file.",
             },
             {
                   id: "q-0-4-4b-a",
@@ -2689,10 +2668,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-4-6"],
                   assesses: ["u-0-4-6"],
-                  prompt: 'Cho file `log.txt` đang chứa `"A"`. Sau khi chạy đoạn code dưới đây, nội dung cuối cùng của file là gì?',
+                  prompt: "Đoạn code khởi tạo `log.txt` bằng `A`, sau đó ghi đè rồi ghi nối. Nội dung được in ở cuối là gì?",
                   codeSnippet:
-                        'f = open("log.txt", "w")\nf.write("B")\nf.close()\nf = open("log.txt", "a")\nf.write("C")\nf.close()',
-                  options: ['"ABC"', '"BC"', '"C"', '"AB"'],
+                        'f = open("log.txt", "w")\nf.write("A")\nf.close()\nf = open("log.txt", "w")\nf.write("B")\nf.close()\nf = open("log.txt", "a")\nf.write("C")\nf.close()\nf = open("log.txt", "r")\nprint(f.read())\nf.close()',
+                  options: ["`ABC`", "`BC`", "`C`", "`AB`"],
                   correctIndex: 1,
                   explanation:
                         'Mode `"w"` xóa trắng `"A"` và ghi `"B"`, sau đó mode `"a"` ghi nối `"C"` vào cuối thành `"BC"`.',
@@ -2724,14 +2703,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-0-4-5c", "u-0-4-5", "u-0-4-5e"],
                   assesses: ["u-0-4-5e"],
-                  prompt: "Chạy đoạn code dưới đây **2 lần liên tiếp** sẽ gặp lỗi gì?",
+                  prompt: "Giả sử thư mục `outputs` chưa tồn tại lúc đầu. Chạy đoạn code dưới đây hai lần liên tiếp sẽ gặp lỗi gì?",
                   codeSnippet:
-                        'from pathlib import Path\nPath("outputs").mkdir()',
+                        'from pathlib import Path\npath = Path("outputs")\npath.mkdir()\npath.mkdir()',
                   options: [
-                        "`KeyError` vì `Path` thiếu khóa cấu hình",
-                        "`FileExistsError` ở lần chạy thứ 2 do thiếu `exist_ok=True`",
-                        '`ValueError` vì tên thư mục `"outputs"` không có đuôi file',
-                        "`TypeError` vì `.mkdir()` bắt buộc truyền đường dẫn chuỗi",
+                        "`FileNotFoundError` ở lần đầu vì `.mkdir()` không tự tạo thư mục cha",
+                        "`FileExistsError` ở lần thứ hai vì mặc định `exist_ok=False`",
+                        "`PermissionError` ở lần đầu vì thư mục đích chưa có quyền đọc",
+                        "`TypeError` vì `.mkdir()` cần chuỗi thay vì đối tượng `Path`",
                   ],
                   correctIndex: 1,
                   explanation:
@@ -2747,10 +2726,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-4-5e"],
                   prompt: 'Khi thư mục cha `runs` chưa tồn tại, tham số nào giúp `Path("runs/exp1/logs").mkdir(...)` tạo được toàn bộ cây thư mục lồng nhau?',
                   options: [
-                        "`recursive=True`",
                         "`exist_ok=True`",
+                        "`parents=False`",
                         "`parents=True`",
-                        "`create_all=True`",
+                        "`mode=0o755`",
                   ],
                   correctIndex: 2,
                   explanation:
@@ -2830,9 +2809,9 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   codeSnippet:
                         'names = ["A", "B", "C"]\nscores = [10, 20]\nprint(list(zip(names, scores)))',
                   options: [
-                        '`[("A", 10), ("B", 20)]`',
-                        '`[("A", 10), ("B", 20), ("C", None)]`',
-                        '`[("A", "B", "C"), (10, 20)]`',
+                        "`[('A', 10), ('B', 20)]`",
+                        "`[('A', 10), ('B', 20), ('C', None)]`",
+                        "`[('A', 'B', 'C'), (10, 20)]`",
                         "`ValueError`",
                   ],
                   correctIndex: 0,
@@ -2924,10 +2903,10 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   codeSnippet:
                         'xs = ["a", "c"]\nxs.insert(1, "b")\nremoved = xs.pop(0)\nprint(removed, xs)',
                   options: [
-                        '`a ["b", "c"]`',
-                        '`b ["a", "c"]`',
-                        '`c ["a", "b"]`',
-                        '`a ["a", "b", "c"]`',
+                        "`a ['b', 'c']`",
+                        "`b ['a', 'c']`",
+                        "`c ['a', 'b']`",
+                        "`a ['a', 'b', 'c']`",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -2958,7 +2937,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-1e"],
                   assesses: ["u-0-1-1e"],
                   prompt: "Tên biến nào sau đây gây lỗi cú pháp `SyntaxError` trong Python?",
-                  options: ["`class = 10`", "`_score = 10`", "`step_2 = 10`", "`MAX_EPOCHS = 10`"],
+                  options: [
+                        "`class = 10`",
+                        "`_score = 10`",
+                        "`step_2 = 10`",
+                        "`MAX_EPOCHS = 10`",
+                  ],
                   correctIndex: 0,
                   explanation:
                         "`class` là từ khóa dự trữ của Python nên không thể đặt làm tên biến (còn `_score`, `step_2`, `MAX_EPOCHS` đều hợp lệ).",
@@ -2972,7 +2956,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-2e"],
                   assesses: ["u-0-1-2e"],
                   prompt: "Đoạn code nạp mô-đun `math` dưới đây in ra kết quả nào?",
-                  codeSnippet: "import math\nprint(math.floor(4.9), math.ceil(4.1), math.sqrt(9))",
+                  codeSnippet:
+                        "import math\nprint(math.floor(4.9), math.ceil(4.1), math.sqrt(9))",
                   options: ["`4 5 3.0`", "`5 4 3`", "`4 4 3.0`", "`5 5 3.0`"],
                   correctIndex: 0,
                   explanation:
@@ -2986,17 +2971,18 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-1-2"],
                   assesses: ["u-0-1-2"],
-                  prompt: "Đoạn code dưới đây in ra kết quả nào?",
-                  codeSnippet: 'x = 3.5\nprint(isinstance(x, float), isinstance(x, int), type(x))',
+                  prompt: "Giá trị vừa nhận từ `input()` vẫn là chuỗi. Hai phép kiểm tra dưới đây cho kết quả nào?",
+                  codeSnippet: `raw = "42"
+print(isinstance(raw, str), isinstance(raw, int))`,
                   options: [
-                        "`False True <class 'float'>`",
-                        "`True False <class 'float'>`",
-                        "`True False <class 'int'>`",
-                        "`False False <class 'float'>`",
+                        "`True False`",
+                        "`False True`",
+                        "`True True`",
+                        "`False False`",
                   ],
-                  correctIndex: 1,
+                  correctIndex: 0,
                   explanation:
-                        "`x = 3.5` là số thực (`float`), nên `isinstance(x, float)` trả `True`, `isinstance(x, int)` trả `False`, còn `type(x)` là `<class 'float'>`.",
+                        "`input()` trả về chuỗi, nên `raw` thuộc `str` nhưng không thuộc `int` dù các ký tự trông giống số.",
             },
             {
                   id: "q-0-1-2c-a",
@@ -3007,8 +2993,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-2c"],
                   assesses: ["u-0-1-2c"],
                   prompt: "Khi chạy hai phép kiểm tra số thực sau trên Python, kết quả in ra là gì?",
-                  codeSnippet: "import math\nprint(0.1 + 0.2 == 0.3, math.isclose(0.1 + 0.2, 0.3))",
-                  options: ["`True True`", "`False False`", "`False True`", "`True False`"],
+                  codeSnippet:
+                        "import math\nprint(0.1 + 0.2 == 0.3, math.isclose(0.1 + 0.2, 0.3))",
+                  options: [
+                        "`True True`",
+                        "`False False`",
+                        "`False True`",
+                        "`True False`",
+                  ],
                   correctIndex: 2,
                   explanation:
                         "Do biểu diễn nhị phân, `0.1 + 0.2 == 0.30000000000000004` nên phép `==` ra `False`, còn `math.isclose` kiểm tra sai số xấp xỉ trả `True`.",
@@ -3023,7 +3015,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-1-4", "u-0-1-4f"],
                   prompt: "Đoạn code cắt lát chuỗi dưới đây in ra gì?",
                   codeSnippet: 'tag = "AUDIO-2026"\nprint(tag[0:5], tag[-1])',
-                  options: ["`AUDIO- 6`", "`AUDI 2026`", "`AUDIO 2026`", "`AUDIO 6`"],
+                  options: [
+                        "`AUDIO- 6`",
+                        "`AUDI 2026`",
+                        "`AUDIO 2026`",
+                        "`AUDIO 6`",
+                  ],
                   correctIndex: 3,
                   explanation:
                         "`tag[0:5]` lấy chỉ mục `0..4` (bỏ mốc dừng `5` là `'-'`) thành `'AUDIO'`; `tag[-1]` lấy ký tự cuối cùng là `'6'`.",
@@ -3036,12 +3033,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "confusable",
                   prerequisites: ["u-0-1-4d"],
                   assesses: ["u-0-1-4d"],
-                  prompt: "Vì sao đường dẫn Windows nên viết dưới dạng raw string `r\"C:\\new\\test\"` thay vì chuỗi thường `\"C:\\new\\test\"`?",
+                  prompt: 'Vì sao đường dẫn Windows nên viết dưới dạng raw string `r"C:\\new\\test"` thay vì chuỗi thường `"C:\\new\\test"`?',
                   options: [
-                        "Chuỗi thường tự biến `\\n` và `\\t` thành ký tự xuống dòng và tab",
-                        "Raw string tự động chạy trên Linux mà không cần thư viện `os`",
-                        "Chuỗi thường không hỗ trợ dùng toán tử `in` để kiểm tra chuỗi con",
-                        "Raw string giúp chuỗi chuyển sang kiểu có thể sửa từng ký tự tại chỗ",
+                        "Trong chuỗi thường, `\\n` và `\\t` được hiểu là xuống dòng và tab; raw string giữ dấu gạch chéo nguyên dạng",
+                        "Raw string tự đổi dấu `\\` thành `/` khi chạy trên Linux",
+                        "Trong chuỗi thường, `\\n` luôn là hai ký tự `\\` và `n`, còn raw string biến nó thành xuống dòng",
+                        "Raw string làm chuỗi trở thành dữ liệu có thể sửa từng ký tự tại chỗ",
                   ],
                   correctIndex: 0,
                   explanation:
@@ -3056,7 +3053,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-4c", "u-0-1-4e", "u-0-1-4i"],
                   assesses: ["u-0-1-4e", "u-0-1-4i"],
                   prompt: "Đoạn code xử lý chuỗi dưới đây in ra kết quả nào?",
-                  codeSnippet: 'name = "Dog_01"\nname.replace("_", "-")\nprint(name, name.lower().startswith("dog"))',
+                  codeSnippet:
+                        'name = "Dog_01"\nname.replace("_", "-")\nprint(name, name.lower().startswith("dog"))',
                   options: [
                         "`Dog-01 True`",
                         "`Dog_01 True`",
@@ -3076,7 +3074,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-2-2", "u-0-2-2e"],
                   assesses: ["u-0-2-2e"],
                   prompt: "Biến `total` có giá trị bao nhiêu sau khi vòng `for` kết thúc?",
-                  codeSnippet: "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
+                  codeSnippet:
+                        "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
                   options: ["`15`", "`14`", "`10`", "`6`"],
                   correctIndex: 2,
                   explanation:
@@ -3091,7 +3090,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-2-2b"],
                   assesses: ["u-0-2-2b"],
                   prompt: "Vòng lặp `while` dưới đây in ra kết quả nào?",
-                  codeSnippet: "n = 1\ntotal = 0\nwhile n < 8:\n    total += n\n    n *= 2\nprint(total, n)",
+                  codeSnippet:
+                        "n = 1\ntotal = 0\nwhile n < 8:\n    total += n\n    n *= 2\nprint(total, n)",
                   options: ["`15 16`", "`7 4`", "`15 8`", "`7 8`"],
                   correctIndex: 3,
                   explanation:
@@ -3106,8 +3106,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-3-1"],
                   assesses: ["u-0-3-1"],
                   prompt: "Đoạn code thao tác danh sách sau in ra gì?",
-                  codeSnippet: "xs = [10, 20, 30, 40]\nxs[1] = 99\nprint(xs[1:3], xs[-1])",
-                  options: ["`[99, 30] 40`", "`[99, 30, 40] 40`", "`[20, 30] 30`", "`[99, 20] 40`"],
+                  codeSnippet:
+                        "xs = [10, 20, 30, 40]\nxs[1] = 99\nprint(xs[1:3], xs[-1])",
+                  options: [
+                        "`[99, 30] 40`",
+                        "`[99, 30, 40] 40`",
+                        "`[20, 30] 30`",
+                        "`[99, 20] 40`",
+                  ],
                   correctIndex: 0,
                   explanation:
                         "`xs[1] = 99` sửa phần tử vị trí `1` thành `99`; lát cắt `xs[1:3]` lấy chỉ mục `1, 2` là `[99, 30]`, còn `xs[-1]` là `40`.",
@@ -3121,8 +3127,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-3-1f"],
                   assesses: ["u-0-3-1f"],
                   prompt: "Đoạn code dùng `.pop()` và `.remove()` in ra kết quả nào?",
-                  codeSnippet: "xs = [5, 10, 15]\na = xs.pop(1)\nb = xs.remove(5)\nprint(a, b, xs)",
-                  options: ["`10 None [15]`", "`None 5 [15]`", "`10 5 [15]`", "`5 None [10, 15]`"],
+                  codeSnippet:
+                        "xs = [5, 10, 15]\na = xs.pop(1)\nb = xs.remove(5)\nprint(a, b, xs)",
+                  options: [
+                        "`10 None [15]`",
+                        "`None 5 [15]`",
+                        "`10 5 [15]`",
+                        "`5 None [10, 15]`",
+                  ],
                   correctIndex: 0,
                   explanation:
                         "`.pop(1)` xóa vị trí `1` và trả về `10`; `.remove(5)` xóa phần tử giá trị `5` tại chỗ và trả về `None`, để lại `[15]`.",
@@ -3136,8 +3148,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-3-6"],
                   assesses: ["u-0-3-6"],
                   prompt: "Vì `list` là mutable còn `int` là immutable, đoạn code sau in ra gì?",
-                  codeSnippet: "a = [1, 2]\nb = a\nb.append(3)\nx = 10\ny = x\ny += 5\nprint(a, x)",
-                  options: ["`[1, 2] 10`", "`[1, 2, 3] 10`", "`[1, 2, 3] 15`", "`[1, 2] 15`"],
+                  codeSnippet:
+                        "a = [1, 2]\nb = a\nb.append(3)\nx = 10\ny = x\ny += 5\nprint(a, x)",
+                  options: [
+                        "`[1, 2] 10`",
+                        "`[1, 2, 3] 10`",
+                        "`[1, 2, 3] 15`",
+                        "`[1, 2] 15`",
+                  ],
                   correctIndex: 1,
                   explanation:
                         "`b = a` trỏ chung vùng nhớ list nên `b.append(3)` làm `a` đổi thành `[1, 2, 3]`; còn `y += 5` gắn lại `y` tới số `15` mới nên `x` vẫn là `10`.",
@@ -3152,14 +3170,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-4-4e"],
                   prompt: "Vì sao chuẩn Python khuyến cáo dùng `except Exception:` thay cho `except:` không ghi loại lỗi?",
                   options: [
-                        "Vì `except:` không bắt được `ValueError` hay `TypeError` phát sinh từ dữ liệu",
-                        "Vì `except:` chỉ chạy được một lần trong mỗi hàm xử lý lỗi",
-                        "Vì `except:` bắt nhầm cả tín hiệu `KeyboardInterrupt` (Ctrl+C)",
-                        "Vì `except:` tự động chạy thêm phần `finally` hai lần liên tiếp nhau",
+                        "`except:` bắt `KeyboardInterrupt` nhưng bỏ qua `ValueError`, còn `except Exception:` bắt `ValueError`",
+                        "`except Exception:` bắt `SystemExit`, còn `except:` không bắt `SystemExit`",
+                        "`except:` có thể bắt `KeyboardInterrupt` và `SystemExit`; `except Exception:` không bắt hai tín hiệu này",
+                        "Hai cú pháp bắt cùng nhóm lỗi, nhưng `except Exception:` tự ghi loại lỗi vào traceback",
                   ],
                   correctIndex: 2,
                   explanation:
-                        "`KeyboardInterrupt` và `SystemExit` kế thừa trực tiếp `BaseException` (không thuộc `Exception`), nên `except:` trần nuốt cả Ctrl+C khiến khó ngắt chương trình.",
+                        "`KeyboardInterrupt` và `SystemExit` thuộc `BaseException` nhưng không thuộc `Exception`. Vì vậy `except:` trần có thể bắt các tín hiệu này, còn `except Exception:` tập trung vào ngoại lệ thông thường.",
             },
             {
                   id: "q-0-4-6d-a",
@@ -3188,18 +3206,22 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-3-4", "u-0-4-1", "u-0-4-1c", "u-0-4-6c"],
                   assesses: ["u-0-4-6c"],
-                  prompt: "Đọc đoạn chương trình Python nền tảng hoàn chỉnh bên dưới (nhận JSON cấu hình, cộng điểm thưởng và xuất kết quả). Kết quả in ra màn hình là gì?",
-                  codeSnippet:
-                        'import json\n\nraw_json = \'{"items": [{"name": "An", "score": 80}, {"name": "Binh", "score": 90}]}\'\ndef apply_bonus(records, bonus=5):\n    totals = {}\n    for row in records:\n        key = row.get("name", "unknown")\n        totals[key] = row.get("score", 0) + bonus\n    return totals\n\ndata = json.loads(raw_json)\nout = apply_bonus(data["items"], bonus=10)\nres = json.dumps({"count": len(out), "top": out.get("Binh")})\nprint(type(res).__name__, res)',
+                  prompt: "Sau khi giải mã `raw_json` rồi cập nhật điểm, dòng in dưới đây cho kết quả gì?",
+                  codeSnippet: `import json
+raw_json = '{"name": "An", "score": 80}'
+data = json.loads(raw_json)
+data["score"] += 5
+result = json.dumps(data)
+print(type(result), result)`,
                   options: [
-                        '`dict {"count": 2, "top": 95}`',
-                        '`str {"count": 2, "top": 100}`',
-                        '`str {"count": 2, "top": 90}` (vì `bonus=5` ghi đè `10`)',
-                        '`list [{"count": 2, "top": 100}]` trên hai dòng',
+                        '<class \'dict\'> {"name": "An", "score": 85}',
+                        '<class \'str\'> {"name": "An", "score": 85}',
+                        '<class \'str\'> {"name": "An", "score": 80}',
+                        '<class \'list\'> [{"name": "An", "score": 85}]',
                   ],
                   correctIndex: 1,
                   explanation:
-                        "`json.loads(raw_json)` giải mã chuỗi JSON thành `dict`; lời gọi `apply_bonus(..., bonus=10)` cộng `+10` vào mỗi điểm (`Binh: 90 + 10 = 100`); sau cùng `json.dumps(...)` đóng gói lại thành chuỗi `str` JSON.",
+                        "`json.loads(raw_json)` giải mã chuỗi thành `dict`; phép cộng cập nhật điểm từ `80` lên `85`; `json.dumps(data)` chuyển dict sau cập nhật thành chuỗi JSON (`str`), nên `type(result)` in `<class 'str'>`.",
             },
             {
                   id: "q-0-1-4-idx",
@@ -3225,11 +3247,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-4h"],
                   assesses: ["u-0-1-4h"],
                   prompt: "Kết quả in ra của phép nối, lặp và tìm chuỗi con dưới đây là gì?",
-                  codeSnippet: 'tag = "py" * 2 + "-ok"\nprint(tag, "py" in tag)',
-                  options: ["`py2-ok True`", "`pypy-ok True`", "`pypy-ok False`", "`TypeError`"],
+                  codeSnippet:
+                        'tag = "py" * 2 + "-ok"\nprint(tag, "py" in tag)',
+                  options: [
+                        "`py2-ok True`",
+                        "`pypy-ok True`",
+                        "`pypy-ok False`",
+                        "`TypeError`",
+                  ],
                   correctIndex: 1,
                   explanation:
-                        "`\"py\" * 2` lặp thành `\"pypy\"`, nối `\"-ok\"` ra `\"pypy-ok\"`, và `\"py\" in tag` kiểm tra thấy chuỗi con `\"py\"` nên trả `True`.",
+                        '`"py" * 2` lặp thành `"pypy"`, nối `"-ok"` ra `"pypy-ok"`, và `"py" in tag` kiểm tra thấy chuỗi con `"py"` nên trả `True`.',
             },
             {
                   id: "q-0-2-2-for",
@@ -3239,12 +3267,13 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-2-2"],
                   assesses: ["u-0-2-2"],
-                  prompt: "Biến `steps` bằng bao nhiêu sau khi vòng lặp `for` duyệt hết chuỗi `\"ML\"`?",
-                  codeSnippet: 'steps = 1\nfor ch in "ML":\n    steps += 2\nprint(steps, ch)',
-                  options: ["`4 M`", "`5 L`", "`3 L`", "`5 M`"],
+                  prompt: "Biến `steps` có giá trị nào khi vòng lặp `for` kết thúc?",
+                  codeSnippet:
+                        'steps = 1\nfor ch in "ML":\n    steps += 2\nprint(steps)',
+                  options: ["`4`", "`5`", "`3`", "`6`"],
                   correctIndex: 1,
                   explanation:
-                        "Chuỗi `\"ML\"` có 2 ký tự `'M'` và `'L'`, mỗi lượt cộng `2` nên `steps = 1 + 2 + 2 = 5`, còn biến lặp `ch` giữ ký tự cuối `'L'`.",
+                        'Vòng lặp chạy một lượt cho mỗi ký tự trong chuỗi `"ML"`, tức hai lượt. Mỗi lượt cộng `2`, nên `steps` thành `1 + 2 + 2 = 5`.',
             },
             {
                   id: "q-0-3-4-basic",
@@ -3255,11 +3284,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-3-4"],
                   assesses: ["u-0-3-4"],
                   prompt: "Đoạn code thao tác `dict` dưới đây in ra kết quả nào?",
-                  codeSnippet: 'codes = {1: "Cat"}\ncodes[2] = "Dog"\nprint("Dog" in codes, 2 in codes, codes[1])',
-                  options: ["`True True Cat`", "`False True Cat`", "`True False Cat`", "`KeyError`"],
+                  codeSnippet:
+                        'codes = {1: "Cat"}\ncodes[2] = "Dog"\nprint("Dog" in codes, 2 in codes, codes[1])',
+                  options: [
+                        "`True True Cat`",
+                        "`False True Cat`",
+                        "`True False Cat`",
+                        "`KeyError`",
+                  ],
                   correctIndex: 1,
                   explanation:
-                        "Toán tử `in` trên `dict` kiểm tra theo **khóa** (không kiểm tra giá trị), nên `\"Dog\" in codes` là `False` còn `2 in codes` là `True`.",
+                        'Toán tử `in` trên `dict` kiểm tra theo **khóa** (không kiểm tra giá trị), nên `"Dog" in codes` là `False` còn `2 in codes` là `True`.',
             },
             {
                   id: "q-0-4-1a-def",
@@ -3270,11 +3305,483 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-4-1", "u-0-4-1a"],
                   assesses: ["u-0-4-1a"],
                   prompt: "Kết quả in ra của hai lời gọi hàm dùng giá trị mặc định dưới đây là gì?",
-                  codeSnippet: 'def scale(x, factor=2):\n    return x * factor\n\nprint(scale(5), scale(5, 3))',
+                  codeSnippet:
+                        "def scale(x, factor=2):\n    return x * factor\n\nprint(scale(5), scale(5, 3))",
                   options: ["`10 15`", "`10 10`", "`5 15`", "`TypeError`"],
                   correctIndex: 0,
                   explanation:
                         "`scale(5)` không truyền đối số thứ hai nên dùng mặc định `factor=2` ra `10`; `scale(5, 3)` gán theo vị trí `factor=3` ra `15`.",
+            },
+            {
+                  id: "q-0-1-0-print-apply",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-0"],
+                  assesses: ["u-0-1-0"],
+                  prompt: "Hai lời gọi `print` dưới đây hiển thị nội dung nào?",
+                  codeSnippet: 'print("epoch", 3)\nprint("done")',
+                  options: [
+                        "`epoch 3\ndone`",
+                        "`epoch3\ndone`",
+                        "`epoch 3 done`",
+                        "`done\nepoch 3`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`print` ngăn cách hai đối số bằng một dấu cách rồi kết thúc dòng; lời gọi thứ hai vì thế in `done` ở dòng kế tiếp.",
+            },
+            {
+                  id: "q-0-1-1-update",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-1"],
+                  assesses: ["u-0-1-1"],
+                  prompt: "Một bộ đếm `epochs` đang có giá trị `8`. Sau khi tăng biến này lên `1`, kết quả in ra là gì?",
+                  codeSnippet: "epochs = 8\nepochs = epochs + 1\nprint(epochs)",
+                  options: ["`8`", "`9`", "`81`", "`NameError`"],
+                  correctIndex: 1,
+                  explanation:
+                        "Biểu thức bên phải đọc giá trị hiện tại `8`, cộng `1` rồi gán lại kết quả `9` cho `epochs`.",
+            },
+            {
+                  id: "q-0-4-3b-error-line",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-4-3b"],
+                  assesses: ["u-0-4-3b"],
+                  prompt: "Đoạn code dừng với `NameError`. Tên nào ở dòng được báo lỗi chưa từng được gán?",
+                  codeSnippet: 'label = "An"\nprint(lable)',
+                  options: ["`label`", "`lable`", "`print`", "`An`"],
+                  correctIndex: 1,
+                  explanation:
+                        "Dòng gán tạo tên `label`, nhưng dòng in lại hỏi tên khác là `lable`; dòng cuối của traceback nêu `NameError` cho tên chưa được định nghĩa.",
+            },
+            {
+                  id: "q-0-1-1e-constant",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-1-1e"],
+                  assesses: ["u-0-1-1e"],
+                  prompt: "Cả bốn tên đều hợp lệ. Tên nào theo quy ước dễ nhận ra là giá trị cấu hình cố định?",
+                  options: [
+                        "`max_epochs`",
+                        "`MAX_EPOCHS`",
+                        "`MaxEpochs`",
+                        "`maxEpochs`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Python không ép buộc cách viết hằng số, nhưng quy ước viết tên giá trị cố định bằng chữ hoa và dấu gạch dưới như `MAX_EPOCHS`.",
+            },
+            {
+                  id: "q-0-1-1d-none-value",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-1-1d"],
+                  assesses: ["u-0-1-1d"],
+                  prompt: "Một phép tra cứu chưa có kết quả. Giá trị nào biểu thị rõ rằng biến `result` chưa chứa dữ liệu?",
+                  options: ["`0`", '`""`', "`None`", '`"None"`'],
+                  correctIndex: 2,
+                  explanation:
+                        '`None` biểu thị chưa có giá trị. Số `0`, chuỗi rỗng và chuỗi chữ `"None"` đều là những giá trị khác.',
+            },
+            {
+                  id: "q-0-1-1f-falsy",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-1f"],
+                  assesses: ["u-0-1-1f"],
+                  prompt: "Chọn mọi giá trị mà `bool(value)` trả về `False`.",
+                  codeSnippet:
+                        'print(bool(0), bool(""), bool("0"), bool(None))',
+                  options: ["`0`", '`""`', '`"0"`', "`None`"],
+                  correctIndex: 0,
+                  correctIndices: [0, 1, 3],
+                  explanation:
+                        'Số `0`, chuỗi rỗng và `None` là Falsy. Chuỗi `"0"` có ký tự bên trong nên là Truthy.',
+            },
+            {
+                  id: "q-0-1-2-type-string",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2"],
+                  assesses: ["u-0-1-2"],
+                  prompt: "Hai phép kiểm tra kiểu của giá trị `3.5` in ra kết quả nào?",
+                  codeSnippet:
+                        "value = 3.5\nprint(isinstance(value, int), isinstance(value, float))",
+                  options: [
+                        "`False True`",
+                        "`True False`",
+                        "`False False`",
+                        "`TypeError`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`3.5` là `float`, nên nó không phải `int` nhưng là `float`; hai lần `isinstance` lần lượt in `False` và `True`.",
+            },
+            {
+                  id: "q-0-1-2d-length-context",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2d"],
+                  assesses: ["u-0-1-2d"],
+                  prompt: "Độ dài của chuỗi có một dấu cách ở hai đầu và chuỗi rỗng lần lượt là bao nhiêu?",
+                  codeSnippet: 'print(len(" A "), len(""))',
+                  options: ["`1 0`", "`3 0`", "`3 1`", "`2 0`"],
+                  correctIndex: 1,
+                  explanation:
+                        '`len` đếm cả dấu cách: chuỗi `" A "` có ba ký tự. Chuỗi rỗng không có ký tự nên độ dài là `0`.',
+            },
+            {
+                  id: "q-0-1-2b-measurement",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2b"],
+                  assesses: ["u-0-1-2b"],
+                  prompt: "Độ lệch âm và hai biên của danh sách điểm được in ra theo thứ tự nào?",
+                  codeSnippet:
+                        "offset = -8\nscores = [4, 12, 7]\nprint(abs(offset), min(scores), max(scores))",
+                  options: ["`8 4 12`", "`-8 4 12`", "`8 7 12`", "`8 4 7`"],
+                  correctIndex: 0,
+                  explanation:
+                        "`abs(-8)` bỏ dấu âm; `min` và `max` nhận danh sách rồi lần lượt chọn giá trị nhỏ nhất `4` và lớn nhất `12`.",
+            },
+            {
+                  id: "q-0-1-2e-from-import",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-2e"],
+                  assesses: ["u-0-1-2e"],
+                  prompt: "Sau khi chỉ nhập riêng `sqrt` từ `math`, kết quả của đoạn code là gì?",
+                  codeSnippet: "from math import sqrt\nprint(sqrt(25))",
+                  options: ["`5`", "`5.0`", "`25.0`", "`NameError`"],
+                  correctIndex: 1,
+                  explanation:
+                        "`from math import sqrt` đưa hàm `sqrt` vào tên gọi hiện tại, nên gọi `sqrt(25)` không cần tiền tố `math.`; kết quả là `5.0`.",
+            },
+            {
+                  id: "q-0-1-3-operators",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-3"],
+                  assesses: ["u-0-1-3"],
+                  prompt: "Đoạn code dùng bốn phép toán số học in ra kết quả nào?",
+                  codeSnippet: "print(7 / 2, 7 // 2, 7 % 2, 2 ** 3)",
+                  options: [
+                        "`3 3.5 1 8`",
+                        "`3.5 3 1 8`",
+                        "`3.5 3 0 6`",
+                        "`3 3 1 8`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`/` cho `3.5`; `//` lấy phần nguyên xuống thành `3`; `%` cho phần dư `1`; `**` tính lũy thừa `8`.",
+            },
+            {
+                  id: "q-0-1-3c-not-or",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-3c"],
+                  assesses: ["u-0-1-3c"],
+                  prompt: "Nếu `has_input` là `False`, kết quả nào được in ra?",
+                  codeSnippet:
+                        'has_input = False\nselected = has_input or "fallback"\nprint(not has_input, selected)',
+                  options: [
+                        "`False fallback`",
+                        "`True fallback`",
+                        "`True True`",
+                        "`False False`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        '`not False` là `True`; `or` tiếp tục sang vế phải khi vế trái là `False` và trả về chính chuỗi `"fallback"`.',
+            },
+            {
+                  id: "q-0-1-4f-reverse",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4f"],
+                  assesses: ["u-0-1-4f"],
+                  prompt: "Đoạn code cắt tiền tố, phần đuôi và đảo chuỗi in ra kết quả nào?",
+                  codeSnippet:
+                        'code = "ENG-042"\nprint(code[:3], code[4:], code[::-1])',
+                  options: [
+                        "`ENG 042 240-GNE`",
+                        "`ENG- 042 240-GNE`",
+                        "`ENG 042 GNE-240`",
+                        "`ENG 042 240`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "`[:3]` lấy ba ký tự đầu, `[4:]` lấy từ vị trí 4 tới hết, còn `[::-1]` duyệt từ cuối về đầu.",
+            },
+            {
+                  id: "q-0-1-4d-escape-length",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4d"],
+                  assesses: ["u-0-1-4d"],
+                  prompt: "Độ dài của chuỗi có xuống dòng thật và chuỗi thô chứa hai ký tự `\\n` lần lượt là bao nhiêu?",
+                  codeSnippet:
+                        'normal = "A\\nB"\nraw = r"A\\nB"\nprint(len(normal), len(raw))',
+                  options: ["`4 3`", "`3 4`", "`3 3`", "`4 4`"],
+                  correctIndex: 1,
+                  explanation:
+                        "Trong chuỗi thường, `\\n` là một ký tự xuống dòng nên `normal` dài 3. Raw string giữ dấu `\\` và `n` riêng biệt nên `raw` dài 4.",
+            },
+            {
+                  id: "q-0-1-4h-substring",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4h"],
+                  assesses: ["u-0-1-4h"],
+                  prompt: "Kết quả ghép nhãn và kiểm tra dấu phân cách bên trong nhãn ban đầu là gì?",
+                  codeSnippet:
+                        'stem = "cnn"\nsuffix = "v2"\nname = stem + "-" + suffix\nprint(name, "-" in stem)',
+                  options: [
+                        "`cnn-v2 False`",
+                        "`cnn-v2 True`",
+                        "`cnnv2 False`",
+                        "`cnn-v2 -`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Phép `+` ghép ba chuỗi thành `cnn-v2`. `in` kiểm tra chuỗi bên phải (`stem`), mà `stem` chỉ là `cnn` nên dấu `-` không có ở đó.",
+            },
+            {
+                  id: "q-0-1-4b-fixed-decimals",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4b"],
+                  assesses: ["u-0-1-4b"],
+                  prompt: "F-string nào hiển thị điểm `0.876` với đúng hai chữ số sau dấu thập phân?",
+                  codeSnippet: 'score = 0.876\nprint(f"{score:.2f}")',
+                  options: ["`0.88`", "`0.87`", "`0.876`", "`8.76`"],
+                  correctIndex: 0,
+                  explanation:
+                        "Định dạng `:.2f` làm tròn và hiển thị hai chữ số sau dấu thập phân, nên kết quả là `0.88`.",
+            },
+            {
+                  id: "q-0-1-4b-align",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4b"],
+                  assesses: ["u-0-1-4b"],
+                  prompt: "Đoạn code căn `AI` về bên trái trong khung rộng bốn ký tự sẽ in gì?",
+                  codeSnippet: 'name = "AI"\nprint(f"|{name:<4}|")',
+                  options: ["`|  AI|`", "`|AI  |`", "`|AI|`", "`|AI   |`"],
+                  correctIndex: 1,
+                  explanation:
+                        "`:<4` căn trái trong bốn vị trí: hai chữ `AI` rồi hai dấu cách đệm trước dấu `|` cuối.",
+            },
+            {
+                  id: "q-0-2-2e-range-step",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-2-2e"],
+                  assesses: ["u-0-2-2e"],
+                  prompt: "Vòng lặp dưới đây cộng những giá trị nào vào `total`?",
+                  codeSnippet:
+                        "total = 0\nfor i in range(1, 7, 2):\n    total += i\nprint(total)",
+                  options: ["`9`", "`12`", "`15`", "`21`"],
+                  correctIndex: 0,
+                  explanation:
+                        "`range(1, 7, 2)` sinh `1`, `3`, `5`; mốc dừng `7` không được lấy, nên tổng là `9`.",
+            },
+            {
+                  id: "q-0-3-1-slice-start",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1"],
+                  assesses: ["u-0-3-1"],
+                  prompt: "Tạo một lát cắt chỉ chứa phần tử đầu tiên mà không thay đổi danh sách gốc. Kết quả in ra là gì?",
+                  codeSnippet:
+                        "scores = [72, 88, 91]\nfirst = scores[:1]\nprint(first, scores)",
+                  options: [
+                        "`[72] [72, 88, 91]`",
+                        "`[72, 88] [72, 88, 91]`",
+                        "`[72] [72]`",
+                        "`72 [72, 88, 91]`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Bỏ `start` nghĩa là bắt đầu từ đầu; `stop=1` lấy vị trí `0` rồi dừng trước vị trí `1`. Lát cắt tạo list riêng, không sửa `scores`.",
+            },
+            {
+                  id: "q-0-3-1e-append-return",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1e"],
+                  assesses: ["u-0-3-1e"],
+                  prompt: "Sau khi gọi `.append`, `items` và `result` lần lượt chứa gì?",
+                  codeSnippet:
+                        "items = [1]\nresult = items.append(2)\nprint(items, result)",
+                  options: [
+                        "`[1] [1, 2]`",
+                        "`[1, 2] None`",
+                        "`[1, 2] 2`",
+                        "`None [1, 2]`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`.append(2)` sửa `items` tại chỗ thành `[1, 2]` nhưng trả về `None`, nên `result` nhận `None`.",
+            },
+            {
+                  id: "q-0-3-1c-sum-start",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1c"],
+                  assesses: ["u-0-3-1c"],
+                  prompt: "Tổng nào được trả về khi cộng các khoản `4` và `6` với số bắt đầu là `10`?",
+                  codeSnippet: "print(sum([4, 6], 10))",
+                  options: ["`10`", "`16`", "`20`", "`46`"],
+                  correctIndex: 2,
+                  explanation:
+                        "Đối số thứ hai là giá trị bắt đầu, nên `sum` tính `10 + 4 + 6 = 20`.",
+            },
+            {
+                  id: "q-0-3-1j-empty",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1j"],
+                  assesses: ["u-0-3-1j"],
+                  prompt: "Kết quả của `any` và `all` trên danh sách rỗng lần lượt là gì?",
+                  codeSnippet: "print(any([]), all([]))",
+                  options: [
+                        "`False False`",
+                        "`True True`",
+                        "`False True`",
+                        "`True False`",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "Không có phần tử Truthy nên `any([])` là `False`; cũng không có phần tử Falsy làm `all` thất bại nên `all([])` là `True`.",
+            },
+            {
+                  id: "q-0-3-3b-unpack-ignore",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-3b"],
+                  assesses: ["u-0-3-3b"],
+                  prompt: "Ngay sau khi unpacking, lời gọi `print` hiển thị gì?",
+                  codeSnippet:
+                        'record = ("dog", 22050)\nlabel, _ = record\nprint(label, _)',
+                  options: [
+                        "`dog 22050`",
+                        "`dog None`",
+                        "`NameError`",
+                        "`22050 dog`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Unpacking vẫn gán giá trị thứ hai vào biến `_`; dấu gạch dưới chỉ là quy ước đặt tên, nên biến này vẫn có thể được đọc.",
+            },
+            {
+                  id: "q-0-3-2b-iterator-once",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-2b"],
+                  assesses: ["u-0-3-2b"],
+                  prompt: "Nếu chuyển kết quả `zip` thành list hai lần, dòng cuối in ra gì?",
+                  codeSnippet:
+                        'pairs = zip([1, 2], ["a", "b"])\nfirst = list(pairs)\nsecond = list(pairs)\nprint(first, second)',
+                  options: [
+                        "`[(1, 'a'), (2, 'b')] [(1, 'a'), (2, 'b')]`",
+                        "`[(1, 'a'), (2, 'b')] []`",
+                        "`[(1, 'a')] [(2, 'b')]`",
+                        "`[] [(1, 'a'), (2, 'b')]`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "Lần chuyển đầu tiêu thụ hai cặp mà `zip` sinh ra. Đối tượng đã cạn nên lần chuyển thứ hai tạo list rỗng.",
+            },
+            {
+                  id: "q-0-4-4-unhandled-typeerror",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-4-4"],
+                  assesses: ["u-0-4-4"],
+                  prompt: "Đoạn code chỉ bắt `ValueError`. Lỗi nào còn truyền ra ngoài khi `raw` là `None`?",
+                  codeSnippet:
+                        "raw = None\ntry:\n    number = int(raw)\nexcept ValueError:\n    number = 0",
+                  options: [
+                        "`ValueError`",
+                        "`TypeError`",
+                        "`NameError`",
+                        "Không có lỗi; `number` là `0`",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`int(None)` phát sinh `TypeError`, không phải `ValueError`; nhánh `except ValueError` vì thế không xử lý lỗi này.",
+            },
+            {
+                  id: "q-0-4-5c-context-path",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "concept",
+                  prerequisites: ["u-0-4-5c"],
+                  assesses: ["u-0-4-5c"],
+                  prompt: "Trong project, `data` là thư mục chứa file `train.csv`. Phát biểu nào mô tả đúng `data/train.csv`?",
+                  options: [
+                        "`data` là file, `train.csv` là thư mục; cả đường dẫn chỉ vị trí tương đối.",
+                        "`data` là thư mục, `train.csv` là file; đường dẫn tính từ thư mục hiện tại.",
+                        "`data/train.csv` là đường dẫn tuyệt đối vì có dấu `/`.",
+                        "`train.csv` là thư mục hiện tại, còn `data` là tên file.",
+                  ],
+                  correctIndex: 1,
+                  explanation:
+                        "`data` là thư mục chứa file `train.csv`; đường dẫn không ghi từ gốc hệ thống nên được tính từ thư mục hiện tại.",
             },
             {
                   id: "q-0-4-5-obj",
@@ -3285,11 +3792,200 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-4-5c", "u-0-4-5"],
                   assesses: ["u-0-4-5"],
                   prompt: "Đoạn code tạo đường dẫn bằng `Path` dưới đây in ra gì?",
-                  codeSnippet: 'from pathlib import Path\np = Path("data") / "raw" / "train.csv"\nprint(p.name, p.parent.name)',
-                  options: ["`train raw`", "`train.csv data`", "`train.csv raw`", "`raw train.csv`"],
+                  codeSnippet:
+                        'from pathlib import Path\np = Path("data") / "raw" / "train.csv"\nprint(p.name, p.parent.name)',
+                  options: [
+                        "`train raw`",
+                        "`train.csv data`",
+                        "`train.csv raw`",
+                        "`raw train.csv`",
+                  ],
                   correctIndex: 2,
                   explanation:
                         "`p.name` trả về tên mục cuối cùng là `train.csv`, còn `p.parent` là thư mục cha `data/raw` nên `.parent.name` là `raw`.",
+            },
+            {
+                  id: "q-0-4-5-path-join",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-4-5"],
+                  assesses: ["u-0-4-5"],
+                  prompt: "Trong thư mục làm việc trống, đoạn code in ra gì về đối tượng `Path` và trạng thái file?",
+                  codeSnippet:
+                        'from pathlib import Path\nroot = Path("runs")\noutput = root / "metrics.csv"\nprint(isinstance(output, Path), output.parts, output.exists())',
+                  options: [
+                        "`True ('runs', 'metrics.csv') False`",
+                        "`False 'runs/metrics.csv' False`",
+                        "`True ('runs', 'metrics.csv') True`",
+                        "`TypeError`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Toán tử `/` ghép thành đối tượng `Path`, nên `isinstance` là `True` và `parts` là tuple hai thành phần. Chỉ tạo đối tượng đường dẫn chưa tạo thư mục hay file, nên `exists()` là `False` trong thư mục trống.",
+            },
+            {
+                  id: "q-0-4-6-write-concat",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-4-4b", "u-0-4-6"],
+                  assesses: ["u-0-4-6"],
+                  prompt: "Hai lần gọi `write` dưới đây tạo nội dung nào trong file?",
+                  codeSnippet:
+                        'with open("log.txt", "w", encoding="utf-8") as f:\n    f.write("A")\n    f.write("B")\nwith open("log.txt", "r", encoding="utf-8") as f:\n    print(f.read())',
+                  options: ["`A B` trên hai dòng", "`AB`", "`A\\nB`", "`B`"],
+                  correctIndex: 1,
+                  explanation:
+                        "`write` ghi đúng chuỗi được truyền và không tự chèn xuống dòng, nên hai lần ghi nối thành `AB`.",
+            },
+            {
+                  id: "q-0-4-6e-encoding",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-4-6", "u-0-4-6e"],
+                  assesses: ["u-0-4-6e"],
+                  prompt: "Ghi rồi đọc lại văn bản bằng cùng encoding sẽ in ra gì?",
+                  codeSnippet:
+                        'f = open("note.txt", "w", encoding="utf-8")\nf.write("café")\nf.close()\nf = open("note.txt", "r", encoding="utf-8")\nprint(f.read())\nf.close()',
+                  options: [
+                        "`caf`",
+                        "`cafÃ©`",
+                        "`café`",
+                        "`UnicodeDecodeError`",
+                  ],
+                  correctIndex: 2,
+                  explanation:
+                        "Ghi và đọc cùng bảng mã UTF-8 giúp Python giải mã các byte về đúng chữ `café`.",
+            },
+            {
+                  id: "q-0-2-2d-natural-end",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-2-2d"],
+                  assesses: ["u-0-2-2d"],
+                  prompt: "Vòng lặp không gặp `break`. Dòng nào được in sau khi đã xét hết danh sách?",
+                  codeSnippet:
+                        'values = [1, 2]\nfor value in values:\n    if value == 5:\n        break\n    print(value)\nelse:\n    print("not found")',
+                  options: [
+                        "`1\n2\nnot found`",
+                        "`1\n2`",
+                        "`not found`",
+                        "Không có gì được in",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Hai giá trị được in trong thân vòng lặp; vì không gặp `break`, vòng lặp kết thúc tự nhiên và khối `else` in thêm `not found`.",
+            },
+            {
+                  id: "q-0-3-1g-mutate-cell",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1g"],
+                  assesses: ["u-0-3-1g"],
+                  prompt: "Sau khi sửa hàng thứ hai, ma trận và ô ở hàng đầu được in ra thế nào?",
+                  codeSnippet:
+                        "grid = [[2, 4], [6, 8]]\ngrid[1][0] = 9\nprint(grid, grid[0][1])",
+                  options: [
+                        "`[[2, 4], [9, 8]] 4`",
+                        "`[[2, 4], [6, 9]] 4`",
+                        "`[[2, 9], [6, 8]] 4`",
+                        "`[[2, 4], [9, 8]] 9`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Chỉ mục đầu chọn hàng (`1` là hàng thứ hai), chỉ mục kế chọn cột (`0` là ô đầu của hàng đó). Ô `[0][1]` vẫn là `4`.",
+            },
+            {
+                  id: "q-0-3-4c-list-key-error",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-0-3-4c"],
+                  assesses: ["u-0-3-4c"],
+                  prompt: "Vì sao thao tác gán này phát sinh `TypeError`?",
+                  codeSnippet: 'cache = {}\nkey = [1, 2]\ncache[key] = "seen"',
+                  options: [
+                        "`list` mutable nên Python không thể hash nó làm khóa dict",
+                        "`dict` chỉ nhận khóa chuỗi nên list bị từ chối",
+                        "Khóa dict phải là tuple vì container khác không hợp lệ",
+                        "`.setdefault()` phải tạo khóa trước khi gán giá trị",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Khóa dict phải hashable và ổn định; list có thể bị sửa nên Python báo `TypeError: unhashable type: 'list'`.",
+            },
+            {
+                  id: "q-0-3-6-mutate-through-parameter",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-6"],
+                  assesses: ["u-0-3-6"],
+                  prompt: "Sau khi `alias` thêm một nhãn vào cùng danh sách, `samples` chứa gì?",
+                  codeSnippet:
+                        'samples = ["train"]\nalias = samples\nalias.append("test")\nprint(samples)',
+                  options: [
+                        "`['train', 'test']`",
+                        "`['train']`",
+                        "`['test']`",
+                        "`None`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Phép gán `alias = samples` tạo thêm tên cho cùng một list, không sao chép list; `.append()` thêm `test` vào đối tượng chung nên `samples` cũng thấy phần tử mới.",
+            },
+            {
+                  id: "q-0-4-2-read-global",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-4-2"],
+                  assesses: ["u-0-4-2"],
+                  prompt: "Hàm chỉ đọc `score`, không gán lại tên này. Kết quả in ra là gì?",
+                  codeSnippet:
+                        "score = 84\ndef show_score():\n    print(score)\n\nshow_score()",
+                  options: [
+                        "`84`",
+                        "`UnboundLocalError`",
+                        "`None`",
+                        "`NameError`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Hàm có thể đọc tên ở phạm vi ngoài. Từ khóa `global` cần khi muốn gán lại chính tên toàn cục, không cần cho thao tác đọc này.",
+            },
+            {
+                  id: "q-0-4-2c-conditional-local",
+                  notebookId: "general",
+                  difficulty: "intermediate",
+                  topic: "python_core",
+                  questionType: "spot_bug",
+                  prerequisites: ["u-0-4-2", "u-0-4-2c"],
+                  assesses: ["u-0-4-2c"],
+                  prompt: "Vì sao lời gọi `report()` gây lỗi dù nhánh `if False` không chạy?",
+                  codeSnippet:
+                        "total = 10\ndef report():\n    if False:\n        total = 0\n    return total\n\nprint(report())",
+                  options: [
+                        "Python đánh dấu `total` local; `return` đọc nó trước khi được gán",
+                        "Python chạy nhánh `if False` ở đây và trả `0`",
+                        "Hàm không thể đọc tên `total` được tạo ngoài thân hàm",
+                        "Hàm không có tham số `total` nên không thể trả giá trị này",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Python xác định phạm vi của tên khi phân tích thân hàm; chỉ cần có phép gán vào `total`, tên đó là local trong `report` và `return total` đọc nó trước khi được gán.",
             },
             {
                   id: "q-0-4-6e-eof",
@@ -3299,17 +3995,107 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-0-4-6", "u-0-4-6e"],
                   assesses: ["u-0-4-6e"],
-                  prompt: 'Giả sử tệp `notes.txt` chứa `"Hello"`. Vì sao dòng `print(len(second))` dưới đây in ra `0`?',
-                  codeSnippet: 'f = open("notes.txt", "r", encoding="utf-8")\nfirst = f.read()\nsecond = f.read()\nf.close()\nprint(len(second))',
-                  options: [
-                        "Lần đọc đầu chỉ đọc 1 dòng, lần sau mới đọc phần còn lại",
-                        "Lần `f.read()` đầu đã đưa con trỏ tới cuối tệp (EOF)",
-                        'Truyền `encoding="utf-8"` tự xóa nội dung sau khi đọc',
-                        "Chế độ `r` chỉ cho phép giữ tối đa một biến chuỗi",
-                  ],
-                  correctIndex: 1,
+                  prompt: "Dòng `print` cuối in ra số nào?",
+                  codeSnippet:
+                        'f = open("notes.txt", "w", encoding="utf-8")\nf.write("Hello")\nf.close()\nf = open("notes.txt", "r", encoding="utf-8")\nfirst = f.read()\nsecond = f.read()\nf.close()\nprint(len(second))',
+                  options: ["`0`", "`1`", "`5`", "`EOFError`"],
+                  correctIndex: 0,
                   explanation:
-                        "Sau `first = f.read()`, con trỏ đọc đã nằm tại cuối file (EOF), nên `f.read()` lần thứ hai trả về chuỗi rỗng `\"\"` có độ dài `0`.",
+                        "Lần `.read()` đầu lấy toàn bộ `Hello` và đưa con trỏ tới cuối tệp (EOF); lần đọc tiếp theo trả về `''`, nên độ dài in ra là `0`.",
+            },
+            {
+                  id: "q-0-1-4g-ascii",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-1-4g"],
+                  assesses: ["u-0-1-4g"],
+                  prompt: "Kết quả nào phân biệt đúng việc kiểm tra chữ số Unicode với kiểm tra ký tự ASCII?",
+                  codeSnippet:
+                        'value = "²"\nprint(value.isdigit(), value.isascii())',
+                  options: [
+                        "`True False`",
+                        "`False True`",
+                        "`False False`",
+                        "`True True`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Python xem ký tự mũ `²` là chữ số nên `.isdigit()` trả `True`, nhưng ký tự này không thuộc ASCII nên `.isascii()` trả `False`.",
+            },
+            {
+                  id: "q-0-2-2-for-values",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-2-2"],
+                  assesses: ["u-0-2-2"],
+                  prompt: "Vòng `for` dưới đây in ra những giá trị nào theo thứ tự?",
+                  codeSnippet: "for value in [2, 4, 6]:\n    print(value + 1)",
+                  options: [
+                        "`3\n5\n7`",
+                        "`2\n4\n6`",
+                        "`3\n4\n5\n6\n7`",
+                        "`TypeError`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Mỗi lượt, `value` nhận một phần tử của list theo thứ tự `2`, `4`, `6`; phép cộng trong thân vòng lặp vì thế in `3`, `5`, rồi `7`.",
+            },
+            {
+                  id: "q-0-2-2c-pass",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-2-2c"],
+                  assesses: ["u-0-2-2c"],
+                  prompt: "Khi nhánh `if` chạy `pass`, kết quả nào được in?",
+                  codeSnippet:
+                        "for value in [0, 1]:\n    if value == 0:\n        pass\n    print(value)",
+                  options: ["`0\n1`", "`1`", "`0`", "Không có dòng nào"],
+                  correctIndex: 0,
+                  explanation:
+                        "`pass` không bỏ lượt lặp và cũng không bỏ dòng `print` phía sau; thân vòng lặp tiếp tục nên cả `0` và `1` được in.",
+            },
+            {
+                  id: "q-0-3-1f-del",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-1f"],
+                  assesses: ["u-0-3-1f"],
+                  prompt: "Sau khi xóa phần tử ở vị trí `1` bằng `del`, danh sách và độ dài của nó là gì?",
+                  codeSnippet:
+                        'split_names = ["train", "valid", "test"]\ndel split_names[1]\nprint(split_names, len(split_names))',
+                  options: [
+                        "`['train', 'test'] 2`",
+                        "`['train', 'valid'] 2`",
+                        "`['train', 'test'] 3`",
+                        "`['train', 'valid', 'test'] 2`",
+                  ],
+                  correctIndex: 0,
+                  explanation:
+                        "Chỉ mục `1` trỏ tới `valid`; `del` xóa phần tử đó mà không trả nó về biến nào, nên list còn `train` và `test` với độ dài `2`.",
+            },
+            {
+                  id: "q-0-3-4-lookup",
+                  notebookId: "general",
+                  difficulty: "basic",
+                  topic: "python_core",
+                  questionType: "trace",
+                  prerequisites: ["u-0-3-4"],
+                  assesses: ["u-0-3-4"],
+                  prompt: "Sau khi cập nhật số epoch trong cấu hình, biểu thức tra cứu và kiểm tra khóa in ra gì?",
+                  codeSnippet:
+                        'settings = {"epochs": 5, "mode": "fast"}\nsettings["epochs"] = settings["epochs"] + 1\nprint(settings["epochs"], "mode" in settings)',
+                  options: ["`6 True`", "`5 True`", "`6 False`", "`KeyError`"],
+                  correctIndex: 0,
+                  explanation:
+                        '`settings["epochs"]` đọc `5`, phép gán cập nhật giá trị thành `6`, còn `"mode" in settings` kiểm tra khóa và trả `True`.',
             },
       ],
       fillBlanks: [
@@ -3491,12 +4277,12 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-3-3"],
                   prompt: "Tạo một tuple chỉ chứa duy nhất số nguyên `1` và kiểm tra kiểu đa lựa chọn:",
                   codeTemplate:
-                        "single = (1___BLANK___)\nis_num = isinstance(val, (int, float))",
+                        "single = (1___BLANK___)\nis_num = isinstance(single, (int, float))",
                   answer: ",",
                   choices: [",", ";", ":", "."],
                   hint: "Ký tự phân cách bắt buộc để Python phân biệt tuple một phần tử với dấu ngoặc thường.",
                   explanation:
-                        "Dấu phẩy cuối `(1,)` buộc Python tạo `tuple` có 1 phần tử thay vì số nguyên `1`.",
+                        "Dấu phẩy cuối `(1,)` tạo tuple một phần tử. `isinstance(single, (int, float))` kiểm tra đúng biến đó và cho kết quả `False` vì `single` là tuple.",
             },
             {
                   id: "fb-0-3-4",
@@ -3640,14 +4426,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-4-2b"],
                   assesses: ["u-0-4-2b"],
-                  prompt: "Dừng chương trình ngay với thông báo lỗi rõ ràng nếu điều kiện kiểm tra dữ liệu bị sai:",
+                  prompt: "Sau khi tạo danh sách mã từ cấu hình, kiểm tra giả định nội bộ rằng danh sách không rỗng:",
                   codeTemplate:
                         '___BLANK___ len(codes) > 0, "Danh sach ma khong duoc rong"',
                   answer: "assert",
                   choices: ["assert", "raise", "print", "return"],
                   hint: "Từ khóa kiểm tra giả định nội bộ phát sinh AssertionError khi điều kiện sai.",
                   explanation:
-                        "`assert condition, message` kiểm tra giả định khi phát triển và dừng ngay nếu `condition` là `False`.",
+                        "`assert condition, message` kiểm tra một giả định nội bộ và phát sinh `AssertionError` nếu điều kiện là `False`; không dùng nó để xác thực dữ liệu do người dùng nhập.",
             },
             {
                   id: "fb-0-4-4",
@@ -3674,9 +4460,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_core",
                   questionType: "concept",
-                  prerequisites: ["u-0-4-6", "u-0-4-6e", "u-0-4-4b", "u-0-4-6b"],
+                  prerequisites: [
+                        "u-0-4-6",
+                        "u-0-4-6e",
+                        "u-0-4-4b",
+                        "u-0-4-6b",
+                  ],
                   assesses: ["u-0-4-6b"],
-                  prompt: "Mở tệp CSV bằng bảng mã xử lý BOM Excel với `newline=\"\"` chuẩn rồi tạo bộ đọc từng hàng dạng list:",
+                  prompt: 'Mở tệp CSV bằng bảng mã xử lý BOM Excel với `newline=""` chuẩn rồi tạo bộ đọc từng hàng dạng list:',
                   codeTemplate:
                         'with open(path, encoding="utf-8-sig", ___BLANK___="") as file:\n    reader = csv.___BLANK___(file)',
                   answer: "newline",
@@ -3700,7 +4491,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "delimiter",
                         "loads",
                   ],
-                  hint: "Dùng `newline=\"\"` khi mở file CSV và gọi `csv.reader(file)`.",
+                  hint: 'Dùng `newline=""` khi mở file CSV và gọi `csv.reader(file)`.',
                   explanation:
                         '`open(..., newline="")` giao toàn quyền tách dòng chuẩn cho `csv.reader(file)` (tránh sinh dòng trắng trên Windows).',
             },
@@ -3758,7 +4549,7 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   questionType: "concept",
                   prerequisites: ["u-0-4-5", "u-0-4-5e"],
-                  assesses: ["u-0-4-5e"],
+                  assesses: ["u-0-4-5", "u-0-4-5e"],
                   prompt: "Ghép đường dẫn con bằng `Path` và tạo thư mục `out/eda` (tạo luôn thư mục cha, không báo lỗi nếu đã tồn tại):",
                   codeTemplate:
                         'out_dir = Path("out") / "eda"\nout_dir.___BLANK___(parents=True, ___BLANK___=True)',
@@ -3962,13 +4753,13 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-4-6b"],
                   assesses: ["u-0-4-6b"],
-                  prompt: "Tạo bộ đọc từng dòng CSV thành `list[str]` từ đối tượng file `f` đang mở:",
+                  prompt: "Tạo bộ đọc CSV từ file `f`; mỗi lượt lặp nhận một hàng dạng `list[str]`:",
                   codeTemplate: "reader = csv.___BLANK___(f)",
                   answer: "reader",
                   choices: ["reader", "load", "loads", "read"],
                   hint: "Hàm trong module `csv` đọc từng hàng thành danh sách chuỗi.",
                   explanation:
-                        "`csv.reader(f)` tách chuẩn các dòng CSV (kể cả chuỗi có dấu phẩy nằm trong ngoặc kép) thành `list[str]`.",
+                        "`csv.reader(f)` tạo một iterator; mỗi lượt lặp trả về một hàng dưới dạng `list[str]`. Bộ đọc cũng giữ đúng dấu phẩy nằm trong ô được bao bằng ngoặc kép.",
             },
             {
                   id: "fb-0-1-2c",
@@ -3979,7 +4770,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-2c"],
                   assesses: ["u-0-1-2c"],
                   prompt: "Kiểm tra hai số thực gần bằng nhau an toàn với sai số nhị phân bằng mô-đun `math`:",
-                  codeTemplate: "import math\nok = math.___BLANK___(0.1 + 0.2, 0.3)",
+                  codeTemplate:
+                        "import math\nok = math.___BLANK___(0.1 + 0.2, 0.3)",
                   answer: "isclose",
                   choices: ["isclose", "equal", "approx", "round"],
                   hint: "Hàm kiểm tra hai số thực gần bằng nhau trong thư viện chuẩn `math`.",
@@ -3995,17 +4787,26 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-1-4c", "u-0-1-4e"],
                   assesses: ["u-0-1-4e"],
                   prompt: "Đổi chuỗi về chữ thường rồi thay dấu gạch dưới `_` thành dấu gạch ngang `-`:",
-                  codeTemplate: 'slug = raw.strip().___BLANK___().___BLANK___("_", "-")',
+                  codeTemplate:
+                        'slug = raw.strip().___BLANK___().___BLANK___("_", "-")',
                   answer: "lower",
                   blanks: [
-                        { id: "b1", answer: "lower", hint: "Chuyển toàn bộ ký tự về chữ thường" },
-                        { id: "b2", answer: "replace", hint: "Thay thế chuỗi con cũ bằng chuỗi mới" },
+                        {
+                              id: "b1",
+                              answer: "lower",
+                              hint: "Chuyển toàn bộ ký tự về chữ thường",
+                        },
+                        {
+                              id: "b2",
+                              answer: "replace",
+                              hint: "Thay thế chuỗi con cũ bằng chuỗi mới",
+                        },
                   ],
                   inputMode: "token-bank",
                   choices: ["lower", "replace", "strip", "split", "find"],
                   hint: "Gọi liên tiếp phương thức chuyển chữ thường và thay thế chuỗi.",
                   explanation:
-                        "`.lower()` đổi chữ hoa sang thường, rồi `.replace(\"_\", \"-\")` trả về chuỗi mới đã đổi ký tự phân cách.",
+                        '`.lower()` đổi chữ hoa sang thường, rồi `.replace("_", "-")` trả về chuỗi mới đã đổi ký tự phân cách.',
             },
             {
                   id: "fb-0-2-2-while",
@@ -4016,7 +4817,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-2-2b"],
                   assesses: ["u-0-2-2b"],
                   prompt: "Hoàn thiện vòng lặp chạy lại khi `attempts` còn nhỏ hơn `3`:",
-                  codeTemplate: "attempts = 0\n___BLANK___ attempts < 3:\n    attempts += 1",
+                  codeTemplate:
+                        "attempts = 0\n___BLANK___ attempts < 3:\n    attempts += 1",
                   answer: "while",
                   choices: ["while", "for", "if", "elif"],
                   hint: "Từ khóa lặp dựa trên một điều kiện đúng/sai thay vì duyệt dãy cho sẵn.",
@@ -4036,9 +4838,21 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                         "ranked = ___BLANK___(scores, reverse=True)\nhas_top = ___BLANK___(flags)\nall_ok = ___BLANK___(flags)",
                   answer: "sorted",
                   blanks: [
-                        { id: "b1", answer: "sorted", hint: "Hàm trả về list mới đã sắp xếp, giữ nguyên gốc" },
-                        { id: "b2", answer: "any", hint: "Đúng nếu có ít nhất 1 phần tử đúng" },
-                        { id: "b3", answer: "all", hint: "Đúng nếu mọi phần tử đều đúng" },
+                        {
+                              id: "b1",
+                              answer: "sorted",
+                              hint: "Hàm trả về list mới đã sắp xếp, giữ nguyên gốc",
+                        },
+                        {
+                              id: "b2",
+                              answer: "any",
+                              hint: "Đúng nếu có ít nhất 1 phần tử đúng",
+                        },
+                        {
+                              id: "b3",
+                              answer: "all",
+                              hint: "Đúng nếu mọi phần tử đều đúng",
+                        },
                   ],
                   inputMode: "token-bank",
                   choices: ["sorted", "any", "all", "sort", "sum"],
@@ -4055,7 +4869,8 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-3-4", "u-0-3-4e"],
                   assesses: ["u-0-3-4e"],
                   prompt: "Duyệt lấy đồng thời từng cặp `(khóa, giá_trị)` trong từ điển `cfg`:",
-                  codeTemplate: "for k, v in cfg.___BLANK___():\n    print(k, v)",
+                  codeTemplate:
+                        "for k, v in cfg.___BLANK___():\n    print(k, v)",
                   answer: "items",
                   choices: ["items", "keys", "values", "get"],
                   hint: "Phương thức của dict trả về các cặp (key, value).",
@@ -4070,18 +4885,27 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-3-4d"],
                   assesses: ["u-0-3-4d"],
-                  prompt: "Gộp cấu hình `extra` vào `cfg` rồi lấy và xóa an toàn khóa `\"temp\"` (trả `0` nếu thiếu):",
-                  codeTemplate: 'cfg.___BLANK___(extra)\ntemp_val = cfg.___BLANK___("temp", 0)',
+                  prompt: 'Gộp cấu hình `extra` vào `cfg` rồi lấy và xóa an toàn khóa `"temp"` (trả `0` nếu thiếu):',
+                  codeTemplate:
+                        'cfg.___BLANK___(extra)\ntemp_val = cfg.___BLANK___("temp", 0)',
                   answer: "update",
                   blanks: [
-                        { id: "b1", answer: "update", hint: "Trộn thêm các cặp từ dict khác vào cfg" },
-                        { id: "b2", answer: "pop", hint: "Xóa khóa và trả về giá trị kèm mặc định" },
+                        {
+                              id: "b1",
+                              answer: "update",
+                              hint: "Trộn thêm các cặp từ dict khác vào cfg",
+                        },
+                        {
+                              id: "b2",
+                              answer: "pop",
+                              hint: "Xóa khóa và trả về giá trị kèm mặc định",
+                        },
                   ],
                   inputMode: "token-bank",
                   choices: ["update", "pop", "get", "setdefault", "remove"],
                   hint: "Cặp phương thức trộn dict và rút khóa an toàn.",
                   explanation:
-                        "`cfg.update(extra)` cập nhật tại chỗ từ `extra`; `cfg.pop(\"temp\", 0)` vừa xóa khóa vừa trả giá trị (hoặc `0` nếu thiếu).",
+                        '`cfg.update(extra)` cập nhật tại chỗ từ `extra`; `cfg.pop("temp", 0)` vừa xóa khóa vừa trả giá trị (hoặc `0` nếu thiếu).',
             },
             {
                   id: "fb-0-4-4e",
@@ -4092,9 +4916,15 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-4-4e"],
                   assesses: ["u-0-4-4e"],
                   prompt: "Bắt đồng thời hai loại lỗi `ValueError` và `TypeError` trong cùng một nhánh `except`:",
-                  codeTemplate: "try:\n    n = int(raw)\nexcept ___BLANK___:\n    n = 0",
+                  codeTemplate:
+                        "try:\n    n = int(raw)\nexcept ___BLANK___:\n    n = 0",
                   answer: "(ValueError, TypeError)",
-                  choices: ["(ValueError, TypeError)", "[ValueError, TypeError]", "ValueError or TypeError", "BaseException"],
+                  choices: [
+                        "(ValueError, TypeError)",
+                        "[ValueError, TypeError]",
+                        "ValueError or TypeError",
+                        "BaseException",
+                  ],
                   hint: "Trong Python, nhiều lớp ngoại lệ phải nhóm thành một tuple.",
                   explanation:
                         "Cú pháp `except (ValueError, TypeError):` yêu cầu gói các lớp lỗi trong một `tuple`.",
@@ -4107,18 +4937,33 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-4-5", "u-0-4-6d"],
                   assesses: ["u-0-4-6d"],
-                  prompt: "Tìm tất cả file `.txt` trong thư mục `Path(\"logs\")` và đọc nội dung của từng file đó:",
-                  codeTemplate: 'for p in Path("logs").___BLANK___("*.txt"):\n    txt = p.___BLANK___(encoding="utf-8")',
+                  prompt: 'Tìm tất cả file `.txt` trong thư mục `Path("logs")` và đọc nội dung của từng file đó:',
+                  codeTemplate:
+                        'for p in Path("logs").___BLANK___("*.txt"):\n    txt = p.___BLANK___(encoding="utf-8")',
                   answer: "glob",
                   blanks: [
-                        { id: "b1", answer: "glob", hint: "Tìm tệp khớp mẫu trong thư mục hiện tại" },
-                        { id: "b2", answer: "read_text", hint: "Đọc toàn bộ văn bản từ đối tượng Path" },
+                        {
+                              id: "b1",
+                              answer: "glob",
+                              hint: "Tìm tệp khớp mẫu trong thư mục hiện tại",
+                        },
+                        {
+                              id: "b2",
+                              answer: "read_text",
+                              hint: "Đọc toàn bộ văn bản từ đối tượng Path",
+                        },
                   ],
                   inputMode: "token-bank",
-                  choices: ["glob", "read_text", "rglob", "write_text", "exists"],
+                  choices: [
+                        "glob",
+                        "read_text",
+                        "rglob",
+                        "write_text",
+                        "exists",
+                  ],
                   hint: "Hai phương thức gắn trên đối tượng `Path` của `pathlib`.",
                   explanation:
-                        "`Path.glob(\"*.txt\")` liệt kê các tệp khớp mẫu trong thư mục, còn `p.read_text(...)` mở, đọc toàn bộ text và tự đóng tệp.",
+                        '`Path.glob("*.txt")` liệt kê các tệp khớp mẫu trong thư mục, còn `p.read_text(...)` mở, đọc toàn bộ text và tự đóng tệp.',
             },
             {
                   id: "fb-0-3-1i",
@@ -4129,17 +4974,26 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-0-3-1", "u-0-3-1i"],
                   assesses: ["u-0-3-1i"],
                   prompt: 'Chèn `"mid"` vào vị trí `1` của danh sách `tags` rồi kiểm tra `"mid"` có trong `tags` không:',
-                  codeTemplate: 'tags.___BLANK___(1, "mid")\nhas_mid = "mid" ___BLANK___ tags',
+                  codeTemplate:
+                        'tags.___BLANK___(1, "mid")\nhas_mid = "mid" ___BLANK___ tags',
                   answer: "insert",
                   blanks: [
-                        { id: "b1", answer: "insert", hint: "Phương thức chèn phần tử vào chỉ mục chỉ định" },
-                        { id: "b2", answer: "in", hint: "Toán tử kiểm tra phần tử có thuộc list không" },
+                        {
+                              id: "b1",
+                              answer: "insert",
+                              hint: "Phương thức chèn phần tử vào chỉ mục chỉ định",
+                        },
+                        {
+                              id: "b2",
+                              answer: "in",
+                              hint: "Toán tử kiểm tra phần tử có thuộc list không",
+                        },
                   ],
                   inputMode: "token-bank",
                   choices: ["insert", "in", "append", "is", "pop"],
                   hint: "Phương thức chèn vào giữa danh sách và toán tử kiểm tra có mặt.",
                   explanation:
-                        "`tags.insert(1, \"mid\")` chèn vào vị trí 1 tại chỗ, còn `\"mid\" in tags` trả về `True`.",
+                        '`tags.insert(1, "mid")` chèn vào vị trí 1 tại chỗ, còn `"mid" in tags` trả về `True`.',
             },
       ],
       reorders: [
@@ -4169,7 +5023,14 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   difficulty: "intermediate",
                   topic: "python_core",
                   questionType: "trace",
-                  prerequisites: ["u-0-4-5", "u-0-4-5e", "u-0-4-6", "u-0-4-4b", "u-0-4-5d", "u-0-4-6c"],
+                  prerequisites: [
+                        "u-0-4-5",
+                        "u-0-4-5e",
+                        "u-0-4-6",
+                        "u-0-4-4b",
+                        "u-0-4-5d",
+                        "u-0-4-6c",
+                  ],
                   assesses: ["u-0-4-5d", "u-0-4-6c"],
                   prompt: "Sắp xếp 4 dòng sau để đọc thư mục cache từ biến môi trường, tạo thư mục và ghi file JSON:",
                   correctLines: [
@@ -4190,16 +5051,17 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-2-2b"],
                   assesses: ["u-0-2-2b"],
-                  prompt: "Sắp xếp 4 dòng sau để viết vòng lặp `while` cộng dồn các số `1, 2, 3` vào `total`:",
+                  prompt: "Sắp xếp 5 dòng sau để viết vòng lặp `while` cộng dồn các số `1, 2, 3` vào `total`:",
                   correctLines: [
-                        "total, i = 0, 1",
+                        "total = 0",
+                        "i = 1",
                         "while i <= 3:",
                         "    total += i",
                         "    i += 1",
                   ],
-                  hint: "Khởi tạo biến đếm trước, mở điều kiện `while`, cộng vào `total` rồi tăng `i` cuối thân lặp.",
+                  hint: "Khởi tạo tổng và biến đếm riêng, mở điều kiện `while`, cộng vào `total` rồi tăng `i` cuối thân lặp.",
                   explanation:
-                        "Phải khởi tạo `total, i` trước khi kiểm tra điều kiện `while i <= 3:`, và cập nhật `i += 1` bên trong để vòng lặp dừng đúng.",
+                        "Khởi tạo `total` và `i` trước vòng lặp; mỗi lượt cộng `i` vào tổng rồi tăng `i` để điều kiện tiến tới lúc sai.",
             },
             {
                   id: "ro-0-4-6d",
@@ -4228,16 +5090,16 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   questionType: "concept",
                   prerequisites: ["u-0-1-4c", "u-0-1-4e", "u-0-1-4i"],
                   assesses: ["u-0-1-4e", "u-0-1-4i"],
-                  prompt: "Sắp xếp 4 dòng sau để làm sạch chuỗi tên tệp thô, thay khoảng trắng bằng gạch dưới rồi kiểm tra tiền tố và vị trí dấu chấm:",
+                  prompt: "Sắp xếp 4 dòng để làm sạch tên tệp, tìm vị trí dấu chấm rồi dùng vị trí đó kiểm tra file có phần mở rộng:",
                   correctLines: [
                         'raw = "  Model Report.txt  "',
                         'clean = raw.strip().lower().replace(" ", "_")',
-                        'is_model = clean.startswith("model_")',
                         'dot_pos = clean.find(".")',
+                        "has_extension = dot_pos >= 0",
                   ],
-                  hint: "Khai báo chuỗi gốc trước, làm sạch rồi mới kiểm tra `.startswith()` và `.find()`.",
+                  hint: "Tạo chuỗi gốc, làm sạch nó, rồi tìm vị trí dấu chấm trước khi kiểm tra chỉ số vừa tìm.",
                   explanation:
-                        "Chuỗi làm sạch: `raw.strip().lower().replace(\" \", \"_\")` → `\"model_report.txt\"`, sau đó `.startswith(\"model_\")` cho `True` và `.find(\".\")` tìm vị trí dấu chấm.",
+                        "`raw` phải tồn tại trước khi tạo `clean`; `.find()` cần chuỗi đã làm sạch và trả chỉ số dấu chấm; phép so sánh cuối dùng `dot_pos` để xác định có tìm thấy dấu chấm hay không.",
             },
             {
                   id: "ro-0-3-4d",
@@ -4249,12 +5111,15 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   assesses: ["u-0-3-4d"],
                   prompt: "Sắp xếp 4 dòng sau để tạo từ điển cấu hình, cập nhật thêm khóa, rút khóa tạm an toàn và tính tổng giá trị các khóa còn lại:",
                   correctLines: [
-                        'cfg = dict(lr=1, epochs=5, tmp=99)',
+                        "cfg = dict(lr=1, epochs=5, tmp=99)",
                         'cfg.update({"epochs": 10})',
                         'old_tmp = cfg.pop("tmp", 0)',
                         "total_nums = sum(cfg.values())",
                   ],
-                  hint: "Khởi tạo `cfg` trước, cập nhật bằng `.update()`, rút `" + '"tmp"' + "` bằng `.pop()`, rồi mới cộng `.values()`.",
+                  hint:
+                        "Khởi tạo `cfg` trước, cập nhật bằng `.update()`, rút `" +
+                        '"tmp"' +
+                        "` bằng `.pop()`, rồi mới cộng `.values()`.",
                   explanation:
                         '`cfg` khởi tạo → `.update({"epochs": 10})` đổi `epochs` thành `10` → `.pop("tmp", 0)` xóa `"tmp"` → `sum(cfg.values())` cộng các giá trị còn lại (`1 + 10 = 11`).',
             },
@@ -4267,19 +5132,38 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   prerequisites: ["u-0-1-3c", "u-0-1-4c", "u-0-1-4g"],
                   assesses: ["u-0-1-4c", "u-0-1-4g"],
-                  prompt: 'Cho sẵn chuỗi `raw`: hãy làm sạch khoảng trắng hai đầu lưu vào biến `clean`, và kiểm tra `clean` có phải toàn chữ số ASCII chuẩn không lưu vào `is_valid` (`bool`).',
+                  prompt: "Cho sẵn chuỗi `raw`: hãy làm sạch khoảng trắng hai đầu lưu vào biến `clean`, và kiểm tra `clean` có phải toàn chữ số ASCII chuẩn không lưu vào `is_valid` (`bool`).",
                   starterCode:
                         '# Cho sẵn biến raw\nclean = ""\nis_valid = False\n',
                   solutionCode:
-                        'clean = raw.strip()\nis_valid = clean.isdigit() and clean.isascii()\n',
+                        "clean = raw.strip()\nis_valid = clean.isdigit() and clean.isascii()\n",
                   testCases: [
-                        { label: "Chuỗi số có khoảng trắng", setupCode: 'raw = "  25  "', callCode: "(clean, is_valid)", expected: ["25", true] },
-                        { label: "Chuỗi âm không phải chữ số", setupCode: 'raw = " -5 "', callCode: "(clean, is_valid)", expected: ["-5", false] },
-                        { label: "Ký tự số ngoài ASCII (²)", setupCode: 'raw = "²"', callCode: "(clean, is_valid)", expected: ["²", false] },
+                        {
+                              label: "Chuỗi số có khoảng trắng",
+                              setupCode: 'raw = "  25  "',
+                              callCode: "(clean, is_valid)",
+                              expected: ["25", true],
+                        },
+                        {
+                              label: "Chuỗi âm không phải chữ số",
+                              setupCode: 'raw = " -5 "',
+                              callCode: "(clean, is_valid)",
+                              expected: ["-5", false],
+                        },
+                        {
+                              label: "Ký tự số ngoài ASCII (²)",
+                              setupCode: 'raw = "²"',
+                              callCode: "(clean, is_valid)",
+                              expected: ["²", false],
+                        },
                   ],
                   hint: "Dùng `clean = raw.strip()`, rồi `is_valid = clean.isdigit() and clean.isascii()`.",
                   explanation:
-                        "`.strip()` trả chuỗi mới không làm đổi `raw`; kiểm tra cả `.isdigit()` lẫn `.isascii()` giúp loại `" + '"-5"' + "` và ký tự Unicode như `" + '"²"' + "`.",
+                        "`.strip()` trả chuỗi mới không làm đổi `raw`; kiểm tra cả `.isdigit()` lẫn `.isascii()` giúp loại `" +
+                        '"-5"' +
+                        "` và ký tự Unicode như `" +
+                        '"²"' +
+                        "`.",
             },
             {
                   id: "cp-0-2-count",
@@ -4294,9 +5178,25 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   solutionCode:
                         "count = 0\nfor x in scores:\n    if x >= passing:\n        count += 1\n",
                   testCases: [
-                        { label: "Ngưỡng 50", setupCode: "scores = [40, 50, 75, 49, 90]; passing = 50", callCode: "count", expected: 3 },
-                        { label: "Ngưỡng 80", setupCode: "scores = [60, 80, 85]; passing = 80", callCode: "count", expected: 2 },
-                        { label: "Danh sách rỗng", setupCode: "scores = []; passing = 50", callCode: "count", expected: 0 },
+                        {
+                              label: "Ngưỡng 50",
+                              setupCode:
+                                    "scores = [40, 50, 75, 49, 90]; passing = 50",
+                              callCode: "count",
+                              expected: 3,
+                        },
+                        {
+                              label: "Ngưỡng 80",
+                              setupCode: "scores = [60, 80, 85]; passing = 80",
+                              callCode: "count",
+                              expected: 2,
+                        },
+                        {
+                              label: "Danh sách rỗng",
+                              setupCode: "scores = []; passing = 50",
+                              callCode: "count",
+                              expected: 0,
+                        },
                   ],
                   hint: "Dùng `for x in scores:` kết hợp `if x >= passing: count += 1`.",
                   explanation:
@@ -4315,9 +5215,24 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   solutionCode:
                         'words = text.lower().split()\nslug = "-".join(words)\n',
                   testCases: [
-                        { label: "Nhiều dấu cách thừa", setupCode: 'text = "  Data   Mining  "', callCode: "slug", expected: "data-mining" },
-                        { label: "Một từ duy nhất", setupCode: 'text = "Python"', callCode: "slug", expected: "python" },
-                        { label: "Chuỗi toàn khoảng trắng", setupCode: 'text = "   "', callCode: "slug", expected: "" },
+                        {
+                              label: "Nhiều dấu cách thừa",
+                              setupCode: 'text = "  Data   Mining  "',
+                              callCode: "slug",
+                              expected: "data-mining",
+                        },
+                        {
+                              label: "Một từ duy nhất",
+                              setupCode: 'text = "Python"',
+                              callCode: "slug",
+                              expected: "python",
+                        },
+                        {
+                              label: "Chuỗi toàn khoảng trắng",
+                              setupCode: 'text = "   "',
+                              callCode: "slug",
+                              expected: "",
+                        },
                   ],
                   hint: 'Gọi `.split()` không đối số tự cắt bỏ mọi khoảng trắng thừa ở hai đầu và giữa các từ; sau đó dùng `"-".join(...)`.',
                   explanation:
@@ -4330,17 +5245,33 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   prerequisites: ["u-0-2-2", "u-0-3-4", "u-0-3-4b"],
                   assesses: ["u-0-3-4", "u-0-3-4b"],
-                  prompt: "Cho sẵn danh sách chuỗi `tags`: hãy tạo từ điển `counts` đếm số lần xuất hiện của mỗi nhãn (gợi ý dùng `counts.get(t, 0) + 1`).",
+                  prompt: "Cho sẵn danh sách chuỗi `tags`: hãy tạo từ điển `counts` để đếm số lần mỗi nhãn xuất hiện.",
                   starterCode:
                         "counts = {}\n# Đếm tần suất từng nhãn trong tags vào counts\n",
                   solutionCode:
                         "counts = {}\nfor t in tags:\n    counts[t] = counts.get(t, 0) + 1\n",
                   testCases: [
-                        { label: "Nhiều nhãn lặp lại", setupCode: 'tags = ["py", "ml", "py", "dl", "py"]', callCode: "counts", expected: { py: 3, ml: 1, dl: 1 } },
-                        { label: "Danh sách rỗng", setupCode: "tags = []", callCode: "counts", expected: {} },
-                        { label: "Mỗi nhãn 1 lần", setupCode: 'tags = ["a", "b"]', callCode: "counts", expected: { a: 1, b: 1 } },
+                        {
+                              label: "Nhiều nhãn lặp lại",
+                              setupCode:
+                                    'tags = ["py", "ml", "py", "dl", "py"]',
+                              callCode: "counts",
+                              expected: { py: 3, ml: 1, dl: 1 },
+                        },
+                        {
+                              label: "Danh sách rỗng",
+                              setupCode: "tags = []",
+                              callCode: "counts",
+                              expected: {},
+                        },
+                        {
+                              label: "Mỗi nhãn 1 lần",
+                              setupCode: 'tags = ["a", "b"]',
+                              callCode: "counts",
+                              expected: { a: 1, b: 1 },
+                        },
                   ],
-                  hint: "Với mỗi `t` trong `tags`, gán `counts[t] = counts.get(t, 0) + 1` để không bị `KeyError` ở lần gặp đầu tiên.",
+                  hint: "Xử lý từng nhãn một; lần đầu cần bắt đầu từ số đếm ban đầu, các lần sau tăng số đếm hiện có thêm một.",
                   explanation:
                         "`counts.get(t, 0)` trả về `0` nếu `t` chưa có trong từ điển, sau đó cộng `1` và lưu lại vào `counts[t]`.",
             },
@@ -4351,20 +5282,46 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   topic: "python_core",
                   prerequisites: ["u-0-2-1", "u-0-4-1", "u-0-4-1a", "u-0-4-1c"],
                   assesses: ["u-0-4-1", "u-0-4-1a", "u-0-4-1c"],
-                  prompt: "Viết hàm `clamp(val, low=0, high=100)` kẹp giá trị `val` nằm trong đoạn `[low, high]`: nhỏ hơn `low` thì trả `low`, lớn hơn `high` thì trả `high`, còn lại trả `val`.",
+                  prompt: "Giả sử `low <= high`. Viết hàm `clamp(val, low=0, high=100)` để trả `low` nếu `val` thấp hơn biên dưới, trả `high` nếu cao hơn biên trên, còn lại trả `val`.",
                   starterCode:
                         "def clamp(val, low=0, high=100):\n    # Viết điều kiện kẹp giá trị và return\n    pass\n",
                   solutionCode:
                         "def clamp(val, low=0, high=100):\n    if val < low:\n        return low\n    if val > high:\n        return high\n    return val\n",
                   testCases: [
-                        { label: "Nhỏ hơn ngưỡng dưới mặc định", callCode: "clamp(-5)", expected: 0 },
-                        { label: "Lớn hơn ngưỡng trên mặc định", callCode: "clamp(150)", expected: 100 },
-                        { label: "Nằm trong khoảng", callCode: "clamp(42)", expected: 42 },
-                        { label: "Keyword arguments tùy chỉnh", callCode: "clamp(15, low=10, high=20)", expected: 15 },
+                        {
+                              label: "Nhỏ hơn ngưỡng dưới mặc định",
+                              callCode: "clamp(-5)",
+                              expected: 0,
+                        },
+                        {
+                              label: "Lớn hơn ngưỡng trên mặc định",
+                              callCode: "clamp(150)",
+                              expected: 100,
+                        },
+                        {
+                              label: "Nằm trong khoảng",
+                              callCode: "clamp(42)",
+                              expected: 42,
+                        },
+                        {
+                              label: "Đúng bằng biên dưới",
+                              callCode: "clamp(10, low=10, high=20)",
+                              expected: 10,
+                        },
+                        {
+                              label: "Đúng bằng biên trên",
+                              callCode: "clamp(20, low=10, high=20)",
+                              expected: 20,
+                        },
+                        {
+                              label: "Keyword arguments tùy chỉnh",
+                              callCode: "clamp(15, low=10, high=20)",
+                              expected: 15,
+                        },
                   ],
-                  hint: "Kiểm tra `if val < low: return low`, tiếp theo `elif val > high: return high`, cuối cùng `return val`.",
+                  hint: "So sánh giá trị với từng biên theo thứ tự; nếu không vượt khỏi đoạn thì giữ nguyên giá trị.",
                   explanation:
-                        "Tham số mặc định `low=0, high=100` giúp gọi ngắn `clamp(-5)` khi dùng khoảng chuẩn hoặc truyền keyword `low=10, high=20` khi cần đổi biên.",
+                        "Với điều kiện `low <= high`, hai phép so sánh xử lý các giá trị ngoài đoạn và trả nguyên giá trị ở trong đoạn, kể cả khi bằng một biên. Tham số mặc định cho phép gọi ngắn `clamp(-5)`; có thể truyền keyword để đổi khoảng.",
             },
             {
                   id: "cp-0-4b-safediv",
@@ -4379,9 +5336,22 @@ export const STAGE_0_BUNDLE: StageDataBundle = {
                   solutionCode:
                         'def safe_ratio(a, b):\n    if b == 0:\n        raise ValueError("b cannot be zero")\n    return round(a / b, 2)\n',
                   testCases: [
-                        { label: "Phép chia hợp lệ", callCode: "safe_ratio(10, 4)", expected: 2.5 },
-                        { label: "Làm tròn 2 chữ số", callCode: "safe_ratio(1, 3)", expected: 0.33 },
-                        { label: "Mẫu số bằng 0 phải ném ValueError", callCode: "safe_ratio(5, 0)", expected: null, expectedError: "ValueError" },
+                        {
+                              label: "Phép chia hợp lệ",
+                              callCode: "safe_ratio(10, 4)",
+                              expected: 2.5,
+                        },
+                        {
+                              label: "Làm tròn 2 chữ số",
+                              callCode: "safe_ratio(1, 3)",
+                              expected: 0.33,
+                        },
+                        {
+                              label: "Mẫu số bằng 0 phải ném ValueError",
+                              callCode: "safe_ratio(5, 0)",
+                              expected: null,
+                              expectedError: "ValueError",
+                        },
                   ],
                   hint: "Đặt `if b == 0: raise ValueError(...)` ở đầu hàm để chặn đầu vào không hợp lệ trước khi chia.",
                   explanation:

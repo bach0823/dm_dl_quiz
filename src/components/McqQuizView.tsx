@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -16,6 +16,7 @@ import {
   NOTEBOOK_META,
   QUESTION_TYPE_META,
   TOPIC_META,
+  shuffleDeterministic,
 } from '../lib/curriculumHelper';
 import type { McqSessionState } from '../lib/storage';
 import { CodeBlock } from './CodeBlock';
@@ -43,9 +44,20 @@ export function McqQuizView({
   const [pendingMultiOptions, setPendingMultiOptions] = useState<number[]>([]);
   const [multiChosenMap, setMultiChosenMap] = useState<Record<string, number[]>>({});
   const [showJumpGrid, setShowJumpGrid] = useState<boolean>(false);
+  const optionShuffleSeed = useRef(Math.random().toString(36).slice(2));
 
   const safeIdx = questions.length === 0 ? 0 : Math.min(state.currentIdx, questions.length - 1);
   const currentQ = questions[safeIdx] ?? null;
+  const displayedOptionIndices = useMemo(
+    () =>
+      currentQ
+        ? shuffleDeterministic(
+            currentQ.options.map((_, index) => index),
+            `${currentQ.id}:${state.roundIndex}:${state.segmentMode}:${optionShuffleSeed.current}`
+          )
+        : [],
+    [currentQ?.id, currentQ?.options.length, state.roundIndex, state.segmentMode]
+  );
 
   useEffect(() => {
     setPendingOption(null);
@@ -296,7 +308,8 @@ export function McqQuizView({
             )}
 
             <div className="mt-4 space-y-2.5">
-              {currentQ.options.map((opt, optIdx) => {
+              {displayedOptionIndices.map((optIdx, displayedIdx) => {
+                const opt = currentQ.options[optIdx];
                 const isMulti = Boolean(currentQ.correctIndices);
                 const isCorrectOpt = isMulti
                   ? currentQ.correctIndices!.includes(optIdx)
@@ -353,7 +366,7 @@ export function McqQuizView({
                     className={`flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition ${cardStyle}`}
                   >
                     <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/20 bg-white/80 font-mono text-xs font-bold">
-                      {isMulti ? (isSelectedPending || isSelectedSubmitted ? '✓' : '') : OPTION_LABELS[optIdx]}
+                      {isMulti ? (isSelectedPending || isSelectedSubmitted ? '✓' : '') : OPTION_LABELS[displayedIdx]}
                     </span>
                     <span className="flex-1 whitespace-pre-line text-sm leading-relaxed">{renderInlinePrompt(opt)}</span>
                     {isSubmitted && isMissedMulti && (

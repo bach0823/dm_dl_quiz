@@ -144,6 +144,11 @@ export interface CodePracticeQuestion {
   explanation: string;
 }
 
+export interface ExpectedExampleError {
+  type: string;
+  message: string;
+}
+
 export interface FlashcardItem {
   id: string;
   unitCode?: string;
@@ -156,6 +161,7 @@ export interface FlashcardItem {
   signature: string;
   exampleFromNotebook: string;
   exampleOutput?: string;
+  exampleExpectedError?: ExpectedExampleError;
   exampleImage?: string;
   meaning: string;
   why?: string;
