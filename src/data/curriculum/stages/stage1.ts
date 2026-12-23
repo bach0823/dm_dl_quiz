@@ -2040,7 +2040,7 @@ for seq in [(), (1, 2, 3), range(3), [1, 2, 3]]:
                   correctIndex: 0,
                   correctIndices: [0, 2, 3],
                   explanation:
-                        "Method chaining luôn thực thi từ **trái sang phải** (`step1()` trước rồi mới gọi `.step2()` trên giá trị trả về của `step1()`).",
+                        "Cả ba phát biểu đúng là: `obj.attr` đọc thuộc tính không gọi `()`, method thường cần tham số `self` để nhận instance khi gọi qua `obj`, và chaining chạy từ trái sang phải trên giá trị trả về; vì vậy `add` phải trả `self` hoặc một object tiếp theo để gọi `.add()` lần nữa.",
             },
             {
                   id: "q-1-4-2-a",
@@ -3978,7 +3978,7 @@ print(next(pairs), next(pairs), next(pairs))`,
                   questionType: "concept",
                   prerequisites: ["u-1-3-6b"],
                   assesses: ["u-1-3-6b"],
-                  prompt: "Xác nhận hàm `parse_pos(-1)` ném đúng ngoại lệ `ValueError` trong `unittest.TestCase`:",
+                  prompt: 'Xác nhận hàm `parse_pos("-1")` ném đúng ngoại lệ `ValueError` trong `unittest.TestCase`:',
                   codeTemplate:
                         'with self.___BLANK___(ValueError):\n    parse_pos("-1")',
                   answer: "assertRaises",

@@ -1964,7 +1964,7 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   assesses: ["u-2-4-4c"],
                   prompt: "Một dịch vụ đo thời gian phản hồi (ms) nhận `[8, 9, 10, 100]`; `100` là một lần chờ timeout bất thường. Đại lượng nào phù hợp hơn để mô tả thời gian điển hình?",
                   codeSnippet:
-                        "import numpy as np\ndurations_ms = np.array([8, 9, 10, 100])\nprint(np.median(durations_ms))",
+                        "import numpy as np\ndurations_ms = np.array([8, 9, 10, 100])",
                   options: [
                         "`np.mean(durations_ms)`",
                         "`np.max(durations_ms)`",
@@ -2465,18 +2465,18 @@ export const STAGE_2_BUNDLE: StageDataBundle = {
                   questionType: "trace",
                   prerequisites: ["u-2-1-4d"],
                   assesses: ["u-2-1-4d"],
-                  prompt: "Ép số đo gần nhau sang `float16` tiết kiệm bộ nhớ. Rủi ro nào cần kiểm tra trước khi chấp nhận kiểu nhỏ hơn?",
+                  prompt: "Một mảng `float32` có shape `(3, 4)` được chuyển sang `float16`. `nbytes` của mảng trước và sau lần lượt là bao nhiêu?",
                   codeSnippet:
-                        "import numpy as np\nmeasurements = np.array([0.75, 0.7502], dtype=np.float32)\ncompact = measurements.astype(np.float16)\nprint(measurements.nbytes, compact.nbytes)\nprint(compact)",
+                        "import numpy as np\nmeasurements32 = np.zeros((3, 4), dtype=np.float32)\nmeasurements16 = measurements32.astype(np.float16)",
                   options: [
-                        "Hai giá trị gần nhau có thể bị làm tròn thành cùng số dù dung lượng giảm",
-                        "Mỗi phần tử dùng nhiều byte hơn sau khi đổi sang `float16`",
-                        "Ép kiểu làm thay đổi số phần tử và độ dài mảng",
-                        "`astype` thay đổi dtype của mảng nguồn thay vì tạo kết quả mới",
+                        "`48` byte rồi `24` byte",
+                        "`24` byte rồi `12` byte",
+                        "`48` byte rồi vẫn `48` byte",
+                        "`12` byte rồi `24` byte",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`float16` giảm số byte nhưng biểu diễn kém chính xác hơn; hai giá trị rất gần nhau có thể cùng thành `0.75`.",
+                        "Shape `(3, 4)` có 12 phần tử. `float32` dùng 4 byte mỗi phần tử nên là 48 byte; `float16` dùng 2 byte nên là 24 byte.",
             },
             {
                   id: "q-2-1-4c-round-negative",

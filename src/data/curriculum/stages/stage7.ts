@@ -524,7 +524,7 @@ export const STAGE_7_BUNDLE: StageDataBundle = {
                   assesses: ["u-7-1-3d"],
                   prompt: "Một clip mẫu ở `16000 Hz` có âm `440 Hz`. Sau `pitch_shift(..., n_steps=-12)`, kết quả nào phù hợp với định nghĩa `n_steps`?",
                   codeSnippet:
-                        'import numpy as np, librosa\nsr = 8000\ntime = np.arange(sr, dtype=np.float32) / sr\nwave = (0.6 * np.sin(2 * np.pi * 220 * time) + 0.3 * np.sin(2 * np.pi * 440 * time)).astype(np.float32)\nshifted = librosa.effects.pitch_shift(wave, sr=sr, n_steps=-5)\nfreqs = np.fft.rfftfreq(shifted.size, d=1 / sr)\npeak = freqs[np.argmax(np.abs(np.fft.rfft(shifted)))]\nprint("peak:", round(peak), "| input/output samples:", wave.shape, shifted.shape)',
+                        'import numpy as np, librosa\nsr = 16000\ntime = np.arange(sr, dtype=np.float32) / sr\nwave = (0.6 * np.sin(2 * np.pi * 440 * time)).astype(np.float32)\nshifted = librosa.effects.pitch_shift(wave, sr=sr, n_steps=-12)\nfreqs = np.fft.rfftfreq(shifted.size, d=1 / sr)\npeak = freqs[np.argmax(np.abs(np.fft.rfft(shifted)))]\nprint("peak:", round(peak), "| input/output samples:", wave.shape, shifted.shape)',
                   options: [
                         "Cao độ giảm một quãng tám, xấp xỉ `220 Hz`; số mẫu đầu ra vẫn bằng đầu vào",
                         "Tốc độ phát giảm một nửa và số mẫu tăng gấp đôi như `time_stretch(rate=0.5)`",

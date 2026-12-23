@@ -1701,7 +1701,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 0,
                   explanation:
-                        "Khi Early Stopping dừng, mô hình đang mang trọng số của epoch cuối (đã bắt đầu overfit); phải nạp lại checkpoint tại epoch có `val_loss` thấp nhất.",
+                        "Khi Early Stopping dừng, trọng số hiện tại thuộc epoch cuối và có thể không phải checkpoint đạt `val_loss` thấp nhất. Nạp lại checkpoint tốt nhất trước khi đánh giá để dùng phiên bản được chọn theo validation, thay vì mặc định epoch cuối là tốt nhất.",
             },
             {
                   id: "q-7-1-3-c",

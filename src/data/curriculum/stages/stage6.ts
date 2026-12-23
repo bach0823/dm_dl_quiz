@@ -1733,11 +1733,12 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                         "Khi fit riêng trên tập train/từng fold CV, `make_pipeline(StandardScaler(), SVC())` học scaler trên phần train rồi áp dụng nó lên phần đánh giá",
                         '`SVC` với `kernel="rbf"` cho kết quả không đổi dù đơn vị các cột khác nhau rất nhiều',
                         "`max_depth` đặt giới hạn số tầng mà cây quyết định có thể phát triển",
+                        "Khi `Pipeline` được đưa vào CV, scaler được fit một lần trên toàn bộ dữ liệu trước khi chia fold",
                   ],
                   correctIndex: 0,
                   correctIndices: [0, 1, 3],
                   explanation:
-                        "`SVC` dựa vào khoảng cách nên nhạy cảm với thang đo (cần scale trước); đặt `StandardScaler` trong `Pipeline` giúp chỉ học thống kê từ phần train khi chạy đánh giá hoặc CV.",
+                        "Đúng: `RandomForest` tổng hợp dự đoán từ nhiều cây; `max_depth` giới hạn độ sâu; và khi Pipeline được đánh giá theo fold, scaler được fit trên phần train của fold đó. `SVC` RBF nhạy với thang đo, còn Pipeline không fit scaler một lần trên toàn dữ liệu trước CV.",
             },
             {
                   id: "q-6-2-3-b",
@@ -2681,8 +2682,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   prerequisites: ["u-6-4-4c"],
                   assesses: ["u-6-4-4c"],
                   prompt: "Một mô hình đã được ghi xuống `rating.joblib`. Biểu thức nào nạp lại estimator đã fit để có thể gọi `.predict()`?",
-                  codeSnippet:
-                        'model = joblib.load("rating.joblib")\nprint(model.predict([[6.0]]))',
+                  codeSnippet: 'import joblib\npath = "rating.joblib"',
                   options: [
                         '`joblib.dump(model, "rating.joblib")`',
                         '`model = joblib.load("rating.joblib")`',
@@ -2833,14 +2833,14 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   assesses: ["u-6-2-3d"],
                   prompt: "Sau khi fit Random Forest, `feature_importances_` của hai cột lần lượt là `[0.75, 0.25]`. Kết luận nào được hỗ trợ trực tiếp bởi các giá trị này?",
                   options: [
-                        "Mô hình dùng các phép chia trên cột thứ nhất nhiều hơn theo thước đo importance này",
+                        "Thước đo importance gán cho cột thứ nhất mức giảm độ lẫn tích lũy lớn hơn",
                         "Cột thứ nhất gây ra `75%` giá trị mục tiêu",
                         "Xóa cột thứ hai sẽ tăng accuracy đúng `25` điểm phần trăm",
                         "Mô hình dự đoán đúng `75%` mẫu nhờ cột thứ nhất",
                   ],
                   correctIndex: 0,
                   explanation:
-                        "`feature_importances_` tóm tắt mức giảm độ lẫn qua các phép chia của rừng; nó mô tả cách mô hình dùng cột, không chứng minh quan hệ nhân quả hay mức tăng accuracy sau khi xóa cột.",
+                        "`feature_importances_` phản ánh phần giảm độ lẫn được cộng dồn và chuẩn hóa cho từng đặc trưng qua các nút của rừng; đây không phải số lần chia, cũng không chứng minh quan hệ nhân quả hay mức tăng accuracy sau khi bỏ cột.",
             },
             {
                   id: "q-6-2-3e-feature-names",
@@ -2925,7 +2925,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   options: ["`bronze`", "`silver`", "`gold`", "`0.70`"],
                   correctIndex: 1,
                   explanation:
-                        "Xác suất lớn nhất nằm ở vị trí thứ hai; vị trí đó tương ứng với lớp `4` trong `model.classes_`.",
+                        "Xác suất lớn nhất nằm ở vị trí thứ hai, tương ứng với nhãn `silver` trong thứ tự lớp đã cho.",
             },
             {
                   id: "q-6-2-3f-correlated",
@@ -3381,7 +3381,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   ],
                   hint: "Hàm tiện ích nối tuần tự nhiều bước xử lý và mô hình không cần đặt tên thủ công.",
                   explanation:
-                        "`make_pipeline(...)` tự sinh tên các bước và đảm bảo không rò rỉ dữ liệu.",
+                        "`make_pipeline(...)` tự sinh tên các bước. Khi pipeline được fit trong từng fold CV, transformer được học trên phần train của fold rồi áp dụng lên phần đánh giá, tránh rò rỉ thống kê từ fold đó.",
             },
             {
                   id: "fb-6-2-3b",

@@ -135,9 +135,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   dataMechanism:
                         "`info()` cho biết cột nào có ô thiếu và kiểu dữ liệu nào đang được dùng; `describe()` tóm tắt các cột số, không tự sửa dữ liệu.",
                   exampleFromNotebook:
-                        'import io, pandas as pd\ncsv_text = "cls,age,score\\ndog,3,3.5\\ncat,5,4.0\\ndog,4,4.5"\ndf = pd.read_csv(io.StringIO(csv_text))\ndf.info()\nprint(df.describe())',
+                        'import io, pandas as pd\ncsv_text = "cls,age,score\\ndog,3,3.5\\ncat,5,4.0\\ndog,4,4.5"\ndf = pd.read_csv(io.StringIO(csv_text))\ndf.info(memory_usage=False)\nprint()\nprint(df.describe())',
                   exampleOutput:
-                        "<class 'pandas.DataFrame'>\nRangeIndex: 3 entries, 0 to 2\nData columns (total 3 columns):\n #   Column  Non-Null Count  Dtype  \n---  ------  --------------  -----  \n 0   cls     3 non-null      str    \n 1   age     3 non-null      int64  \n 2   score   3 non-null      float64\ndtypes: float64(1), int64(1), str(1)\nmemory usage: 213.0 bytes\n       age  score\ncount  3.0   3.00\nmean   4.0   4.00\nstd    1.0   0.50\nmin    3.0   3.50\n25%    3.5   3.75\n50%    4.0   4.00\n75%    4.5   4.25\nmax    5.0   4.50",
+                        "<class 'pandas.DataFrame'>\nRangeIndex: 3 entries, 0 to 2\nData columns (total 3 columns):\n #   Column  Non-Null Count  Dtype  \n---  ------  --------------  -----  \n 0   cls     3 non-null      str    \n 1   age     3 non-null      int64  \n 2   score   3 non-null      float64\ndtypes: float64(1), int64(1), str(1)\n       age  score\ncount  3.0   3.00\nmean   4.0   4.00\nstd    1.0   0.50\nmin    3.0   3.50\n25%    3.5   3.75\n50%    4.0   4.00\n75%    4.5   4.25\nmax    5.0   4.50",
                   beginnerGotcha:
                         "Mặc định `df.describe()` chỉ tóm tắt cột số; cột phân loại không xuất hiện trong bảng thống kê này.",
                   advancedNote:
@@ -1052,11 +1052,10 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   meaning: 'Với bảng lớn, có thể ước lượng và giảm bộ nhớ dùng cho cột:\n- **`df.memory_usage(deep=True).sum()`**: ước lượng byte của các cột; `deep=True` tính thêm nội dung của giá trị chuỗi/object. Đây không phải tổng RAM của cả tiến trình Python.\n- **`s.astype("category")`**: lưu các giá trị lặp bằng mã và danh sách nhãn chung; thường có lợi khi số nhãn ít so với số hàng, nhưng có thể tốn thêm bộ nhớ nếu hầu hết giá trị là duy nhất.\n- **`pd.to_numeric(s, downcast="integer"|"float")`**: thử dùng kiểu số nhỏ hơn nếu vẫn chứa được dữ liệu; với số thực, kiểu nhỏ hơn có thể giảm độ chính xác.',
                   why: "Các kiểu dữ liệu phù hợp có thể giảm đáng kể bộ nhớ của bảng lớn và giúp tránh vượt quá RAM khả dụng.",
                   dataMechanism:
-                        "Trên 300 dòng thử nghiệm (Pandas 3.0.5), ép `'cls'` sang `category`, `'x'` (`1..3`) từ `int64` xuống `int8` (`downcast='integer'`), và `'f'` (`1.5..3.5`) từ `float64` xuống `float32` (`downcast='float'`) giúp RAM giảm từ `8232` xuống `1955` bytes (con số byte cụ thể thay đổi theo phiên bản Pandas/Python).",
+                        "Sau khi ép kiểu, cột số có dtype `int8` và `float32`. Có thể ước lượng bộ nhớ trước/sau bằng `memory_usage(deep=True)`, nhưng số byte cụ thể phụ thuộc môi trường nên không in như output cố định.",
                   exampleFromNotebook:
-                        'import pandas as pd\ndf = pd.DataFrame({\n    "cls": ["dog", "cat", "dog"] * 100,\n    "x": [1, 2, 3] * 100,\n    "f": [1.5, 2.5, 3.5] * 100,\n})\nbefore = df.memory_usage(deep=True).sum()\ndf["cls"] = df["cls"].astype("category")\ndf["x"] = pd.to_numeric(df["x"], downcast="integer")\ndf["f"] = pd.to_numeric(df["f"], downcast="float")\nafter = df.memory_usage(deep=True).sum()\nprint("dtypes:", df["x"].dtype, df["f"].dtype)\nprint("RAM bytes:", before, "->", after)',
-                  exampleOutput:
-                        "dtypes: int8 float32\nRAM bytes: 8232 -> 1955",
+                        'import pandas as pd\ndf = pd.DataFrame({\n    "cls": ["dog", "cat", "dog"] * 100,\n    "x": [1, 2, 3] * 100,\n    "f": [1.5, 2.5, 3.5] * 100,\n})\ndf["cls"] = df["cls"].astype("category")\ndf["x"] = pd.to_numeric(df["x"], downcast="integer")\ndf["f"] = pd.to_numeric(df["f"], downcast="float")\nprint("dtypes:", df["x"].dtype, df["f"].dtype)',
+                  exampleOutput: "dtypes: int8 float32",
                   beginnerGotcha:
                         "Gọi `df.memory_usage()` thiếu `deep=True` sẽ báo **thấp giả tạo** dung lượng cột chuỗi vì chỉ đếm kích thước con trỏ! Ngược lại, ép cột toàn giá trị duy nhất (như `user_id` riêng lẻ) sang `category` lại **tốn thêm RAM** do phải lưu bảng tra cứu khổng lồ.",
                   realWorldLink:
@@ -1212,7 +1211,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-4-1-3b"],
                   assesses: ["u-4-1-3b"],
-                  prompt: 'Cách viết nào dưới đây an toàn để cập nhật cột `"tag"` thành `1` cho các hàng thỏa `df["age"] >= 18` trên bảng `df` gốc mà không gặp `SettingWithCopyWarning`/lỗi gán?',
+                  prompt: 'Trong Pandas 3.x với Copy-on-Write, cách nào cập nhật cột `"tag"` trên `df` gốc mà không phát cảnh báo `ChainedAssignmentError`?',
                   options: [
                         '`df[df["age"] >= 18]["tag"] = 1`',
                         '`df.loc[df["age"] >= 18, "tag"] = 1`',
@@ -1221,7 +1220,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 1,
                   explanation:
-                        'Gán qua 1 bước `df.loc[mask, "tag"] = 1` sửa trực tiếp trên `df` gốc, tránh gán lồng hai ngoặc `df[mask]["tag"] = 1` vốn dễ ghi vào bản sao tạm.',
+                        'Dùng `df.loc[mask, "tag"] = 1` để cập nhật trực tiếp `df`. Với Copy-on-Write của Pandas 3.x, `df[mask]["tag"] = 1` là gán chuỗi trên đối tượng trung gian; Pandas phát cảnh báo `ChainedAssignmentError` và không cập nhật `df` gốc.',
             },
             {
                   id: "q-4-2-1-a",
@@ -1291,7 +1290,9 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   questionType: "spot_bug",
                   prerequisites: ["u-4-2-3"],
                   assesses: ["u-4-2-3"],
-                  prompt: 'Vì sao dòng `df[df["desc"].str.contains("ENG")]` có thể văng lỗi `ValueError` khi cột `"desc"` chứa giá trị thiếu?',
+                  prompt: 'Với cột `"desc"` có `dtype=object` và một giá trị thiếu, vì sao `df[df["desc"].str.contains("ENG")]` có thể văng lỗi `ValueError`?',
+                  codeSnippet:
+                        'import numpy as np, pandas as pd\ndf = pd.DataFrame({"desc": pd.Series(["SENIOR ENG", np.nan], dtype=object)})\nmask = df["desc"].str.contains("ENG")\ndf[mask]',
                   options: [
                         'Từ khóa `"ENG"` bắt buộc viết chữ thường mới khớp trong `.str.contains()`',
                         "Phải gọi `.tolist()` sau `.str.contains()` mới dùng làm mặt nạ lọc được",
@@ -1300,7 +1301,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   ],
                   correctIndex: 2,
                   explanation:
-                        "Khi cột có `NaN`, `.str.contains(...)` mặc định trả về `NaN` tại ô trống đó; truyền `na=False` ép ô `NaN` thành `False` để lọc an toàn.",
+                        "Với Series `object`, giá trị thiếu được giữ thành `NaN` trong mặt nạ mặc định nên dtype mặt nạ là `object`, không phải Boolean thuần; Pandas không thể dùng nó làm mask. Truyền `na=False` để biến ô thiếu trong mask thành `False`.",
             },
             {
                   id: "q-4-2-3b-a",
@@ -1990,7 +1991,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   assesses: ["u-4-3-2d"],
                   prompt: "Muốn xuất CSV chỉ gồm các cột dữ liệu `item,count`, không thêm Index hàng vào đầu mỗi dòng, cần chọn cách nào?",
                   codeSnippet:
-                        'import pandas as pd\ndf = pd.DataFrame({"item": ["tea"], "count": [2]}, index=["row-X"])\ncsv_text = df.to_csv(index=False)\nprint(csv_text.splitlines()[0], csv_text.splitlines()[1], sep=" | ")',
+                        'import pandas as pd\ndf = pd.DataFrame({"item": ["tea"], "count": [2]}, index=["row-X"])',
                   options: [
                         "`df.to_csv(index=False)`: giữ tiêu đề và dữ liệu, bỏ nhãn Index",
                         "`df.to_csv(index=True)`: giữ nhãn Index nhưng đổi tên nó thành `item`",
