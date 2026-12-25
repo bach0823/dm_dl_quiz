@@ -14,6 +14,7 @@ import { renderInlinePrompt, renderStructuredCardText } from '../lib/pythonHighl
 import { DataMechanismBox } from './DataMechanismBox';
 import { parseRealWorldLink } from '../lib/realWorldLinkHelper';
 import { CodeBlock } from './CodeBlock';
+import { ConceptVisual } from './ConceptVisual';
 
 import type { FlashcardMasteryStatus } from '../lib/storage';
 import { MASTERY_META, normalizeMasteryStatus } from '../lib/storage';
@@ -352,6 +353,10 @@ export function FlashcardView({
                     </div>
                   );
                 })()}
+
+                <div onClick={(e) => e.stopPropagation()}>
+                  <ConceptVisual cardId={activeCard.id} />
+                </div>
 
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                   <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800">

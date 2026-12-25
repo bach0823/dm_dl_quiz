@@ -1,3 +1,5 @@
+import { Stage9SoundVisual } from './visuals/Stage9SoundVisuals';
+
 interface ConceptVisualProps {
   cardId: string;
 }
@@ -7,6 +9,9 @@ interface ConceptVisualProps {
  * Uses concrete numbers and labeled boxes rather than abstract notation.
  */
 export function ConceptVisual({ cardId }: ConceptVisualProps) {
+  if (cardId.startsWith('u-9-')) {
+    return <Stage9SoundVisual cardId={cardId} />;
+  }
   if (cardId === 'u-0-1-1' || cardId === 'fc-z00-var-print') {
     return (
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-3.5">
