@@ -1,3 +1,4 @@
+import { renderCardText } from './CardText';
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -238,11 +239,13 @@ export function FlashcardView({
                 <h3 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
                   {activeCard.term}
                 </h3>
+                {activeCard.signature && (
                 <code className="mt-4 max-w-full whitespace-pre-wrap break-words rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 font-mono text-sm font-medium text-blue-700">
                   {activeCard.signature}
                 </code>
+                )}
                 <p className="mt-6 text-xs font-medium text-slate-400">
-                  Thử nhớ lại ý nghĩa, ví dụ và lỗi hay gặp trước khi nhấn lật thẻ
+                  {activeCard.exampleFromNotebook ? 'Thử nhớ lại ý nghĩa, ví dụ và lỗi hay gặp trước khi nhấn lật thẻ' : 'Thử tự giải thích ý này trước khi lật thẻ'}
                 </p>
               </div>
             ) : (
@@ -257,10 +260,10 @@ export function FlashcardView({
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    1. Bản chất &amp; Trực giác
+                    {activeCard.exampleFromNotebook ? '1. Bản chất & Trực giác' : 'Nội dung'}
                   </div>
                   <div className="text-slate-800">
-                    {renderStructuredCardText(activeCard.meaning)}
+                    {renderCardText(activeCard.meaning, !activeCard.exampleFromNotebook)}
                   </div>
                 </div>
 
@@ -279,6 +282,7 @@ export function FlashcardView({
                 )}
 
                 {(() => {
+                  if (!activeCard.exampleFromNotebook) return null;
                   const hasOutput = Boolean(activeCard.exampleOutput || activeCard.exampleImage);
                   return (
                     <div className="space-y-2">
@@ -355,7 +359,7 @@ export function FlashcardView({
                     <span>4. Quy tắc ngầm &amp; Bẫy dễ sai</span>
                   </div>
                   <div className="text-amber-950">
-                    {renderStructuredCardText(activeCard.beginnerGotcha)}
+                    {renderCardText(activeCard.beginnerGotcha, !activeCard.exampleFromNotebook)}
                   </div>
                 </div>
 

@@ -1,3 +1,4 @@
+import { renderCardText } from './CardText';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -891,17 +892,19 @@ export function LessonPlayer({
                 <h3 className="text-lg font-extrabold leading-snug text-slate-900 sm:text-2xl">
                   {currentStep.card.term}
                 </h3>
+                {currentStep.card.signature && (
                 <code className="block max-w-full whitespace-pre-wrap break-words rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 font-mono text-xs font-semibold leading-relaxed text-blue-800 sm:text-[13px]">
                   {currentStep.card.signature}
                 </code>
+                )}
               </div>
 
               <div className="border-l-4 border-slate-300 bg-slate-50/80 px-3.5 py-2.5 rounded-r-xl">
                 <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  1. Bản chất &amp; Trực giác
+                  {currentStep.card.exampleFromNotebook ? '1. Bản chất & Trực giác' : 'Nội dung'}
                 </span>
                 <div className="text-slate-800">
-                  {renderStructuredCardText(currentStep.card.meaning)}
+                  {renderCardText(currentStep.card.meaning, !currentStep.card.exampleFromNotebook)}
                 </div>
               </div>
 
@@ -921,6 +924,7 @@ export function LessonPlayer({
 
               {(() => {
                 const card = currentStep.card;
+                if (!card.exampleFromNotebook) return null;
                 const hasOutput = Boolean(card.exampleOutput || card.exampleImage);
                 return (
                   <div className="space-y-2">
@@ -992,10 +996,10 @@ export function LessonPlayer({
               <div className="border-l-4 border-amber-400 bg-amber-50/70 px-3.5 py-2.5 rounded-r-xl">
                 <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  <span>4. Quy tắc ngầm &amp; Bẫy dễ sai</span>
+                  <span>{currentStep.card.exampleFromNotebook ? '4. Quy tắc ngầm & Bẫy dễ sai' : 'Chỗ dễ nhầm'}</span>
                 </div>
                 <div className="text-amber-950">
-                  {renderStructuredCardText(currentStep.card.beginnerGotcha)}
+                  {renderCardText(currentStep.card.beginnerGotcha, !currentStep.card.exampleFromNotebook)}
                 </div>
               </div>
 

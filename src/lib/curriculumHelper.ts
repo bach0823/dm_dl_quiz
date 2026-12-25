@@ -43,6 +43,7 @@ export const VISIBLE_TOPIC_KEYS: TopicCategory[] = [
   'sklearn_ml',
   'librosa_audio',
   'pytorch_cnn',
+  'urbansound_reading',
 ];
 
 export const SEGMENT_LAYOUT_MCQS: McqQuestion[] = buildFullCellSegmentMcqs();
@@ -92,6 +93,11 @@ export const TOPIC_META: Record<TopicCategory, { label: string; short: string; p
     label: 'GĐ 8: PyTorch Deep Learning',
     short: 'PyTorch',
     pillClass: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+  },
+  urbansound_reading: {
+    label: 'GĐ 9: Đọc hiểu UrbanSound8K',
+    short: 'Đọc hiểu UrbanSound',
+    pillClass: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800',
   },
   python_bridge: {
     label: 'Python Bridge',

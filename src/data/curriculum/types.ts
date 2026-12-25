@@ -11,6 +11,7 @@ export type TopicCategory =
   | 'seaborn_viz'
   | 'sklearn_ml'
   | 'librosa_audio'
+  | 'urbansound_reading'
   | 'pytorch_cnn'
   | 'python_bridge';
 
@@ -171,4 +172,6 @@ export interface FlashcardItem {
   realWorldLink?: string;
   tier?: CardTier;
   realWorldRefs?: RealWorldRef[];
+  /** Ghi chú cho người dựng hình/âm thanh; không hiển thị cho người học. */
+  illustrationNote?: string;
 }

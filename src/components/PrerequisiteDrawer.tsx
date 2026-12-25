@@ -1,3 +1,4 @@
+import { renderCardText } from './CardText';
 import { useEffect, useState } from 'react';
 import { BookOpen, X, AlertTriangle } from 'lucide-react';
 import type { FlashcardItem } from '../data/curriculum';
@@ -108,7 +109,7 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
             <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               1. Bản chất &amp; Trực giác
             </h4>
-            <div className="text-slate-800">{renderStructuredCardText(card.meaning)}</div>
+            <div className="text-slate-800">{renderCardText(card.meaning, !card.exampleFromNotebook)}</div>
           </div>
 
           {card.why && (
@@ -127,7 +128,7 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
             <h4 className="px-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               3. Code ví dụ &amp; Cơ chế
             </h4>
-            <CodeBlock code={card.exampleFromNotebook} compact />
+            {card.exampleFromNotebook && <CodeBlock code={card.exampleFromNotebook} compact />}
             {hasOutput && (
               revealExampleOutput ? (
                 <div className="overflow-hidden rounded-xl border border-slate-700/80 bg-slate-950 text-emerald-300">
@@ -192,7 +193,7 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>4. Quy tắc ngầm &amp; Bẫy dễ sai</span>
             </div>
-            <div className="text-amber-950">{renderStructuredCardText(card.beginnerGotcha)}</div>
+            <div className="text-amber-950">{renderCardText(card.beginnerGotcha, !card.exampleFromNotebook)}</div>
           </div>
 
           {card.advancedNote && (

@@ -14,6 +14,7 @@ import { STAGE_5_BUNDLE } from './stage5';
 import { STAGE_6_BUNDLE } from './stage6';
 import { STAGE_7_BUNDLE } from './stage7';
 import { STAGE_8_BUNDLE } from './stage8';
+import { STAGE_9_BUNDLE } from './stage9';
 import type { StageDataBundle } from './types';
 
 export type { StageDataBundle, StageLessonDef } from './types';
@@ -33,6 +34,7 @@ export const ALL_STAGE_BUNDLES: StageDataBundle[] = [
   STAGE_6_BUNDLE,
   STAGE_7_BUNDLE,
   STAGE_8_BUNDLE,
+  STAGE_9_BUNDLE,
 ];
 
 export const STAGE_FLASHCARDS: FlashcardItem[] = ALL_STAGE_BUNDLES.flatMap(
