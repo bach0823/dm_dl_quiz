@@ -31,6 +31,8 @@ Giáo trình chia thành **2 loại nội dung** với mục tiêu và tiêu ch�
 
 ## 2. Sáu Nguyên Tắc Thiết Kế Nội Dung (First-Time Learner First)
 
+> **Phạm vi (Mục 2 & 3):** **Teach Before Use** và **Độ đúng kỹ thuật** áp dụng cho **cả hai** (Stage 0–8 và Stage 9). Các quy tắc về **cú pháp** và **ví dụ code** chỉ áp dụng cho **Stage 0–8** (Stage 9 theo tiêu chí riêng ở Mục 4).
+
 1. **Teach Before Use:** Không dùng một khái niệm chưa dạy để giải thích khái niệm mới (vd không giải thích `*args` bằng _"thu thập positional arguments thành tuple"_ nếu người học chưa biết positional argument và tuple). Phải kiểm tra kiến thức nền đã dạy ở đâu; nếu chưa dạy, giới thiệu trước hoặc giải thích đủ ngay tại chỗ.
 2. **Define Before Explain:** Khi lần đầu sử dụng một thuật ngữ chuyên môn (`parameter`, `argument`, `return value`, `mutable`, `iteration`, `scope`...), phải giải thích rõ thuật ngữ đó là gì trước khi dùng nó như kiến thức đã biết.
 3. **Explain the Why Before the Syntax:** Luôn dẫn từ vấn đề/hạn chế đang gặp trước khi đưa cú pháp mới (tại sao cần nó? nếu không có nó thì vướng gì?).
@@ -54,7 +56,7 @@ Ví dụ và output phải khớp với nhau và với hành vi của Python/th�
 
 ## 3. Khung Tư Duy 7 Bước Khi Biên Soạn Bài Giảng
 
-Dùng trình tự sau làm khung tư duy khi viết nội dung (không biến thành 7 mục cứng nhắc bắt buộc xuất hiện trên mọi flashcard):
+Dùng trình tự sau làm khung tư duy khi viết nội dung (không biến thành 7 mục cứng nhắc bắt buộc xuất hiện trên mọi flashcard; các bước về **cú pháp** và **ví dụ code** chỉ áp dụng cho **Stage 0–8**):
 
 1. **Đưa ra vấn đề:** Tình huống hoặc khó khăn thực tế mà kiến thức mới giải quyết.
 2. **Giới thiệu khái niệm:** Giải thích bằng ngôn ngữ tự nhiên ("Nó là gì?") trước định nghĩa kỹ thuật.
@@ -82,7 +84,7 @@ Dùng trình tự sau làm khung tư duy khi viết nội dung (không biến th
 ### Phạm vi kiến thức & Cách nêu nhiều hướng xử lý
 
 - **Stage 0–8:** Đối chiếu 4 nguồn (giáo trình chuẩn, tài liệu thư viện, tác vụ thực tế, bài toán kiểm chứng). Thiếu kiến thức nào mà người học không làm được việc trong mục tiêu chặng thì phải đưa vào đúng thứ tự tiên quyết; tách rõ `[Mở rộng]` khỏi phần `Core`.
-- **Stage 9 (Đọc hiểu notebook):** Đi đúng thứ tự công việc của notebook, có thẻ nền cho người chưa biết lĩnh vực, chỗ khó có ví dụ tính tay, số liệu lấy từ notebook và tách rõ *việc notebook làm* / *kiến thức bổ sung* / *suy đoán*. Khi gặp vấn đề cần chọn cách làm, nêu **tối đa 2–3 hướng đáng biết** và khi nào chọn, nhưng **chỉ đi sâu hướng notebook dùng** (xem ví dụ tại [missing-data-multi-approach-example.md](./references/missing-data-multi-approach-example.md)). Code không bắt buộc; nếu có thì giải thích đặt sau code và nối tới cell đã mở kiểm tra. Minh họa phải khớp số trong thẻ và được mở xem lại. Chi tiết 9 tiêu chí tại [notebook-reading-stage-criteria.md](./references/notebook-reading-stage-criteria.md).
+- **Stage 9 (Đọc hiểu notebook):** Đi đúng thứ tự công việc của notebook, có thẻ nền cho người chưa biết lĩnh vực, chỗ khó có ví dụ tính tay, số liệu lấy từ notebook và tách rõ *việc notebook làm* / *kiến thức bổ sung* / *suy đoán*. Khi gặp vấn đề cần chọn cách làm, nêu **tối đa 2–3 hướng đáng biết** và khi nào chọn, nhưng **chỉ đi sâu hướng notebook dùng** (xem ví dụ tại [missing-data-multi-approach-example.md](./references/missing-data-multi-approach-example.md)). Code không bắt buộc; nếu có, phải trích nguyên từ cell notebook (ghi số cell) hoặc là ví dụ tự đủ, chạy được và có output (không dùng biến chưa khai báo), giải thích đặt sau code. Minh họa phải khớp số trong thẻ và được mở xem lại. Chi tiết 9 tiêu chí tại [notebook-reading-stage-criteria.md](./references/notebook-reading-stage-criteria.md).
 
 ---
 
@@ -103,7 +105,7 @@ Chi tiết rubric kiểm định xem [first-time-learner-audit.md](./references/
 
 ### A. Thứ tự audit thực tế (không biến thành mẫu 7–8 mục cứng cho mọi thẻ)
 
-1. **Đọc trực tiếp source of truth:** Kiểm tra `git status` trước khi sửa; đọc `src/data/curriculum/stages/stage0.ts`–`stage8.ts`, `index.ts`, `walkthroughs.ts`, `walkthroughMapper.ts`, `annotatedNotebooks.json` và các component thực sự render (`FlashcardView.tsx`, `LessonPlayer.tsx`, `RoadmapView.tsx`, `index.html`, `manifest.webmanifest`) thay vì dựa vào handoff hay tóm tắt cũ.
+1. **Đọc trực tiếp source of truth:** Kiểm tra `git status` trước khi sửa; đọc `src/data/curriculum/stages/stage0.ts`–`stage9.ts`, `index.ts`, `walkthroughs.ts`, `walkthroughMapper.ts`, `annotatedNotebooks.json` và các component thực sự render (`FlashcardView.tsx`, `CardText.tsx`, `components/visuals/`, `LessonPlayer.tsx`, `RoadmapView.tsx`, `index.html`, `manifest.webmanifest`) thay vì dựa vào handoff hay tóm tắt cũ.
 2. **Phân tách `Core` vs `Extension` và `assesses` vs `prerequisites`:**
    - Gắn nhãn rõ các thẻ/bài `[Mở rộng]` là `Extension` trong ma trận bao phủ (`docs/curriculum_coverage_matrix.md`) để tách bạch với kiến thức `Core` bắt buộc.
    - Không suy diễn câu hỏi chỉ ghi `prerequisites` là đang trực tiếp kiểm tra mọi thẻ trong mảng đó: tách trường **`assesses`** (`src/data/curriculum/types.ts`) để ghi chính xác thẻ/kiến thức bài tập trực tiếp kiểm tra, khác với `prerequisites` (kiến thức nền cần biết trước).
