@@ -1,8 +1,9 @@
 # Rubric Kiểm Định Title-to-Content Coverage
 
-Mục tiêu: Bảo đảm **mọi lời hứa trong tiêu đề (`term`) đều được giảng dạy đầy đủ** trong phần nội dung chính của thẻ, không bỏ sót API hay đẩy vào phần bẫy/ghi chú phụ.
+- **Chặng dạy code (Stage 0–8):** Bảo đảm mọi lời hứa trong tiêu đề (`term`) được giảng trong `meaning`, có ví dụ code chạy được và có bài tập kiểm tra.
+- **Chặng đọc hiểu notebook (Stage 9):** Chỉ yêu cầu **mọi ý nêu trong tiêu đề (`term`) được giải thích đầy đủ trong `meaning`**; không bắt buộc ví dụ code, output hay bài tập.
 
-## 1. Quy trình kiểm tra 5 bước cho mỗi Flashcard
+## 1. Quy trình kiểm tra 5 bước cho mỗi Flashcard (áp dụng Stage 0–8)
 
 Với từng thành phần $C_i$ được nêu trong `term` (tách theo dấu phẩy, `&`, `/`, `vs`, hoặc tên hàm/từ khóa):
 

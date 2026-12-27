@@ -26,5 +26,8 @@ Các chủ đề hữu ích cho mức nâng cao nhưng không được chặn ng
 - `threading`, `multiprocessing`, `GIL`, `concurrent.futures`, `asyncio` (`async`/`await`/`gather`).
 - Tiện ích phụ trợ chuyên biệt (`tqdm` thanh tiến trình, mẹo tối ưu cấp thấp).
 
-## 4. Stage 2–8 — Ecosystem (Ngoài Python thuần)
+## 4. Stage 2–8 — Ecosystem (Ngoài Python thuần — Chặng dạy code)
 Toàn bộ ví dụ/bài tập dùng `NumPy`, `Matplotlib`, `Pandas`, `Seaborn`, `Scikit-learn`, `Librosa`, `PyTorch` chỉ được xuất hiện từ Stage 2 trở đi (hoặc trong mục *5. Liên hệ thực tế* có thể thu gọn / *Notebook Transfer Lab*).
+
+## 5. Stage 9 — Chặng đọc hiểu notebook (`urbansound8k_cnn.ipynb`)
+Khác với Stage 0–8, Stage 9 lấy chính quy trình của notebook làm mạch dẫn chính để giúp người học (kể cả chưa từng làm âm thanh/ML) hiểu notebook đang làm gì, vì sao, theo mạch tư duy nào và kết quả nói lên điều gì (xem [notebook-reading-stage-criteria.md](./notebook-reading-stage-criteria.md)).

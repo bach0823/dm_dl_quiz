@@ -11,24 +11,21 @@ description: >-
 
 # Learner-First Python Curriculum Design & Audit (First-Time Learner First)
 
-## 1. Định vị sản phẩm & Đối tượng học
+## 1. Phân loại nội dung & Đối tượng học
 
-Sản phẩm được xây dựng để **dạy Python từ nền tảng đến mức Intermediate thực chiến** cho người học **có thể chưa từng tiếp xúc với khái niệm đang được giới thiệu**:
+Giáo trình chia thành **2 loại nội dung** với mục tiêu và tiêu chí riêng cho người lần đầu tiếp xúc:
 
-- **Stage 0 (Python Foundations):** Xây dựng nền tảng đủ vững.
-- **Stage 1 (Python Intermediate):** Trọng tâm chính của giáo trình Python.
-- **Stage 2–8 (Data Science, ML & DL Ecosystem):** Mở rộng kiến thức ứng dụng (`NumPy`, `Matplotlib`, `Pandas`, `Seaborn`, `Scikit-learn`, `Librosa`, `PyTorch`).
-- **Notebook Transfer Lab (`Income Prediction`, `UrbanSound8K CNN`):** Chỉ dùng để kiểm chứng khả năng đọc hiểu và vận dụng sau khi học. Không thu hẹp giáo trình vào hai Notebook.
-- **Nhất quán định vị:** Tên sản phẩm, trang đầu, outcome của stage và liên kết notebook phải thể hiện rõ giáo trình là nội dung được dạy; notebook là bài chuyển giao, không phải đích đến hay giới hạn chương trình.
+1. **Chặng dạy code (Stage 0–8):**
+   - **Stage 0 (Foundations)** & **Stage 1 (Python Intermediate):** Dạy Python thuần từ nền tảng đến thực chiến.
+   - **Stage 2–8 (Ecosystem):** Mở rộng sang `NumPy`, `Matplotlib`, `Pandas`, `Seaborn`, `Scikit-learn`, `Librosa`, `PyTorch`.
+   - **Notebook Transfer Lab (`Income Prediction`, `UrbanSound8K`):** Dùng để kiểm chứng vận dụng sau khi học; không thu hẹp Stage 0–8 vào hai notebook.
+2. **Chặng đọc hiểu notebook (Stage 9):**
+   - Đích là giúp người học hiểu **notebook làm gì, vì sao, theo mạch tư duy nào, và kết quả nói lên điều gì** (chi tiết xem [notebook-reading-stage-criteria.md](./references/notebook-reading-stage-criteria.md)).
 
-### Điều tuyệt đối không được mặc định về người học
+### Điều không được mặc định & Quy tắc chung
 
-- Không mặc định người học biết thuật ngữ chuyên môn chỉ vì nó xuất hiện trong một câu giải thích.
-- Không mặc định người học hiểu cú pháp chỉ vì đã nhìn thấy một đoạn code tương tự.
-- Không mặc định người học biết cơ chế bên trong chỉ vì đã được cung cấp định nghĩa.
-- Không mặc định người học có thể tự suy ra kiến thức còn thiếu từ một ví dụ hoặc tự tra Google.
-
-> **Bỏ quy tắc quota cứng:** Không đặt số lượng flashcard hay số câu hỏi làm thước đo chất lượng chính. Chỉ tách/thêm thẻ khi một đơn vị có nhiều mục tiêu học tập không thể giảng rõ trong một nội dung hợp lý.
+- Không mặc định người học biết trước thuật ngữ, cú pháp hay cơ chế chỉ vì đã thấy ở đâu đó; không bắt tự suy ra hay tự tra Google.
+- **Không quota cứng:** Không đặt số lượng thẻ hay câu hỏi làm thước đo; chỉ tách thẻ khi một thẻ gánh nhiều ý độc lập.
 
 ---
 
@@ -69,7 +66,8 @@ Dùng trình tự sau làm khung tư duy khi viết nội dung (không biến th
 
 ### Quy tắc Title-to-Content Coverage
 
-Mọi thành phần xuất hiện trong tiêu đề (`term`) đều phải được giải thích bản chất/cơ chế trong nội dung chính (`meaning`), có ví dụ minh họa và có bài tập kiểm tra (xem [title-to-content-rubric.md](./references/title-to-content-rubric.md)). Không chấp nhận một API chỉ nằm ở `beginnerGotcha`, `why` hoặc `realWorldLink` mà coi là đã dạy.
+- **Stage 0–8 (Dạy code):** Mọi thành phần nêu trong `term` phải được giải thích bản chất/cơ chế trong `meaning`, có ví dụ code chạy được và có bài tập kiểm tra (xem [title-to-content-rubric.md](./references/title-to-content-rubric.md)).
+- **Stage 9 (Đọc hiểu notebook):** Chỉ yêu cầu mọi ý nêu trong `term` được giải thích rõ trong `meaning`; không bắt buộc code hay bài tập.
 
 ---
 
@@ -81,11 +79,10 @@ Mọi thành phần xuất hiện trong tiêu đề (`term`) đều phải đư�
 - Không nhồi nhiều mục chỉ để đối phó checklist, nhưng cũng không ép ngắn bằng cách cắt mất phần giải thích cần thiết.
 - Không nhồi mã scaffolding/getter nội bộ (như `.get_offsets()`, `.get_width()`, `.get_size_inches()`, `.to_dict("records")`, `io.BytesIO`/`seek(0)` dư thừa) vào `exampleFromNotebook` chỉ để ép in `stdout` khi những hàm/thuộc tính đó chưa được giảng và không phải kiến thức nền của bài.
 
-### Quy tắc xác định phạm vi kiến thức nền bắt buộc (4 nguồn + Tiêu chí tác vụ + Đủ các hướng & biến thể)
+### Phạm vi kiến thức & Cách nêu nhiều hướng xử lý
 
-Không tự nghĩ danh sách API hoặc sao chép máy móc mọi lệnh trong notebook; phải đối chiếu qua 4 nguồn: (1) giáo trình chuẩn, (2) tài liệu chính thức của thư viện, (3) tác vụ thực tế của lĩnh vực, và (4) bài toán thực hành kiểm chứng. Áp dụng tiêu chí: *nếu thiếu kiến thức này, người học không thể tự thực hiện một công việc nằm trong mục tiêu của chặng thì kiến thức đó bắt buộc phải có mặt và đứng đúng thứ tự tiên quyết* (ví dụ quy trình xử lý dữ liệu thiếu trong Pandas phải đủ `.isna()` → đánh giá `.isna().sum()` → `.dropna()` / `.fillna()` kết hợp `.mean()`, `.median()`, `.mode()[0]`). Đánh dấu rõ phần nâng cao/mở rộng thay vì trộn vào phần nền.
-
-- **Không bó hẹp vào một hàm duy nhất của notebook (Đủ các hướng & biến thể thay thế):** Với mỗi bài toán/tác vụ thực tế, không chỉ dạy đúng mỗi hàm hay tham số mà notebook tham chiếu đã gọi. Phải trình bày đủ **các hướng giải quyết khác nhau và các biến thể thay thế phổ biến**, nêu rõ điều kiện áp dụng và đánh đổi của từng hướng. Ví dụ chuẩn (xem chi tiết tại [missing-data-multi-approach-example.md](./references/missing-data-multi-approach-example.md), trích từ bài **9.8–9.10**): khi dạy xử lý khuyết thiếu, ngoài `fillna(0/mean/median/mode)` phải dạy cả `dropna` (xóa dòng), `drop(columns=...)` (xóa cột), `ffill`/`bfill`/`interpolate`, `KNNImputer`, và giữ dấu vết bằng cột đánh dấu (`isna().astype(int)`).
+- **Stage 0–8:** Đối chiếu 4 nguồn (giáo trình chuẩn, tài liệu thư viện, tác vụ thực tế, bài toán kiểm chứng). Thiếu kiến thức nào mà người học không làm được việc trong mục tiêu chặng thì phải đưa vào đúng thứ tự tiên quyết; tách rõ `[Mở rộng]` khỏi phần `Core`.
+- **Stage 9 (Đọc hiểu notebook):** Đi đúng thứ tự công việc của notebook, có thẻ nền cho người chưa biết lĩnh vực, chỗ khó có ví dụ tính tay, số liệu lấy từ notebook và tách rõ *việc notebook làm* / *kiến thức bổ sung* / *suy đoán*. Khi gặp vấn đề cần chọn cách làm, nêu **tối đa 2–3 hướng đáng biết** và khi nào chọn, nhưng **chỉ đi sâu hướng notebook dùng** (xem ví dụ tại [missing-data-multi-approach-example.md](./references/missing-data-multi-approach-example.md)). Code không bắt buộc; nếu có thì giải thích đặt sau code và nối tới cell đã mở kiểm tra. Minh họa phải khớp số trong thẻ và được mở xem lại. Chi tiết 9 tiêu chí tại [notebook-reading-stage-criteria.md](./references/notebook-reading-stage-criteria.md).
 
 ---
 
@@ -110,24 +107,16 @@ Chi tiết rubric kiểm định xem [first-time-learner-audit.md](./references/
 2. **Phân tách `Core` vs `Extension` và `assesses` vs `prerequisites`:**
    - Gắn nhãn rõ các thẻ/bài `[Mở rộng]` là `Extension` trong ma trận bao phủ (`docs/curriculum_coverage_matrix.md`) để tách bạch với kiến thức `Core` bắt buộc.
    - Không suy diễn câu hỏi chỉ ghi `prerequisites` là đang trực tiếp kiểm tra mọi thẻ trong mảng đó: tách trường **`assesses`** (`src/data/curriculum/types.ts`) để ghi chính xác thẻ/kiến thức bài tập trực tiếp kiểm tra, khác với `prerequisites` (kiến thức nền cần biết trước).
-3. **Kiểm toán độc lập & Ma trận bao phủ 3 tầng (chống tự tham chiếu vòng):**
-   - Không dùng chính `docs/curriculum_coverage_matrix.md` làm bằng chứng duy nhất rằng chương trình đã đủ rộng và sâu. Khi kiểm toán, luôn đối chiếu độc lập 3 chiều: **(1) tài liệu chính thức từng thư viện**, **(2) tác vụ thực tế của lĩnh vực**, và **(3) nội dung + bài tập thực thi được trong mã nguồn**.
-   - Trong `scripts/audit_learner_first.mjs`, kiểm tra độc lập 3 tầng cho từng dòng ma trận:
-     - *Tầng lý thuyết (`meaning`):* bắt buộc token phải được giải thích trực tiếp trong `.meaning` (không chấp nhận chỉ nhắc ở `term`, `why` hay `beginnerGotcha`).
-     - *Tầng thực hành mẫu (`example`):* bắt buộc token code phải xuất hiện trong `.exampleFromNotebook` chạy được.
-     - *Tầng bài tập (`exercise`):* bắt buộc bài tập liên kết phải đánh giá trực tiếp thẻ của nhóm (`assesses ?? prerequisites`), và báo cáo minh bạch mọi token thực hành chưa có bài tập kiểm tra trực tiếp.
-   - Đối chiếu [annotatedNotebooks.json](../../src/data/annotatedNotebooks.json) với [walkthroughs.ts](../../src/data/curriculum/walkthroughs.ts) để `cellIndex` và từng dòng code trích dẫn khớp đúng cell thực tế.
+3. **Kiểm toán độc lập & Ma trận bao phủ 3 tầng (áp dụng cho Stage 0–8):**
+   - Không dùng chính `docs/curriculum_coverage_matrix.md` làm bằng chứng duy nhất; luôn đối chiếu độc lập với tài liệu thư viện, tác vụ thực tế và code/bài tập chạy được trong mã nguồn.
+   - `scripts/audit_learner_first.mjs` kiểm tra 3 tầng cho Stage 0–8 (`meaning`, `exampleFromNotebook`, `assesses ?? prerequisites`), và đối chiếu [annotatedNotebooks.json](../../src/data/annotatedNotebooks.json) với [walkthroughs.ts](../../src/data/curriculum/walkthroughs.ts). Stage 9 kiểm tra riêng theo [notebook-reading-stage-criteria.md](./references/notebook-reading-stage-criteria.md).
 4. **Audit thủ công theo góc nhìn người mới học:** Đọc liên tiếp mọi thẻ trong phạm vi, bắt thuật ngữ/cú pháp/API chưa dạy xuất hiện trong ví dụ hoặc lời giải thích, mâu thuẫn giữa `dataMechanism`/`beginnerGotcha` và `exampleFromNotebook` (vd ví dụ chọn lọc đặc trưng lại chạy trên toàn tập chưa chia trong khi `beginnerGotcha` cảnh báo cấm rò rỉ), và câu hỏi hỏi trước khi dạy. Chỉ sửa/tách khi có lý do sư phạm rõ ràng.
 5. **Kiểm chứng thực thi Python & môi trường:**
    - Chạy toàn bộ `exampleFromNotebook` trong một tiến trình Python duy nhất (dùng backend `Agg` cho Matplotlib và thư mục tạm có `ignore_cleanup_errors=True` nếu có `memmap` trên Windows) để so khớp `stdout`, `stderr`, kiểu dữ liệu và ngoại lệ với `exampleOutput`.
    - Ghi rõ phiên bản thư viện/hệ điều hành/thiết bị khi hành vi phụ thuộc môi trường (vd: dấu ngăn cách `os.path.join` Windows vs Linux/macOS, `Pandas 3.x` `str`/`datetime64[us]` vs `2.x` `object`/`datetime64[ns]`, `NumPy 2.x` `np.float64(...)` và `eig(...).eigenvalues`, `logging` ghi ra `stderr`, `torch.amp.autocast("cuda")` trên GPU thực, `torch.load` `weights_only=True` từ PyTorch 2.6+).
    - Kiểm tra cả các ví dụ dùng hàm ngẫu nhiên (`random_state` / `seed`) và thời gian chạy (`time.time()`) để không gắn cứng output bất định như thể là hằng số đảm bảo.
 6. **Sửa an toàn, giữ nguyên định danh tiến độ:** Giữ nguyên ID thẻ/câu hỏi, `prerequisites`, schema lưu trữ và mastery identity trừ khi bắt buộc (nếu cần đổi phải báo rủi ro trước). Sửa tối thiểu đúng dòng lỗi để tránh format churn.
-7. **Kiểm tra quiz có trọng điểm:** Ưu tiên sửa câu hỏi mâu thuẫn trực tiếp với bài, hỏi trước khi dạy (vd `fb-1-2-1` dùng `yield` trên prerequisite `u-1-2-1`), đáp án/giải thích sai, hoặc lệch schema (`___BLANK___`, `blanks`, `correctLines`). Khi thiết kế hoặc rà soát bộ câu hỏi, chủ động cân nhắc dạng **Spot the bug / tìm lỗi trong code** như một dạng kiểm tra năng lực debug, bên cạnh câu hỏi khái niệm, vận dụng và dự đoán output; không áp quota cứng cho từng thẻ.
-   - Đưa một đoạn code ngắn có lỗi thực tế người mới dễ mắc, rồi yêu cầu xác định dòng/giả định sai và chọn hoặc nêu cách sửa tối thiểu. Ưu tiên lỗi logic, trạng thái, kiểu dữ liệu, shape, thứ tự thao tác hoặc API đã được dạy; không biến câu hỏi thành trò tìm lỗi chính tả hay mẹo cú pháp vô lý.
-   - Mặc định chỉ có **một lỗi mục tiêu** và một cách sửa tốt nhất; nếu cố ý có nhiều lỗi, đề phải yêu cầu rõ tìm tất cả. Cung cấp đủ ngữ cảnh để đáp án không phụ thuộc vào giả định ngầm; không để prompt, độ dài đáp án hoặc từ ngữ vô tình tiết lộ lỗi.
-   - Chỉ dùng kiến thức đã dạy trong nội dung chính của thẻ hiện tại hoặc thẻ trước; không dựa vào `advancedNote` hay kiến thức ở bài sau. Không chép ví dụ trên thẻ rồi đổi số. Giải thích phải nối rõ lỗi → cơ chế gây ra kết quả/ngoại lệ → cách sửa, và chạy code để xác nhận khi có thể.
-   - Không để hầu hết câu hỏi mới chỉ là dự đoán output đơn giản: chọn dạng tìm lỗi khi nó đo được một kỹ năng debug có ý nghĩa, nhưng giữ đa dạng góc hỏi và không thêm câu chỉ để đủ số lượng.
+7. **Kiểm tra quiz có trọng điểm (áp dụng Stage 0–8 khi có bài tập):** Ưu tiên sửa câu hỏi mâu thuẫn với bài, hỏi trước khi dạy, đáp án/giải thích sai hoặc lệch schema; cân nhắc thêm dạng **Spot the bug** để kiểm tra năng lực debug (một lỗi mục tiêu, đủ ngữ cảnh, không chép ví dụ đổi số, giải thích nối lỗi → cơ chế → cách sửa) nhưng không áp quota cứng.
 8. **Kiểm định kỹ thuật & báo cáo minh bạch:**
    - **Concept Dependency Graph** ([concept-dependency-graph.md](./references/concept-dependency-graph.md)): Không hỏi trước khi dạy trên mọi dạng bài (`MCQ`, `Fill-in-the-blank`, `Reorder`, `Parameterized`, `Walkthrough`, `Module Quiz`, `Spiral Review`) và cả 3 chế độ roadmap (`all`, `income_prediction`, `urbansound8k`).
    - **Trạng thái nắm vững (`storage.ts`):** Phân biệt `unseen`, `viewed`, `understood`, `needs_review`, `mastered`. Không gắn `mastered` chỉ từ 1 câu trả lời đúng hay thao tác chuyển thẻ.
