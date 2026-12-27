@@ -264,7 +264,7 @@ export function FlashcardView({
                     {activeCard.exampleFromNotebook ? '1. Bản chất & Trực giác' : 'Nội dung'}
                   </div>
                   <div className="text-slate-800">
-                    {renderCardText(activeCard.meaning, !activeCard.exampleFromNotebook)}
+                    {renderCardText(activeCard.meaning, !activeCard.exampleFromNotebook || activeCard.topic === 'urbansound_reading')}
                   </div>
                 </div>
 
@@ -364,7 +364,7 @@ export function FlashcardView({
                     <span>4. Quy tắc ngầm &amp; Bẫy dễ sai</span>
                   </div>
                   <div className="text-amber-950">
-                    {renderCardText(activeCard.beginnerGotcha, !activeCard.exampleFromNotebook)}
+                    {renderCardText(activeCard.beginnerGotcha, !activeCard.exampleFromNotebook || activeCard.topic === 'urbansound_reading')}
                   </div>
                 </div>
 

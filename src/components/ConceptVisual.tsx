@@ -1,4 +1,17 @@
+import { Stage9AugCacheVisual } from './visuals/Stage9AugCacheVisuals';
+import { Stage9BaselineVisual } from './visuals/Stage9BaselineVisuals';
+import { Stage9CleaningVisual } from './visuals/Stage9CleaningVisuals';
+import { Stage9CnnVisual } from './visuals/Stage9CnnVisuals';
+import { Stage9DiagVisual } from './visuals/Stage9DiagVisuals';
+import { Stage9EdaVisual } from './visuals/Stage9EdaVisuals';
+import { Stage9EnvVisual } from './visuals/Stage9EnvVisuals';
+import { Stage9EvalVisual } from './visuals/Stage9EvalVisuals';
+import { Stage9Lesson91Visual } from './visuals/Stage9Lesson91Visuals';
+import { Stage9PreprocessVisual } from './visuals/Stage9PreprocessVisuals';
 import { Stage9SoundVisual } from './visuals/Stage9SoundVisuals';
+import { Stage9SplitVisual } from './visuals/Stage9SplitVisuals';
+import { Stage9SummaryVisual } from './visuals/Stage9SummaryVisuals';
+import { Stage9TrainVisual } from './visuals/Stage9TrainVisuals';
 
 interface ConceptVisualProps {
   cardId: string;
@@ -10,7 +23,24 @@ interface ConceptVisualProps {
  */
 export function ConceptVisual({ cardId }: ConceptVisualProps) {
   if (cardId.startsWith('u-9-')) {
-    return <Stage9SoundVisual cardId={cardId} />;
+    return (
+      <>
+        <Stage9Lesson91Visual cardId={cardId} />
+        <Stage9SoundVisual cardId={cardId} />
+        <Stage9EnvVisual cardId={cardId} />
+        <Stage9EdaVisual cardId={cardId} />
+        <Stage9CleaningVisual cardId={cardId} />
+        <Stage9SplitVisual cardId={cardId} />
+        <Stage9PreprocessVisual cardId={cardId} />
+        <Stage9AugCacheVisual cardId={cardId} />
+        <Stage9BaselineVisual cardId={cardId} />
+        <Stage9CnnVisual cardId={cardId} />
+        <Stage9TrainVisual cardId={cardId} />
+        <Stage9DiagVisual cardId={cardId} />
+        <Stage9EvalVisual cardId={cardId} />
+        <Stage9SummaryVisual cardId={cardId} />
+      </>
+    );
   }
   if (cardId === 'u-0-1-1' || cardId === 'fc-z00-var-print') {
     return (

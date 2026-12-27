@@ -109,7 +109,7 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
             <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               1. Bản chất &amp; Trực giác
             </h4>
-            <div className="text-slate-800">{renderCardText(card.meaning, !card.exampleFromNotebook)}</div>
+            <div className="text-slate-800">{renderCardText(card.meaning, !card.exampleFromNotebook || card.topic === 'urbansound_reading')}</div>
           </div>
 
           {card.why && (
@@ -193,7 +193,7 @@ export function PrerequisiteDrawer({ card, onClose }: PrerequisiteDrawerProps) {
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>4. Quy tắc ngầm &amp; Bẫy dễ sai</span>
             </div>
-            <div className="text-amber-950">{renderCardText(card.beginnerGotcha, !card.exampleFromNotebook)}</div>
+            <div className="text-amber-950">{renderCardText(card.beginnerGotcha, !card.exampleFromNotebook || card.topic === 'urbansound_reading')}</div>
           </div>
 
           {card.advancedNote && (

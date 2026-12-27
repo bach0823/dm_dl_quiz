@@ -132,7 +132,7 @@ export const STAGE_8_BUNDLE: StageDataBundle = {
                   term: "Phép toán và phép gộp trên Tensor",
                   signature:
                         "a + b | a * b | t.sum() | t.mean() | t.argmax() | torch.arange(start, end)",
-                  meaning: "Khi hai Tensor cùng shape được cộng hoặc nhân, PyTorch tính từng cặp phần tử tương ứng. `.sum()` cộng các phần tử, `.mean()` lấy trung bình, còn `.argmax()` trả vị trí của phần tử lớn nhất. Với ma trận, `argmax(dim=1)` tìm vị trí lớn nhất trong từng hàng và giữ các hàng, nên shape đầu ra là `(B,)` cho đầu vào `(B, C)`. `torch.arange(start, end)` tạo dãy bắt đầu ở `start` và dừng trước `end`.",
+                  meaning: "Khi hai Tensor cùng shape được cộng hoặc nhân, PyTorch tính từng cặp phần tử tương ứng. `.sum()` cộng các phần tử, `.mean()` lấy trung bình, còn `.argmax()` trả vị trí của phần tử lớn nhất; với Tensor chỉ còn 1 số (như kết quả của `.sum()` hay `.mean()`), gọi `.item()` để rút thành số Python thuần. Với ma trận, `argmax(dim=1)` tìm vị trí lớn nhất trong từng hàng và giữ các hàng, nên shape đầu ra là `(B,)` cho đầu vào `(B, C)`. `torch.arange(start, end)` tạo dãy bắt đầu ở `start` và dừng trước `end`.",
                   why: "Các phép toán theo phần tử biến đổi dữ liệu; các phép gộp tóm tắt nhiều giá trị thành một kết quả dễ dùng cho bước tiếp theo.",
                   dataMechanism:
                         "Với `[1, 4, 2]`, cộng từng phần tử với `[2, 2, 2]` được `[3, 6, 4]`. Tổng là `13`, trung bình là `13/3` và giá trị lớn nhất ở vị trí `1` (đếm từ 0). Trên ma trận `[[1, 7, 2], [5, 3, 4]]`, `argmax(dim=1)` trả một chỉ số cho mỗi hàng: `[1, 0]`. `arange(0, 4)` dừng trước 4 nên tạo `[0, 1, 2, 3]`.",

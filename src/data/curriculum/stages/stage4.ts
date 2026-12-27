@@ -130,7 +130,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   tier: "core",
                   term: "Kiểm tra cấu trúc và thống kê bảng (df.info, df.describe)",
                   signature: "df.info() | df.describe()",
-                  meaning: "Sau khi nạp bảng, dùng hai công cụ bổ trợ nhau:\n- **`df.info()`** in tên cột, số ô có dữ liệu, kiểu dữ liệu và mức dùng bộ nhớ để kiểm tra cấu trúc.\n- **`df.describe()`** tính các thống kê mô tả như số lượng, trung bình, độ lệch chuẩn, các tứ phân vị và giá trị nhỏ/lớn nhất của cột số.",
+                  meaning: "Sau khi nạp bảng, dùng hai công cụ bổ trợ nhau:\n- **`df.info()`** in tên cột, số ô có dữ liệu, kiểu dữ liệu và mức dùng bộ nhớ để kiểm tra cấu trúc (truyền `memory_usage=False` nếu muốn ẩn dòng ước lượng RAM cho gọn).\n- **`df.describe()`** tính các thống kê mô tả như số lượng, trung bình, độ lệch chuẩn, các tứ phân vị và giá trị nhỏ/lớn nhất của cột số.",
                   why: "Phát hiện cột thiếu dữ liệu, cột số bị đọc thành chữ và các phân phối cần kiểm tra thêm.",
                   dataMechanism:
                         "`info()` cho biết cột nào có ô thiếu và kiểu dữ liệu nào đang được dùng; `describe()` tóm tắt các cột số, không tự sửa dữ liệu.",
@@ -158,7 +158,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: 'Chọn Cột 1D Series vs 2D DataFrame: df["c"] vs df[["c"]]',
                   signature:
                         'df["c"] (1D Series) | df[["c"]] (2D DataFrame) | df[["c1", "c2"]]',
-                  meaning: 'Cặp ngoặc vuông `df[...]` thay đổi **số chiều** kết quả tùy vào thứ bạn truyền vào bên trong:\n- **`df["a"]`** (1 cặp ngoặc, truyền **tên chuỗi** `"a"`): trả về **`Series` (1 chiều)**, có `.shape` dạng `(N,)`.\n- **`df[["a"]]`** (2 cặp ngoặc, thực chất là truyền **một `list` tên cột** `["a"]` vào `df[...]`): trả về **`DataFrame` (2 chiều)**, có `.shape` dạng `(N, 1)`.\n- **`df[["a", "c"]]`**: truyền `list` nhiều tên cột để trích ra bảng con gồm đúng các cột cần giữ.',
+                  meaning: 'Cặp ngoặc vuông `df[...]` thay đổi **số chiều** kết quả tùy vào thứ bạn truyền vào bên trong:\n- **`df["a"]`** (1 cặp ngoặc, truyền **tên chuỗi** `"a"`): trả về **`Series` (1 chiều)**, có `.shape` dạng `(N,)`.\n- **`df[["a"]]`** (2 cặp ngoặc, thực chất là truyền **một `list` tên cột** `["a"]` vào `df[...]`): trả về **`DataFrame` (2 chiều)**, có `.shape` dạng `(N, 1)`.\n- **`df[["a", "c"]]`**: truyền `list` nhiều tên cột để trích ra bảng con gồm đúng các cột cần giữ (gọi `.tolist()` trên `.columns` hoặc `Series` để đổi thành `list` Python khi cần in gọn).',
                   why: "Nhiều hàm xử lý bảng và mô hình ML đòi hỏi đầu vào `X` phải là bảng 2D `(N, 1)`, trong khi thao tác chuỗi/vẽ đơn lẻ lại cần `Series` 1D.",
                   dataMechanism:
                         'Dấu ngoặc ngoài là phép lấy chỉ mục của `df[...]`, dấu ngoặc trong `["a"]` tạo danh sách 1 phần tử; vì đưa vào danh sách cột nên Pandas giữ nguyên khung bảng 2D.',
@@ -586,7 +586,7 @@ export const STAGE_4_BUNDLE: StageDataBundle = {
                   term: "Gom khung Thời gian với DatetimeIndex (.resample())",
                   signature:
                         'pd.Series(values, index=pd.date_range(...)) | ts.resample("W" | "ME").mean()',
-                  meaning: 'Để tổng hợp các lần đo theo tuần hoặc tháng, **`.resample(freq)`** gom các điểm theo lịch rồi cho phép tính một kết quả như trung bình. Chuỗi cần có `DatetimeIndex`, tức nhãn thời gian cho mỗi hàng.\n- **`pd.date_range(start, periods=..., freq=...)`** tạo dãy thời gian; ví dụ `freq="D"` tạo mốc cách nhau một ngày.\n- **`.resample("W")`** gom theo tuần; **`.resample("ME")`** gom đến cuối mỗi tháng (mã `"ME"` dùng trong Pandas hiện đại).',
+                  meaning: 'Để tổng hợp các lần đo theo tuần hoặc tháng, **`.resample(freq)`** gom các điểm theo lịch rồi cho phép tính một kết quả như trung bình. Chuỗi cần có `DatetimeIndex`, tức nhãn thời gian cho mỗi hàng.\n- **`pd.date_range(start, periods=..., freq=..., name=...)`** tạo dãy thời gian; ví dụ `freq="D"` tạo mốc cách nhau một ngày và `name="date"` đặt tên cho `DatetimeIndex`.\n- **`.resample("W")`** gom theo tuần; **`.resample("ME")`** gom đến cuối mỗi tháng (mã `"ME"` dùng trong Pandas hiện đại).',
                   why: "Chuyển chuỗi dữ liệu cảm biến hoặc giao dịch dày đặc theo ngày về chuỗi tổng hợp theo tuần/tháng để giảm nhiễu và phân tích xu hướng.",
                   dataMechanism:
                         "Ten giá trị `0..9` có ngày liên tiếp được gom thành hai tuần: trung bình tuần đầu là `1.5`, tuần tiếp theo là `6.5`; gom theo tháng cho trung bình `4.5`.",

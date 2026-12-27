@@ -65,9 +65,9 @@ export const STAGE_5_BUNDLE: StageDataBundle = {
                   signature:
                         'sns.countplot(data=df, x="cls", hue="cls", palette="Set2", legend=False, ax=axes[0])',
                   meaning:
-                        "• `sns.countplot(...)` đếm số hàng của mỗi nhãn rời rạc, hoặc từng cặp nhãn khi có `hue`.\n" +
+                        "• `sns.countplot(...)` đếm số hàng của mỗi nhãn rời rạc trong bảng `data=df`, hoặc từng cặp nhãn khi có `hue`.\n" +
                         "• Chọn `x=` để vẽ cột đứng hoặc `y=` để vẽ cột ngang; hàm tự đếm nên chỉ chọn một trục.\n" +
-                        '• `hue=` chia màu theo nhóm; `palette="Set2"` chọn màu phân biệt cho nhóm đó.',
+                        '• `hue=` chia màu theo nhóm; `palette="Set2"` chọn màu phân biệt; `legend=False` ẩn chú giải lặp; `ax=ax` vẽ vào ô `ax`.',
                   why: "So sánh nhanh số lượng của từng nhãn hoặc giữa các nhóm màu.",
                   dataMechanism:
                         'Trong bảng có hai hàng `"dog"`, một `"siren"` và một `"car"`; `countplot` vẽ các số đếm đó, còn `hue="cls"` tô mỗi nhãn bằng màu riêng.',

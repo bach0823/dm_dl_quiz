@@ -1,0 +1,8 @@
+# Workspace Rule
+
+- **Không bao giờ tự ý làm việc chưa được yêu cầu:** Chỉ sửa file, tạo file, chạy lệnh hoặc triển khai tính năng khi người dùng đã ra lệnh rõ ràng cho việc đó.
+- Khi người dùng đang hỏi ("hiểu ko?", "tại sao?"), yêu cầu trình bày kế hoạch, hoặc chỉ trao đổi/góp ý, **chỉ trả lời hoặc trình bày** — tuyệt đối không tự ý sửa code, tạo hạ tầng mới hay thực thi trước khi có lệnh cho phép.
+- **Show code nào phải giải thích hết code đó (Kiểm định toàn bộ token):** Khi đưa code vào thẻ (`exampleFromNotebook` / `signature`), mọi dòng lệnh, biến, hàm, phương thức, thư viện và cú pháp mới xuất hiện trong đoạn code đó đều phải được giải thích rõ tác dụng ngay trong thẻ (hoặc đã được giải thích ở thẻ trước đó trong cùng chặng). Không chỉ dựa vào danh sách rule tĩnh trong `audit_stage9_teach_before_use.mjs` — bắt buộc kiểm tra **từng token** thực tế trong code trước khi báo đạt.
+- **Thứ tự Cell notebook tuần tự (`Cell N <= maxCell + 1`):** Chỉ số `Cell` được phép dùng ở thẻ tiếp theo tối đa là `maxCell + 1` (so với cell lớn nhất đã dùng ở các thẻ trước đó), tuyệt đối không nhảy cóc.
+- **Không tin mù báo cáo subagent:** Sau khi subagent báo xong một cụm, bắt buộc tự đọc/quét kiểm tra lại nội dung thẻ thực tế (từng token, độ dài đoạn văn `<=280` ký tự, dữ liệu/âm thanh thật) rồi mới xác nhận đạt hoặc báo cáo người dùng.
+- **Nhịp làm việc & Tự kiểm định Stage 9:** Làm theo từng cụm 2 bài (trình bày kế hoạch → chờ lệnh → thực hiện). Trước khi báo xong, bắt buộc tự rà đủ 3 tiêu chí: (1) mọi thuật ngữ/token trong code đã được giải thích trước đó, (2) tách ý ngắn gọn bằng gạch đầu dòng, tránh đoạn văn dài chi chít (`>280` ký tự), (3) minh họa rõ ràng, dùng dữ liệu thật và chạy `npm run check:all` pass hoàn toàn.

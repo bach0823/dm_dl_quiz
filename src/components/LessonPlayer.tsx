@@ -904,7 +904,7 @@ export function LessonPlayer({
                   {currentStep.card.exampleFromNotebook ? '1. Bản chất & Trực giác' : 'Nội dung'}
                 </span>
                 <div className="text-slate-800">
-                  {renderCardText(currentStep.card.meaning, !currentStep.card.exampleFromNotebook)}
+                  {renderCardText(currentStep.card.meaning, !currentStep.card.exampleFromNotebook || currentStep.card.topic === 'urbansound_reading')}
                 </div>
               </div>
 
@@ -999,7 +999,7 @@ export function LessonPlayer({
                   <span>{currentStep.card.exampleFromNotebook ? '4. Quy tắc ngầm & Bẫy dễ sai' : 'Chỗ dễ nhầm'}</span>
                 </div>
                 <div className="text-amber-950">
-                  {renderCardText(currentStep.card.beginnerGotcha, !currentStep.card.exampleFromNotebook)}
+                  {renderCardText(currentStep.card.beginnerGotcha, !currentStep.card.exampleFromNotebook || currentStep.card.topic === 'urbansound_reading')}
                 </div>
               </div>
 

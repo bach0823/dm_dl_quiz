@@ -324,7 +324,7 @@ const CONCEPT_DETECTORS = [
 ];
 
 // Thẻ đọc hiểu (Stage 9) không dạy cú pháp: không bắt buộc code ví dụ và dòng ma trận.
-const isReadingCard = (card) => card.stageOrder === 9 && !card.exampleFromNotebook;
+const isReadingCard = (card) => card.stageOrder === 9;
 
 function extractTitleTokens(term, signature) {
   const tokens = new Set();

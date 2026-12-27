@@ -120,7 +120,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   meaning: "• Tách `Train` để học, `Validation` để chọn cấu hình và `Test` để đánh giá cuối cùng trên dữ liệu chưa dùng.\n• `train_test_split` chia cặp `X`/`y`; `stratify=y` cố giữ tỷ lệ nhãn gần nhau giữa các phần.\n• Data leakage là đưa thông tin từ tập đánh giá vào bước học hoặc chuẩn bị dữ liệu; hãy chia trước khi tính thống kê/ngưỡng từ dữ liệu.",
                   why: "Bảo đảm điểm đánh giá trên tập `Test` phản ánh trung thực năng lực mô hình khi gặp dữ liệu mới ngoài đời.",
                   dataMechanism:
-                        "Với 20 dòng và tỷ lệ nhãn 3:1, tách test 20% trước rồi lấy 25% phần còn lại làm validation cho kết quả 12/4/4 dòng; `stratify` giữ gần tỷ lệ 3:1 ở mỗi phần.",
+                        "Với 20 dòng và tỷ lệ nhãn 3:1, tách test 20% trước rồi lấy 25% phần còn lại làm validation cho kết quả 12/4/4 dòng; `stratify` giữ gần tỷ lệ 3:1 ở mỗi phần (`np.unique(..., return_counts=True)[1]` đếm số mẫu mỗi lớp).",
                   exampleFromNotebook:
                         'from sklearn.model_selection import train_test_split\nimport numpy as np\nX = np.arange(40).reshape(20, 2)\ny = np.array([0] * 15 + [1] * 5)  # 75% lớp 0, 25% lớp 1 (tỷ lệ 3:1)\nX_train_val, X_test, y_train_val, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)\nX_train, X_val, y_train, y_val = train_test_split(X_train_val, y_train_val, test_size=0.25, stratify=y_train_val, random_state=42)\nprint("Train:", X_train.shape, np.unique(y_train, return_counts=True)[1], "| Val:", X_val.shape, np.unique(y_val, return_counts=True)[1], "| Test:", X_test.shape, np.unique(y_test, return_counts=True)[1])',
                   exampleOutput:
@@ -568,10 +568,10 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                   term: 'Máy Vector Hỗ trợ: SVC & SVR (Lề rộng nhất, kernel="rbf", C, gamma)',
                   signature:
                         'SVC(kernel="rbf", C=10.0, gamma="scale") | SVR(kernel="rbf", C=10.0, epsilon=0.1)',
-                  meaning: "• SVM tìm ranh giới phân tách có lề rộng; `SVC` dùng cho phân loại và `SVR` cho hồi quy.\n• Kernel `rbf` cho phép tạo ranh giới cong khi dữ liệu không thể tách bằng một đường thẳng.\n• `C` điều chỉnh mức phạt lỗi; `gamma` điều chỉnh phạm vi ảnh hưởng của mỗi điểm trong kernel RBF.",
+                  meaning: "• SVM tìm ranh giới phân tách có lề rộng; `SVC` dùng cho phân loại và `SVR` cho hồi quy.\n• Kernel `rbf` cho phép tạo ranh giới cong khi dữ liệu không thể tách bằng một đường thẳng.\n• `C` điều chỉnh mức phạt lỗi; `gamma` điều chỉnh phạm vi ảnh hưởng của mỗi điểm trong kernel RBF; `epsilon` ở `SVR` đặt biên độ sai số nhỏ quanh đường dự đoán không bị phạt.",
                   why: "RBF-SVM thường cho kết quả tốt trên các vector đặc trưng số liên tục kích thước vừa như đặc trưng âm thanh MFCC.",
                   dataMechanism:
-                        "Vì `SVC`/`SVR` tính khoảng cách giữa các vector đặc trưng, cần đặt sau `StandardScaler` trong `make_pipeline(StandardScaler(), SVC(...))` để mọi cột cùng thang đo.",
+                        "Vì `SVC`/`SVR` tính khoảng cách giữa các vector đặc trưng, cần đặt sau `StandardScaler` trong `make_pipeline(StandardScaler(), SVC(...))` (gộp chuỗi bước biến đổi + mô hình, học kỹ ở `6.2b.1`) để mọi cột cùng thang đo.",
                   exampleFromNotebook:
                         'from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC, SVR\nimport numpy as np\nX = np.array([[0.0, 1.0], [1.0, 0.0], [5.0, 6.0], [6.0, 5.0]])\ny_cls = np.array([0, 0, 1, 1])\ny_reg = np.array([1.0, 1.2, 5.0, 5.2])\nsvc_pipe = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=10.0, gamma="scale")).fit(X, y_cls)\nsvr_pipe = make_pipeline(StandardScaler(), SVR(kernel="rbf", C=10.0, epsilon=0.1)).fit(X, y_reg)\nprint("SVC:", svc_pipe.predict([[5.5, 5.5]]), "SVR:", svr_pipe.predict([[5.5, 5.5]]).round(2))',
                   exampleOutput: "SVC: [1] SVR: [5.07]",
@@ -648,7 +648,7 @@ export const STAGE_6_BUNDLE: StageDataBundle = {
                         "XGBoost và LightGBM là các thư viện độc lập có triển khai những biến thể Gradient Boosting khác; chúng không thuộc `scikit-learn` và cần học như phần mở rộng riêng.",
                   why: "Xây cây tuần tự để giảm hàm mất mát; `HistGradientBoosting*` còn cho phép xử lý giá trị thiếu trực tiếp trong các cột số.",
                   dataMechanism:
-                        "Dự đoán tổng hợp là chuỗi cộng dồn: `F(x) = F_0(x) + lr * cây_1(x) + ...`. Trong ví dụ, `GradientBoostingClassifier` và `GradientBoostingRegressor` chạy trên dữ liệu sạch, còn `HistGradientBoostingClassifier` `.fit` và `.predict` thẳng trên mảng chứa `np.nan`.",
+                        "Dự đoán tổng hợp là chuỗi cộng dồn: `F(x) = F_0(x) + lr * cây_1(x) + ...`. Trong ví dụ, `GradientBoostingClassifier` và `GradientBoostingRegressor` chạy trên dữ liệu sạch, còn `HistGradientBoostingClassifier` (`max_iter` là số vòng lặp tối đa, `min_samples_leaf` là số mẫu tối thiểu ở mỗi lá) `.fit` và `.predict` thẳng trên mảng chứa `np.nan`.",
                   exampleFromNotebook:
                         'from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor, HistGradientBoostingClassifier\nimport numpy as np\nX = np.array([[0.0], [1.0], [2.0], [3.0], [4.0], [5.0]])\ny_cls = np.array([0, 0, 0, 1, 1, 1])\ny_reg = np.array([1.0, 2.0, 3.0, 7.0, 8.0, 9.0])\ngbc = GradientBoostingClassifier(n_estimators=20, learning_rate=0.1, max_depth=2, random_state=42).fit(X, y_cls)\ngbr = GradientBoostingRegressor(n_estimators=20, learning_rate=0.1, max_depth=2, random_state=42).fit(X, y_reg)\nX_nan = np.array([[0.0], [np.nan], [1.0], [4.0], [5.0], [6.0]])\nhgb = HistGradientBoostingClassifier(min_samples_leaf=1, max_iter=15, random_state=42).fit(X_nan, y_cls)\nprint("GBC:", gbc.predict([[3.5]]), "| GBR:", gbr.predict([[3.5]]).round(2), "| HGB(NaN):", hgb.predict([[np.nan]]))',
                   exampleOutput: "GBC: [1] | GBR: [6.84] | HGB(NaN): [0]",

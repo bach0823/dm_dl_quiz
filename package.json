@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "audit:stage9": "node scripts/audit_stage9_teach_before_use.mjs",
+    "check:all": "npm run build && node scripts/audit_learner_first.mjs --strict && node scripts/verify_curriculum_integrity.mjs && node scripts/audit_stage9_teach_before_use.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",

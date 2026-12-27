@@ -81,9 +81,11 @@ Mọi thành phần xuất hiện trong tiêu đề (`term`) đều phải đư�
 - Không nhồi nhiều mục chỉ để đối phó checklist, nhưng cũng không ép ngắn bằng cách cắt mất phần giải thích cần thiết.
 - Không nhồi mã scaffolding/getter nội bộ (như `.get_offsets()`, `.get_width()`, `.get_size_inches()`, `.to_dict("records")`, `io.BytesIO`/`seek(0)` dư thừa) vào `exampleFromNotebook` chỉ để ép in `stdout` khi những hàm/thuộc tính đó chưa được giảng và không phải kiến thức nền của bài.
 
-### Quy tắc xác định phạm vi kiến thức nền bắt buộc (4 nguồn + Tiêu chí tác vụ)
+### Quy tắc xác định phạm vi kiến thức nền bắt buộc (4 nguồn + Tiêu chí tác vụ + Đủ các hướng & biến thể)
 
 Không tự nghĩ danh sách API hoặc sao chép máy móc mọi lệnh trong notebook; phải đối chiếu qua 4 nguồn: (1) giáo trình chuẩn, (2) tài liệu chính thức của thư viện, (3) tác vụ thực tế của lĩnh vực, và (4) bài toán thực hành kiểm chứng. Áp dụng tiêu chí: *nếu thiếu kiến thức này, người học không thể tự thực hiện một công việc nằm trong mục tiêu của chặng thì kiến thức đó bắt buộc phải có mặt và đứng đúng thứ tự tiên quyết* (ví dụ quy trình xử lý dữ liệu thiếu trong Pandas phải đủ `.isna()` → đánh giá `.isna().sum()` → `.dropna()` / `.fillna()` kết hợp `.mean()`, `.median()`, `.mode()[0]`). Đánh dấu rõ phần nâng cao/mở rộng thay vì trộn vào phần nền.
+
+- **Không bó hẹp vào một hàm duy nhất của notebook (Đủ các hướng & biến thể thay thế):** Với mỗi bài toán/tác vụ thực tế, không chỉ dạy đúng mỗi hàm hay tham số mà notebook tham chiếu đã gọi. Phải trình bày đủ **các hướng giải quyết khác nhau và các biến thể thay thế phổ biến**, nêu rõ điều kiện áp dụng và đánh đổi của từng hướng. Ví dụ chuẩn (xem chi tiết tại [missing-data-multi-approach-example.md](./references/missing-data-multi-approach-example.md), trích từ bài **9.8–9.10**): khi dạy xử lý khuyết thiếu, ngoài `fillna(0/mean/median/mode)` phải dạy cả `dropna` (xóa dòng), `drop(columns=...)` (xóa cột), `ffill`/`bfill`/`interpolate`, `KNNImputer`, và giữ dấu vết bằng cột đánh dấu (`isna().astype(int)`).
 
 ---
 

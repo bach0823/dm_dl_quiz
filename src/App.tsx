@@ -447,6 +447,22 @@ export function App() {
     });
   };
 
+  const roadmapScrollYRef = useRef(0);
+  const prevActiveLessonIdRef = useRef<string | null>(state.path.activeLessonId);
+
+  useEffect(() => {
+    const prevLessonId = prevActiveLessonIdRef.current;
+    const currLessonId = state.path.activeLessonId;
+    prevActiveLessonIdRef.current = currLessonId;
+
+    if (hydrated && state.shellMode === 'path' && prevLessonId !== null && currLessonId === null) {
+      const targetY = roadmapScrollYRef.current;
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+      });
+    }
+  }, [hydrated, state.shellMode, state.path.activeLessonId]);
+
   if (!hydrated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 dark:bg-zinc-950">
@@ -740,12 +756,13 @@ export function App() {
                   path: { ...prev.path, coreOnly, activeLessonId: null },
                 }))
               }
-              onStartLesson={(lessonId) =>
+              onStartLesson={(lessonId) => {
+                roadmapScrollYRef.current = window.scrollY;
                 setState((prev) => ({
                   ...prev,
                   path: { ...prev.path, activeLessonId: lessonId },
-                }))
-              }
+                }));
+              }}
             />
           )
         ) : (
